@@ -1,0 +1,248 @@
+consistency  D:\beehive-audio-classification\web\static\index.html
+
+1440x900  9 screens  0 FAIL  18 WARN
+  WARN assets          (the page)
+       the data file api/health did not load (404)
+       fix: fix the path, or remove the reference
+  WARN nav             header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo  "N Nghe Tổ"
+       the nav is lopsided: its first item starts 6px inside the content's edge (80px), while its last ends on the other edge  [1440-01-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN cut-text        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__sub  "12/06/2018 · 15:10"
+       shortened with an ellipsis (and 5 more like it: "12/06/2018 · 15:00", "31/05/2018 · 15:00", "15/07/2017 · 06:10", "12/07/2017 · 16:30", ...)  [1440-02-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN copy-headline   h1#hero-h  "Phần mềm nghe tiếng tổ ong cho người nuô"
+       the h1 has 10 words (2 to 8 read at a glance)  [1440-03-copy-headline.jpg]
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  WARN copy-headings   h2#tuyen-bo-h  "Tổ mất chúa kêu khác hẳn"
+       "Tổ mất chúa kêu khác hẳn" names no product, part, place or section (the one brand line a page may have)  [1440-07-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  WARN section-gaps    section#cau-hoi / footer#contact
+       249px between these sections, +33% against the median 188px of gaps at a change of ground  [1440-12-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#doc-ket-qua / section#cau-hoi
+       uneven space at the edge of a band: 115px outside its edge, 73px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN links           div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a  "Liên hệ"
+       "Liên hệ" goes to #contact, the block it already sits in  [1440-11-links.jpg]
+       fix: point every link at a real section, page or file
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link  "Phân tích"
+       "Phân tích" opens a section headed "38 bản ghi thật, mỗi đoạn 2 giây một màu"  [1440-04-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(1)  "Ghi âm ở tổWAV, FLAC, OGG hoặc MP3"
+       "Ghi âm ở tổWAV, FLAC, OGG hoặc MP3" opens a section headed "Dùng Nghe Tổ trong ba bước"
+       fix: name each nav link after the heading of the section it opens
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [1440-05-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN copy-length     section#cau-hoi  "Câu hỏi về Nghe Tổ"
+       1 section over 90 words a screen outside the UI mocks ("Câu hỏi về Nghe Tổ" 186); 84 words a screen across the page (501 words in 6 screens): a tech page says it in about 80 or fewer  [1440-10-copy-length.jpg]
+       fix: cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences
+  WARN nav-current     header.nav.nav--centre
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-06-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       42% of the section is empty: 128px above its first content, 176px under its last (div.section-head.mo-lt), in its 720px of rows (WARN over 35%, FAIL over 50%)  [1440-08-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN skip-link       header.nav.nav--centre > div.wrap.nav__bar > a.skip-link:nth-of-type(1)  "Đến nội dung"
+       the first Tab stop is "Đến nội dung", not a skip link: a keyboard user tabs through the whole nav on every visit
+       fix: add the starter's skip link as the header's first child: <a class="skip-link" href="#top">Skip to content</a>
+  WARN action-repeat   div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link  "đọc kết quả"
+       "đọc kết quả" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-13-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN action-repeat   header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "phân tích bản ghi"
+       "phân tích bản ghi" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-14-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN section-air     section#doc-ket-qua / section#cau-hoi
+       532px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)  [1440-rhythm-01-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+
+1024x768  9 screens  0 FAIL  9 WARN
+  WARN nav             header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo  "N Nghe Tổ"
+       the nav is lopsided: its first item starts 6px inside the content's edge (80px), while its last ends on the other edge  [1024-01-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN section-gaps    section#doc-ket-qua / section#cau-hoi
+       uneven space at the edge of a band: 116px outside its edge, 73px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1024-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [1024-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN fade-cut        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(6) > span.ui-avatar  "T3"
+       2 lines of div.ly-piece.ly-piece--main fade out under its edge ("T3", "12/07/2017 · 15:00"): drawn at a fraction of #1d5b6e on #aacad9, half-erased  [1024-03-fade-cut.jpg]
+       fix: fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased
+  WARN copy-length     h1#hero-h  "Phần mềm nghe tiếng tổ ong cho người nuô"
+       a headline of 10 words on 4 lines at 54.5px: a paragraph set in display type  [1024-04-copy-length.jpg]
+       fix: cut the heading to one short line (2 to 12 words) and move the rest into the text under it
+  WARN nav-current     header.nav.nav--centre
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1024-05-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       45% of the section is empty: 112px above its first content, 160px under its last (div.section-head.mo-lt), in its 604px of rows (WARN over 35%, FAIL over 50%)  [1024-06-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN action-repeat   div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link  "đọc kết quả"
+       "đọc kết quả" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1024-08-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN action-repeat   header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "phân tích bản ghi"
+       "phân tích bản ghi" shows 2 times on the first screen at 1024px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1024-09-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+
+820x1180  10 screens  4 FAIL  8 WARN
+  FAIL scroll-reveal   div.grid > article.card.card--row:nth-of-type(2) > div.panel > div.dg  "Bản ghi 300 đoạn Mô hình Nghe Tổ Bình th"
+       starts "border-bottom-color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--pill:nth-of-type(3)  [820-02-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL text-only       section#cau-hoi  "Câu hỏi về Nghe Tổ"
+       the closing section is only text: no picture, icon, mock or effect in it  [820-07-text-only.jpg]
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL button-styles   (one screen)
+       3 button styles on one screen: soft, fill #0f5257 ("Phân tích bản ghi"); soft, fill #f8ffff ("Bản ghi 300 đoạn", in a mock); pill, fill gradient, outline #105256 ("Mô hình Nghe Tổ", in a mock); the odd one out: "Mô hình Nghe Tổ"  [820-03-button-styles.jpg]
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL section-gaps    section#cau-hoi / footer#contact
+       585px between these sections, +210% against the median 189px of gaps at a change of ground  [820-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN section-gaps    section#doc-ket-qua / section#cau-hoi
+       uneven space at the edge of a band: 116px outside its edge, 73px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [820-06-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [820-01-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN empty-area      section#cach-dung  "Dùng Nghe Tổ trong ba bước"
+       38% of the section is empty: 832px under its last (div.panel), in its 2168px of rows (WARN over 35%, FAIL over 50%)  [820-04-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       45% of the section is empty: 192px above its first content, 256px under its last (div.section-head.mo-lt), in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-05-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      section#cau-hoi  "Câu hỏi về Nghe Tổ"
+       36% of the section is empty: 352px under its last (div.faq__item:nth-of-type(5)), in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-08-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      footer#contact  "Thử với bản ghi tổ của bạn"
+       49% of the section is empty: 432px of empty rows between its content, 5% beside content that covers under half the container, in its 988px of rows (WARN over 35%, FAIL over 50%)  [820-09-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN section-air     section#doc-ket-qua / section#cau-hoi
+       575px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)  [820-rhythm-01-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+  WARN section-air     section#cau-hoi  "Câu hỏi về Nghe Tổ Điều người nuôi ong h"
+       the content fills 50.4% of the section's height (595 of 1180px): 55% or more (40% WARN) (SR-3)  [820-rhythm-02-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+
+768x1024  10 screens  4 FAIL  5 WARN
+  FAIL scroll-reveal   div.grid > article.card.card--row:nth-of-type(2) > div.panel > div.dg  "Bản ghi 300 đoạn Mô hình Nghe Tổ Bình th"
+       starts "border-bottom-color" (0.2 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--pill:nth-of-type(3)  [768-04-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL text-only       section#cau-hoi  "Câu hỏi về Nghe Tổ"
+       the closing section is only text: no picture, icon, mock or effect in it  [768-07-text-only.jpg]
+       fix: give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground
+  FAIL button-styles   (one screen)
+       3 button styles on one screen: soft, fill #0f5257 ("Phân tích bản ghi"); soft, fill #f8ffff ("Bản ghi 300 đoạn", in a mock); pill, fill gradient, outline #0f5257 ("Mô hình Nghe Tổ", in a mock); the odd one out: "Mô hình Nghe Tổ"  [768-05-button-styles.jpg]
+       fix: one primary and one secondary button: one shape, one height per size, one label size
+  FAIL section-gaps    section#cau-hoi / footer#contact
+       430px between these sections, +128% against the median 189px of gaps at a change of ground  [768-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN cut-text        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__sub  "12/06/2018 · 15:10"
+       shortened with an ellipsis (and 5 more like it: "12/06/2018 · 15:00", "31/05/2018 · 15:00", "15/07/2017 · 06:10", "12/07/2017 · 16:30", ...)  [768-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [768-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN fade-cut        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(4) > span.ui-win__who  "Tổ 3"
+       3 lines of div.ly-piece.ly-piece--main fade out under its edge ("Tổ 3", "T3", "Tổ 3"): drawn at a fraction of #25303a on #c6d3df, half-erased  [768-03-fade-cut.jpg]
+       fix: fit the mock's rows inside its panel (fewer rows, a taller panel), or end the fade below the last whole row: no row half-erased
+  WARN empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       39% of the section is empty: 128px above its first content, 192px under its last (div.section-head.mo-lt), in its 832px of rows (WARN over 35%, FAIL over 50%)  [768-06-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      footer#contact  "Thử với bản ghi tổ của bạn"
+       39% of the section is empty: 288px of empty rows between its content, 4% beside content that covers under half the container, in its 832px of rows (WARN over 35%, FAIL over 50%)  [768-08-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+
+390x844  12 screens  2 FAIL  10 WARN
+  FAIL section-gaps    section#cau-hoi / footer#contact
+       760px between these sections, +437% against the median 142px of gaps at a change of ground  [390-09-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN cut-text        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__sub  "12/06/2018 · 15:10"
+       shortened with an ellipsis (and 3 more like it: "12/06/2018 · 15:00", "31/05/2018 · 15:00", "15/07/2017 · 06:10")  [390-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN cut-text        div.ui.ui-panel > div.hv-guide__body > div.hv-guide__row:nth-of-type(2) > p  "Không cần mở tổ. Ghi âm lại theo lịch để"
+       cut 11px at the bottom by the overflow of section#doc-ket-qua > div.wrap > div.grid.fill > div.frame.frame--split: a fragment run out through its panel's edge (and 1 more like it: "Không cần mở tổ.")  [390-06-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN cta             section#cach-dung  "Dùng Nghe Tổ trong ba bước"
+       a section over 1.5 screens long with no link or button in it  [390-04-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#doc-ket-qua / section#cau-hoi
+       uneven space at the edge of a band: 93px outside its edge, 49px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-07-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (13px of room at the left, 31px at the right)  [390-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN empty-area      section#phan-tich  "38 bản ghi thật, mỗi đoạn 2 giây một màu"
+       41% of the section is empty: 16px of empty rows between its content, 624px under its last (p.hv-detail), in its 1544px of rows (WARN over 35%, FAIL over 50%)  [390-03-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       43% of the section is empty: 128px above its first content, 176px under its last (div.section-head.mo-lt), in its 700px of rows (WARN over 35%, FAIL over 50%)  [390-05-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN empty-area      section#cau-hoi  "Câu hỏi về Nghe Tổ"
+       37% of the section is empty: 576px under its last (div.faq__item:nth-of-type(5)), in its 1544px of rows (WARN over 35%, FAIL over 50%)  [390-08-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  FAIL section-air     section#phan-tich / section#cach-dung
+       792px of air between the content of these two sections: 112-420px (56-560px WARN) (SR-3)  [390-rhythm-01-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+  WARN section-air     section#phan-tich  "38 bản ghi thật, mỗi đoạn 2 giây một màu"
+       the content fills 53% of the section's height (896 of 1688px): 55% or more (40% WARN) (SR-3)  [390-rhythm-02-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+  WARN section-air     section#cau-hoi  "Câu hỏi về Nghe Tổ Điều người nuôi ong h"
+       the content fills 54.9% of the section's height (928 of 1688px): 55% or more (40% WARN) (SR-3)  [390-rhythm-03-section-air.jpg]
+       fix: fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block
+
+first screen at 1280, 1152, 896  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  0 FAIL
+
+checks
+  WARN assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            WARN nav                    PASS nav-covers             
+  PASS spill                  PASS off-viewport           PASS fold-card              
+  PASS hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                WARN cut-text               
+  PASS fold-cut               PASS marquee                PASS scroll-linked          
+  FAIL scroll-reveal          PASS pinned                 PASS loop-pause             
+  PASS reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              FAIL text-only              PASS card-visual            
+  PASS hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            FAIL button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          WARN copy-headline          
+  PASS copy-fact              WARN copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            PASS off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               PASS text-contrast          PASS body-size              
+  PASS busy-ground            FAIL section-gaps           PASS proximity              
+  PASS hole                   WARN links                  PASS forms                  
+  PASS photo-upscale          PASS photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          WARN label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            WARN fade-cut               
+  PASS photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           PASS button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             PASS hover                  PASS hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            PASS section-height         
+  FAIL section-air            PASS one-section            PASS one-heading            
+  PASS container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           WARN empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           WARN skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  10 FAIL  50 WARN  (crops and report.json in D:\beehive-audio-classification\web\static\.taste-skill\consistency)

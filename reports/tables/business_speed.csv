@@ -1,0 +1,7 @@
+device,recording_minutes,seconds_each,hives_per_hour_of_computing
+cuda,1,0.4,8780
+cuda,5,2.0,1756
+cuda,10,4.1,878
+cpu,1,1.8,2000
+cpu,5,9.0,400
+cpu,10,18.0,200

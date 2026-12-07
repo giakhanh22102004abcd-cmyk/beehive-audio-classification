@@ -1,0 +1,8 @@
+noise,snr_db,clip_accuracy,recordings,right,given_as_sure,sure_right
+none,,0.7538,35,34,26,26
+white,20.0,0.5219,35,20,5,5
+white,10.0,0.3791,35,10,0,0
+white,0.0,0.4351,35,19,0,0
+rumble,20.0,0.7525,35,34,25,25
+rumble,10.0,0.7419,35,33,25,24
+rumble,0.0,0.6426,35,29,1,1

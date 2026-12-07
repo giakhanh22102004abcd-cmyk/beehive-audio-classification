@@ -1,0 +1,7 @@
+part,split,bee,noqueen,nobee
+test,split_random,426,646,300
+train,split_random,1987,3014,1399
+val,split_random,426,645,300
+test,split_recording,369,496,202
+train,split_recording,2077,3145,1502
+val,split_recording,393,664,295

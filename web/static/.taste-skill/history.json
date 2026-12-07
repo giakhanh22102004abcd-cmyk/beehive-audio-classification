@@ -1,0 +1,20 @@
+{
+ "palettes": [
+  "swap-pastels"
+ ],
+ "types": [
+  "geist"
+ ],
+ "dealt": [
+  "geist",
+  "gabarito",
+  "host"
+ ],
+ "moments": [
+  {
+   "id": "liquid-type",
+   "at": "2026-12-07T07:35:46.953Z",
+   "seed": "e73c8dea"
+  }
+ ]
+}

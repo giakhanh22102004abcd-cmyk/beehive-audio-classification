@@ -1,0 +1,141 @@
+consistency  D:\beehive-audio-classification\web\static\index.html
+--quick: not checked: scroll-linked (stepping), scroll-reveal (the reveal walk; IntersectionObserver reveals are read), hover-spill, hidden-visual, loop-pause, forms, reduced-motion, the dead-IntersectionObserver walk (hidden content is read with scripts off and under reduced motion), hover-move. Still told: IntersectionObserver reveals (scroll-reveal), held sections (pinned) and CSS scroll timelines (scroll-linked); faults inside held or [data-big-scene] sections are WARNs
+
+1440x900  9 screens  2 FAIL  16 WARN
+  FAIL scroll-reveal   div.grid > article.card.card--row:nth-of-type(2) > div.panel > div.dg  "Bản ghi Mô hình Nghe Tổ Bình thường Mất "
+       starts "color" (0.9 s) the moment it is scrolled into view (an IntersectionObserver) on div.dg-node.dg-node--core-pill  [1440-07-scroll-reveal.jpg]
+       fix: show it at rest: no fade, rise or unmask when it is scrolled into view
+  FAIL section-gaps    section#doc-ket-qua / section#cau-hoi
+       393px between these sections, +80% against the median 218px of gaps at a change of ground  [1440-10-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN assets          (the page)
+       the data file api/health did not load (404)
+       fix: fix the path, or remove the reference
+  WARN nav             header.nav.nav--centre > div.wrap.nav__bar > a.nav__logo  "N Nghe Tổ"
+       the nav is lopsided: its first item starts 6px inside the content's edge (80px), while its last ends on the other edge  [1440-01-nav.jpg]
+       fix: start the nav's first item and end its last on the content's two edges
+  WARN cut-text        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__sub  "12/06/2018 · 15:10"
+       shortened with an ellipsis (and 5 more like it: "12/06/2018 · 15:00", "31/05/2018 · 15:00", "15/07/2017 · 06:10", "12/07/2017 · 16:30", ...)  [1440-02-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN copy-headline   h1#hero-h  "Phần mềm nghe tiếng tổ ong cho người nuô"
+       the h1 has 10 words (2 to 8 read at a glance)  [1440-03-copy-headline.jpg]
+       fix: put the category noun in the h1 (and who it is for, or where), in 2 to 8 words
+  WARN copy-headings   h2#tuyen-bo-h  "Tổ mất chúa kêu khác hẳn"
+       "Tổ mất chúa kêu khác hẳn" names no product, part, place or section (the one brand line a page may have)  [1440-08-copy-headings.jpg]
+       fix: name the thing in every heading: the product, a part, the place or a section noun
+  WARN section-gaps    section#doc-ket-qua / section#cau-hoi
+       uneven space at the edge of a band: 115px outside its edge, 278px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [1440-11-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN links           div.span-2.footer__col:nth-of-type(5) > ul > li:nth-of-type(2) > a  "Liên hệ"
+       "Liên hệ" goes to #contact, the block it already sits in  [1440-13-links.jpg]
+       fix: point every link at a real section, page or file
+  WARN nav-labels      div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(1) > a.nav__link  "Phân tích"
+       "Phân tích" opens a section headed "38 bản ghi thật, mỗi đoạn 2 giây một màu"  [1440-04-nav-labels.jpg]
+       fix: name each nav link after the heading of the section it opens
+  WARN nav-labels      div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(1)  "Ghi âm ở tổWAV, FLAC, OGG hoặc MP3"
+       "Ghi âm ở tổWAV, FLAC, OGG hoặc MP3" opens a section headed "Dùng Nghe Tổ trong ba bước"
+       fix: name each nav link after the heading of the section it opens
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (25px of room at the left, 43px at the right)  [1440-05-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN copy-length     section#cau-hoi  "Câu hỏi về Nghe Tổ"
+       1 section over 90 words a screen outside the UI mocks ("Câu hỏi về Nghe Tổ" 186); 84 words a screen across the page (503 words in 6 screens): a tech page says it in about 80 or fewer  [1440-12-copy-length.jpg]
+       fix: cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences
+  WARN nav-current     header.nav.nav--centre
+       the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)  [1440-06-nav-current.jpg]
+       fix: mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls
+  WARN empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       42% of the section is empty: 128px above its first content, 176px under its last (div.section-head.mo-lt), in its 720px of rows (WARN over 35%, FAIL over 50%)  [1440-09-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN skip-link       header.nav.nav--centre > div.wrap.nav__bar > a.skip-link:nth-of-type(1)  "Đến nội dung"
+       the first Tab stop is "Đến nội dung", not a skip link: a keyboard user tabs through the whole nav on every visit
+       fix: add the starter's skip link as the header's first child: <a class="skip-link" href="#top">Skip to content</a>
+  WARN action-repeat   header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "phân tích bản ghi"
+       "phân tích bản ghi" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it  [1440-14-action-repeat.jpg]
+       fix: show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once
+  WARN section-air     section#doc-ket-qua / section#cau-hoi
+       532px of air between the content of these two sections: 128-480px (64-600px WARN) (SR-3)  [1440-rhythm-01-section-air.jpg]
+       fix: keep 128-480px of air between the content of neighbouring sections (112-420px on a phone): the sections' padding (--padt, --padb)
+
+390x844  11 screens  2 FAIL  5 WARN
+  FAIL off-grid        div.closing__links > div.grid > div.span-4.stack-4 > a.footer__mark  "N Nghe Tổ"
+       left edge at 45px, 21px off the page margin at 24px (52 elements, like span.mark.mark--initial)  [390-07-off-grid.jpg]
+       fix: move it onto the page margin, or the column edge its section uses
+  FAIL empty-area      section#tuyen-bo  "Tổ mất chúa kêu khác hẳn"
+       57% of the section is empty: 176px above its first content, 224px under its last (div.section-head.mo-lt), in its 700px of rows (WARN over 35%, FAIL over 50%)  [390-05-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+  WARN cut-text        div.ui-win__main > ul.ui-win__rows > li.ui-win__row:nth-of-type(1) > span.ui-win__sub  "12/06/2018 · 15:10"
+       shortened with an ellipsis (and 2 more like it: "12/06/2018 · 15:00", "31/05/2018 · 15:00")  [390-01-cut-text.jpg]
+       fix: give the text room: no overflow clipping a line, no line past its box
+  WARN cta             section#cach-dung  "Dùng Nghe Tổ trong ba bước"
+       a section over 1.5 screens long with no link or button in it  [390-04-cta.jpg]
+       fix: add the action: a button in the hero, one on every priced item, one in the closing section
+  WARN section-gaps    section#doc-ket-qua / section#cau-hoi
+       uneven space at the edge of a band: 93px outside its edge, 49px inside it (the space on either side of a change of ground reads as one gap only when the two match)  [390-06-section-gaps.jpg]
+       fix: use one gap between sections (all within 25% of each other)
+  WARN label-centre    header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary  "Phân tích bản ghi"
+       its label sits 18px off-centre (13px of room at the left, 31px at the right)  [390-02-label-centre.jpg]
+       fix: centre the label in its button, or fill the empty side with an icon
+  WARN empty-area      section#phan-tich  "38 bản ghi thật, mỗi đoạn 2 giây một màu"
+       41% of the section is empty: 16px of empty rows between its content, 624px under its last (p.hv-detail), in its 1544px of rows (WARN over 35%, FAIL over 50%)  [390-03-empty-area.jpg]
+       fix: fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)
+
+first screen at 1280, 1152, 1024, 896, 768  0 FAIL  0 WARN
+
+the page at 320x640, walked for what runs past the screen's edge  1 FAIL
+  FAIL off-viewport    [320] header.nav.nav--centre > div.wrap.nav__bar > button.nav__toggle
+       at 320px wide it runs 9px past the screen's right edge (cut there: the page clips what runs past it)  [narrow-320-01-off-viewport.jpg]
+       fix: keep it inside the screen at this width: let it shrink, wrap or stack
+
+checks
+  WARN assets                 PASS shader-lint            PASS gl-fallback            
+  PASS empty-visual           PASS hero-fill              PASS flush                  
+  PASS placeholder            PASS sample-label           PASS caption                
+  PASS credit-wall            WARN nav                    PASS nav-covers             
+  PASS spill                  FAIL off-viewport           PASS fold-card              
+  SKIP hover-spill            PASS overlap-text           PASS collide                
+  PASS tap-size               PASS row-gap                WARN cut-text               
+  PASS fold-cut               PASS marquee                SKIP scroll-linked          
+  FAIL scroll-reveal          PASS pinned                 SKIP loop-pause             
+  SKIP reduced-motion         PASS hidden-content         PASS webgl                  
+  PASS no-visual              PASS text-only              PASS card-visual            
+  SKIP hidden-visual          PASS card-family            PASS card-layout            
+  PASS nesting                PASS effect-repeat          PASS ui-fit                 
+  PASS ui-centre              PASS dark-ground            PASS button-styles          
+  PASS button-shape           PASS same-action            PASS button-picture         
+  WARN cta                    PASS pricing-tiers          WARN copy-headline          
+  PASS copy-fact              WARN copy-headings          PASS copy-buttons           
+  PASS copy-actions           PASS heading-scale          PASS stagger                
+  PASS top-stagger            FAIL off-grid               PASS col-edge               
+  PASS right-edge             PASS centre-axis            PASS tilt                   
+  PASS contrast               PASS text-contrast          PASS body-size              
+  PASS busy-ground            FAIL section-gaps           PASS proximity              
+  PASS hole                   WARN links                  SKIP forms                  
+  PASS photo-upscale          PASS photo-set              PASS photo-credit           
+  PASS nav-family             WARN nav-labels             PASS link-styles            
+  PASS heading-align          WARN label-centre           PASS fake-button            
+  PASS stranded-action        PASS orphan                 PASS unit-break             
+  PASS tab-wrap               PASS effects-fit            PASS fade-cut               
+  PASS photo-weight           WARN copy-length            WARN nav-current            
+  PASS progress-bar           PASS photo-repeat           PASS button-contrast        
+  PASS photo-print            PASS grounds                PASS split-align            
+  PASS fact-agree             PASS fold-action            PASS action-count           
+  PASS one-screen             SKIP hover                  SKIP hover-move             
+  PASS product-shown          PASS same-object            PASS font-load              
+  PASS visual-caption         PASS visual-empty           PASS effect-kind            
+  PASS hero-enter             PASS moment-none            PASS street-number          
+  PASS postcode               PASS coordinates            PASS company-number         
+  PASS phone-number           PASS hero-screen            PASS section-height         
+  WARN section-air            PASS one-section            PASS one-heading            
+  PASS container-edges        PASS row-lines              PASS split-pair             
+  PASS motion-layer           PASS count-text             PASS loop-cycle             
+  PASS section-tile           FAIL empty-area             PASS a11y-name              
+  PASS img-alt                PASS field-label            PASS heading-order          
+  PASS tabindex               PASS focus-ring             PASS focus-visible          
+  PASS focus-hidden           WARN skip-link              PASS menu-toggle            
+  PASS lang                   PASS page-meta              PASS share-meta             
+  WARN action-repeat          PASS map-link               PASS open-now               
+  PASS assumed                PASS run-on                 PASS form-fields            
+  PASS form-send              
+
+total  5 FAIL  21 WARN  (crops and report.json in D:\beehive-audio-classification\web\static\.taste-skill\consistency)

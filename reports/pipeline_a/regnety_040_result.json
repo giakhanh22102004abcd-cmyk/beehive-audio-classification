@@ -1,0 +1,52 @@
+{
+ "model": "regnety_040",
+ "pipeline": "A",
+ "split": "split_random",
+ "best_epoch": 15,
+ "val_f1": 0.7964155757674577,
+ "train_minutes": 15.7,
+ "params_millions": 19.56,
+ "settings": {
+  "epochs": 15,
+  "batch_size": 32,
+  "lr": 0.0003,
+  "lr_vit": 5e-05,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.0,
+  "grad_checkpointing": [
+   "vit_base_patch16_224"
+  ]
+ },
+ "augment": {
+  "p": 0.5,
+  "shift_ms": [
+   50.0,
+   100.0
+  ],
+  "snr_db": [
+   15.0,
+   30.0
+  ],
+  "gain_db": 3.0,
+  "speed": [
+   0.95,
+   1.05
+  ],
+  "time_masks": [
+   1,
+   2
+  ],
+  "time_mask_frac": 0.1,
+  "freq_masks": [
+   1,
+   2
+  ],
+  "freq_mask_frac": 0.15
+ },
+ "mixup": 0.0,
+ "test_accuracy": 0.8403790087463557,
+ "test_precision": 0.8055184115527808,
+ "test_recall": 0.7929595391405883,
+ "test_f1": 0.7959898442797672
+}

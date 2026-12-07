@@ -1,0 +1,52 @@
+{
+ "model": "vit_base_patch16_224",
+ "pipeline": "A",
+ "split": "split_random",
+ "best_epoch": 14,
+ "val_f1": 0.7975486470941591,
+ "train_minutes": 27.9,
+ "params_millions": 85.8,
+ "settings": {
+  "epochs": 15,
+  "batch_size": 32,
+  "lr": 0.0003,
+  "lr_vit": 5e-05,
+  "weight_decay": 0.05,
+  "warmup_epochs": 1,
+  "label_smoothing": 0.0,
+  "grad_checkpointing": [
+   "vit_base_patch16_224"
+  ]
+ },
+ "augment": {
+  "p": 0.5,
+  "shift_ms": [
+   50.0,
+   100.0
+  ],
+  "snr_db": [
+   15.0,
+   30.0
+  ],
+  "gain_db": 3.0,
+  "speed": [
+   0.95,
+   1.05
+  ],
+  "time_masks": [
+   1,
+   2
+  ],
+  "time_mask_frac": 0.1,
+  "freq_masks": [
+   1,
+   2
+  ],
+  "freq_mask_frac": 0.15
+ },
+ "mixup": 0.0,
+ "test_accuracy": 0.8396501457725948,
+ "test_precision": 0.8049706575101648,
+ "test_recall": 0.7967958352107831,
+ "test_f1": 0.7995193059001447
+}

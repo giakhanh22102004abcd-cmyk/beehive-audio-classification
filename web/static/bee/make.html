@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><title>bee still</title>
+<style>html,body{margin:0;background:transparent}#f{position:relative;width:520px;height:520px}</style>
+<div id="f"></div>
+<script type="module">
+import { mount } from './bee.js';
+const b = mount(document.getElementById('f'));
+b.still(); const bee = b.bees; bee.length = 1;
+const keep = () => { Object.assign(bee[0], { x: 250, y: 235, size: 1.75, yaw: -0.5, roll: 0, pitch: 0.24, vx: 0, vy: 0 }); b.draw(); requestAnimationFrame(keep); }; keep();
+</script>

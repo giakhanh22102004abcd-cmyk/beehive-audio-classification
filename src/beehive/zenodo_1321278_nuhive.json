@@ -1,0 +1,460 @@
+{
+ "record": 1321278,
+ "doi": "10.5281/zenodo.1321278",
+ "title": "To bee or not to bee: An annotated dataset for beehive sound recognition",
+ "license": "CC-BY-4.0",
+ "url_template": "https://zenodo.org/records/1321278/files/{name}?download=1",
+ "note": "NU-Hive part of the record: every file whose name starts with 'Hive'. Generated from the Zenodo API listing on 2026-12-07.",
+ "files": [
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_00_00.lab",
+   "size": 652,
+   "md5": "8e95f7f4a00fd75774e007e4b0f038a8"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_00_00.wav",
+   "size": 76595244,
+   "md5": "672dae7ead4fdae19c79f794467db1ed"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_10_00.lab",
+   "size": 483,
+   "md5": "fcc9764e9cb5b6a22f6d02bd985269a8"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_10_00.wav",
+   "size": 76185644,
+   "md5": "29478441c7cb26794b7fdfaea6f4eba7"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_20_00.lab",
+   "size": 917,
+   "md5": "dfb6344dabf84b4c2b473eb79e0079b1"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_20_00.wav",
+   "size": 76595244,
+   "md5": "991ca0846251d5f724e03f74ac4479c1"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_30_00.lab",
+   "size": 1196,
+   "md5": "0db8bd95f521294f89622c0143096884"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_30_00.wav",
+   "size": 76595244,
+   "md5": "f8d3ce9a274775b177c2db85237acbf6"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_40_00.lab",
+   "size": 495,
+   "md5": "094013ae77b2837f30ea3915c03bc4ad"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___15_40_00.wav",
+   "size": 76595244,
+   "md5": "df5a7857a2dcb3fca8593b45c012402f"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_00_00.lab",
+   "size": 868,
+   "md5": "f8554aa2a205c244c21f94c28bbad67c"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_00_00.wav",
+   "size": 76595244,
+   "md5": "ffe657b0861ab28000ba46abc1e16eae"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_10_00.lab",
+   "size": 677,
+   "md5": "9db906eca9d09f487a0f3227f3a425e2"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_10_00.wav",
+   "size": 76595244,
+   "md5": "814a2c99101742f6efdbba09869a95ef"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_20_00.lab",
+   "size": 334,
+   "md5": "13c9a0654784760203d1a0c6e8a9acb4"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_20_00.wav",
+   "size": 76595244,
+   "md5": "f92e505d995fd5a2b044f218d6549ad7"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_30_00.lab",
+   "size": 1305,
+   "md5": "d9b083f4e3fe00dddd1810340240ce1d"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_30_00.wav",
+   "size": 76595244,
+   "md5": "dfd83a1b4ee5fee33a27e80c9786fbaf"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_40_00.lab",
+   "size": 680,
+   "md5": "b0ab908c04a713bba80531d84d891c0a"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_40_00.wav",
+   "size": 76595244,
+   "md5": "ac3d907a6abcb1669aa04e8a38fd7e98"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_50_00.lab",
+   "size": 372,
+   "md5": "a321cc3d254a35615f197b2154602ffc"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___16_50_00.wav",
+   "size": 76595244,
+   "md5": "8029f8d923d45fdf7d3c0ea2397b278e"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___17_00_00.lab",
+   "size": 435,
+   "md5": "67244b6cbd79d47b79290c3779444cf9"
+  },
+  {
+   "name": "Hive1_12_06_2018_QueenBee_H1_audio___17_00_00.wav",
+   "size": 76185644,
+   "md5": "ad613f405c9282dba66b65101c6a8942"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_00_00.lab",
+   "size": 1694,
+   "md5": "f99b55b4b97d533e197f1ae69e89b7f7"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_00_00.wav",
+   "size": 75776044,
+   "md5": "96879187a1999a6f6b8e1c9b859e01c3"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_10_00.lab",
+   "size": 748,
+   "md5": "fb417ce061cde2691dfeb5611bc980c5"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_10_00.wav",
+   "size": 76185644,
+   "md5": "cf1e9a76bbcdb00d2154a41034da2333"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_20_00.lab",
+   "size": 581,
+   "md5": "9322a92042a2a5dfa296859ca9b25b3f"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_20_00.wav",
+   "size": 75366444,
+   "md5": "3f54b05c6c1ae222c3349691bc9338ee"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_30_00.lab",
+   "size": 1843,
+   "md5": "2d59cfb9e302ca9dcd828e4f32ee7e75"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_30_00.wav",
+   "size": 76595244,
+   "md5": "adf7547b3c873e511d86b9980ec9ccf4"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_40_00.lab",
+   "size": 2576,
+   "md5": "62f6ec25fe641811bc79a4288532ac9b"
+  },
+  {
+   "name": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_40_00.wav",
+   "size": 76595244,
+   "md5": "70008431a366a0a35a49347fa498bec0"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_00_00.lab",
+   "size": 771,
+   "md5": "726c51d23ac47cd092760207887284ac"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_00_00.wav",
+   "size": 103628844,
+   "md5": "39b2ef68c170ebc6715449f631e07b54"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_10_00.lab",
+   "size": 846,
+   "md5": "90b0c7e7f706801df521487f392f654c"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_10_00.wav",
+   "size": 101990444,
+   "md5": "d1bd96e49d6eb73ed56657d54ce64d24"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_20_00.lab",
+   "size": 773,
+   "md5": "614da974e0d91697aa5c8f1e913d8243"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_20_00.wav",
+   "size": 103219244,
+   "md5": "d1db7f03f06a6f13a281e2c964b52d08"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_30_00.lab",
+   "size": 608,
+   "md5": "8b2c08a5d3d92957862e41861c07fbdd"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_30_00.wav",
+   "size": 103219244,
+   "md5": "4a11bb084d2898c3c14b12adf8a343b0"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_40_00.lab",
+   "size": 264,
+   "md5": "63fdd2d1cf996b15f9201a8827280f24"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_40_00.wav",
+   "size": 103628844,
+   "md5": "e25f7faa524cfa28d53bb5ad4b4c967e"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_50_00.lab",
+   "size": 297,
+   "md5": "310edfa49d5d30e789f2f5c9a36b3f38"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_00_00.lab",
+   "size": 457,
+   "md5": "825f902b9844a9e5f8f3a53785543b1d"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_10_00.lab",
+   "size": 579,
+   "md5": "c9c94a3b2cd16f9b6b3f8cf28c918892"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_20_00.lab",
+   "size": 663,
+   "md5": "25d5a16b19425ab2eeae7fd15ea54a54"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_20_00.wav",
+   "size": 104038444,
+   "md5": "09b8dbe04c2fc1cbf5e0c5203a27d3bf"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_30_00.lab",
+   "size": 305,
+   "md5": "a513868ad3d5767b639d720b85be2f2d"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_30_00.wav",
+   "size": 104448044,
+   "md5": "751cf921a4cf79157101b78784c77d32"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_40_00.lab",
+   "size": 576,
+   "md5": "bf9bc92079d71b11f20431050272d980"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_40_00.wav",
+   "size": 103628844,
+   "md5": "9c65d6fa23ae86397b6c857c8337e7d8"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_50_00.lab",
+   "size": 728,
+   "md5": "2a9f207a5ee6180ba97a8b187b43b288"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_50_00.wav",
+   "size": 103628844,
+   "md5": "2d8a77269e8d4c54f15c8fb727695d43"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___17_00_00.lab",
+   "size": 459,
+   "md5": "d2fa29342d208e429a9d5260455ee881"
+  },
+  {
+   "name": "Hive3_12_07_2017_NO_QueenBee_H3_audio___17_00_00.wav",
+   "size": 104448044,
+   "md5": "820c6620c14910d179b1921762a31ab0"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_10_00.lab",
+   "size": 550,
+   "md5": "07091eaf23fcf8de430b2906ce3c3196"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_10_00.wav",
+   "size": 104448044,
+   "md5": "a588c9c2c1ce71344286a77251e964a8"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_20_00.lab",
+   "size": 513,
+   "md5": "e23b13fde3f8526e24aa0572d2176340"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_20_00.wav",
+   "size": 104448044,
+   "md5": "9e9b22a2b2bdb9ca52b9e08a9146a85e"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_30_00.lab",
+   "size": 526,
+   "md5": "f59021d2dd0ce893a97647e56779aa76"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_30_00.wav",
+   "size": 104038444,
+   "md5": "4d850d26101eec13b5a7a2e07dcda1ca"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_40_00.lab",
+   "size": 745,
+   "md5": "8e14b046d8e5152b94fce28a3fb2de6c"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_40_00.wav",
+   "size": 102400044,
+   "md5": "d908764485e6fabd3d9d4f4b9e0f318d"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_50_00.lab",
+   "size": 853,
+   "md5": "381246831497532585afbb715179dba4"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_50_00.wav",
+   "size": 104038444,
+   "md5": "976473091af608b0fa34c9f573cf5d6a"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___07_00_00.lab",
+   "size": 577,
+   "md5": "47bd76d7a594aab8982c1b875c0eaf37"
+  },
+  {
+   "name": "Hive3_15_07_2017_NO_QueenBee_H3_audio___07_00_00.wav",
+   "size": 103219244,
+   "md5": "f1a35afd9b9a3a4385f49777061d1c00"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_10_00.lab",
+   "size": 599,
+   "md5": "6d23716811d94b91889ffc35607067ad"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_10_00.wav",
+   "size": 104448044,
+   "md5": "bb5b70ed826b4e30a6f6a3c8594b24f5"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_20_00.lab",
+   "size": 910,
+   "md5": "33d4f2d6cbcb7eed4a02a55f63919ad2"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_20_00.wav",
+   "size": 104448044,
+   "md5": "b6f57051366cdbee631a2107ed8b82d3"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_30_00.lab",
+   "size": 497,
+   "md5": "5c2f5d65a62d868be9bfc9c71c06a7fa"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_40_00.lab",
+   "size": 686,
+   "md5": "9e43341b260b9f1bafe145094c112ce3"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___06_50_00.lab",
+   "size": 549,
+   "md5": "650d61c0ab90dd47d2884a02120b5fce"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___07_00_00.lab",
+   "size": 484,
+   "md5": "3e6f16a7eb88c9f070b87559e4d08ca4"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___15_00_00.lab",
+   "size": 64,
+   "md5": "80468a4dd956e67315031c1541ef5f73"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___15_10_00.lab",
+   "size": 64,
+   "md5": "902022b68b3f6887d84d7301cb7337eb"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___15_20_00.lab",
+   "size": 99,
+   "md5": "c0e0e110669662fdecede7367efc9355"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___15_30_00.lab",
+   "size": 415,
+   "md5": "14623ab7c0fcd5fc3e96b7bda1804a09"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___15_40_00.lab",
+   "size": 215,
+   "md5": "6dd02be08db4a83edbc22159b7b0f1c1"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___15_50_00.lab",
+   "size": 64,
+   "md5": "828100c4231d12d947c356bb7c249ec9"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___16_00_00.lab",
+   "size": 585,
+   "md5": "9faac5d41c6b9f019043ed0089df5c07"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___16_10_00.lab",
+   "size": 220,
+   "md5": "43df1750e0533a3bcf401f2aee57355a"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___16_20_00.lab",
+   "size": 179,
+   "md5": "66e4ac173582918bdf868ae98b77e718"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___16_30_00.lab",
+   "size": 457,
+   "md5": "b3dde08fc024d4e123522fdef54846ff"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___16_40_00.lab",
+   "size": 80,
+   "md5": "68926f7b65a05d11e3d6fa7ebc4d194d"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___16_50_00.lab",
+   "size": 80,
+   "md5": "6b5117f0208519c4842da5f54b9a74d3"
+  },
+  {
+   "name": "Hive3_20_07_2017_QueenBee_H3_audio___17_00_00.lab",
+   "size": 289,
+   "md5": "e1249d358d702a86197e7b398d5516a0"
+  }
+ ]
+}

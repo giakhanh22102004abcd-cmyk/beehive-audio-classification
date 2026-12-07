@@ -1,0 +1,31 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.env
+
+# Dữ liệu tải về và dữ liệu dựng lại (scripts/download_data.py, scripts/01_build_dataset.py)
+data/raw/
+data/processed/
+data/*.log
+data/hf-cache/
+
+# Trọng số fine-tune của pipeline A (scripts/03_pipeline_a.py), vài trăm MB mỗi mô hình
+models/pipeline_a/
+models/leave_session_out/
+models/leave_recording_out/
+models/*.pt
+models/*.pth
+
+# Bản kiểm tra trình duyệt của bộ công cụ thiết kế
+web/static/.taste-skill/chrome-*/
+web/static/.taste-skill/shots/
+
+# Ảnh và báo cáo của các lần kiểm tra giao diện
+web/static/.taste-skill/consistency/
+web/static/.taste-skill/gate/
+web/static/.taste-skill/*.log

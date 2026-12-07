@@ -1,0 +1,15 @@
+# Văn bản luôn lưu với ký tự xuống dòng LF, trên mọi hệ điều hành
+* text=auto eol=lf
+
+# Tệp nhị phân: không chuyển đổi, không so sánh theo dòng
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.pdf binary
+*.joblib binary
+*.npy binary
+*.ogg binary
+*.wav binary
+*.woff2 binary
+*.glb binary
