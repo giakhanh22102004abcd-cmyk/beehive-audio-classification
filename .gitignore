@@ -19,14 +19,14 @@ models/pretrained/
 models/*.pt
 models/*.pth
 
-# Bản kiểm tra trình duyệt của bộ công cụ thiết kế
-web/static/.taste-skill/chrome-*/
-web/static/.taste-skill/shots/
+# Sổ ghi, ảnh chụp và báo cáo kiểm tra của bộ công cụ thiết kế giao diện
+web/static/.taste-skill/
 
-# Ảnh và báo cáo của các lần kiểm tra giao diện
-web/static/.taste-skill/consistency/
-web/static/.taste-skill/gate/
-web/static/.taste-skill/*.log
+# Dự đoán trung gian của từng thí nghiệm (dựng lại bằng scripts/03_ml.py ... 05_analysis.py);
+# kho chỉ giữ bảng kết quả reports/tables và reports/final.json
+reports/predictions/
+
+# Tệp tạm khi chạy
 data/tmp/
 
 # ghi chú tiến độ nội bộ

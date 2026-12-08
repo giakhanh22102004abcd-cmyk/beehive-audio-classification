@@ -8,7 +8,10 @@ thuộc, đem ra đúng phép thử ấy, chỉ ngang tung đồng xu.
 > Bản 2 của đồ án môn DPL302 (Khoa Trí tuệ nhân tạo, Trường Đại học FPT, cơ sở Đà Nẵng): làm lại từ đầu trên bộ
 > dữ liệu mới, thêm yếu tố môi trường, và chấm điểm theo cách khắt khe nhất mà dữ liệu cho phép. Mọi con số bên
 > dưới do chính kho mã này sinh ra, bảng gốc nằm trong [reports/tables](reports/tables) và
-> [reports/final.json](reports/final.json).
+> [reports/final.json](reports/final.json). Cách làm từng bước có trong
+> [bài viết kỹ thuật trên Notion](https://www.notion.so/42dadf769ce081e092d1e4837c559a5d).
+>
+> [Hồ sơ tác giả](https://github.com/giakhanh22102004abcd-cmyk) · Vai trò: **Trưởng nhóm**
 
 ![Bốn tổ ong qua từng giờ: điểm theo dõi, mức theo dõi và mức báo động](reports/figures/timeline.png)
 
