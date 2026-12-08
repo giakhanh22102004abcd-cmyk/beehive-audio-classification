@@ -1,0 +1,3 @@
+held_out,windows,with_bees,bee_auroc,bee_balanced_accuracy,bee_sensitivity,nobee_specificity
+N1,2847,2359,0.6664,0.5852,0.8855,0.2848
+N3,3278,2648,0.6999,0.5423,0.9974,0.0873

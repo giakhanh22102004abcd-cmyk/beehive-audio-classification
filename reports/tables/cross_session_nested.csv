@@ -1,6 +1,0 @@
-session,setting,clips,accuracy,macro_f1,sound_accuracy,queen_accuracy,recordings,recordings_right
-H1_2018-05-31,4k|recording|0.01,1142,0.3012,0.2704,0.7119,0.4056,5,0
-H1_2018-06-12,8k+level|two-step|1.0,3216,0.1197,0.1396,0.6676,0.0,12,0
-H3_2017-07-12,4k|recording|0.01,2670,0.3461,0.2758,0.6749,0.4756,10,1
-H3_2017-07-15,4k|recording|0.01,1593,0.3879,0.3378,0.7828,0.4683,6,0
-H3_2017-07-20,4k|recording|0.01,522,0.3812,0.3287,0.7203,0.3344,2,0

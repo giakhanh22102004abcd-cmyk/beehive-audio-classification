@@ -1,0 +1,6 @@
+features,model,protocol,unit,n_recordings,alarm_auroc,alarm_balanced_accuracy,alarm_sensitivity,alarm_specificity,queenless_auroc,queenless_ap,state_accuracy,state_balanced_accuracy,state_f1_macro,alarm_auroc_within_hive,alarm_auroc_worst_hive,alarm_auroc_ci_low,alarm_auroc_ci_high,n_features,seconds
+acoustic,logreg,same_device,clip,1222,0.4703,0.4230,0.2734,0.5727,0.4823,0.1645,0.4272,0.3079,0.2697,0.6821,0.6303,0.3484,0.6136,644,15
+acoustic,svm_rbf,same_device,clip,1222,0.4803,0.4222,0.2830,0.5615,0.5058,0.1324,0.4239,0.3032,0.2856,0.7164,0.6287,0.3583,0.6151,644,70
+acoustic,random_forest,same_device,clip,1222,0.5418,0.4189,0.3309,0.5068,0.5496,0.2120,0.3985,0.3012,0.2724,0.8109,0.6582,0.4018,0.6811,644,23
+acoustic,xgboost,same_device,clip,1222,0.5695,0.4638,0.3525,0.5752,0.5278,0.1970,0.4427,0.3315,0.3140,0.7923,0.6685,0.4409,0.6979,644,342
+acoustic,lightgbm,same_device,clip,1222,0.5692,0.4566,0.3429,0.5702,0.5365,0.2038,0.4370,0.3268,0.3058,0.7921,0.6761,0.4333,0.6986,644,53

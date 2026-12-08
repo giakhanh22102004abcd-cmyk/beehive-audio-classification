@@ -1,644 +1,1011 @@
 {
- "classes": [
-  "bee",
-  "noqueen",
+ "model": {
+  "name": "Nghe Tổ",
+  "version": "2.0.0",
+  "model": "hồi quy logistic + rừng ngẫu nhiên",
+  "family": "motion",
+  "params": {
+   "logreg": {
+    "C": 0.01
+   },
+   "random_forest": {
+    "min_samples_leaf": 15
+   }
+  },
+  "n_features": 522,
+  "unit_seconds": 60,
+  "window_seconds": 5.0,
+  "sample_rate": 8000,
+  "states": [
+   "queenright",
+   "queenless",
+   "rejecting"
+  ],
+  "trained_on": {
+   "dataset": "Smart Bee Colony Monitor (Kaggle, CC0)",
+   "hives": 4,
+   "recordings": 1222,
+   "clips": 7100,
+   "hours": 118.3
+  },
+  "rules": {
+   "alarm_threshold": 0.8308,
+   "own_threshold": 0.6415,
+   "own_margin": 0.1649,
+   "monitor_threshold": 0.2366,
+   "monitor_watch": 0.1201,
+   "monitor_margin": 0.0487,
+   "monitor_hours": 24.0,
+   "monitor_min_recordings": 8,
+   "mark_min_recordings": 3,
+   "mark_hours": 12,
+   "nobee_share": 0.5,
+   "min_windows": 6
+  },
+  "measured": {
+   "note": "Mọi con số đo trên tổ mô hình chưa từng nghe (để riêng từng tổ), điểm trừ mốc của chính tổ đó rồi lấy trung bình 24 giờ.",
+   "monitor": {
+    "baseline_hours": 12,
+    "smooth_hours": 24.0,
+    "contrasts": {
+     "all": {
+      "auroc": 0.8109,
+      "ci": [
+       0.6974,
+       0.9091
+      ],
+      "auroc_within_hive": 0.8049
+     },
+     "loss": {
+      "auroc": 0.7779,
+      "ci": [
+       0.61,
+       0.9167
+      ],
+      "auroc_within_hive": 0.8106
+     },
+     "recovery": {
+      "auroc": 0.818,
+      "ci": [
+       0.695,
+       0.9109
+      ],
+      "auroc_within_hive": 0.8354
+     }
+    },
+    "raw_auroc": 0.5999,
+    "levels": {
+     "alarm": {
+      "specificity_target": 0.9,
+      "threshold": 0.2366,
+      "sensitivity": 0.3765,
+      "specificity": 0.8905
+     },
+     "watch": {
+      "specificity_target": 0.8,
+      "threshold": 0.1201,
+      "sensitivity": 0.6499,
+      "specificity": 0.8123
+     }
+    },
+    "replay": {
+     "alarm": [
+      {
+       "hive": "S1",
+       "hours": 492,
+       "baseline_hours": 12,
+       "alarm_state_hours": 125,
+       "caught_share": 0.0,
+       "false_alarm_share": 0.0,
+       "delay_hours": null,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.0
+      },
+      {
+       "hive": "S3",
+       "hours": 189,
+       "baseline_hours": 12,
+       "alarm_state_hours": 123,
+       "caught_share": 0.22764227642276422,
+       "false_alarm_share": 0.0,
+       "delay_hours": 27.94361111111111,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": null
+      },
+      {
+       "hive": "S4",
+       "hours": 444,
+       "baseline_hours": 12,
+       "alarm_state_hours": 99,
+       "caught_share": 0.9494949494949495,
+       "false_alarm_share": 0.24324324324324326,
+       "delay_hours": 4.927222222222222,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.2563291139240506
+      },
+      {
+       "hive": "S5",
+       "hours": 97,
+       "baseline_hours": 2,
+       "alarm_state_hours": 70,
+       "caught_share": 0.5,
+       "false_alarm_share": 0.12,
+       "delay_hours": 0.0,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.12
+      }
+     ],
+     "watch": [
+      {
+       "hive": "S1",
+       "hours": 492,
+       "baseline_hours": 12,
+       "alarm_state_hours": 125,
+       "caught_share": 0.376,
+       "false_alarm_share": 0.0676056338028169,
+       "delay_hours": 48.1925,
+       "false_alarms_before": 14,
+       "alarm_share_after_acceptance": 0.03460207612456748
+      },
+      {
+       "hive": "S3",
+       "hours": 189,
+       "baseline_hours": 12,
+       "alarm_state_hours": 123,
+       "caught_share": 0.7073170731707317,
+       "false_alarm_share": 0.46296296296296297,
+       "delay_hours": 18.274722222222223,
+       "false_alarms_before": 25,
+       "alarm_share_after_acceptance": null
+      },
+      {
+       "hive": "S4",
+       "hours": 444,
+       "baseline_hours": 12,
+       "alarm_state_hours": 99,
+       "caught_share": 0.9595959595959596,
+       "false_alarm_share": 0.2732732732732733,
+       "delay_hours": 3.941388888888889,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.2879746835443038
+      },
+      {
+       "hive": "S5",
+       "hours": 97,
+       "baseline_hours": 2,
+       "alarm_state_hours": 70,
+       "caught_share": 0.6,
+       "false_alarm_share": 0.16,
+       "delay_hours": 0.0,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.16
+      }
+     ]
+    }
+   },
+   "selection": {
+    "candidates": 24,
+    "contrasts": {
+     "all": {
+      "auroc": 0.7683,
+      "ci": [
+       0.6328,
+       0.8803
+      ],
+      "auroc_within_hive": 0.7737
+     },
+     "loss": {
+      "auroc": 0.7556,
+      "ci": [
+       0.5793,
+       0.8968
+      ],
+      "auroc_within_hive": 0.7625
+     },
+     "recovery": {
+      "auroc": 0.771,
+      "ci": [
+       0.6308,
+       0.8945
+      ],
+      "auroc_within_hive": 0.8263
+     }
+    }
+   },
+   "other_recorder": {
+    "contrasts": {
+     "all": {
+      "auroc": 0.6908,
+      "ci": [
+       0.5603,
+       0.8166
+      ],
+      "auroc_within_hive": 0.6644
+     },
+     "loss": {
+      "auroc": 0.606,
+      "ci": [
+       0.3282,
+       0.8178
+      ],
+      "auroc_within_hive": 0.6292
+     },
+     "recovery": {
+      "auroc": 0.7092,
+      "ci": [
+       0.5642,
+       0.8307
+      ],
+      "auroc_within_hive": 0.7829
+     }
+    },
+    "selection": {
+     "all": {
+      "auroc": 0.7235,
+      "ci": [
+       0.5938,
+       0.835
+      ],
+      "auroc_within_hive": 0.641
+     },
+     "loss": {
+      "auroc": 0.4916,
+      "ci": [
+       0.2389,
+       0.7338
+      ],
+      "auroc_within_hive": 0.5248
+     },
+     "recovery": {
+      "auroc": 0.7739,
+      "ci": [
+       0.6465,
+       0.8781
+      ],
+      "auroc_within_hive": 0.8032
+     }
+    }
+   },
+   "other_cohort": {
+    "contrasts": {
+     "all": {
+      "auroc": 0.5943,
+      "ci": [
+       0.4501,
+       0.7331
+      ],
+      "auroc_within_hive": 0.701
+     },
+     "loss": {
+      "auroc": 0.578,
+      "ci": [
+       0.3819,
+       0.7492
+      ],
+      "auroc_within_hive": 0.6659
+     },
+     "recovery": {
+      "auroc": 0.5978,
+      "ci": [
+       0.4335,
+       0.7539
+      ],
+      "auroc_within_hive": 0.7486
+     }
+    }
+   },
+   "hives_needed": [
+    {
+     "hives": 1,
+     "all": 0.6329,
+     "loss": 0.7128,
+     "recovery": 0.6375
+    },
+    {
+     "hives": 2,
+     "all": 0.7399,
+     "loss": 0.7503,
+     "recovery": 0.7833
+    },
+    {
+     "hives": 3,
+     "all": 0.8049,
+     "loss": 0.8106,
+     "recovery": 0.8353
+    }
+   ],
+   "per_day": [
+    {
+     "recordings": 1,
+     "auroc": 0.6513,
+     "auroc_within_hive": 0.6865
+    },
+    {
+     "recordings": 2,
+     "auroc": 0.658,
+     "auroc_within_hive": 0.6925
+    },
+    {
+     "recordings": 3,
+     "auroc": 0.6546,
+     "auroc_within_hive": 0.7342
+    },
+    {
+     "recordings": 4,
+     "auroc": 0.6644,
+     "auroc_within_hive": 0.7498
+    },
+    {
+     "recordings": 6,
+     "auroc": 0.681,
+     "auroc_within_hive": 0.7642
+    },
+    {
+     "recordings": 8,
+     "auroc": 0.7551,
+     "auroc_within_hive": 0.773
+    },
+    {
+     "recordings": 12,
+     "auroc": 0.7107,
+     "auroc_within_hive": 0.7963
+    },
+    {
+     "recordings": 24,
+     "auroc": 0.8109,
+     "auroc_within_hive": 0.8049
+    }
+   ],
+   "mark": {
+    "none": 0.6464,
+    "1h": 0.7741,
+    "3h": 0.8336,
+    "12h": 0.8057
+   },
+   "one_recording": {
+    "absolute": {
+     "threshold": 1.5913826753110025,
+     "auroc": 0.5731303706143493,
+     "sensitivity": 0.14605842336934774,
+     "specificity": 0.899566309061858,
+     "margin": 0.2012612880068094,
+     "clips": 6880
+    },
+    "marks": [
+     {
+      "mark_recordings": 1,
+      "threshold": 0.6196035891828218,
+      "auroc": 0.6088699803135132,
+      "sensitivity": 0.18887555022008803,
+      "specificity": 0.8997945674503538,
+      "margin": 0.16293134103147877,
+      "clips": 6880
+     },
+     {
+      "mark_recordings": 3,
+      "threshold": 0.6414843235047982,
+      "auroc": 0.6439648673895488,
+      "sensitivity": 0.23649459783913565,
+      "specificity": 0.8997945674503538,
+      "margin": 0.1649368782398998,
+      "clips": 6880
+     },
+     {
+      "mark_recordings": 6,
+      "threshold": 0.858366718044412,
+      "auroc": 0.6109522558167299,
+      "sensitivity": 0.17847138855542216,
+      "specificity": 0.899566309061858,
+      "margin": 0.1640496894993871,
+      "clips": 6880
+     },
+     {
+      "mark_recordings": 12,
+      "threshold": 0.8194522857980927,
+      "auroc": 0.606680471777846,
+      "sensitivity": 0.1792717086834734,
+      "specificity": 0.8997945674503538,
+      "margin": 0.16056094937438697,
+      "clips": 6880
+     }
+    ],
+    "own_mark": {
+     "mark_recordings": 3,
+     "threshold": 0.6414843235047982,
+     "auroc": 0.6439648673895488,
+     "sensitivity": 0.23649459783913565,
+     "specificity": 0.8997945674503538,
+     "margin": 0.1649368782398998,
+     "clips": 6880
+    }
+   },
+   "easy_splits": {
+    "random": 0.9823,
+    "recording": 0.9819,
+    "day": 0.9228
+   },
+   "bee": {
+    "auroc": 0.6831,
+    "bee_sensitivity": 0.9414,
+    "nobee_specificity": 0.186
+   }
+  }
+ },
+ "rules": {
+  "bee_threshold": 0.5,
+  "nobee_share": 0.5,
+  "alarm_threshold": 0.8308,
+  "margin": 0.1,
+  "min_windows": 6,
+  "sure_window": 0.6,
+  "own_threshold": 0.6415,
+  "own_margin": 0.1649,
+  "mark_needed": true,
+  "monitor_threshold": 0.2366,
+  "monitor_watch": 0.1201,
+  "monitor_margin": 0.0487,
+  "monitor_hours": 24.0,
+  "monitor_min_recordings": 8,
+  "mark_min_recordings": 3,
+  "mark_hours": 12
+ },
+ "states": {
+  "queenright": {
+   "label": "Tổ ổn định, có ong chúa",
+   "meaning": "Âm thanh và vi khí hậu giống đàn có chúa đang đẻ.",
+   "action": "Không cần mở tổ. Tiếp tục theo dõi theo lịch.",
+   "alarm": false
+  },
+  "queenless": {
+   "label": "Nghi mất ong chúa",
+   "meaning": "Âm thanh giống đàn đã mất chúa.",
+   "action": "Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa; chuẩn bị chúa thay thế.",
+   "alarm": true
+  },
+  "rejecting": {
+   "label": "Chúa mới chưa được nhận",
+   "meaning": "Có chúa mới trong tổ nhưng đàn chưa chấp nhận.",
+   "action": "Giữ chúa trong lồng thêm, kiểm tra lại sau 24 giờ; không thả chúa khi đàn còn vây lồng.",
+   "alarm": true
+  },
+  "alarm": {
+   "label": "Nghi có vấn đề về ong chúa",
+   "meaning": "Âm thanh lệch khỏi mức lúc tổ còn ổn, theo kiểu của đàn mất chúa hoặc đàn chưa nhận chúa mới.",
+   "action": "Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ.",
+   "alarm": true
+  },
+  "nobee": {
+   "label": "Không nghe tiếng ong",
+   "meaning": "Bản ghi chủ yếu là tiếng ồn ngoài, không có tiếng ong rõ.",
+   "action": "Kiểm tra micro và vị trí đặt; nếu micro ổn, kiểm tra tổ có bị bỏ không.",
+   "alarm": true
+  }
+ },
+ "state_order": [
+  "queenright",
+  "queenless",
+  "rejecting",
   "nobee"
  ],
- "model": {
-  "model": "svm_rbf",
-  "extractor": "resnet50.tv_in1k",
-  "k": 1024,
-  "test_accuracy": 0.8185,
-  "test_f1": 0.7575,
-  "test_f1_ci": [
-   0.7336,
-   0.7819
-  ],
-  "uncertain_below": 0.8,
-  "test_clips": 1372,
-  "trained_on_clips": 9143,
-  "leave_session_out_accuracy": 0.0944,
-  "leave_session_out_recordings_right": 0,
-  "leave_session_out_recordings": 35,
-  "package_version": "1.0.0",
-  "sklearn": "1.5.0",
-  "lightgbm": "4.6.0"
+ "monitor": {
+  "need_mark": {
+   "title": "Chưa có mốc của tổ",
+   "action": "Hãy ghi âm lúc tổ đang ổn (vừa kiểm tra, thấy chúa và trứng mới) và đánh dấu các bản ghi đó là mốc."
+  },
+  "need_recordings": {
+   "title": "Đã có mốc, chưa có bản ghi để so",
+   "action": "Ghi âm tiếp các ngày sau; kết luận của mỗi ngày là trung bình các bản ghi trong 24 giờ."
+  },
+  "queenright": {
+   "title": "Tổ ổn định so với mốc",
+   "action": "Không cần mở tổ. Tiếp tục ghi âm theo lịch."
+  },
+  "watch": {
+   "title": "Cần theo dõi",
+   "action": "Âm thanh đã lệch khỏi mốc nhưng chưa tới vạch báo động. Ghi âm đều thêm 1-2 ngày; nếu điểm còn tăng thì mở tổ kiểm tra."
+  },
+  "alarm": {
+   "title": "Nghi có vấn đề về ong chúa",
+   "action": "Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ."
+  }
  },
- "note": "each analysis was made by the app's model refit without that recording (five folds by recording)",
- "items": [
+ "marks": {
+  "recordings": 3,
+  "note": "Mốc của mỗi tổ mẫu là trung bình 3 bản ghi đầu tiên, lúc chúa cũ còn trong tổ."
+ },
+ "samples": [
   {
-   "id": "mau-to1-0612",
-   "kind": "sample",
-   "title": "Mẫu 1 phút · Tổ 1 · 12/06/2018",
-   "time": "15:40",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___15_40_00",
-   "from": "00:00",
-   "file": "samples/mau-to1-0612.ogg",
+   "id": "s1-queenright0-1",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-16T03:16",
    "duration_s": 60.0,
-   "status": "bee",
+   "file": "samples/s1-queenright0-1.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.9
+   "score": -0.7036
   },
   {
-   "id": "mau-to3-0715",
-   "kind": "sample",
-   "title": "Mẫu 1 phút · Tổ 3 · 15/07/2017",
-   "time": "07:00",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___07_00_00",
-   "from": "00:00",
-   "file": "samples/mau-to3-0715.ogg",
+   "id": "s1-queenright0-2",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-24T14:59",
    "duration_s": 60.0,
-   "status": "noqueen",
-   "confident": false,
-   "hand_status": "noqueen",
-   "windows_agree": 1.0
+   "file": "samples/s1-queenright0-2.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.4007
   },
   {
-   "id": "mau-to1-0531",
-   "kind": "sample",
-   "title": "Mẫu 1 phút · Tổ 1 · 31/05/2018",
-   "time": "15:40",
-   "hive": 1,
-   "date": "2018-05-31",
-   "session": "H1_2018-05-31",
-   "queen": false,
-   "recording": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_40_00",
-   "from": "00:22",
-   "file": "samples/mau-to1-0531.ogg",
+   "id": "s1-queenless1-1",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-26T08:49",
    "duration_s": 60.0,
-   "status": "noqueen",
+   "file": "samples/s1-queenless1-1.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": true,
-   "hand_status": "nobee",
-   "windows_agree": 0.3
+   "score": -0.6656
   },
   {
-   "id": "to1-2018-06-12-1500",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "15:00",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___15_00_00",
-   "duration_s": 598.4,
-   "status": "noqueen",
+   "id": "s1-queenless1-2",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-27T03:34",
+   "duration_s": 60.0,
+   "file": "samples/s1-queenless1-2.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": 0.0852
+  },
+  {
+   "id": "s1-rejecting2-1",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-28T20:28",
+   "duration_s": 60.0,
+   "file": "samples/s1-rejecting2-1.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "alarm",
+   "alarm": true,
+   "confident": true,
+   "score": 1.2474
+  },
+  {
+   "id": "s1-rejecting2-2",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-29T20:56",
+   "duration_s": 60.0,
+   "file": "samples/s1-rejecting2-2.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": 0.1159
+  },
+  {
+   "id": "s1-queenright3-1",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-07-06T21:27",
+   "duration_s": 60.0,
+   "file": "samples/s1-queenright3-1.ogg",
+   "notes": {
+    "status": 3,
+    "label": "Đàn đã nhận chúa mới",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.6177
+  },
+  {
+   "id": "s1-queenright3-2",
+   "hive": "S1",
+   "recorder": "Máy ghi 2",
+   "time": "2022-07-11T01:31",
+   "duration_s": 60.0,
+   "file": "samples/s1-queenright3-2.ogg",
+   "notes": {
+    "status": 3,
+    "label": "Đàn đã nhận chúa mới",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.4286
+  },
+  {
+   "id": "s3-queenright0-1",
+   "hive": "S3",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-06T16:22",
+   "duration_s": 60.0,
+   "file": "samples/s3-queenright0-1.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": 0.3924
+  },
+  {
+   "id": "s3-queenright0-2",
+   "hive": "S3",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-07T15:05",
+   "duration_s": 60.0,
+   "file": "samples/s3-queenright0-2.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.2798
+  },
+  {
+   "id": "s3-queenless1-1",
+   "hive": "S3",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-09T00:15",
+   "duration_s": 60.0,
+   "file": "samples/s3-queenless1-1.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": 0.1355
+  },
+  {
+   "id": "s3-queenless1-2",
+   "hive": "S3",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-09T09:09",
+   "duration_s": 60.0,
+   "file": "samples/s3-queenless1-2.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "alarm",
+   "alarm": true,
    "confident": false,
-   "hand_status": "bee",
-   "windows_agree": 0.4387
+   "score": 0.7149
   },
   {
-   "id": "to1-2018-06-12-1510",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "15:10",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___15_10_00",
-   "duration_s": 595.2,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.7862
-  },
-  {
-   "id": "to1-2018-06-12-1520",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "15:20",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___15_20_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.7176
-  },
-  {
-   "id": "to1-2018-06-12-1530",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "15:30",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___15_30_00",
-   "duration_s": 598.4,
-   "status": "bee",
+   "id": "s3-rejecting2-1",
+   "hive": "S3",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-11T03:36",
+   "duration_s": 60.0,
+   "file": "samples/s3-rejecting2-1.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": false,
-   "hand_status": "bee",
-   "windows_agree": 0.7702
+   "score": 0.4863
   },
   {
-   "id": "to1-2018-06-12-1540",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "15:40",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___15_40_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.8669
-  },
-  {
-   "id": "to1-2018-06-12-1600",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "16:00",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___16_00_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.7568
-  },
-  {
-   "id": "to1-2018-06-12-1610",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "16:10",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___16_10_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.829
-  },
-  {
-   "id": "to1-2018-06-12-1620",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "16:20",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___16_20_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.8636
-  },
-  {
-   "id": "to1-2018-06-12-1630",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "16:30",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___16_30_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.5958
-  },
-  {
-   "id": "to1-2018-06-12-1640",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "16:40",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___16_40_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.8782
-  },
-  {
-   "id": "to1-2018-06-12-1650",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "16:50",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___16_50_00",
-   "duration_s": 598.4,
-   "status": "bee",
-   "confident": true,
-   "hand_status": "bee",
-   "windows_agree": 0.8732
-  },
-  {
-   "id": "to1-2018-06-12-1700",
-   "kind": "recording",
-   "title": "Tổ 1 · 12/06/2018",
-   "time": "17:00",
-   "hive": 1,
-   "date": "2018-06-12",
-   "session": "H1_2018-06-12",
-   "queen": true,
-   "recording": "Hive1_12_06_2018_QueenBee_H1_audio___17_00_00",
-   "duration_s": 595.2,
-   "status": "bee",
+   "id": "s3-rejecting2-2",
+   "hive": "S3",
+   "recorder": "Máy ghi 2",
+   "time": "2022-06-12T13:28",
+   "duration_s": 60.0,
+   "file": "samples/s3-rejecting2-2.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": false,
-   "hand_status": "bee",
-   "windows_agree": 0.7153
+   "score": 0.6012
   },
   {
-   "id": "to1-2018-05-31-1500",
-   "kind": "recording",
-   "title": "Tổ 1 · 31/05/2018",
-   "time": "15:00",
-   "hive": 1,
-   "date": "2018-05-31",
-   "session": "H1_2018-05-31",
-   "queen": false,
-   "recording": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_00_00",
-   "duration_s": 592.0,
-   "status": "noqueen",
+   "id": "s4-queenright0-1",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-24T19:54",
+   "duration_s": 60.0,
+   "file": "samples/s4-queenright0-1.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.6499
+  },
+  {
+   "id": "s4-queenright0-2",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-25T05:46",
+   "duration_s": 60.0,
+   "file": "samples/s4-queenright0-2.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": 0.3693
+  },
+  {
+   "id": "s4-queenless1-1",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-26T08:49",
+   "duration_s": 60.0,
+   "file": "samples/s4-queenless1-1.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.2294
+  },
+  {
+   "id": "s4-queenless1-2",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-27T03:34",
+   "duration_s": 60.0,
+   "file": "samples/s4-queenless1-2.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.6455
+  },
+  {
+   "id": "s4-rejecting2-1",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-28T11:13",
+   "duration_s": 60.0,
+   "file": "samples/s4-rejecting2-1.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "alarm",
+   "alarm": true,
+   "confident": true,
+   "score": 0.8619
+  },
+  {
+   "id": "s4-rejecting2-2",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-29T03:22",
+   "duration_s": 60.0,
+   "file": "samples/s4-rejecting2-2.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": false,
-   "hand_status": "noqueen",
-   "windows_agree": 0.7116
+   "score": 0.5672
   },
   {
-   "id": "to1-2018-05-31-1510",
-   "kind": "recording",
-   "title": "Tổ 1 · 31/05/2018",
-   "time": "15:10",
-   "hive": 1,
-   "date": "2018-05-31",
-   "session": "H1_2018-05-31",
-   "queen": false,
-   "recording": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_10_00",
-   "duration_s": 595.2,
-   "status": "noqueen",
+   "id": "s4-queenright3-1",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-07-05T09:36",
+   "duration_s": 60.0,
+   "file": "samples/s4-queenright3-1.ogg",
+   "notes": {
+    "status": 3,
+    "label": "Đàn đã nhận chúa mới",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.0949
+  },
+  {
+   "id": "s4-queenright3-2",
+   "hive": "S4",
+   "recorder": "Máy ghi 1",
+   "time": "2022-07-09T22:39",
+   "duration_s": 60.0,
+   "file": "samples/s4-queenright3-2.ogg",
+   "notes": {
+    "status": 3,
+    "label": "Đàn đã nhận chúa mới",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.674
+  },
+  {
+   "id": "s5-queenright0-1",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-08T14:52",
+   "duration_s": 60.0,
+   "file": "samples/s5-queenright0-1.ogg",
+   "notes": {
+    "status": 0,
+    "label": "Chúa cũ còn trong tổ",
+    "state": "queenright"
+   },
+   "status": "alarm",
+   "alarm": true,
    "confident": false,
-   "hand_status": "noqueen",
-   "windows_agree": 0.75
+   "score": 0.649
   },
   {
-   "id": "to1-2018-05-31-1520",
-   "kind": "recording",
-   "title": "Tổ 1 · 31/05/2018",
-   "time": "15:20",
-   "hive": 1,
-   "date": "2018-05-31",
-   "session": "H1_2018-05-31",
-   "queen": false,
-   "recording": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_20_00",
-   "duration_s": 588.8,
-   "status": "noqueen",
+   "id": "s5-queenless1-1",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-09T01:15",
+   "duration_s": 60.0,
+   "file": "samples/s5-queenless1-1.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8284
+   "score": -0.1903
   },
   {
-   "id": "to1-2018-05-31-1530",
-   "kind": "recording",
-   "title": "Tổ 1 · 31/05/2018",
-   "time": "15:30",
-   "hive": 1,
-   "date": "2018-05-31",
-   "session": "H1_2018-05-31",
-   "queen": false,
-   "recording": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_30_00",
-   "duration_s": 598.4,
-   "status": "noqueen",
+   "id": "s5-queenless1-2",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-09T10:08",
+   "duration_s": 60.0,
+   "file": "samples/s5-queenless1-2.ogg",
+   "notes": {
+    "status": 1,
+    "label": "Đã bắt chúa ra, tổ không có chúa",
+    "state": "queenless"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.6605
+   "score": -0.4477
   },
   {
-   "id": "to1-2018-05-31-1540",
-   "kind": "recording",
-   "title": "Tổ 1 · 31/05/2018",
-   "time": "15:40",
-   "hive": 1,
-   "date": "2018-05-31",
-   "session": "H1_2018-05-31",
-   "queen": false,
-   "recording": "Hive1_31_05_2018_NO_QueenBee_H1_audio___15_40_00",
-   "duration_s": 598.4,
-   "status": "noqueen",
+   "id": "s5-rejecting2-1",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-10T09:37",
+   "duration_s": 60.0,
+   "file": "samples/s5-rejecting2-1.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": 0.3849
+  },
+  {
+   "id": "s5-rejecting2-2",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-11T02:37",
+   "duration_s": 60.0,
+   "file": "samples/s5-rejecting2-2.ogg",
+   "notes": {
+    "status": 2,
+    "label": "Đã thả chúa mới, đàn chưa nhận",
+    "state": "rejecting"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.7281
+  },
+  {
+   "id": "s5-queenright3-1",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-14T02:01",
+   "duration_s": 60.0,
+   "file": "samples/s5-queenright3-1.ogg",
+   "notes": {
+    "status": 3,
+    "label": "Đàn đã nhận chúa mới",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
+   "confident": true,
+   "score": -0.8777
+  },
+  {
+   "id": "s5-queenright3-2",
+   "hive": "S5",
+   "recorder": "Máy ghi 1",
+   "time": "2022-06-14T10:55",
+   "duration_s": 60.0,
+   "file": "samples/s5-queenright3-2.ogg",
+   "notes": {
+    "status": 3,
+    "label": "Đàn đã nhận chúa mới",
+    "state": "queenright"
+   },
+   "status": "queenright",
+   "alarm": false,
    "confident": false,
-   "hand_status": "noqueen",
-   "windows_agree": 0.5444
-  },
-  {
-   "id": "to3-2017-07-12-1500",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "15:00",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_00_00",
-   "duration_s": 587.46,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.6304
-  },
-  {
-   "id": "to3-2017-07-12-1510",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "15:10",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_10_00",
-   "duration_s": 578.18,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8
-  },
-  {
-   "id": "to3-2017-07-12-1520",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "15:20",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_20_00",
-   "duration_s": 585.14,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.7674
-  },
-  {
-   "id": "to3-2017-07-12-1530",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "15:30",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_30_00",
-   "duration_s": 585.14,
-   "status": "noqueen",
-   "confident": false,
-   "hand_status": "noqueen",
-   "windows_agree": 0.6326
-  },
-  {
-   "id": "to3-2017-07-12-1540",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "15:40",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___15_40_00",
-   "duration_s": 587.46,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.7958
-  },
-  {
-   "id": "to3-2017-07-12-1620",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "16:20",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_20_00",
-   "duration_s": 589.79,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8843
-  },
-  {
-   "id": "to3-2017-07-12-1630",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "16:30",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_30_00",
-   "duration_s": 592.11,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8
-  },
-  {
-   "id": "to3-2017-07-12-1640",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "16:40",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_40_00",
-   "duration_s": 587.46,
-   "status": "noqueen",
-   "confident": false,
-   "hand_status": "noqueen",
-   "windows_agree": 0.694
-  },
-  {
-   "id": "to3-2017-07-12-1650",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "16:50",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___16_50_00",
-   "duration_s": 587.46,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.7462
-  },
-  {
-   "id": "to3-2017-07-12-1700",
-   "kind": "recording",
-   "title": "Tổ 3 · 12/07/2017",
-   "time": "17:00",
-   "hive": 3,
-   "date": "2017-07-12",
-   "session": "H3_2017-07-12",
-   "queen": false,
-   "recording": "Hive3_12_07_2017_NO_QueenBee_H3_audio___17_00_00",
-   "duration_s": 592.11,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.5616
-  },
-  {
-   "id": "to3-2017-07-15-0610",
-   "kind": "recording",
-   "title": "Tổ 3 · 15/07/2017",
-   "time": "06:10",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_10_00",
-   "duration_s": 592.11,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.7786
-  },
-  {
-   "id": "to3-2017-07-15-0620",
-   "kind": "recording",
-   "title": "Tổ 3 · 15/07/2017",
-   "time": "06:20",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_20_00",
-   "duration_s": 592.11,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8535
-  },
-  {
-   "id": "to3-2017-07-15-0630",
-   "kind": "recording",
-   "title": "Tổ 3 · 15/07/2017",
-   "time": "06:30",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_30_00",
-   "duration_s": 589.79,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8519
-  },
-  {
-   "id": "to3-2017-07-15-0640",
-   "kind": "recording",
-   "title": "Tổ 3 · 15/07/2017",
-   "time": "06:40",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_40_00",
-   "duration_s": 580.5,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.8521
-  },
-  {
-   "id": "to3-2017-07-15-0650",
-   "kind": "recording",
-   "title": "Tổ 3 · 15/07/2017",
-   "time": "06:50",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___06_50_00",
-   "duration_s": 589.79,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.9176
-  },
-  {
-   "id": "to3-2017-07-15-0700",
-   "kind": "recording",
-   "title": "Tổ 3 · 15/07/2017",
-   "time": "07:00",
-   "hive": 3,
-   "date": "2017-07-15",
-   "session": "H3_2017-07-15",
-   "queen": false,
-   "recording": "Hive3_15_07_2017_NO_QueenBee_H3_audio___07_00_00",
-   "duration_s": 585.14,
-   "status": "noqueen",
-   "confident": true,
-   "hand_status": "noqueen",
-   "windows_agree": 0.9288
-  },
-  {
-   "id": "to3-2017-07-20-0610",
-   "kind": "recording",
-   "title": "Tổ 3 · 20/07/2017",
-   "time": "06:10",
-   "hive": 3,
-   "date": "2017-07-20",
-   "session": "H3_2017-07-20",
-   "queen": true,
-   "recording": "Hive3_20_07_2017_QueenBee_H3_audio___06_10_00",
-   "duration_s": 592.11,
-   "status": "bee",
-   "confident": false,
-   "hand_status": "bee",
-   "windows_agree": 0.6269
-  },
-  {
-   "id": "to3-2017-07-20-0620",
-   "kind": "recording",
-   "title": "Tổ 3 · 20/07/2017",
-   "time": "06:20",
-   "hive": 3,
-   "date": "2017-07-20",
-   "session": "H3_2017-07-20",
-   "queen": true,
-   "recording": "Hive3_20_07_2017_QueenBee_H3_audio___06_20_00",
-   "duration_s": 592.11,
-   "status": "nobee",
-   "confident": false,
-   "hand_status": "bee",
-   "windows_agree": 0.5551
+   "score": 0.6179
   }
  ]
 }

@@ -1,0 +1,456 @@
+{
+ "version": 2,
+ "weights": {
+  "gbm": 1.0
+ },
+ "rules": {
+  "bee_threshold": 0.5,
+  "nobee_share": 0.5,
+  "alarm_threshold": 0.8308,
+  "margin": 0.1,
+  "min_windows": 6,
+  "sure_window": 0.6,
+  "own_threshold": 0.6415,
+  "own_margin": 0.1649,
+  "mark_needed": true,
+  "monitor_threshold": 0.2366,
+  "monitor_watch": 0.1201,
+  "monitor_margin": 0.0487,
+  "monitor_hours": 24.0,
+  "monitor_min_recordings": 8,
+  "mark_min_recordings": 3,
+  "mark_hours": 12
+ },
+ "public": {
+  "name": "Nghe Tổ",
+  "version": "2.0.0",
+  "model": "hồi quy logistic + rừng ngẫu nhiên",
+  "family": "motion",
+  "params": {
+   "logreg": {
+    "C": 0.01
+   },
+   "random_forest": {
+    "min_samples_leaf": 15
+   }
+  },
+  "n_features": 522,
+  "unit_seconds": 60,
+  "window_seconds": 5.0,
+  "sample_rate": 8000,
+  "states": [
+   "queenright",
+   "queenless",
+   "rejecting"
+  ],
+  "trained_on": {
+   "dataset": "Smart Bee Colony Monitor (Kaggle, CC0)",
+   "hives": 4,
+   "recordings": 1222,
+   "clips": 7100,
+   "hours": 118.3
+  },
+  "rules": {
+   "alarm_threshold": 0.8308,
+   "own_threshold": 0.6415,
+   "own_margin": 0.1649,
+   "monitor_threshold": 0.2366,
+   "monitor_watch": 0.1201,
+   "monitor_margin": 0.0487,
+   "monitor_hours": 24.0,
+   "monitor_min_recordings": 8,
+   "mark_min_recordings": 3,
+   "mark_hours": 12,
+   "nobee_share": 0.5,
+   "min_windows": 6
+  },
+  "measured": {
+   "note": "Mọi con số đo trên tổ mô hình chưa từng nghe (để riêng từng tổ), điểm trừ mốc của chính tổ đó rồi lấy trung bình 24 giờ.",
+   "monitor": {
+    "baseline_hours": 12,
+    "smooth_hours": 24.0,
+    "contrasts": {
+     "all": {
+      "auroc": 0.8109,
+      "ci": [
+       0.6974,
+       0.9091
+      ],
+      "auroc_within_hive": 0.8049
+     },
+     "loss": {
+      "auroc": 0.7779,
+      "ci": [
+       0.61,
+       0.9167
+      ],
+      "auroc_within_hive": 0.8106
+     },
+     "recovery": {
+      "auroc": 0.818,
+      "ci": [
+       0.695,
+       0.9109
+      ],
+      "auroc_within_hive": 0.8354
+     }
+    },
+    "raw_auroc": 0.5999,
+    "levels": {
+     "alarm": {
+      "specificity_target": 0.9,
+      "threshold": 0.2366,
+      "sensitivity": 0.3765,
+      "specificity": 0.8905
+     },
+     "watch": {
+      "specificity_target": 0.8,
+      "threshold": 0.1201,
+      "sensitivity": 0.6499,
+      "specificity": 0.8123
+     }
+    },
+    "replay": {
+     "alarm": [
+      {
+       "hive": "S1",
+       "hours": 492,
+       "baseline_hours": 12,
+       "alarm_state_hours": 125,
+       "caught_share": 0.0,
+       "false_alarm_share": 0.0,
+       "delay_hours": null,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.0
+      },
+      {
+       "hive": "S3",
+       "hours": 189,
+       "baseline_hours": 12,
+       "alarm_state_hours": 123,
+       "caught_share": 0.22764227642276422,
+       "false_alarm_share": 0.0,
+       "delay_hours": 27.94361111111111,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": null
+      },
+      {
+       "hive": "S4",
+       "hours": 444,
+       "baseline_hours": 12,
+       "alarm_state_hours": 99,
+       "caught_share": 0.9494949494949495,
+       "false_alarm_share": 0.24324324324324326,
+       "delay_hours": 4.927222222222222,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.2563291139240506
+      },
+      {
+       "hive": "S5",
+       "hours": 97,
+       "baseline_hours": 2,
+       "alarm_state_hours": 70,
+       "caught_share": 0.5,
+       "false_alarm_share": 0.12,
+       "delay_hours": 0.0,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.12
+      }
+     ],
+     "watch": [
+      {
+       "hive": "S1",
+       "hours": 492,
+       "baseline_hours": 12,
+       "alarm_state_hours": 125,
+       "caught_share": 0.376,
+       "false_alarm_share": 0.0676056338028169,
+       "delay_hours": 48.1925,
+       "false_alarms_before": 14,
+       "alarm_share_after_acceptance": 0.03460207612456748
+      },
+      {
+       "hive": "S3",
+       "hours": 189,
+       "baseline_hours": 12,
+       "alarm_state_hours": 123,
+       "caught_share": 0.7073170731707317,
+       "false_alarm_share": 0.46296296296296297,
+       "delay_hours": 18.274722222222223,
+       "false_alarms_before": 25,
+       "alarm_share_after_acceptance": null
+      },
+      {
+       "hive": "S4",
+       "hours": 444,
+       "baseline_hours": 12,
+       "alarm_state_hours": 99,
+       "caught_share": 0.9595959595959596,
+       "false_alarm_share": 0.2732732732732733,
+       "delay_hours": 3.941388888888889,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.2879746835443038
+      },
+      {
+       "hive": "S5",
+       "hours": 97,
+       "baseline_hours": 2,
+       "alarm_state_hours": 70,
+       "caught_share": 0.6,
+       "false_alarm_share": 0.16,
+       "delay_hours": 0.0,
+       "false_alarms_before": 0,
+       "alarm_share_after_acceptance": 0.16
+      }
+     ]
+    }
+   },
+   "selection": {
+    "candidates": 24,
+    "contrasts": {
+     "all": {
+      "auroc": 0.7683,
+      "ci": [
+       0.6328,
+       0.8803
+      ],
+      "auroc_within_hive": 0.7737
+     },
+     "loss": {
+      "auroc": 0.7556,
+      "ci": [
+       0.5793,
+       0.8968
+      ],
+      "auroc_within_hive": 0.7625
+     },
+     "recovery": {
+      "auroc": 0.771,
+      "ci": [
+       0.6308,
+       0.8945
+      ],
+      "auroc_within_hive": 0.8263
+     }
+    }
+   },
+   "other_recorder": {
+    "contrasts": {
+     "all": {
+      "auroc": 0.6908,
+      "ci": [
+       0.5603,
+       0.8166
+      ],
+      "auroc_within_hive": 0.6644
+     },
+     "loss": {
+      "auroc": 0.606,
+      "ci": [
+       0.3282,
+       0.8178
+      ],
+      "auroc_within_hive": 0.6292
+     },
+     "recovery": {
+      "auroc": 0.7092,
+      "ci": [
+       0.5642,
+       0.8307
+      ],
+      "auroc_within_hive": 0.7829
+     }
+    },
+    "selection": {
+     "all": {
+      "auroc": 0.7235,
+      "ci": [
+       0.5938,
+       0.835
+      ],
+      "auroc_within_hive": 0.641
+     },
+     "loss": {
+      "auroc": 0.4916,
+      "ci": [
+       0.2389,
+       0.7338
+      ],
+      "auroc_within_hive": 0.5248
+     },
+     "recovery": {
+      "auroc": 0.7739,
+      "ci": [
+       0.6465,
+       0.8781
+      ],
+      "auroc_within_hive": 0.8032
+     }
+    }
+   },
+   "other_cohort": {
+    "contrasts": {
+     "all": {
+      "auroc": 0.5943,
+      "ci": [
+       0.4501,
+       0.7331
+      ],
+      "auroc_within_hive": 0.701
+     },
+     "loss": {
+      "auroc": 0.578,
+      "ci": [
+       0.3819,
+       0.7492
+      ],
+      "auroc_within_hive": 0.6659
+     },
+     "recovery": {
+      "auroc": 0.5978,
+      "ci": [
+       0.4335,
+       0.7539
+      ],
+      "auroc_within_hive": 0.7486
+     }
+    }
+   },
+   "hives_needed": [
+    {
+     "hives": 1,
+     "all": 0.6329,
+     "loss": 0.7128,
+     "recovery": 0.6375
+    },
+    {
+     "hives": 2,
+     "all": 0.7399,
+     "loss": 0.7503,
+     "recovery": 0.7833
+    },
+    {
+     "hives": 3,
+     "all": 0.8049,
+     "loss": 0.8106,
+     "recovery": 0.8353
+    }
+   ],
+   "per_day": [
+    {
+     "recordings": 1,
+     "auroc": 0.6513,
+     "auroc_within_hive": 0.6865
+    },
+    {
+     "recordings": 2,
+     "auroc": 0.658,
+     "auroc_within_hive": 0.6925
+    },
+    {
+     "recordings": 3,
+     "auroc": 0.6546,
+     "auroc_within_hive": 0.7342
+    },
+    {
+     "recordings": 4,
+     "auroc": 0.6644,
+     "auroc_within_hive": 0.7498
+    },
+    {
+     "recordings": 6,
+     "auroc": 0.681,
+     "auroc_within_hive": 0.7642
+    },
+    {
+     "recordings": 8,
+     "auroc": 0.7551,
+     "auroc_within_hive": 0.773
+    },
+    {
+     "recordings": 12,
+     "auroc": 0.7107,
+     "auroc_within_hive": 0.7963
+    },
+    {
+     "recordings": 24,
+     "auroc": 0.8109,
+     "auroc_within_hive": 0.8049
+    }
+   ],
+   "mark": {
+    "none": 0.6464,
+    "1h": 0.7741,
+    "3h": 0.8336,
+    "12h": 0.8057
+   },
+   "one_recording": {
+    "absolute": {
+     "threshold": 1.5913826753110025,
+     "auroc": 0.5731303706143493,
+     "sensitivity": 0.14605842336934774,
+     "specificity": 0.899566309061858,
+     "margin": 0.2012612880068094,
+     "clips": 6880
+    },
+    "marks": [
+     {
+      "mark_recordings": 1,
+      "threshold": 0.6196035891828218,
+      "auroc": 0.6088699803135132,
+      "sensitivity": 0.18887555022008803,
+      "specificity": 0.8997945674503538,
+      "margin": 0.16293134103147877,
+      "clips": 6880
+     },
+     {
+      "mark_recordings": 3,
+      "threshold": 0.6414843235047982,
+      "auroc": 0.6439648673895488,
+      "sensitivity": 0.23649459783913565,
+      "specificity": 0.8997945674503538,
+      "margin": 0.1649368782398998,
+      "clips": 6880
+     },
+     {
+      "mark_recordings": 6,
+      "threshold": 0.858366718044412,
+      "auroc": 0.6109522558167299,
+      "sensitivity": 0.17847138855542216,
+      "specificity": 0.899566309061858,
+      "margin": 0.1640496894993871,
+      "clips": 6880
+     },
+     {
+      "mark_recordings": 12,
+      "threshold": 0.8194522857980927,
+      "auroc": 0.606680471777846,
+      "sensitivity": 0.1792717086834734,
+      "specificity": 0.8997945674503538,
+      "margin": 0.16056094937438697,
+      "clips": 6880
+     }
+    ],
+    "own_mark": {
+     "mark_recordings": 3,
+     "threshold": 0.6414843235047982,
+     "auroc": 0.6439648673895488,
+     "sensitivity": 0.23649459783913565,
+     "specificity": 0.8997945674503538,
+     "margin": 0.1649368782398998,
+     "clips": 6880
+    }
+   },
+   "easy_splits": {
+    "random": 0.9823,
+    "recording": 0.9819,
+    "day": 0.9228
+   },
+   "bee": {
+    "auroc": 0.6831,
+    "bee_sensitivity": 0.9414,
+    "nobee_specificity": 0.186
+   }
+  }
+ }
+}

@@ -1,0 +1,202 @@
+{
+ "S1": [
+  {
+   "epoch": 1,
+   "loss": 1.1373700052499771,
+   "train_state_accuracy": 0.4877965523126813,
+   "seconds": 92.6
+  },
+  {
+   "epoch": 2,
+   "loss": 0.7756467366218567,
+   "train_state_accuracy": 0.7268309318782505,
+   "seconds": 196.6
+  },
+  {
+   "epoch": 3,
+   "loss": 0.6090539239346981,
+   "train_state_accuracy": 0.8191507503410641,
+   "seconds": 282.0
+  },
+  {
+   "epoch": 4,
+   "loss": 0.5333014358580113,
+   "train_state_accuracy": 0.8570698466780239,
+   "seconds": 372.1
+  },
+  {
+   "epoch": 5,
+   "loss": 0.48143354803323746,
+   "train_state_accuracy": 0.885905471794003,
+   "seconds": 467.3
+  },
+  {
+   "epoch": 6,
+   "loss": 0.44729228168725965,
+   "train_state_accuracy": 0.9036010606449405,
+   "seconds": 560.6
+  },
+  {
+   "epoch": 7,
+   "loss": 0.4236981782317162,
+   "train_state_accuracy": 0.9165031982942431,
+   "seconds": 655.6
+  },
+  {
+   "epoch": 8,
+   "loss": 0.4289507611095905,
+   "train_state_accuracy": 0.9100162518176375,
+   "seconds": 751.7
+  }
+ ],
+ "S3": [
+  {
+   "epoch": 1,
+   "loss": 1.1784659653902054,
+   "train_state_accuracy": 0.45579450418160095,
+   "seconds": 78.9
+  },
+  {
+   "epoch": 2,
+   "loss": 0.8906318870186806,
+   "train_state_accuracy": 0.6509506351777645,
+   "seconds": 161.6
+  },
+  {
+   "epoch": 3,
+   "loss": 0.7472143340110778,
+   "train_state_accuracy": 0.7390859481582538,
+   "seconds": 252.0
+  },
+  {
+   "epoch": 4,
+   "loss": 0.6452296604216099,
+   "train_state_accuracy": 0.7974446337308347,
+   "seconds": 342.1
+  },
+  {
+   "epoch": 5,
+   "loss": 0.5950546911358834,
+   "train_state_accuracy": 0.8253430459088599,
+   "seconds": 430.0
+  },
+  {
+   "epoch": 6,
+   "loss": 0.5560782060027123,
+   "train_state_accuracy": 0.845864340090668,
+   "seconds": 517.6
+  },
+  {
+   "epoch": 7,
+   "loss": 0.5286793373525143,
+   "train_state_accuracy": 0.8575692963752666,
+   "seconds": 607.8
+  },
+  {
+   "epoch": 8,
+   "loss": 0.5285121670365334,
+   "train_state_accuracy": 0.860747583611325,
+   "seconds": 697.4
+  }
+ ],
+ "S4": [
+  {
+   "epoch": 1,
+   "loss": 1.1553312543034553,
+   "train_state_accuracy": 0.4688513398190818,
+   "seconds": 87.8
+  },
+  {
+   "epoch": 2,
+   "loss": 0.8182453271746636,
+   "train_state_accuracy": 0.6908517350157729,
+   "seconds": 167.8
+  },
+  {
+   "epoch": 3,
+   "loss": 0.6634269066154956,
+   "train_state_accuracy": 0.7876023192360164,
+   "seconds": 241.1
+  },
+  {
+   "epoch": 4,
+   "loss": 0.5822853592038154,
+   "train_state_accuracy": 0.8309199318568995,
+   "seconds": 314.1
+  },
+  {
+   "epoch": 5,
+   "loss": 0.5354105307161808,
+   "train_state_accuracy": 0.8553277994240217,
+   "seconds": 389.7
+  },
+  {
+   "epoch": 6,
+   "loss": 0.5066929690539836,
+   "train_state_accuracy": 0.871696176546061,
+   "seconds": 462.3
+  },
+  {
+   "epoch": 7,
+   "loss": 0.49046962305903435,
+   "train_state_accuracy": 0.877867803837953,
+   "seconds": 535.5
+  },
+  {
+   "epoch": 8,
+   "loss": 0.48553311705589297,
+   "train_state_accuracy": 0.8829013771277051,
+   "seconds": 608.8
+  }
+ ],
+ "S5": [
+  {
+   "epoch": 1,
+   "loss": 1.179600254893303,
+   "train_state_accuracy": 0.45459976105137395,
+   "seconds": 85.9
+  },
+  {
+   "epoch": 2,
+   "loss": 0.8866980049014092,
+   "train_state_accuracy": 0.6507801176570893,
+   "seconds": 173.5
+  },
+  {
+   "epoch": 3,
+   "loss": 0.7396066623926163,
+   "train_state_accuracy": 0.7372953615279673,
+   "seconds": 261.3
+  },
+  {
+   "epoch": 4,
+   "loss": 0.6385711272060871,
+   "train_state_accuracy": 0.7965928449744464,
+   "seconds": 348.3
+  },
+  {
+   "epoch": 5,
+   "loss": 0.5887352418899536,
+   "train_state_accuracy": 0.8239031001185838,
+   "seconds": 435.0
+  },
+  {
+   "epoch": 6,
+   "loss": 0.5586805880069733,
+   "train_state_accuracy": 0.8397912924471816,
+   "seconds": 520.6
+  },
+  {
+   "epoch": 7,
+   "loss": 0.5290025889873504,
+   "train_state_accuracy": 0.8575692963752666,
+   "seconds": 607.4
+  },
+  {
+   "epoch": 8,
+   "loss": 0.5311462190747261,
+   "train_state_accuracy": 0.8541613206740227,
+   "seconds": 693.7
+  }
+ ]
+}

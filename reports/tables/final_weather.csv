@@ -1,0 +1,17 @@
+factor,level,calm_hours,false_alarm_share,trouble_hours,caught_share
+hour,0-6 giờ,187,0.1818,102,0.5980
+hour,6-12 giờ,194,0.1237,102,0.6765
+hour,12-18 giờ,191,0.1728,108,0.6759
+hour,18-24 giờ,195,0.2718,105,0.6476
+weather_temp,dưới 20 °C,432,0.2106,203,0.6108
+weather_temp,20-28 °C,289,0.1557,142,0.6690
+weather_temp,trên 28 °C,45,0.1556,71,0.7183
+weather_humidity,dưới 40 %,38,0.1579,60,0.7167
+weather_humidity,40-70 %,383,0.1802,194,0.6649
+weather_humidity,trên 70 %,345,0.1971,162,0.6049
+wind_speed,dưới 3 m/s,302,0.1490,163,0.6135
+wind_speed,3-6 m/s,311,0.2154,160,0.6687
+wind_speed,trên 6 m/s,153,0.2026,93,0.6774
+hive_temp,dưới 25 °C,243,0.1276,150,0.5200
+hive_temp,25-32 °C,329,0.2857,118,0.7203
+hive_temp,trên 32 °C,195,0.0974,149,0.7248

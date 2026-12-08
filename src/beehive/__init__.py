@@ -1,7 +1,8 @@
-"""Beehive audio classification: tell from a hive recording whether the colony is
-normal (``bee``), has lost its queen (``noqueen``) or is silent (``nobee``).
+"""Nghe Tổ: listen to a beehive and read its sensors to tell whether the colony is settled
+with its queen (``queenright``), has lost her (``queenless``), is rejecting a newly
+introduced queen (``rejecting``), or whether no bees are heard at all (``nobee``).
 
-Rewrite of the DPL302 course project (FPT University, Da Nang). See README.md.
+Version 2 of a DPL302 course project (FPT University, Da Nang). See README.md.
 """
 
-__version__ = "1.0.0"
+__version__ = "2.0.0"

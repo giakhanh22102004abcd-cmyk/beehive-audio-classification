@@ -1,2 +1,0 @@
-model,test_accuracy,test_precision,test_recall,test_f1,test_f1_ci_low,test_f1_ci_high,best_two_by_val
-regnety_040+efficientnet_b3,0.8491253644314869,0.8178340118633863,0.8055556040058721,0.8097380142729061,0.7890036323632698,0.831926158293033,densenet121+vit_base_patch16_224

@@ -1,0 +1,3 @@
+model,input,protocol,n_recordings,alarm_auroc,alarm_balanced_accuracy,alarm_sensitivity,alarm_specificity,queenless_auroc,queenless_ap,state_accuracy,state_balanced_accuracy,state_f1_macro,alarm_auroc_within_hive,alarm_auroc_worst_hive,alarm_auroc_ci_low,alarm_auroc_ci_high
+cnn_fusion,sensors,hive,1222,0.4338,0.4358,0.4964,0.3752,0.5311,0.1614,0.3404,0.2801,0.2753,0.5179,0.4058,0.3137,0.5657
+cnn_fusion,sound,hive,1222,0.4468,0.4210,0.2830,0.5590,0.4006,0.1040,0.4632,0.2761,0.2614,0.2984,0.0623,0.3276,0.5664

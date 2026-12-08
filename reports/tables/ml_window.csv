@@ -1,0 +1,4 @@
+features,model,protocol,unit,n_recordings,alarm_auroc,alarm_balanced_accuracy,alarm_sensitivity,alarm_specificity,queenless_auroc,queenless_ap,state_accuracy,state_balanced_accuracy,state_f1_macro,alarm_auroc_within_hive,alarm_auroc_worst_hive,alarm_auroc_ci_low,alarm_auroc_ci_high,n_features,seconds
+acoustic,lightgbm,hive,window,1222,0.5267,0.4962,0.4868,0.5056,0.4930,0.1632,0.4214,0.3392,0.3318,0.6835,0.6203,0.3956,0.6655,322,255
+acoustic,lightgbm,cohort,window,1222,0.5406,0.4312,0.3357,0.5267,0.5234,0.2232,0.4190,0.3068,0.2946,0.6973,0.6217,0.4155,0.6725,322,108
+acoustic,lightgbm,device,window,1222,0.4725,0.5061,0.4532,0.5590,0.4638,0.1341,0.4599,0.3179,0.3031,0.4645,0.3007,0.3462,0.5955,322,52

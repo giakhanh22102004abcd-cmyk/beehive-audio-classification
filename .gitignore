@@ -8,16 +8,14 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 
-# Dữ liệu tải về và dữ liệu dựng lại (scripts/download_data.py, scripts/01_build_dataset.py)
+# Dữ liệu tải về và kho âm thanh dựng lại (scripts/download_*.py, scripts/01_build_store.py)
 data/raw/
 data/processed/
 data/*.log
 data/hf-cache/
 
-# Trọng số fine-tune của pipeline A (scripts/03_pipeline_a.py), vài trăm MB mỗi mô hình
-models/pipeline_a/
-models/leave_session_out/
-models/leave_recording_out/
+# Trọng số tải về (CNN14 của PANNs, 327 MB) và trọng số trung gian của từng lần huấn luyện
+models/pretrained/
 models/*.pt
 models/*.pth
 
@@ -29,3 +27,7 @@ web/static/.taste-skill/shots/
 web/static/.taste-skill/consistency/
 web/static/.taste-skill/gate/
 web/static/.taste-skill/*.log
+data/tmp/
+
+# ghi chú tiến độ nội bộ
+TIEN_DO.md

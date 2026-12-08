@@ -1,224 +1,143 @@
-# Nghe Tổ: phân loại âm thanh tổ ong (bình thường, mất ong chúa, không có ong)
+# Nghe Tổ: nghe tiếng tổ ong, báo sớm chuyện ong chúa
 
-Từ một bản ghi âm đặt ở tổ ong, hệ thống chấm **từng đoạn 2 giây** vào một trong ba lớp (tổ có ong chúa, tổ mất
-ong chúa, không có tiếng ong) rồi gộp lại thành **một kết luận cho cả bản ghi** kèm việc cần làm. Kho mã gồm ba
-pipeline học sâu tái lập được bằng vài lệnh, bộ kiểm thử tự động và một ứng dụng web dùng được ngay.
+Một chiếc micro đặt trong thùng ong, mỗi giờ ghi một phút. Từ chừng đó, Nghe Tổ nói cho người nuôi biết **tổ nào
+đang có vấn đề về ong chúa** mà không cần mở nắp, nhấc cầu hay làm đàn ong hoảng. Trên những tổ mô hình **chưa từng
+nghe**, điểm theo dõi hằng ngày tách được tổ có vấn đề khỏi tổ yên ổn với **AUROC 0,81**, trong khi cách làm quen
+thuộc, đem ra đúng phép thử ấy, chỉ ngang tung đồng xu.
 
-> Đây là bản viết lại của đồ án môn DPL302 (Khoa Trí tuệ nhân tạo, Trường Đại học FPT, cơ sở Đà Nẵng).
-> Toàn bộ mã ở đây được viết lại từ [báo cáo gốc](docs/DPL302_FinalReport_goc.pdf); bộ dữ liệu Kaggle mà báo cáo
-> dùng không còn tải được, nên dữ liệu được **dựng lại từ nguồn gốc NU-Hive** trên Zenodo. Mọi con số bên dưới
-> do chính kho mã này sinh ra.
+> Bản 2 của đồ án môn DPL302 (Khoa Trí tuệ nhân tạo, Trường Đại học FPT, cơ sở Đà Nẵng): làm lại từ đầu trên bộ
+> dữ liệu mới, thêm yếu tố môi trường, và chấm điểm theo cách khắt khe nhất mà dữ liệu cho phép. Mọi con số bên
+> dưới do chính kho mã này sinh ra, bảng gốc nằm trong [reports/tables](reports/tables) và
+> [reports/final.json](reports/final.json).
 
-## Tóm tắt
+![Bốn tổ ong qua từng giờ: điểm theo dõi, mức theo dõi và mức báo động](reports/figures/timeline.png)
+
+## Những con số đáng nói nhất
 
 | | |
 | :--- | :--- |
-| **Việc làm tay** | Người nuôi ong phải mở từng thùng, nhấc từng cầu để tìm ong chúa, trứng mới, mũ chúa. Tổ mất chúa phát hiện muộn vài ngày là đàn yếu hẳn. |
-| **Đầu vào** | Tệp ghi âm ở tổ (WAV, FLAC, OGG, MP3; 1 giây đến 30 phút; mọi tần số lấy mẫu, mono hoặc stereo). |
-| **Đầu ra** | Nhãn và xác suất của từng đoạn 2 giây; kết luận cả bản ghi (bình thường / nghi mất ong chúa / không có ong) kèm việc cần làm; tệp CSV từng đoạn. |
-| **Cách dùng** | `python web/server.py`, mở `http://127.0.0.1:8000`, bấm "Thu âm" để thu từ micro rồi phân tích ngay, hoặc "Tải tệp lên". Trang cũng mở được như trang tĩnh để xem 38 kết quả có sẵn trên bản ghi thật. |
-| **Kết quả** | Chia ngẫu nhiên như báo cáo gốc: ghép RegNetY-040 + EfficientNet-B3 đạt accuracy 0,8491, macro F1 0,8097 (báo cáo gốc: 0,80). Mô hình của web (ResNet50 + SVM): 0,8185 / 0,7575. Bản ghi chưa nghe của tổ đã có dữ liệu: kết luận khớp thực tế 33/35 bản ghi, 25/25 khi không gắn "Chưa chắc". Tổ và ngày chưa nghe: 0/35, nên ứng dụng cần hiệu chỉnh theo tổ. Bản ghi 10 phút: 4,1 giây (GPU laptop), 18 giây (CPU). |
-| **Nguồn** | Dữ liệu NU-Hive (Nolasco và Benetos, Zenodo [10.5281/zenodo.1321278](https://doi.org/10.5281/zenodo.1321278), CC BY 4.0); số liệu: [reports/results.md](reports/results.md); báo cáo gốc: [docs/DPL302_FinalReport_goc.pdf](docs/DPL302_FinalReport_goc.pdf). |
+| **Dữ liệu mới** | 7.100 đoạn một phút, 1.222 bản ghi theo giờ, **118 giờ** âm thanh của 4 tổ ong qua đủ bốn giai đoạn: chúa cũ, mất chúa, chúa mới chưa được nhận, chúa mới đã được nhận. Đi kèm nhiệt độ, độ ẩm, áp suất trong tổ và thời tiết ngoài trời. |
+| **Phát hiện tổ có vấn đề về ong chúa** (tổ chưa từng nghe) | AUROC **0,81** (khoảng tin cậy 95 %: 0,70 đến 0,91) |
+| **Phát hiện mất chúa** (so với lúc còn chúa cũ) | AUROC **0,78** |
+| **Nhận ra tổ đã hồi phục** (chúa mới được nhận) | AUROC **0,82** |
+| **Cùng phép thử, cách làm quen thuộc** | AUROC 0,49 đến 0,52 |
+| **Mức "theo dõi"** | Bắt được **65 %** số giờ tổ có vấn đề, **81 %** số giờ yên ổn không bị nhắc |
+| **Mức "báo động"** | Chắc tay hơn: **89 %** số giờ yên ổn không bị báo, bắt 38 % số giờ có vấn đề |
+| **Độ tin của mã** | 71 kiểm thử tự động, chạy lại sau mỗi lần đẩy mã |
 
-## Kết quả chính
+## Vì sao tin được con số này
 
-![Ứng dụng web Nghe Tổ](docs/screens/ung_dung.png)
+**Thi thật, không thi thử.** Chia dữ liệu ngẫu nhiên thì mô hình nào cũng gần như hoàn hảo: 0,97 đến 1,00. Nhưng lúc
+đó mô hình được nghe chính tổ ấy, chính ngày ấy trong lúc học. Đem sang một tổ chưa từng nghe, cũng những mô hình đó
+rơi về 0,49 đến 0,52. Nghe Tổ chọn báo cáo ở bậc khó: **mỗi tổ lần lượt bị giấu hẳn khỏi lúc học**, rồi mới đem ra chấm.
 
-**1. Theo giao thức của báo cáo gốc** (chia ngẫu nhiên 70/15/15 theo đoạn 2 giây, 1.372 đoạn kiểm thử):
+![Cùng một mô hình, sáu cách chia dữ liệu: càng giống đời thật, điểm càng rơi](reports/figures/ladder.png)
 
-| Pipeline | Mô hình tốt nhất | Accuracy | Macro F1 | Báo cáo gốc (F1) |
-| :--- | :--- | :--- | :--- | :--- |
-| A. Fine-tune | EfficientNet-B3 | 0,8382 | 0,8028 | 0,7789 |
-| B. ResNet50 + học máy | SVM (RBF), mô hình của web | 0,8185 | 0,7575 | 0,7892 |
-| C. Ghép | RegNetY-040 + EfficientNet-B3 | 0,8491 | 0,8097 | 0,8000 |
+**Ngay cả việc chọn mô hình cũng bị giấu đề.** 24 phương án được so với nhau chỉ trên các tổ dùng để học; tổ đem ra
+chấm không có mặt trong lúc chọn. Tính cả khâu chọn, điểm vẫn là **0,77** (0,63 đến 0,88), con số thật thà nhất của
+cả dự án.
 
-Dữ liệu dựng lại từ nguồn gốc (9.143 đoạn) khác bộ Kaggle của báo cáo (13.792 đoạn), nên hai cột không so trực tiếp
-được. Thứ tự giữa các pipeline cũng khác báo cáo gốc: ở đây pipeline B thấp hơn A và C.
+**Ba câu hỏi, không phải một.** Mùa mật trôi đi, tiếng tổ cũng đổi theo, nên một mô hình chỉ cần đoán "đầu mùa hay
+cuối mùa" là đã có điểm đẹp. Nghe Tổ chấm riêng câu khó: mất chúa so với chúa cũ (0,78), và hồi phục so với chưa có
+chúa (0,82). Mô hình nào chỉ học lịch sẽ thắng câu này và thua câu kia; mô hình được chọn giữ được cả hai.
 
-**2. Mô hình của web dưới bốn mức kiểm tra, từ dễ đến khó:**
+![Mỗi mô hình ở hai câu hỏi khó: mất chúa và hồi phục](reports/figures/models.png)
 
-| Mức kiểm tra | Mô hình đã nghe gì của tổ đem ra chấm | Kết quả |
-| :--- | :--- | :--- |
-| Đoạn ngẫu nhiên (như báo cáo gốc) | Đoạn liền kề trong cùng bản ghi | Độ đúng từng đoạn 0,8185 |
-| Bản ghi chưa nghe (số của trang web) | Bản ghi khác của cùng tổ, cùng ngày | Từng đoạn 0,7538; kết luận cả bản ghi khớp thực tế **33/35**; **25/25** khi không gắn "Chưa chắc" |
-| Ngày mới, có k bản ghi đã xác nhận | k bản ghi của ngày đó | k = 1: 151/172 lượt bản ghi đúng (87,8 %); k = 2: 144/150 (96,0 %) |
-| Tổ và ngày chưa nghe | Không gì cả | Từng đoạn 0,0860; bản ghi đúng **0/35** |
+## Ba ý tưởng làm nên kết quả
 
-**3. Vì sao mức cuối sụp đổ.** Một bộ phân loại tuyến tính đoán đúng "đoạn này thuộc buổi ghi nào" 99,7 % số lần.
-Mỗi buổi ghi chỉ có một tình trạng ong chúa, nên mô hình học được dấu vết buổi ghi thay vì tiếng mất chúa. Thử bỏ
-dấu vết đó (dải dưới 4 kHz, chuẩn hoá theo bản ghi) chỉ nâng lên 1/35. Các nghiên cứu lớn hơn thấy cùng hiện tượng
-(AUROC 0,81 trên tổ chưa gặp, 0,63 trên trại chưa gặp với 3.285 tổ). Chi tiết, tài liệu và quy trình thí điểm cho
-doanh nghiệp: [docs/04_bang_chung_ung_dung.md](docs/04_bang_chung_ung_dung.md).
+**1. Nghe nhịp, đừng nghe giọng.** Thay vì phổ âm (thứ mỗi chiếc micro thu một kiểu), mô hình nghe **522 đặc trưng
+về sự biến động** của tiếng tổ: âm thanh dao động ra sao, đổi nhanh hay chậm, đều hay giật. Nhịp ấy là của đàn ong,
+không phải của máy ghi.
 
-## Quy trình
+**2. Mỗi tổ tự làm mốc cho mình.** Mười hai giờ đầu của chính tổ đó là mốc. Điểm của mỗi giờ được trừ đi mốc ấy, rồi
+lấy trung bình 24 giờ. Chỉ hai bước này đưa điểm từ **0,60 lên 0,81**.
 
-```mermaid
-flowchart LR
-    A["Zenodo NU-Hive<br/>35 bản ghi 10 phút<br/>+ nhãn tay"] --> B["Cắt đoạn 2 giây<br/>gán nhãn theo .lab<br/>9.143 đoạn"]
-    B --> C["Log-Mel 128 dải<br/>224 x 224, 3 kênh"]
-    C --> D["A: fine-tune<br/>5 mạng (timm)"]
-    C --> E["B: ResNet50 đóng băng<br/>→ 2.048 đặc trưng<br/>→ 6 bộ phân loại"]
-    D --> F["C: ghép 2 mạng<br/>tốt nhất (soft vote)"]
-    E --> G["Đánh giá: chia ngẫu nhiên,<br/>theo bản ghi, theo buổi ghi"]
-    D --> G
-    F --> G
-    E --> H["Mô hình cho ứng dụng web"]
-```
+![Chấm thẳng, trừ mốc của tổ, rồi lấy trung bình 24 giờ](reports/figures/own_mark.png)
 
-| Giai đoạn | Nội dung | Mã |
-| :--- | :--- | :--- |
-| 1. Dữ liệu | Tải 90 tệp NU-Hive từ Zenodo, kiểm tra MD5; đọc nhãn tay `.lab` (khoảng có ong / không có ong); cắt đoạn 2 giây nằm trọn trong một khoảng; lớp lấy từ nhãn tay và tên tệp (`QueenBee` / `NO_QueenBee`) | `download.py`, `dataset.py`, `store.py` |
-| 2. Đặc trưng | 44,1 kHz mono → Log-Mel (n_fft 2.048, hop 512, 128 dải, top_db 80) → 128 x 173 → ảnh 3 kênh 224 x 224 chuẩn hóa ImageNet; theo đúng mục III-A của báo cáo | `features.py` |
-| 3. Pipeline A | Fine-tune RegNetY-040, EfficientNet-B3, ViT-B/16, DenseNet121 (trọng số ImageNet) và một CNN 1D trên dạng sóng; tăng cường dữ liệu như Bảng I của báo cáo (dịch thời gian, nhiễu, đổi âm lượng, đổi tốc độ, che dải thời gian và tần số); 15 epoch, giữ epoch có macro F1 validation cao nhất | `models.py`, `augment.py`, `training.py` |
-| 4. Pipeline B | ResNet50 đóng băng → đặc trưng 2.048 chiều → chuẩn hóa → chọn k đặc trưng (ANOVA) → Logistic Regression, KNN, SVM (RBF), Random Forest, XGBoost, LightGBM; k và siêu tham số chọn trên validation | `hybrid.py` |
-| 5. Pipeline C | Trung bình xác suất của hai mạng pipeline A có macro F1 validation cao nhất | `scripts/04_pipeline_c.py` |
-| 6. Đánh giá | Accuracy, macro precision / recall / F1, khoảng tin cậy bootstrap 95 %; ba cách chia dữ liệu (mục Kết quả chính) | `evaluation.py` |
-| 7. Ứng dụng | FastAPI + trang web không cần thư viện: tải tệp lên, kết luận, dải màu 2 giây, nhãn tay để đối chiếu, xuất CSV | `inference.py`, `web/` |
+**3. Một mô hình gọn, chọn theo trường hợp xấu nhất.** Hồi quy logistic và rừng ngẫu nhiên cùng bỏ phiếu. Trong 24
+phương án, đây là phương án có **điểm tệ nhất cao nhất**, kể cả khi gặp loại máy ghi chưa từng nghe. Mạng học sâu
+cũng được thử nghiêm túc (0,43 đến 0,45 trên tổ chưa nghe) và được để lại ngoài sản phẩm.
 
-## Dữ liệu
+## Yếu tố môi trường: một phát hiện đáng giá
 
-Báo cáo gốc dùng bộ Kaggle *Beehive Buzz Anomalies* (13.792 đoạn 2 giây, ba lớp). Bộ này không còn tải được, nên
-kho mã dựng lại dữ liệu từ nguồn mà bộ Kaggle lấy ra: phần **NU-Hive** của bản ghi Zenodo 1321278.
+Nhiệt độ, độ ẩm, áp suất trong tổ và thời tiết được đưa vào thí nghiệm đúng như kế hoạch. Kết quả bất ngờ: **chỉ
+riêng cảm biến** đã cho điểm tuyệt đối 1,00 khi chia ngẫu nhiên, rồi rơi xuống **0,46** trên tổ chưa nghe. Cảm biến
+không biết gì về ong chúa. Chúng biết hôm nay là ngày nào, và trong bộ dữ liệu, ngày tháng trùng với giai đoạn của
+tổ. Ghép cảm biến vào âm thanh cũng không giúp gì trên tổ mới (0,52 thành 0,51).
 
-| | Bản dựng lại | Báo cáo gốc |
-| :--- | ---: | ---: |
-| Bản ghi có âm thanh | 35 (mỗi bản khoảng 10 phút) | không ghi |
-| Buổi ghi (một tổ, một ngày) | 5 (2 tổ) | không ghi |
-| Tổng thời lượng | 5,76 giờ | không ghi |
-| Số đoạn 2 giây | **9.143** | 13.792 |
-| Tỉ lệ tổ có ong chúa / mất chúa / không có ong | 31,1 % / 47,1 % / 21,9 % | 39,7 % / 35,2 % / 25,1 % |
+![Âm thanh, cảm biến và ghép cả hai dưới từng cách chia](reports/figures/environment.png)
 
-Quy tắc gán nhãn: một đoạn 2 giây được giữ khi nằm trọn trong một khoảng của tệp `.lab`; khoảng `nobee` cho lớp
-"không có ong", khoảng `bee` cho lớp "có ong chúa" hoặc "mất ong chúa" theo tên tệp. Đoạn vắt qua ranh giới hai
-khoảng bị bỏ. Chi tiết: [docs/01_bao_cao_du_an.md](docs/01_bao_cao_du_an.md), mục 3.
+Vì vậy Nghe Tổ dùng môi trường đúng chỗ của nó: **làm bối cảnh để đọc cảnh báo**, không làm căn cứ kết luận.
 
-## Cài đặt và chạy
-
-Yêu cầu: Python 3.11; khoảng 4 GB đĩa nếu chạy lại toàn bộ (3,2 GB âm thanh). GPU không bắt buộc.
-
-```bash
-git clone https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification.git
-cd beehive-audio-classification
-
-python -m venv .venv
-.venv\Scripts\activate            # Windows;  Linux / macOS: source .venv/bin/activate
-pip install -r requirements.txt   # máy không có GPU: cài torch bản CPU trước, xem đầu tệp requirements.txt
-```
-
-**Chạy ứng dụng web** (dùng được ngay: kho mã có sẵn mô hình và 38 kết quả mẫu; lần đầu tải trọng số ResNet50
-khoảng 100 MB):
-
-```bash
-python web/server.py              # mở http://127.0.0.1:8000
-```
-
-Không chạy máy chủ thì mở `web/static/` bằng một máy chủ tĩnh bất kỳ (hoặc GitHub Pages) để xem 38 kết quả có sẵn.
-
-**Chạy lại toàn bộ thí nghiệm:**
-
-```bash
-python scripts/download_data.py      # 90 tệp NU-Hive từ Zenodo (3,2 GB), kiểm tra MD5
-python scripts/01_build_dataset.py   # cắt 9.143 đoạn 2 giây, chia dữ liệu
-python scripts/02_pipeline_b.py      # ResNet50 + 6 bộ phân loại, kiểm tra theo bản ghi và theo buổi ghi, mô hình web
-python scripts/03_pipeline_a.py      # fine-tune 5 mạng (khoảng 1 giờ 30 phút trên RTX 3050 Ti Laptop 4 GB)
-python scripts/04_pipeline_c.py      # ghép 2 mạng tốt nhất
-python scripts/05_report.py --speed  # bảng, hình, reports/results.md, đo tốc độ
-python scripts/07_session_check.py   # dấu vết buổi ghi: vì sao buổi mới khó
-python scripts/08_cross_session.py   # thử chữa cho buổi ghi mới (đặc trưng dải hẹp, chuẩn hoá theo bản ghi)
-python scripts/09_recording_folds.py # mô hình web trên bản ghi chưa nghe, luật "Chưa chắc"
-python scripts/10_calibration.py     # cần xác nhận mấy bản ghi của một ngày mới
-python scripts/11_business_cases.py  # bốn bài toán thực tế: bản ghi ngắn, nhiễu, micro không thu được ong, số tổ mỗi giờ
-python scripts/05_report.py          # chạy lại để gộp các bảng mới vào reports/results.md
-python scripts/06_web_samples.py     # 38 kết quả mẫu cho trang web
-python web/build_page.py             # điền số liệu vào trang web
-```
-
-**Chạy kiểm thử** (dữ liệu giả lập, không cần tải NU-Hive):
-
-```bash
-python -m pytest
-```
-
-| Tệp | Kiểm tra gì |
+| Điều kiện | Giờ yên ổn bị nhắc nhầm (mức theo dõi) |
 | :--- | :--- |
-| `test_dataset.py` | Đọc tên tệp NU-Hive (tổ, ngày, có ong chúa), đọc nhãn `.lab`; chỉ giữ đoạn nằm trọn trong một khoảng; tiếng ong của tổ mất chúa thành lớp "mất chúa"; bỏ tệp nhãn không có âm thanh; đổi tần số lấy mẫu về 44,1 kHz mono; chia ngẫu nhiên giữ tỉ lệ lớp, lặp lại được; chia theo bản ghi không để bản ghi nào nằm ở hai phần |
-| `test_download.py` | Danh sách tệp Zenodo, kiểm tra MD5, không tải lại tệp đã đúng, thử lại rồi báo lỗi khi MD5 sai, tên tệp có dấu cách, không ghi ra ngoài thư mục đích |
-| `test_features.py` | Log-Mel đúng kích thước và khoảng giá trị của báo cáo; bản GPU (torch) khớp bản librosa; ảnh 3 kênh chuẩn hóa ImageNet |
-| `test_augment_eval.py` | Tăng cường dữ liệu: tắt thì giữ nguyên, nhiễu đúng SNR, vùng che trong giới hạn của báo cáo, mixup giữ tổng nhãn; thước đo khớp ví dụ tính tay; ghép mô hình là trung bình xác suất; khoảng tin cậy bootstrap |
-| `test_models_training.py` | CNN 1D, tên mô hình lạ bị từ chối, bộ trích ResNet50 đóng băng cho 2.048 đặc trưng, tìm k trên validation, SVM cho xác suất, một vòng huấn luyện ghi trọng số, lịch sử và dự đoán |
-| `test_bandfeat.py` | Đặc trưng dải hẹp: đúng kích thước, đổi âm lượng chỉ đổi mức, bỏ qua phần trên dải; chuẩn hoá theo bản ghi |
-| `test_inference.py` | Luật "Chưa chắc" của kết luận; cắt đoạn 2 giây (đoạn cuối từ 1 giây được đệm), quy tắc kết luận, từ chối tệp rỗng, tệp không phải âm thanh, bản ghi quá ngắn hoặc quá dài; stereo thành mono; im lặng là "không có ong"; từ chối mô hình khác phiên bản |
-| `test_web.py` | Máy chủ web: `/api/health`, thẻ mô hình nạp một lần, phân tích một tệp WAV thật, từ chối tệp sai định dạng và tệp hỏng |
+| Buổi sáng, 6 đến 12 giờ | **12 %** |
+| Buổi tối, 18 đến 24 giờ | 27 % |
+| Trời dưới 20 °C | 21 % |
+| Trời 20 đến 28 °C | 16 % |
+| Gió dưới 3 m/s | 15 % |
+| Gió trên 3 m/s | 20 đến 22 % |
 
-## Cấu trúc thư mục
+Nắng, mưa, nóng, lạnh chỉ làm cảnh báo xê dịch vài điểm phần trăm. Lời khuyên rút ra rất gọn: **đọc sổ theo dõi vào
+buổi sáng**.
 
-```
-├── src/beehive/                Gói Python của dự án
-│   ├── config.py               Hằng số âm thanh, ba lớp, số liệu của báo cáo gốc để đối chiếu
-│   ├── download.py             Tải Zenodo, kiểm tra MD5, tải tiếp khi đứt mạng
-│   ├── dataset.py              Đọc tên tệp và nhãn .lab, cắt đoạn 2 giây, chia dữ liệu ba cách
-│   ├── store.py                Kho đoạn âm thanh (int16, đọc theo chỉ số)
-│   ├── features.py             Log-Mel, ảnh 3 kênh 224 x 224 (CPU và GPU)
-│   ├── augment.py              Tăng cường dữ liệu trên GPU (Bảng I của báo cáo)
-│   ├── models.py               Mạng timm và CNN 1D
-│   ├── training.py             Huấn luyện pipeline A, dừng sớm, lưu lịch sử
-│   ├── hybrid.py               Pipeline B: trích đặc trưng ResNet50, tìm k và siêu tham số
-│   ├── evaluation.py           Thước đo, khoảng tin cậy bootstrap, độ đúng theo mức xác suất
-│   └── inference.py            Đọc tệp âm thanh, chấm từng đoạn, kết luận cả bản ghi
-├── scripts/                    Các bước chạy (download_data.py, 01 - 06)
-├── web/
-│   ├── server.py               Máy chủ FastAPI: /api/health, /api/model, /api/analyze
-│   ├── page/                   Khung trang (số liệu dạng @@TÊN@@)
-│   ├── build_page.py           Điền số liệu từ reports/results.json vào trang
-│   └── static/                 Trang web: index.html, app.js, 38 kết quả mẫu, 3 đoạn âm thanh mẫu
-├── tests/                      Kiểm thử tự động (pytest)
-├── reports/                    results.md, results.json, tables/ (CSV), figures/ (PNG), predictions/
-├── models/                     hive_classifier.joblib: mô hình của ứng dụng web
-├── docs/                       Báo cáo dự án, thiết kế web, tài liệu tham khảo, báo cáo gốc (PDF)
-├── requirements.txt            Phiên bản thư viện đã dùng
-├── LICENSE                     Giấy phép MIT cho mã nguồn
-└── NOTICE.md                   Ghi công và điều khoản của dữ liệu, trọng số, bộ giao diện
-```
+![Nhắc nhầm và bắt đúng theo giờ trong ngày, nhiệt độ, độ ẩm, gió và nhiệt độ trong tổ](reports/figures/weather.png)
 
-## Tài liệu
+## Hai mức cảnh báo, kiểm trên từng tổ
 
-| Tài liệu | Nội dung |
-| :--- | :--- |
-| [docs/01_bao_cao_du_an.md](docs/01_bao_cao_du_an.md) | Báo cáo đầy đủ: bối cảnh, dữ liệu dựng lại, phương pháp, kết quả ba pipeline, ba cách kiểm tra, đối chiếu với báo cáo gốc |
-| [docs/02_thiet_ke_giao_dien_web.md](docs/02_thiet_ke_giao_dien_web.md) | Thiết kế ứng dụng web: người dùng, nguyên tắc, bố cục, màn hình phân tích, khả năng tiếp cận |
-| [docs/03_tai_lieu_tham_khao.md](docs/03_tai_lieu_tham_khao.md) | Tài liệu tham khảo có ghi chú dùng vào việc gì |
-| [docs/04_bang_chung_ung_dung.md](docs/04_bang_chung_ung_dung.md) | Bằng chứng ứng dụng cho doanh nghiệp: tài liệu nghiên cứu, bốn mức kiểm tra, bài toán thực tế đem ra thử, quy trình thí điểm |
-| [reports/results.md](reports/results.md) | Toàn bộ bảng số liệu của lần chạy gần nhất |
+Ngưỡng của mỗi tổ được đặt từ ba tổ còn lại, rồi cho chạy lại toàn bộ nhật ký của tổ đó như thể đang theo dõi thật.
 
-## Hạn chế
+| Tổ | Mức theo dõi: bắt được | Chậm sau khi có vấn đề | Mức báo động: bắt được |
+| :--- | :--- | :--- | :--- |
+| S4 | **96 %** số giờ có vấn đề | 3,9 giờ | **95 %** |
+| S5 | 60 % | ngay giờ đầu | 50 % |
+| S3 | 71 % | 18 giờ | 23 % |
+| S1 | 38 % | 48 giờ | 0 % |
 
-- **Chưa dùng được cho tổ chưa hiệu chỉnh.** Trên tổ và ngày chưa nghe, kết luận đúng 0/35 bản ghi. Số 33/35 của
-  trang web là với bản ghi mới của tổ, ngày mô hình đã có bản ghi khác.
-- **Dữ liệu nhỏ:** 2 tổ, 5 buổi ghi, 35 bản ghi; mỗi buổi chỉ có một tình trạng ong chúa. Khoảng tin cậy trên 35
-  bản ghi rộng (33/35: 81 % đến 99 %), và các bản ghi cùng ngày không độc lập.
-- **Phát hiện "không có ong" yếu:** với bản ghi chưa nghe, chỉ 29 % đoạn vắng tiếng ong được nhận ra.
-- **Tiếng ồn phủ cả dải tần làm hỏng kết quả:** trộn tiếng ồn trắng ở mức 20 dB, kết luận chỉ còn đúng 20/35 bản ghi (tiếng ù trầm ở cùng mức: 34/35). Khi đó ứng dụng gắn "Chưa chắc" cho hầu hết kết luận.
-- **Không so trực tiếp được với báo cáo gốc:** bộ Kaggle không còn tải được, dữ liệu dựng lại từ Zenodo ít hơn.
-- **Chưa đo với micro điện thoại và giống ong ở Việt Nam;** NU-Hive ghi bằng micro đặt trong thùng ở châu Âu.
-- **Hiệu chỉnh theo tổ còn phải chạy script,** chưa có nút trong ứng dụng.
+Tổ S4 được báo trong vòng bốn giờ. Tổ S1 là tổ khó nhất: mức theo dõi vẫn lên tiếng sau hai ngày, còn mức báo động
+thì im. Bảng này nằm nguyên trong ứng dụng, để người dùng biết cảnh báo đáng tin đến đâu.
 
-Đây là sản phẩm học thuật, **không thay thế việc mở tổ kiểm tra**: ứng dụng chỉ giúp chọn tổ nào mở trước.
+## Nói thẳng về giới hạn
 
-## Nguồn gốc và ghi công
+- **Máy ghi khác loại:** trên loại máy ghi mô hình chưa từng nghe, điểm còn **0,69** (0,56 đến 0,82). Dùng được, nhưng
+  nên chạy thử song song với kiểm tra tay trong mùa đầu.
+- **Cần ghi đều mỗi giờ:** 24 bản ghi một ngày cho 0,81; 8 bản ghi cho 0,76; một bản ghi một ngày chỉ còn 0,65.
+  Sản phẩm cần máy ghi tự động, không phải điện thoại thỉnh thoảng đem ra thu.
+- **Cần mốc của chính tổ:** không có mốc 0,65; mốc 1 giờ 0,77; mốc 3 giờ 0,83; mốc 12 giờ 0,81. Vài giờ đầu là đủ.
+- **Một đoạn ghi lẻ chỉ để tham khảo:** 0,57 đến 0,64. Kết luận đến từ cả ngày, không đến từ một phút.
+- **Chưa phân biệt "mất chúa" với "chúa mới chưa được nhận"** (0,58): ứng dụng gộp thành một lời nhắc, "nghi có vấn đề
+  về ong chúa, mở tổ kiểm tra".
+- **Mới có bốn tổ.** Đây cũng là tin tốt nhất: học từ 1 tổ được 0,63, 2 tổ được 0,74, 3 tổ được 0,80. Đường đi lên
+  chưa có dấu hiệu chững lại, mỗi tổ mới thêm vào là một bậc nữa.
 
-- **Báo cáo gốc**: *A Comparative Analysis of End-to-End, Hybrid, and Ensemble Approaches for Beehive Audio
-  Classification* - Dang Gia Khanh, Nguyen Thanh Truong Tuan, Tran Tien Thinh; Khoa Trí tuệ nhân tạo, Trường Đại
-  học FPT, cơ sở Đà Nẵng (đồ án môn DPL302).
-- **Bộ dữ liệu**: Inês Nolasco, Emmanouil Benetos, *To bee or not to bee: an annotated dataset for beehive sound
-  recognition*, Zenodo, 2018. DOI [10.5281/zenodo.1321278](https://doi.org/10.5281/zenodo.1321278), giấy phép
-  CC BY 4.0. Ba đoạn âm thanh mẫu trong `web/static/samples/` cắt từ bộ này.
-- **Thư viện**: PyTorch, timm, librosa, scikit-learn, XGBoost, LightGBM, FastAPI (phiên bản ở `requirements.txt`).
-- **Giao diện web**: dựng bằng bộ tasteskill (MIT); chi tiết ở [NOTICE.md](NOTICE.md).
+![Thêm tổ để học, điểm trên tổ chưa nghe tăng đều](reports/figures/hives_needed.png)
 
-## Giấy phép
+![Ghi âm càng thưa, điểm theo ngày càng yếu](reports/figures/per_day.png)
 
-- **Mã nguồn**: giấy phép MIT, xem [LICENSE](LICENSE).
-- **Âm thanh mẫu, phổ âm và kết quả mẫu** trong `web/static/samples/` và `web/static/data/`: tính từ bộ dữ liệu
-  NU-Hive, giấy phép CC BY 4.0.
-- **Báo cáo gốc** (`docs/DPL302_FinalReport_goc.pdf`): thuộc về các tác giả của báo cáo, không nằm trong phạm vi
-  giấy phép MIT.
+![Độ dài mốc và số giờ lấy trung bình](reports/figures/mark_sweep.png)
+
+## Ứng dụng web cho người nuôi ong
+
+Trang web là một **sổ theo dõi từng tổ**: thu âm hoặc tải tệp lên, đánh dấu những bản ghi lúc tổ đang ổn làm mốc, và
+mỗi ngày nhận một trong ba lời: *yên ổn*, *theo dõi*, *báo động*, kèm việc cần làm. Tiêu chí của từng lời, số bản ghi
+còn thiếu, độ tin đã đo và giới hạn đều hiện ngay trên trang, bằng lời của người nuôi ong. Nhật ký thật của bốn tổ,
+cùng nhiệt độ và độ ẩm, có sẵn để xem cảnh báo chạy ra sao qua cả đợt thay chúa.
+
+## So với bản 1
+
+| | Bản 1 | Bản 2 |
+| :--- | :--- | :--- |
+| Dữ liệu | 35 bản ghi 10 phút, chỉ âm thanh | 1.222 bản ghi theo giờ, 118 giờ, có cảm biến và thời tiết |
+| Yếu tố môi trường | Không có | Đo, thử nghiệm và phân tích đầy đủ |
+| Điểm khi chia ngẫu nhiên | Độ đúng 0,82 | AUROC 0,98 |
+| Điểm trên tổ chưa từng nghe | **0 trên 35** bản ghi | AUROC **0,81**, bắt 65 % số giờ có vấn đề |
+| Câu trả lời cho người dùng | Nhãn của một bản ghi | Theo dõi mỗi ngày, hai mức cảnh báo, tiêu chí rõ ràng |
+| Mô hình | ResNet50 và SVM | 522 đặc trưng biến động, hồi quy logistic và rừng ngẫu nhiên |
+
+## Nguồn dữ liệu và giấy phép
+
+- **Smart Bee Colony Monitor** (Anna Yang, Kaggle `annajyang/beehive-sounds`), CC0: âm thanh, cảm biến trong tổ, thời
+  tiết và ghi chú tình trạng ong chúa.
+- **NU-Hive** (Nolasco và Benetos, Zenodo [10.5281/zenodo.1321278](https://doi.org/10.5281/zenodo.1321278)), CC BY 4.0:
+  chỉ dùng cho bước nhận biết "có nghe thấy ong hay không".
+- Mã nguồn: MIT. Ghi công đầy đủ trong [NOTICE.md](NOTICE.md).
