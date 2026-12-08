@@ -48,6 +48,13 @@ mỗi tổ đem chấm nhận một mô hình khác nhau. Lấy trung bình ba p
 Tổ giữ quy trình 24 phương án; bảng so sánh nằm trong
 [reports/tables/ml_nested_round2.csv](reports/tables/ml_nested_round2.csv).
 
+**Đem sang một trại hoàn toàn mới.** Nghe Tổ được chấm thêm trên bộ dữ liệu mới nhất tìm được: ba tổ ghi tháng 8 và
+9/2026 bằng máy ESP32 ở một trại khác hẳn, mỗi tổ chia đôi, nửa giữ chúa, nửa mất chúa. Không học lại gì, mô hình vẫn
+xếp đúng **0,66** trong cùng tổ và cùng máy (học theo đoạn 10 giây: **0,70**). Ba vòng thử tiếp theo (thêm hai tổ
+NU-Hive, chuẩn hoá theo tổ, phổ điều biến đầy đủ, lọc đặc trưng, đổi cách gộp điểm; 66 công thức, so từng cặp) không
+công thức nào vượt mô hình đang dùng. Nhật ký đủ 28 lần thử, mỗi lần học được gì và vì sao bỏ:
+[reports/nhat_ky_huan_luyen.md](reports/nhat_ky_huan_luyen.md).
+
 **Ba câu hỏi, không phải một.** Mùa mật trôi đi, tiếng tổ cũng đổi theo, nên một mô hình chỉ cần đoán "đầu mùa hay
 cuối mùa" là đã có điểm đẹp. Nghe Tổ chấm riêng câu khó: mất chúa so với chúa cũ (0,78), và hồi phục so với chưa có
 chúa (0,82). Mô hình nào chỉ học lịch sẽ thắng câu này và thua câu kia; mô hình được chọn giữ được cả hai.

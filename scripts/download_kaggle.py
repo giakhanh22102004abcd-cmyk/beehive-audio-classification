@@ -1,10 +1,12 @@
-"""Download the Smart Bee Colony Monitor archive (Kaggle, CC0, 20.7 GB) with parallel
-range requests and resume.
+"""Download a public Kaggle dataset archive with parallel range requests and resume.
 
-    python scripts/download_sbcm.py [--parts 8]
+    python scripts/download_kaggle.py [--dataset sbcm|beetogether] [--parts 8]
 
-The archive is public and needs no Kaggle account. It is kept zipped: later steps read
-the 60-second WAV files straight from the zip.
+sbcm         Smart Bee Colony Monitor (annajyang/beehive-sounds, CC0, 20.7 GB)
+beetogether  Bee Together: NU-Hive, OSBH and SBCM joined (augustin23/beetogether, 16 GB)
+
+Public archives need no Kaggle account. They are kept zipped: later steps read the audio
+straight from the zip.
 """
 
 from __future__ import annotations
@@ -20,8 +22,12 @@ import requests
 import _bootstrap  # noqa: F401  (adds src/ to sys.path)
 from beehive.config import RAW_DIR
 
-API = "https://www.kaggle.com/api/v1/datasets/download/annajyang/beehive-sounds"
-OUT = RAW_DIR / "sbcm" / "beehive-sounds.zip"
+DATASETS = {
+    "sbcm": ("annajyang/beehive-sounds", RAW_DIR / "sbcm" / "beehive-sounds.zip"),
+    "beetogether": ("augustin23/beetogether", RAW_DIR / "beetogether" / "beetogether.zip"),
+}
+API = "https://www.kaggle.com/api/v1/datasets/download/" + DATASETS["sbcm"][0]
+OUT = DATASETS["sbcm"][1]
 CHUNK = 1 << 20
 
 
@@ -61,8 +67,12 @@ def worker(i: int, start: int, end: int, state: dict, lock: threading.Lock) -> N
 
 def main() -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("--dataset", choices=sorted(DATASETS), default="sbcm")
     ap.add_argument("--parts", type=int, default=8)
     args = ap.parse_args()
+    global API, OUT
+    slug, OUT = DATASETS[args.dataset]
+    API = "https://www.kaggle.com/api/v1/datasets/download/" + slug
     OUT.parent.mkdir(parents=True, exist_ok=True)
     progress = OUT.with_suffix(".progress.json")
     url = signed_url()

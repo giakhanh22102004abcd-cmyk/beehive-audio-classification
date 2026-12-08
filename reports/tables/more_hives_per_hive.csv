@@ -1,0 +1,17 @@
+test,train,balance,pooled,B1/esp32-02,B1/esp32-03,B2/esp32-01,strata_mean,mean_p,n_train_hives
+E1 Bulić 2026,"T0 SBCM, 4 hives",True,0.6554,0.7224,0.445,0.9272,0.6982,0.6698,
+E1 Bulić 2026,"T0 SBCM, 4 hives",False,0.6494,0.6581,0.6029,0.8638,0.7082,0.6146,
+E1 Bulić 2026,"T1 SBCM + NU-Hive, 6 hives",True,0.575,0.7335,0.4306,0.5489,0.571,0.6747,
+E1 Bulić 2026,"T1 SBCM + NU-Hive, 6 hives",False,0.6103,0.6985,0.5598,0.6534,0.6373,0.6446,
+E2 held-out N1,without NU-Hive,True,0.5333,,,,,,4.0
+E2 held-out N1,with NU-Hive,True,0.4951,,,,,,5.0
+E2 held-out N3,without NU-Hive,True,0.3839,,,,,,4.0
+E2 held-out N3,with NU-Hive,True,0.4685,,,,,,5.0
+E2 held-out S1,without NU-Hive,True,0.5473,,,,,,3.0
+E2 held-out S1,with NU-Hive,True,0.5007,,,,,,5.0
+E2 held-out S3,without NU-Hive,True,0.5291,,,,,,3.0
+E2 held-out S3,with NU-Hive,True,0.556,,,,,,5.0
+E2 held-out S4,without NU-Hive,True,0.4927,,,,,,3.0
+E2 held-out S4,with NU-Hive,True,0.4161,,,,,,5.0
+E2 held-out S5,without NU-Hive,True,0.5391,,,,,,3.0
+E2 held-out S5,with NU-Hive,True,0.5157,,,,,,5.0
