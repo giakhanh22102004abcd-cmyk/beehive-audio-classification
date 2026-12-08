@@ -31,7 +31,7 @@ import pandas as pd
 import _bootstrap  # noqa: F401
 from beehive.config import DATA_DIR, PREDICTIONS_DIR, STATE_KEYS, TABLES_DIR, ensure_dirs
 from beehive.experiment import CONTRASTS, add_scores, load_data, per_recording, ranking, score_recordings, unit_features, unit_table
-from beehive.ml import MODEL_NAMES, cross_validate, fit_model, make_pipeline, proba_full
+from beehive.ml import MODEL_NAMES, cross_validate, fit_model, make_pipeline, proba_full, split_meta
 from beehive.protocols import HARD_PROTOCOLS, PROTOCOLS
 
 PCA_DIM = 128
@@ -95,10 +95,50 @@ NESTED_BLENDS = (
 )
 
 
-def candidates() -> list[tuple[str, str, dict]]:
-    """Single models first (their order is the index of the cached fits), then the blends of each family."""
+# Round 2, on the motion family only (acoustic turns upside down on a recorder it has not heard):
+# stronger regularisation, every hive weighing the same in the fit (S4 alone has a third of the
+# hours), learning "queen problem or not" instead of the three states, Extra Trees, and more blends.
+# Appended after round 1, so the index of every round-1 candidate (and its cached fits) is unchanged.
+HIVE = {"_balance": "hive"}
+ALARM_TARGET = {"_target": "alarm"}
+ROUND2_SINGLE = (
+    ("logreg", {"C": 0.003}), ("logreg", {"C": 0.001}),
+    ("logreg", {"C": 0.01, **HIVE}), ("logreg", {"C": 0.003, **HIVE}),
+    ("random_forest", {"min_samples_leaf": 40}),
+    ("random_forest", {"min_samples_leaf": 15, **HIVE}), ("random_forest", {"min_samples_leaf": 40, **HIVE}),
+    ("extra_trees", {"min_samples_leaf": 15}),
+    ("logreg", {"C": 0.01, **ALARM_TARGET}), ("random_forest", {"min_samples_leaf": 15, **ALARM_TARGET}),
+)
+ROUND2_BLENDS = (
+    {"logreg": {"C": 0.003}, "random_forest": {"min_samples_leaf": 15}},
+    {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 40}},
+    {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 15}, "lightgbm": {"num_leaves": 15, "min_child_samples": 40}},
+    {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 15}, **HIVE},
+    {"logreg": {"C": 0.003}, "random_forest": {"min_samples_leaf": 40}, **HIVE},
+    {"logreg": {"C": 0.01}, "extra_trees": {"min_samples_leaf": 15}},
+    {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 15}, **ALARM_TARGET},
+)
+
+
+def blend_members(params: dict) -> list[tuple[str, dict]]:
+    """The members of a blend with the blend's own weighting and target, as single candidates."""
+    own, meta = split_meta(params)
+    return [(member, {**settings, **meta}) for member, settings in own.items()]
+
+
+def candidates(round2: bool = False) -> list[tuple[str, str, dict]]:
+    """Single models first (their order is the index of the cached fits), then the blends of each
+    family, then (``round2``) round 2. Every member of a blend is also a single candidate."""
     single = [(f, m, dict(params)) for f in NESTED_FAMILIES for m, grid in NESTED_GRID.items() for params in grid]
-    return single + [(f, "blend", {m: dict(own) for m, own in blend.items()}) for f in NESTED_FAMILIES for blend in NESTED_BLENDS]
+    out = single + [(f, "blend", {m: dict(own) for m, own in blend.items()}) for f in NESTED_FAMILIES for blend in NESTED_BLENDS]
+    if round2:
+        out += [("motion", m, dict(params)) for m, params in ROUND2_SINGLE]
+        out += [("motion", "blend", {k: (dict(v) if isinstance(v, dict) else v) for k, v in blend.items()}) for blend in ROUND2_BLENDS]
+    for family, model, params in out:
+        if model == "blend":
+            for member in blend_members(params):
+                assert (family, *member) in out, f"blend member {member} is not a candidate"
+    return out
 
 
 def monitor(table: pd.DataFrame, proba: np.ndarray, ci: bool = False) -> dict:
@@ -128,7 +168,7 @@ SCENARIOS = {"known": "a hive whose kind of recorder the model has heard on anot
              "other": "a hive whose kind of recorder the model has never heard"}
 
 
-def nested(data) -> None:
+def nested(data, round2: bool = False, top: int = 1) -> None:
     """Choose the feature family, the model and its settings without the scored hive, once
     for each of the two situations a monitor meets.
 
@@ -155,7 +195,12 @@ def nested(data) -> None:
     the criterion matters. The published numbers are those of the whole procedure, choice
     included. Fits are shared: a pair of training hives serves several folds, so there are
     six pairs and up to four triples per candidate, cached in ``data/tmp/nested``. The one
-    setting that ships has the best ``robust`` score averaged over the four hives."""
+    setting that ships has the best ``robust`` score averaged over the four hives.
+
+    ``round2`` adds the round-2 candidates; ``top`` > 1 averages the probabilities of the ``top``
+    candidates with the best inner score instead of taking the single best. Either one writes its
+    tables under its own name (``ml_nested_r2_top3.csv``...), next to the published ones."""
+    tag = "" if (not round2 and top == 1) else f"_r{2 if round2 else 1}_top{top}"
     table = unit_table(data, "clip")
     y, hive = table["y_state"].to_numpy(), table["hive"].to_numpy()
     device = table.drop_duplicates("hive").set_index("hive")["device"].to_dict()
@@ -165,21 +210,21 @@ def nested(data) -> None:
     cache = DATA_DIR / "tmp" / "nested"
     cache.mkdir(parents=True, exist_ok=True)
     k = len(STATE_KEYS)
-    cands = candidates()
+    cands = candidates(round2)
 
     def fit_predict(ci: int, train: tuple[str, ...]) -> np.ndarray:
         """Probabilities of every clip outside ``train`` (rows inside it stay NaN)."""
         path = cache / f"c{ci:02d}_{'-'.join(train)}.npy"
         family, model, params = cands[ci]
         if model == "blend":  # the mean of its members' probabilities, which are fitted and cached on their own
-            return np.mean([fit_predict(cands.index((family, member, own)), train) for member, own in params.items()], axis=0)
+            return np.mean([fit_predict(cands.index((family, member, own)), train) for member, own in blend_members(params)], axis=0)
         proba = np.full((len(y), k), np.nan, np.float32)
         te = np.flatnonzero(~np.isin(hive, train))
         if path.exists():
             proba[te] = np.load(path)
             return proba
         tr = np.flatnonzero(np.isin(hive, train))
-        pipe = fit_model(make_pipeline(model, params), X[family][tr], y[tr])
+        pipe = fit_model(make_pipeline(model, params), X[family][tr], y[tr], hive[tr])
         proba[te] = proba_full(pipe, X[family][te], k)
         np.save(path, proba[te])
         return proba
@@ -206,7 +251,7 @@ def nested(data) -> None:
         mine = pd.DataFrame(inner_rows[-len(hives):])
         print(f"{ci:2d} {family:9s} {model:14s} {json.dumps(params):70s} inner, known recorder: weakest {mine['known_weakest'].mean():.3f} "
               f"loss {mine['known_loss'].mean():.3f} recovery {mine['known_recovery'].mean():.3f}; other recorder: weakest {mine['other_weakest'].mean():.3f} {time.time() - t0:.0f}s", flush=True)
-        pd.DataFrame(inner_rows).to_csv(TABLES_DIR / "ml_nested_inner.csv", index=False, float_format="%.4f")
+        pd.DataFrame(inner_rows).to_csv(TABLES_DIR / f"ml_nested_inner{tag}.csv", index=False, float_format="%.4f")
     inner = pd.DataFrame(inner_rows)
     inner["robust"] = inner[["known_weakest", "other_weakest"]].min(axis=1, skipna=False)
 
@@ -218,16 +263,17 @@ def nested(data) -> None:
         picks = {}
         for held in hives:
             mine = inner[(inner["held_out"] == held) & inner[column].notna()]
-            best = int(mine.loc[mine[column].idxmax(), "candidate"])
+            best_ones = [int(c) for c in mine.nlargest(top, column)["candidate"]]
+            best = best_ones[0]
             picks[held] = best
             train = tuple(h for h in hives if h != held) if scenario == "known" else tuple(h for h in hives if device[h] != device[held])
-            proba[hive == held] = fit_predict(best, train)[hive == held]
-            print(f"{scenario}/{criterion}: held out {held}, trained on {'+'.join(train)}: chose {cands[best]} "
+            proba[hive == held] = np.mean([fit_predict(c, train)[hive == held] for c in best_ones], axis=0)
+            print(f"{scenario}/{criterion}: held out {held}, trained on {'+'.join(train)}: chose {[cands[c] for c in best_ones]} "
                   f"(inner {mine[column].max():.3f}, candidates {mine[column].min():.3f}-{mine[column].max():.3f})", flush=True)
         chosen[(scenario, criterion)] = picks
         rec = per_recording(table, proba)
         rec["fold"] = rec["hive"] if scenario == "known" else rec["device"]
-        stem = "ml_nested" if criterion == CRITERIA[0] else f"ml_nested-{criterion}"
+        stem = f"ml_nested{tag}" if criterion == CRITERIA[0] else f"ml_nested{tag}-{criterion}"
         rec.to_csv(PREDICTIONS_DIR / f"{stem}_{protocol}.csv", index=False, float_format="%.5f")
         np.save(PREDICTIONS_DIR / f"{stem}_{protocol}_units.npy", proba.astype(np.float16))
         m = monitor(table, proba, ci=True)
@@ -236,7 +282,7 @@ def nested(data) -> None:
         print(f"nested, {SCENARIOS[scenario]}, chosen by {criterion}, own mark + daily mean: " + "; ".join(
             f"{c} AUROC {m[c]['auroc']:.3f} [{m[c].get('ci_low', float('nan')):.3f}, {m[c].get('ci_high', float('nan')):.3f}] inside hive {m[c]['auroc_within_hive']:.3f}"
             for c in CONTRASTS), flush=True)
-    pd.DataFrame(rows).to_csv(TABLES_DIR / "ml_nested.csv", index=False, float_format="%.4f")
+    pd.DataFrame(rows).to_csv(TABLES_DIR / f"ml_nested{tag}.csv", index=False, float_format="%.4f")
 
     columns = ["robust"] + [f"{s}_{c}" for s in SCENARIOS for c in ("weakest", "loss", "recovery")]
     choice = inner.groupby(["candidate", "family", "model", "params"], as_index=False)[columns].mean()
@@ -244,9 +290,9 @@ def nested(data) -> None:
         picks = chosen[(scenario, CRITERIA[0])]
         choice[f"chosen_{scenario}"] = choice["candidate"].map(pd.Series(list(picks.values())).value_counts()).fillna(0).astype(int)
     choice["ships_as"] = ""
-    choice.loc[choice["robust"].idxmax(), "ships_as"] = "ml_final"
+    choice.loc[choice["robust"].nlargest(top).index, "ships_as"] = "ml_final"
     choice = choice.sort_values("robust", ascending=False)
-    choice.to_csv(TABLES_DIR / "ml_nested_choice.csv", index=False, float_format="%.4f")
+    choice.to_csv(TABLES_DIR / f"ml_nested_choice{tag}.csv", index=False, float_format="%.4f")
     print(choice.drop(columns="candidate").to_string(index=False, float_format="%.3f"), flush=True)
 
 
@@ -287,7 +333,8 @@ def hives(data) -> None:
     rows = []
     for n in (1, 2, 3):
         for train in itertools.combinations(names, n):
-            pipe = fit_model(make_pipeline(model, params), X[np.isin(hive, train)], y[np.isin(hive, train)])
+            rows = np.isin(hive, train)
+            pipe = fit_model(make_pipeline(model, params), X[rows], y[rows], hive[rows])
             for held in (h for h in names if h not in train):
                 te = np.flatnonzero(hive == held)
                 m = monitor(table.iloc[te].reset_index(drop=True), proba_full(pipe, X[te], len(STATE_KEYS)))
@@ -329,6 +376,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("stage", choices=["ladder", "zoo", "env", "nested", "final", "hives", "recorder", "window", "bee"])
     ap.add_argument("--features", default=",".join(FAMILIES))
+    ap.add_argument("--round2", action="store_true", help="nested: add the round-2 candidates")
+    ap.add_argument("--top", type=int, default=1, help="nested: average the probabilities of this many best candidates")
     args = ap.parse_args()
     ensure_dirs()
     data = load_data()
@@ -342,7 +391,7 @@ def main() -> None:
         specs = ("acoustic", "env", "env_rolling", "pressure", "acoustic+env", "acoustic+env_rolling")
         sweep(data, [(s, "lightgbm", p, "clip") for s in specs for p in ALL_PROTOCOLS], "env_ablation.csv", "ml")
     elif args.stage == "nested":
-        nested(data)
+        nested(data, round2=args.round2, top=args.top)
     elif args.stage == "final":
         final(data)
     elif args.stage == "hives":

@@ -17,15 +17,16 @@ from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import StandardScaler
 
-from .config import SEED
+from .config import SEED, STATE_INDEX, STATE_KEYS
 from .protocols import make_folds
 
 N_JOBS = int(os.environ.get("BEEHIVE_JOBS", "-1"))  # threads per model; lower it when several runs share the machine
-MODEL_NAMES = ("logreg", "svm_rbf", "random_forest", "xgboost", "lightgbm")
+MODEL_NAMES = ("logreg", "svm_rbf", "random_forest", "extra_trees", "xgboost", "lightgbm")
 MODEL_VI = {
     "logreg": "Logistic Regression",
     "svm_rbf": "SVM (RBF)",
     "random_forest": "Random Forest",
+    "extra_trees": "Extra Trees",
     "xgboost": "XGBoost",
     "lightgbm": "LightGBM",
     "cnn": "CNN hợp nhất (EfficientNet-B0)",
@@ -64,6 +65,41 @@ class Subsampled(ClassifierMixin, BaseEstimator):
         return self.classes_[self.predict_proba(X).argmax(axis=1)]
 
 
+class AlarmOnly(ClassifierMixin, BaseEstimator):
+    """Learn only "queen problem or not": every state but queenright is one class. The problem
+    probability is reported in the queenless column and the rest in the queenright column, so
+    whatever reads the model (``p_alarm = 1 - p_queenright``) is unchanged."""
+
+    def __init__(self, estimator=None):
+        self.estimator = estimator
+
+    def fit(self, X, y, sample_weight=None):
+        problem = (np.asarray(y) != STATE_INDEX["queenright"]).astype(int)
+        kw = {} if sample_weight is None else {"sample_weight": sample_weight}
+        self.estimator_ = clone(self.estimator).fit(X, problem, **kw)
+        self.classes_ = np.arange(len(STATE_KEYS))
+        return self
+
+    def predict_proba(self, X):
+        p = self.estimator_.predict_proba(X)[:, list(self.estimator_.classes_).index(1)]
+        out = np.zeros((len(p), len(STATE_KEYS)), dtype=np.float64)
+        out[:, STATE_INDEX["queenright"]] = 1.0 - p
+        out[:, STATE_INDEX["queenless"]] = p
+        return out
+
+    def predict(self, X):
+        return self.classes_[self.predict_proba(X).argmax(axis=1)]
+
+
+# Settings that are not a classifier's own: how the training rows are weighted and what is learnt.
+META_KEYS = ("_balance", "_target")
+
+
+def split_meta(params: dict | None) -> tuple[dict, dict]:
+    params = dict(params or {})
+    return {k: v for k, v in params.items() if k not in META_KEYS}, {k: params[k] for k in META_KEYS if k in params}
+
+
 def make_classifier(name: str, params: dict | None = None, seed: int = SEED):
     params = dict(params or {})
     if name == "logreg":
@@ -81,6 +117,13 @@ def make_classifier(name: str, params: dict | None = None, seed: int = SEED):
 
         return RandomForestClassifier(
             **{"n_estimators": 400, "min_samples_leaf": 3, "max_features": "sqrt", "class_weight": "balanced_subsample",
+               "n_jobs": N_JOBS, "random_state": seed, **params}
+        )
+    if name == "extra_trees":
+        from sklearn.ensemble import ExtraTreesClassifier
+
+        return ExtraTreesClassifier(
+            **{"n_estimators": 400, "min_samples_leaf": 15, "max_features": "sqrt", "class_weight": "balanced_subsample",
                "n_jobs": N_JOBS, "random_state": seed, **params}
         )
     if name == "xgboost":
@@ -110,7 +153,12 @@ def make_pipeline(name: str, params: dict | None = None, pca: int | None = None,
                   pca_columns: int | None = None) -> Pipeline:
     """``pca`` components are kept from the first ``pca_columns`` columns (an embedding block);
     columns after that (sensor features) pass through standardised. ``pca_columns=None``
-    means every column goes through the PCA."""
+    means every column goes through the PCA.
+
+    Two settings in ``params`` are not the classifier's: ``_target: "alarm"`` learns only
+    "queen problem or not" (``AlarmOnly``), and ``_balance: "hive"`` makes every training hive
+    weigh the same in the fit (read by ``fit_model``, which is given the hive of every row)."""
+    params, meta = split_meta(params)
     prep = [("impute", SimpleImputer(strategy="median", keep_empty_features=True)), ("scale", StandardScaler())]
     if pca and pca_columns is None:
         prep.append(("pca", PCA(n_components=pca, random_state=seed)))
@@ -119,7 +167,12 @@ def make_pipeline(name: str, params: dict | None = None, pca: int | None = None,
 
         prep.append(("pca", ColumnTransformer(
             [("embedding", PCA(n_components=pca, random_state=seed), slice(0, pca_columns))], remainder="passthrough")))
-    return Pipeline([*prep, ("clf", make_classifier(name, params, seed))])
+    clf = make_classifier(name, params, seed)
+    if meta.get("_target") == "alarm":
+        clf = AlarmOnly(clf)
+    pipe = Pipeline([*prep, ("clf", clf)])
+    pipe.balance_by = meta.get("_balance")
+    return pipe
 
 
 def balanced_weights(y: np.ndarray) -> np.ndarray:
@@ -129,11 +182,20 @@ def balanced_weights(y: np.ndarray) -> np.ndarray:
     return np.array([w[v] for v in y], dtype=np.float32)
 
 
-def fit_model(pipe: Pipeline, X, y):
-    """Fit, giving XGBoost (which has no class_weight) balanced sample weights."""
+def fit_model(pipe: Pipeline, X, y, groups=None):
+    """Fit, giving XGBoost (which has no class_weight) balanced sample weights. A pipeline made
+    with ``_balance: "hive"`` weighs every hive the same; ``groups`` is the hive of each row."""
+    weights = None
     if type(pipe.named_steps["clf"]).__name__ == "XGBClassifier":
-        return pipe.fit(X, y, clf__sample_weight=balanced_weights(y))
-    return pipe.fit(X, y)
+        weights = balanced_weights(y)
+    if getattr(pipe, "balance_by", None) == "hive":
+        if groups is None:
+            raise ValueError("this setting weighs every hive the same: give fit_model the hive of each row")
+        hive_weights = balanced_weights(groups)
+        weights = hive_weights if weights is None else weights * hive_weights
+    if weights is None:
+        return pipe.fit(X, y)
+    return pipe.fit(X, y, clf__sample_weight=weights)
 
 
 def proba_full(pipe: Pipeline, X, n_classes: int) -> np.ndarray:
@@ -170,7 +232,8 @@ def cross_validate(
         t0 = time.time()
         if train_mask is not None:
             tr = tr[train_mask[tr]]
-        pipe = fit_model(make_pipeline(model, params, pca, seed, pca_columns), X[tr], y[tr])
+        groups = meta["hive"].to_numpy()[tr] if "hive" in meta else None
+        pipe = fit_model(make_pipeline(model, params, pca, seed, pca_columns), X[tr], y[tr], groups)
         proba[te] = proba_full(pipe, X[te], k)
         fold_of[te] = name
         if log:

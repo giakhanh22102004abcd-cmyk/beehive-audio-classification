@@ -40,6 +40,14 @@ rơi về 0,49 đến 0,52. Nghe Tổ chọn báo cáo ở bậc khó: **mỗi t
 chấm không có mặt trong lúc chọn. Tính cả khâu chọn, điểm vẫn là **0,77** (0,63 đến 0,88), con số thật thà nhất của
 cả dự án.
 
+**Tìm rộng hơn chưa chắc đã tốt hơn.** Vòng tìm kiếm thứ hai thêm 17 phương án nữa (điều chuẩn mạnh hơn, mỗi tổ nặng
+như nhau khi học, học thẳng "có vấn đề hay không", Extra Trees, bỏ phiếu ba mô hình) và chấm lại theo đúng quy trình
+lồng nhau. Điểm chung lên **0,84**, nhưng câu khó nhất là phát hiện mất chúa lại tụt: 0,76 xuống 0,71 trên loại máy
+ghi đã nghe, 0,49 xuống 0,46 trên loại chưa nghe. Chỉ có ba tổ để chọn nên chọn giữa 41 phương án thành chọn may rủi:
+mỗi tổ đem chấm nhận một mô hình khác nhau. Lấy trung bình ba phương án tốt nhất cũng không cứu được (0,71 và 0,49). Nghe
+Tổ giữ quy trình 24 phương án; bảng so sánh nằm trong
+[reports/tables/ml_nested_round2.csv](reports/tables/ml_nested_round2.csv).
+
 **Ba câu hỏi, không phải một.** Mùa mật trôi đi, tiếng tổ cũng đổi theo, nên một mô hình chỉ cần đoán "đầu mùa hay
 cuối mùa" là đã có điểm đẹp. Nghe Tổ chấm riêng câu khó: mất chúa so với chúa cũ (0,78), và hồi phục so với chưa có
 chúa (0,82). Mô hình nào chỉ học lịch sẽ thắng câu này và thua câu kia; mô hình được chọn giữ được cả hai.

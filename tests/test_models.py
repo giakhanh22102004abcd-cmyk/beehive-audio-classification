@@ -37,9 +37,11 @@ def test_each_model_learns_the_three_states_of_a_hive_it_never_heard(data, model
     rows = np.flatnonzero((data.table["dataset"] == "sbcm").to_numpy())
     table = data.table.iloc[rows].reset_index(drop=True)
     x, _ = data.features("acoustic", rows)
-    params = {"n_estimators": 40} if model in ("random_forest", "xgboost", "lightgbm") else None
+    params = {"n_estimators": 40} if model in ("random_forest", "extra_trees", "xgboost", "lightgbm") else None
     if model == "lightgbm":
         params["min_child_samples"] = 5
+    if model == "extra_trees":
+        params["min_samples_leaf"] = 2
     proba, fold = cross_validate(x, table["y_state"].to_numpy(), table, "hive", model, params=params, n_classes=3)
     assert np.isfinite(proba).all() and np.allclose(proba.sum(axis=1), 1.0, atol=1e-4)
     assert set(fold) == {"S1", "S3", "S4", "S5"}
@@ -143,3 +145,28 @@ def test_blend_votes_with_the_probabilities_of_its_members():
     alone = [fit_model(make_pipeline(m, p), X[:200], y[:200]).predict_proba(X[200:]) for m, p in members.items()]
     np.testing.assert_allclose(blend.predict_proba(X[200:]), np.mean(alone, axis=0), atol=1e-6)
     assert proba_full(blend, X[200:], 3).shape == (40, 3)
+
+
+def test_alarm_only_learns_problem_or_not_and_keeps_the_state_columns():
+    rng = np.random.default_rng(7)
+    X = rng.normal(size=(300, 5)).astype(np.float32)
+    y = np.where(X[:, 0] > 0.3, 1, np.where(X[:, 1] > 1.0, 2, 0))  # queenright 0, queenless 1, rejecting 2
+    pipe = fit_model(make_pipeline("logreg", {"C": 1.0, "_target": "alarm"}), X[:250], y[:250])
+    p = proba_full(pipe, X[250:], 3)
+    assert p.shape == (50, 3) and np.allclose(p.sum(axis=1), 1.0) and np.all(p[:, 2] == 0)
+    problem = (y[250:] != 0).astype(int)
+    assert p[problem == 1, 1].mean() > p[problem == 0, 1].mean() + 0.3
+
+
+def test_hive_balance_needs_the_hives_and_changes_the_fit():
+    rng = np.random.default_rng(9)
+    X = rng.normal(size=(400, 4)).astype(np.float32)
+    hive = np.array(["A"] * 360 + ["B"] * 40)
+    y = np.where(hive == "A", (X[:, 0] > 0).astype(int), (X[:, 1] > 0).astype(int))  # the two hives disagree on the cue
+    balanced = make_pipeline("logreg", {"C": 1.0, "_balance": "hive"})
+    with pytest.raises(ValueError):
+        fit_model(balanced, X, y)
+    plain = fit_model(make_pipeline("logreg", {"C": 1.0}), X, y)
+    balanced = fit_model(make_pipeline("logreg", {"C": 1.0, "_balance": "hive"}), X, y, hive)
+    w_plain, w_bal = plain.named_steps["clf"].coef_[0], balanced.named_steps["clf"].coef_[0]
+    assert abs(w_bal[1]) / abs(w_bal[0]) > 2 * abs(w_plain[1]) / abs(w_plain[0])  # hive B's cue counts for more

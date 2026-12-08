@@ -77,7 +77,7 @@ def main() -> None:
     table = unit_table(data, "clip")
     X, _ = unit_features(data, family, "clip")
     t0 = time.time()
-    state = fit_model(make_pipeline(model, params), X, table["y_state"].to_numpy())
+    state = fit_model(make_pipeline(model, params), X, table["y_state"].to_numpy(), table["hive"].to_numpy())
     print(f"state model: {family} {model} {params} on {X.shape[0]} clips x {X.shape[1]} features, {time.time() - t0:.0f}s")
 
     # bees / no bees: every NU-Hive window (the only source of "no bees"), one SBCM window in six
@@ -104,8 +104,8 @@ def main() -> None:
              "monitor_min_recordings": MIN_RECORDINGS_A_DAY, "mark_min_recordings": MARK_RECORDINGS, "mark_hours": final["baseline_hours"]}
 
     nested = final["nested"]
-    names = {"logreg": "hồi quy logistic", "random_forest": "rừng ngẫu nhiên", "lightgbm": "LightGBM"}
-    label = " + ".join(names.get(m, m) for m in params) if model == "blend" else MODEL_VI.get(model, model)
+    names = {"logreg": "hồi quy logistic", "random_forest": "rừng ngẫu nhiên", "extra_trees": "Extra Trees", "lightgbm": "LightGBM"}
+    label = " + ".join(names.get(m, m) for m in params if not m.startswith("_")) if model == "blend" else MODEL_VI.get(model, model)
     mark_gain = sweep[sweep["smooth_hours"] == final["smooth_hours"]].set_index("baseline_hours")["auroc"]
     public = {
         "name": "Nghe Tổ", "version": __version__, "model": label, "family": family, "params": params,
