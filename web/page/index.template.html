@@ -1,23 +1,23 @@
 <!doctype html>
-<html lang="vi" data-type="software" data-radius="soft" data-ground="sky" data-buttons="arrow" data-motion>
+<html lang="vi" data-type="software" data-radius="soft" data-ground="sand" data-buttons="solid" data-motion>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Nghe Tổ: phần mềm nghe tiếng tổ ong cho người nuôi ong</title>
-<meta name="description" content="Tải lên bản ghi âm ở tổ ong; cứ 2 giây một nhận định: tổ bình thường, nghi mất ong chúa hay không có ong, kèm việc cần làm. Chạy trên máy bạn.">
+<title>Nghe Tổ: sổ nghe tiếng tổ ong cho người nuôi ong</title>
+<meta name="description" content="Ghi âm mỗi tổ vài lần một ngày. Nghe Tổ so @@DAY_HOURS@@ giờ gần nhất với lúc tổ còn ổn và báo khi nghi ong chúa có vấn đề. Đo trên @@N_HIVES@@ tổ ong thật.">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Nghe Tổ: phần mềm nghe tiếng tổ ong cho người nuôi ong">
-<meta property="og:description" content="Cứ 2 giây âm thanh một nhận định: tổ bình thường, nghi mất ong chúa hay không có ong.">
+<meta property="og:title" content="Nghe Tổ: sổ nghe tiếng tổ ong cho người nuôi ong">
+<meta property="og:description" content="So @@DAY_HOURS@@ giờ ghi âm gần nhất với lúc tổ còn ổn, báo khi nghi ong chúa có vấn đề.">
 <meta property="og:image" content="share.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#c3d7e5">
+<meta name="theme-color" content="#111111">
 <!-- <link rel="canonical" href="https://[the project's domain]/"> -->
 <meta name="site-kind" content="software">
 <meta name="page-type" content="software">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..700&family=Geist+Mono:wght@400..500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Epilogue:wght@400..700&family=JetBrains+Mono:wght@400..500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
@@ -26,16 +26,17 @@
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --p-bg: #c3d7e5; --p-surface: #d0e0eb; --p-ink: #141414; --p-muted: #4a5068;
-  --p-accent: #0f5257; --p-accent-ink: #ffffff; --p-action: #0f5257; --p-action-ink: #ffffff;
-  --p-inv-bg: #141414; --p-inv-surface: #1e1f20; --p-inv-ink: #c3d7e5; --p-inv-muted: #808b94;
-  --p-inv-accent: #c3d7e5; --p-inv-accent-ink: #141414; --p-inv-action: #c3d7e5; --p-inv-action-ink: #141414;
-  --font-display: "Geist", system-ui, sans-serif;
-  --font-text: "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
-  --display-weight: 500;
+  --p-bg: #111111; --p-surface: #1c1c1c; --p-ink: #f2f2f2; --p-muted: #8f8f8f;
+  --p-accent: #a08672; --p-accent-ink: #111111; --p-action: #a08672; --p-action-ink: #111111;
+  --p-inv-bg: #f2f2f2; --p-inv-surface: #e0e0e0; --p-inv-ink: #111111; --p-inv-muted: #5c5c5c;
+  --p-inv-accent: #a08672; --p-inv-accent-ink: #111111; --p-inv-action: #a08672; --p-inv-action-ink: #111111;
+  --font-display: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 400;
   --display-tracking: -0.035em;
   --display-tracking-xl: -0.045em;
+  --ly-scale: 0.97;
 }
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
@@ -45,473 +46,766 @@
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
-<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/pinned-chapters/moment.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
 <style>
-/* the three classes: the data colours of every chip, strip and swatch (dataviz palette, all-pairs checked) */
-:root { --k-bee: #257de0; --k-noqueen: #f47230; --k-nobee: #00b894; --k-none: color-mix(in oklab, var(--u-ink, #141414) 8%, transparent); }
-[data-k="bee"] { --k: var(--k-bee); } [data-k="noqueen"] { --k: var(--k-noqueen); } [data-k="nobee"] { --k: var(--k-nobee); } [data-k="none"] { --k: var(--k-none); }
+/* status and series colours. A status colour says a status and nothing else (a level, a line, a zone);
+   the series are drawn in the ink and the bronze, chart text in the text colours */
+:root, .hv-dark {
+  --st-ok: #62b893; --st-watch: #e0a93e; --st-alarm: #ea6a4c; --st-none: #8f8f8f;
+  --se-a: #f2f2f2; --se-b: #a08672;
+  --ch-grid: rgb(255 255 255 / .09); --ch-text: #a8a8a8; --ch-ink: #f2f2f2; --ch-dot: rgb(255 255 255 / .34); --ch-mark: rgb(255 255 255 / .42); --ch-bg: #1c1c1c;
+  --tip-bg: #f2f2f2; --tip-ink: #111111;
+}
+.ground-inverse {
+  --st-ok: #1f7a55; --st-watch: #9a6400; --st-alarm: #c0391f; --st-none: #6b6b6b;
+  --se-a: #111111; --se-b: #8a6a50;
+  --ch-grid: rgb(0 0 0 / .1); --ch-text: #5c5c5c; --ch-ink: #111111; --ch-dot: rgb(0 0 0 / .3); --ch-mark: rgb(0 0 0 / .38); --ch-bg: #f2f2f2;
+  --tip-bg: #111111; --tip-ink: #f2f2f2;
+}
+[data-st="ok"] { --st: var(--st-ok); } [data-st="watch"] { --st: var(--st-watch); } [data-st="alarm"] { --st: var(--st-alarm); } [data-st="none"] { --st: var(--st-none); }
+/* the product's own surface: every window of the notebook is dark, on any ground */
+.hv-dark { --fx-bg: #1c1c1c; --fx-surface: #262626; --fx-ink: #f2f2f2; --fx-muted: #9a9a9a; --fx-accent: #a08672; --fx-accent-ink: #111111; color-scheme: dark; }
+.hv-dark [hidden], .hv-diary [hidden] { display: none !important; }
+.hv-dark .ui-avatar { background: var(--u-fill-3); color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); font: 500 11px/1 var(--font-mono); letter-spacing: 0; }
 
-/* hero: the window and the result card inside the lit frame */
-.hero__art .ui-win__main { padding-right: var(--ly-cut-room); }
-.hero__art .ui-win__cols, .hero__art .ui-win__row { grid-template-columns: 24px minmax(0, 150px) minmax(0, 1fr) 132px; }
-.hv-st { color: var(--u-ink); }
-.ui-win__nav em { color: var(--u-text-2); }
-.hv-st::before { background: var(--k) !important; opacity: 1 !important; width: 8px !important; height: 8px !important; }
-.hero__art > .ly-piece--note { left: var(--s-6); bottom: var(--s-6); width: 316px; z-index: 2; }
-.hv-card { background: #fff; color: #16181a; border-radius: 12px; padding: 14px 16px; font: 400 13px/1.4 var(--font-text);
-  box-shadow: 0 0 0 1px rgb(0 0 0 / .06), 0 18px 40px -20px rgb(0 0 0 / .45); }
-.hv-card__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 4px; }
-.hv-card h5 { margin: 0; font: 600 14px/1.3 var(--font-text); }
-.hv-line { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-top: 1px solid rgb(0 0 0 / .06); color: #3d4247; }
-.hv-line:first-of-type { border-top: 0; }
-.hv-line i { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--k, #16181a); }
-.hv-line b { font-weight: 500; color: #16181a; }
-.hv-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; font: 500 13px/1 var(--font-text);
-  color: #16181a; background: color-mix(in oklab, var(--k, #16181a) 14%, white); white-space: nowrap; }
-.hv-runs { max-width: 360px; margin-top: var(--s-4); }
-.hv-chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--k, #16181a); }
-@media (max-width: 1023px) { .hero__art > .ly-piece--note { left: var(--s-4); bottom: var(--s-4); width: 280px; } }
+/* ---- shared parts */
+.hv-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--u-fill-2); color: var(--u-ink); font: 500 12px/1 var(--font-text); white-space: nowrap; }
+.hv-chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--st, var(--u-muted)); }
+.hv-chip--plain::before { display: none; }
+.hv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-ink); font: 500 13px/1 var(--font-text); white-space: nowrap; cursor: pointer; }
+.ui .hv-btn { cursor: pointer; }
+.hv-btn:hover:not(:disabled) { background: var(--u-fill-2); }
+.hv-btn[aria-pressed="true"] { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }
+.hv-btn--go { background: var(--u-accent); color: var(--u-accent-ink); box-shadow: none; }
+.hv-btn--go:hover:not(:disabled) { background: color-mix(in oklab, var(--u-accent) 88%, var(--u-ink)); }
+.hv-btn--sm { height: 28px; padding: 0 9px; border-radius: 7px; }
+.hv-btn:disabled { opacity: .45; cursor: not-allowed; }
+.hv-btn:focus-visible, .hv-row:focus-visible, .hv-in:focus-visible, .hv-check input:focus-visible, .hv-more summary:focus-visible, .hv-diary .tab:focus-visible { outline: 2px solid var(--u-accent, var(--accent)); outline-offset: 2px; }
+.hv-row:focus-visible { outline-offset: -2px; }
+.hv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--u-text-2); font-size: 12px; line-height: 18px; }
+.hv-legend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.hv-legend b { font-weight: 600; color: var(--u-ink); }
+.hv-key { flex: none; display: inline-block; width: 14px; height: 0; }
+.hv-key--dots { width: 6px; height: 6px; border-radius: 50%; background: var(--ch-dot); }
+.hv-key--a, .hv-key--b, .hv-key--watch, .hv-key--alarm { height: 6px; background: var(--k) center / 100% 2px no-repeat; }
+.hv-key--a { --k: linear-gradient(var(--se-a), var(--se-a)); } .hv-key--b { --k: linear-gradient(var(--se-b), var(--se-b)); }
+.hv-key--watch { --k: repeating-linear-gradient(90deg, var(--st-watch) 0 4px, transparent 4px 7px); } .hv-key--alarm { --k: repeating-linear-gradient(90deg, var(--st-alarm) 0 4px, transparent 4px 7px); }
+.hv-key--band-mark, .hv-key--band-watch, .hv-key--band-alarm { height: 6px; border-radius: 1px; }
+.hv-key--band-mark { background: var(--ch-mark); } .hv-key--band-watch { background: var(--st-watch); } .hv-key--band-alarm { background: var(--st-alarm); }
+.hv-key--st { width: 10px; height: 10px; border-radius: 3px; background: var(--st); }
 
-/* the bees fly in front of the hero frame (bee/bee.js) */
-.bee-canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 6; pointer-events: none; }
-.bee-still { position: absolute; left: 6%; top: 8%; width: min(46%, 300px); height: auto; z-index: 6; pointer-events: none; }
-/* the app frame (sections-library.md, app-frame) */
-.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
-.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+/* a score on its scale: the zones are the levels, the pin is the score */
+.hv-meter { display: grid; gap: 4px; }
+.hv-meter__track { position: relative; margin-top: 22px; }
+.hv-zones { height: 10px; border-radius: 3px; background: linear-gradient(to right,
+  var(--st-ok) 0 calc(var(--w) - 1px), transparent calc(var(--w) - 1px) calc(var(--w) + 1px),
+  var(--st-watch) calc(var(--w) + 1px) calc(var(--a) - 1px), transparent calc(var(--a) - 1px) calc(var(--a) + 1px),
+  var(--st-alarm) calc(var(--a) + 1px) 100%); }
+.hv-pin { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--u-ink); }
+/* the score's label stands over the pin on the track itself, never inside the 2px pin */
+.hv-pin__label { position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); color: var(--u-ink); font: 500 12px/1.2 var(--font-mono); white-space: nowrap; }
+.hv-pin__label[data-edge="l"] { transform: translateX(-1px); }
+.hv-pin__label[data-edge="r"] { transform: translateX(calc(1px - 100%)); }
+.hv-ticks { position: relative; height: 18px; color: var(--u-muted); font: 400 12px/18px var(--font-mono); }
+.hv-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.hv-ticks span[data-edge="l"] { transform: none; }
+.hv-ticks span[data-edge="r"] { transform: translateX(-100%); }
+.hv-ticks[data-n="2"] span:first-child { transform: translateX(-100%); padding-right: 6px; }
+.hv-ticks[data-n="2"] span:last-child { transform: none; padding-left: 6px; }
+.hv-ticks[data-n="2"]:has(span:first-child[data-edge="l"]) { height: 36px; }
+.hv-ticks[data-n="2"] span:first-child[data-edge="l"] { transform: none; padding: 0; }
+.hv-ticks[data-n="2"]:has(span:first-child[data-edge="l"]) span:last-child { top: 18px; padding: 0; }
+
+/* charts: thin marks, one y axis a panel, text in the text colours */
+.hv-chart { position: relative; flex: 1 1 0; min-height: 150px; }
+.hv-chart svg { position: absolute; inset: 0; display: block; overflow: visible; }
+.hv-chart text { fill: var(--ch-text); font: 400 12px/1 var(--font-mono); }
+.hv-chart .hv-pt { fill: var(--ch-ink); font: 500 12px/1 var(--font-text); }
+.hv-g { stroke: var(--ch-grid); stroke-width: 1; }
+.hv-ln { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
+.hv-se--a { stroke: var(--se-a); } .hv-se--b { stroke: var(--se-b); }
+.hv-one.hv-se--a { fill: var(--se-a); stroke: none; }
+.hv-ln--watch { stroke: var(--st-watch); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.hv-ln--alarm { stroke: var(--st-alarm); stroke-width: 1.25; stroke-dasharray: 5 4; }
+.hv-ln--event { stroke: var(--ch-text); stroke-width: 1; stroke-dasharray: 1 4; }
+.hv-dots circle { fill: var(--ch-dot); }
+.hv-band--mark { fill: var(--ch-mark); } .hv-band--watch { fill: var(--st-watch); } .hv-band--alarm { fill: var(--st-alarm); }
+.hv-evc { fill: var(--ch-bg); stroke: var(--ch-text); stroke-width: 1; }
+.hv-chart .hv-evt { fill: var(--ch-ink); font: 500 11px/1 var(--font-mono); }
+.hv-cross { stroke: var(--ch-text); stroke-width: 1; }
+.hv-chart__empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
+.hv-chart__empty span { padding: 6px 10px; border-radius: 6px; background: var(--ch-bg); box-shadow: inset 0 0 0 1px var(--u-line); color: var(--u-text-2); }
+.hv-tip { position: absolute; z-index: 2; display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--tip-bg); color: var(--tip-ink); font: 400 12px/1.4 var(--font-text); white-space: nowrap; pointer-events: none; }
+.hv-tip b { font-weight: 600; }
+
+/* ---- hero: the notebook of one real hive in the lit frame */
+.hero__window { background: var(--ground-bg); }
+/* the lead is running text: the ink, a step softer than the headline, 7:1 or more on the page */
+.hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 84%, var(--bg)); }
+/* a phone: the fact over the heading runs the container's width */
+@media (max-width: 639px) { .hero__c > .pill { width: 100%; justify-content: center; } }
+/* the ground's pause disc takes the lit ground's colours, so its focus ring shows on the sand */
+.hero__window > .loop-pause { --ink: var(--ground-ink); --bg: var(--ground-surface); }
+/* the nav marks the section on screen (app.js sets aria-current), as the kit marks the current page */
+.nav__link[aria-current="location"]::after { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor; }
+@media (min-width: 1024px) and (max-width: 1279px) { .nav__link[aria-current="location"]::after { left: var(--s-2); right: var(--s-2); } }
+.nav.is-open .nav__link[aria-current="location"]::after { left: 0; right: auto; width: 24px; bottom: 10px; }
+.hv-hero { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
+.hv-hero__body { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 0; }
+.hv-hero__list { padding: 8px 0; border-right: 1px solid var(--u-line); }
+.hv-hero__cols, .hv-hrow { display: grid; grid-template-columns: minmax(0, 1fr) 60px 92px; column-gap: 10px; align-items: center; padding: 0 14px; }
+.hv-hero__cols { height: 26px; color: var(--u-muted); font-size: 12px; white-space: nowrap; }
+.hv-hero__cols span:nth-child(2) { text-align: right; }
+.hv-hrow { height: 32px; border-top: 1px solid var(--u-line); }
+.hv-hrow__t, .hv-hrow__v { font: 400 12px/1 var(--font-mono); white-space: nowrap; }
+.hv-hrow__v { text-align: right; color: var(--u-text-2); }
+.hv-hrow .hv-chip { justify-self: start; }
+.hv-hero__day { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 16px 0; }
+.hv-hero__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.hv-hero__top b { font: 600 15px/1.3 var(--font-text); letter-spacing: -0.01em; }
+.hv-hero__line { margin: 0; color: var(--u-muted); }
+.hv-hero__chart { position: relative; flex: 1 1 0; min-height: 44px; margin-bottom: 30px; }
+.hv-spark { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hv-spark line, .hv-spark path { vector-effect: non-scaling-stroke; }
+.hv-ln--day { stroke: var(--se-a); }
+.hv-now { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--se-a); box-shadow: 0 0 0 3px color-mix(in oklab, var(--se-a) 26%, transparent); }
+@media (max-width: 639px) {
+  .hv-hero__body { grid-template-columns: minmax(0, 1fr); }
+  .hv-hero__list, .hv-hero__day .hv-legend { display: none; }
+  .hv-hero__chart { margin-bottom: 40px; }
+}
+
+/* ---- the app frame (sections-library.md, app-frame): the live notebook, its panes scroll in the frame */
+.app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+.group > .app.ui { margin-top: var(--head-gap); }
+#vi-du { scroll-margin-top: var(--padt); }
+.app__bar { grid-column: 1 / -1; }
+.hv-seg { display: none; grid-column: 1 / -1; }
+.app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; container: pane / inline-size; }
 .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
-.app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
-@media (min-width: 1024px) and (max-width: 1279px) {
-  .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); }
-  .app .ui-win__side { display: none; }
-  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-}
-@media (max-width: 1023px) {
-  .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(148px, 1fr) auto; }
-  .app .ui-win__side { display: none; }
-  .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
-  .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
-}
-@media (max-width: 639px) {
-  #phan-tich { --hm: 2; }
-  #phan-tich .wrap > .app.fill { flex: 0 0 auto; }
-  .app__pane--open { overflow: visible; }
-  .app.ui { grid-template-rows: auto auto; }
-  .app > .app__pane--list { height: 524px; }
-  .app .hv-spec { height: 100px; }
-}
-/* the list pane: the window, its rows buttons, the list scrolls by hand */
-.app .ui-win { height: 100%; display: flex; flex-direction: column; }
-.app .ui-win__body { flex: 1 1 auto; min-height: 0; }
-.app .ui-win__main { min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-.app .ui-win__rows { list-style: none; margin: 0; padding: 0; flex: 1 1 0; min-height: 0; overflow: hidden; }
-.hv-pager { flex: none; display: flex; align-items: center; gap: 6px; height: 48px; padding: 0 14px; border-top: 1px solid var(--u-line); color: var(--u-text-2); font: 400 13px/1 var(--font-text); }
-.hv-pager span { margin-right: auto; font-variant-numeric: tabular-nums; }
-.hv-pager .hv-btn { width: 32px; justify-content: center; padding: 0; font-size: 16px; }
-.hv-pager .hv-btn:disabled { opacity: .35; cursor: default; }
-.app .ui-win__cols, .app .ui-win__row { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-rows: 18px 16px; align-content: center; height: 56px; row-gap: 1px; padding: 0 14px; }
-.app .ui-win__cols { display: none; }
-.app .ui-win__row .ui-avatar { grid-row: 1 / 3; }
-.app .ui-win__who { grid-column: 2; grid-row: 1; line-height: 18px; }
-.app .ui-win__sub { grid-column: 2; grid-row: 2; }
-.app .ui-win__st { grid-column: 3; grid-row: 1 / 3; align-self: center; }
-.app li + li .ui-win__row { box-shadow: inset 0 1px 0 var(--u-line); }
-.hv-row { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; column-gap: 12px; }
-.hv-row:hover { background: var(--u-fill); }
-.hv-row.is-sel { background: var(--u-fill-2); }
-@media (max-width: 1023px) { .hv-row.is-sel { background: none; box-shadow: inset 3px 0 0 var(--u-ink); } }
-.hv-row:focus-visible { outline: 2px solid var(--u-accent); outline-offset: -2px; }
-@media (min-width: 1280px) { .app .ui-win__body { grid-template-columns: 156px minmax(0, 1fr); } }
-.app .ui-win__side { overflow: hidden; }
-.app .ui-win__nav { white-space: nowrap; }
-.app .ui-win__nav { border: 0; background: none; font: inherit; color: var(--u-muted); cursor: pointer; width: 100%; text-align: left; }
-.app .ui-win__nav.is-on { background: var(--u-fill-2); color: var(--u-ink); font-weight: 500; }
-.app .ui-win__nav i { width: 8px; height: 8px; border-radius: 50%; background: var(--k); flex: none; margin-inline: 3px; }
-.hv-btn { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); font: 500 13px/1 var(--font-text); cursor: pointer; white-space: nowrap; flex: none; }
-button.link { border: 0; background: none; padding: 0; font: inherit; font-weight: 500; cursor: pointer; }
-.hv-btn--rec { margin-right: 6px; font-variant-numeric: tabular-nums; }
-.hv-btn--rec i { width: 8px; height: 8px; border-radius: 50%; background: var(--k-noqueen); }
-.hv-btn--rec[aria-pressed="true"] { background: var(--u-ink); color: var(--u-bg, #fff); }
-.hv-btn--rec[aria-pressed="true"] i { border-radius: 2px; background: currentColor; }
-.hv-btn:hover:not(:disabled) { background: var(--u-fill); }
-.hv-btn:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; }
-.hv-note { position: absolute; inset: auto 12px 12px; z-index: 3; display: flex; gap: 10px; align-items: flex-start; padding: 12px 14px; border-radius: 10px; background: var(--u-ink); color: var(--u-bg); font: 400 13px/1.45 var(--font-text); }
-.hv-note[hidden] { display: none; }
-.hv-note p { margin: 0; flex: 1; }
-.hv-note button { border: 0; background: none; color: inherit; font: 500 13px/1 var(--font-text); cursor: pointer; padding: 4px; min-height: 24px; }
-/* the open pane: one analysis */
-.app__pane--open { overflow-y: auto; scrollbar-width: thin; }
-.hv-open { display: flex; flex-direction: column; gap: 16px; min-height: 100%; padding: 18px 20px 20px; font: 400 13px/1.45 var(--font-text); color: var(--u-ink); }
-.hv-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
-.hv-title { margin: 0; font: 600 16px/1.3 var(--font-text); letter-spacing: -0.01em; }
-.hv-meta { margin: 2px 0 0; color: var(--u-muted); }
+.hv-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--u-line-2) transparent; }
+.app .hv-body { display: grid; grid-template-columns: minmax(0, 1fr); width: 100%; min-height: 100%; border: 0; border-radius: 0; box-shadow: none; background: none; }
+.app__pane--stack { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; }
+.hv-listwrap { position: relative; min-height: 0; }
+
+/* the form */
+.hv-body--form { gap: 14px; align-content: start; padding: 16px; }
+.hv-form, .hv-hivebox { display: grid; gap: 12px; }
+.hv-field { display: grid; gap: 5px; }
+.hv-lab { color: var(--u-ink); font: 500 13px/18px var(--font-text); }
+.hv-in { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--u-line-2); border-radius: 8px; background: var(--u-bg); color: var(--u-ink); font: 400 13px/1 var(--font-text); }
+.hv-in:disabled { opacity: .5; }
+.hv-inrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.hv-btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+.hv-hint { margin: 0; color: var(--u-muted); }
+.hv-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.hv-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--u-accent); }
+.hv-more summary { cursor: pointer; font-weight: 500; }
+.hv-more__grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding-top: 10px; }
+.hv-msg { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--u-fill-2); color: var(--u-ink); }
+.hv-msg[data-kind="warn"] { box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-watch) 60%, transparent); }
+.hv-off { margin: 0; padding: 10px 12px; border-radius: 8px; background: var(--u-fill-2); color: var(--u-text-2); }
+
+/* the day's verdict and one analysis */
+.hv-day { display: flex; flex-direction: column; gap: 12px; padding: 16px 18px 18px; }
+.hv-open { display: grid; gap: 12px 24px; align-content: start; padding: 16px 18px 18px; }
+.hv-open__a, .hv-open__b { display: grid; gap: 12px; align-content: start; min-width: 0; }
+@container pane (min-width: 640px) { .hv-open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.hv-head { display: grid; gap: 2px; }
+.hv-title { margin: 0; font: 600 15px/1.35 var(--font-text); letter-spacing: -0.01em; }
+.hv-meta, .hv-ref, .hv-wait { margin: 0; color: var(--u-muted); }
 .hv-audio { width: 100%; height: 36px; }
-.hv-verdict { display: grid; gap: 6px; padding: 14px 16px; border-radius: 10px; background: color-mix(in oklab, var(--k) 9%, var(--u-bg)); box-shadow: inset 3px 0 0 var(--k); }
-.hv-verdict .hv-chip { justify-self: start; }
-.hv-verdict__chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.hv-log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
+.hv-log span { color: var(--u-muted); }
+.hv-log b { font-weight: 600; }
+.hv-verdict { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; background: var(--u-fill); }
+.hv-verdict__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.hv-verdict__for { margin-left: auto; color: var(--u-muted); }
+.hv-verdict__title { margin: 0; font: 600 18px/1.25 var(--font-text); letter-spacing: -0.015em; }
+.hv-verdict__why, .hv-verdict__act { margin: 0; color: var(--u-text-2); }
 .hv-verdict__note { margin: 0; font-weight: 500; }
-@media (min-width: 1024px) and (min-height: 861px) { #cau-hoi .faq > .faq__item { padding-block: 22px 44px; } }
-.hv-truth { margin: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; color: var(--u-muted); }
-.hv-truth b { color: var(--u-ink); font-weight: 600; }
-.hv-truth .hv-btn[aria-pressed="true"] { background: var(--u-ink); color: var(--u-bg, #fff); }
-.hv-verdict__title { margin: 0; font: 600 20px/1.25 var(--font-text); letter-spacing: -0.015em; }
-.hv-verdict__why, .hv-verdict__act { margin: 0; color: var(--u-text-2); max-width: 62ch; }
-.hv-verdict__act b { color: var(--u-ink); font-weight: 600; }
-.hv-time { display: grid; gap: 10px; flex: 1 1 auto; align-content: start; }
-.hv-legend { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; margin: 0; padding: 0; color: var(--u-text-2); }
-.hv-legend li { display: inline-flex; align-items: center; gap: 7px; }
-.hv-legend b { font-weight: 600; color: var(--u-ink); font-variant-numeric: tabular-nums; }
-.hv-sw { width: 10px; height: 10px; border-radius: 3px; background: var(--k); }
-.hv-strips { display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 6px 10px; align-items: center; }
-.hv-strip__label { color: var(--u-muted); font-size: 12px; }
-.hv-strip { display: flex; height: 26px; gap: 1px; border-radius: 4px; overflow: hidden; background: var(--u-bg); cursor: crosshair; }
-.hv-strip i { flex: 1 1 0; min-width: 0; background: var(--k); }
-.hv-strip i[data-unsure] { opacity: .4; }
-.hv-spec { height: 72px; border-radius: 4px; overflow: hidden; background: #000; }
-.hv-spec img { width: 100%; height: 100%; object-fit: fill; display: block; }
-.hv-axis { position: relative; height: 16px; color: var(--u-muted); font: 400 12px/16px var(--font-mono); }
-.hv-axis span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
-.hv-axis span:first-child { transform: none; }
-.hv-axis span:last-child { transform: translateX(-100%); }
-.hv-detail { margin: 0; color: var(--u-text-2); min-height: 19px; }
+.hv-block { display: grid; gap: 6px; min-width: 0; }
+.hv-block__t { margin: 0; font-weight: 500; }
+.hv-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
+.hv-facts > div { display: grid; gap: 2px; align-content: start; padding-top: 8px; border-top: 1px solid var(--u-line); }
+.hv-facts dt { color: var(--u-muted); font-size: 12px; line-height: 16px; }
+.hv-facts dd { margin: 0; font: 500 15px/1.35 var(--font-mono); }
+.hv-facts dd span { color: var(--u-muted); font: 400 12px/1.35 var(--font-text); }
+.hv-flags { display: grid; gap: 4px; padding: 8px 12px; border-radius: 8px; background: var(--u-fill); color: var(--u-text-2); }
+.hv-flags li { position: relative; padding-left: 14px; }
+.hv-flags li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--u-muted); }
+.hv-strip { display: flex; gap: 1px; height: 28px; border-radius: 4px; overflow: hidden; cursor: crosshair; }
+.hv-strip[data-many] { gap: 0; }
+.hv-strip i { flex: 1 1 0; min-width: 0; background: var(--st); }
+.hv-strip i[data-unsure] { opacity: .45; }
+.hv-spec { border-radius: 4px; overflow: hidden; background: #000; }
+.hv-spec img { display: block; width: 100%; height: 96px; object-fit: fill; }
+.hv-axis { display: flex; justify-content: space-between; color: var(--u-muted); font: 400 12px/16px var(--font-mono); }
+.hv-detail { margin: 0; min-height: 20px; color: var(--u-text-2); }
 .hv-detail b { font-weight: 600; color: var(--u-ink); }
-.hv-msg { margin: 0; padding: 12px 14px; border-radius: 10px; background: var(--u-fill-2); }
-.hv-wait { display: flex; gap: 6px; padding: 8px 0; }
-.hv-wait i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-muted); animation: hv-pulse 1s infinite ease-in-out; }
-.hv-wait i:nth-child(2) { animation-delay: .15s; } .hv-wait i:nth-child(3) { animation-delay: .3s; }
-@keyframes hv-pulse { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .hv-wait i { animation: none; } }
+.hv-notes { display: grid; gap: 6px; }
+.hv-notes li { display: grid; grid-template-columns: 8px minmax(0, 1fr); gap: 8px; align-items: start; color: var(--u-text-2); }
+.hv-notes i { width: 8px; height: 8px; margin-top: 6px; border-radius: 50%; background: var(--st-none); }
+.hv-notes [data-lv="ok"] i { background: var(--st-ok); } .hv-notes [data-lv="watch"] i { background: var(--st-watch); } .hv-notes [data-lv="warn"] i { background: var(--st-alarm); }
+
+/* the recordings */
+.hv-src { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--u-line); }
+.hv-list > li + li { border-top: 1px solid var(--u-line); }
+.hv-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "av a chip" "av b b"; column-gap: 12px; row-gap: 1px; align-items: center; width: 100%; padding: 9px 14px; text-align: left; }
+.ui .hv-row { cursor: pointer; }
+.hv-row .ui-avatar { grid-area: av; }
+.hv-row__a { grid-area: a; font: 500 12px/18px var(--font-mono); white-space: nowrap; }
+.hv-row__b { grid-area: b; color: var(--u-muted); white-space: nowrap; overflow: hidden; }
+.hv-row .hv-chip { grid-area: chip; }
+.hv-row:hover, .hv-entry:hover { background: var(--u-fill); }
+.hv-row.is-sel, .hv-entry.is-sel { background: var(--u-fill-2); }
+.hv-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding-right: 12px; }
+.hv-entry .hv-row { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "a chip" "b b"; background: none; }
+.hv-none { padding: 16px 14px; color: var(--u-muted); }
+.hv-foot { padding: 10px 12px; border-top: 1px solid var(--u-line); }
+.hv-foot__main { display: flex; justify-content: space-between; gap: 8px; }
+.hv-foot__ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hv-foot__ask span { flex: 1 1 160px; }
+
 @media (max-width: 639px) {
-  .hv-open { padding: 14px; }
-  .hv-strips { grid-template-columns: 1fr; }
-  .hv-strip__label { display: none; }
+  .app.ui { grid-template-columns: minmax(0, 1fr); }
+  .app__bar { display: none; }
+  .hv-seg { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; border-bottom: 1px solid var(--u-line); }
+  .app > .app__pane + .app__pane { border-left: 0; }
+  .app[data-view="list"] > .app__pane--open, .app[data-view="open"] > .app__pane--list { display: none; }
+  .hv-btn { height: 44px; }
+  .hv-btn--sm { height: 36px; min-width: 44px; }
+  .hv-in { height: 44px; font-size: 16px; }
+  .hv-check { min-height: 44px; }
+  .hv-more summary { min-height: 44px; display: flex; align-items: center; }
+  .hv-audio { height: 44px; }
+  .hv-body--form, .hv-day, .hv-open { padding: 14px; }
+  #so-to .group > .grid p { font-size: 15px; }
 }
 
-/* laptops: the heading in two lines, and on a short screen the open analysis fits its pane */
-@media (min-width: 1024px) and (max-width: 1279px) {
-  #phan-tich .grid > h2 { grid-column: 1 / span 7; }
-  #phan-tich .grid > .span-6 { grid-column: 8 / span 5; }
+/* ---- how the machine decides: pinned chapters, each step a drawn fragment on the lit ground */
+.hv-frag { width: 100%; --row: 30px; }
+.hv-frag__head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--u-line); }
+.hv-frag__head b { font-weight: 500; }
+.hv-frag__head span { color: var(--u-muted); text-align: right; }
+.hv-frag__rows { display: grid; grid-auto-rows: minmax(var(--row), auto); }
+.hv-frag__rows > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 14px; }
+.hv-frag__rows > li + li { border-top: 1px solid var(--u-line); }
+.hv-frag__rows--marks > li { grid-template-columns: 24px minmax(0, 1fr) auto; }
+.hv-frag__rows--cost > li { grid-template-columns: 92px minmax(0, 1fr) auto; }
+.hv-frag__rows b { font: 500 12px/1 var(--font-mono); }
+.hv-frag__rows .hv-chip { justify-self: start; }
+.hv-frag__meter { padding: 14px 14px 10px; border-bottom: 1px solid var(--u-line); }
+#tieu-chi.is-live .hv-frag { --row: clamp(34px, 3.4vw, 46px); font-size: 15px; line-height: 22px; }
+#tieu-chi.is-live .hv-frag .hv-chip { height: 24px; font-size: 13px; }
+#tieu-chi.is-live .hv-frag__rows b, #tieu-chi.is-live .hv-frag .hv-ticks { font-size: 13px; }
+/* at rest (tablets, phones, reduced motion) the steps share the screens and each visual is as tall as its row */
+#tieu-chi:not(.is-live) .mo-pc__text { grid-template-rows: auto minmax(0, 1fr); }
+#tieu-chi:not(.is-live) .mo-pc__steps { grid-auto-rows: minmax(0, 1fr); }
+#tieu-chi:not(.is-live) .mo-pc__visual--lit { aspect-ratio: auto; align-self: stretch; padding: 16px; }
+main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-content: stretch; grid-template-rows: minmax(0, 1fr); }
+@media (min-width: 640px) {
+  main > #tieu-chi:not(.is-live) { display: flex; flex-direction: column; }
+  main > #tieu-chi:not(.is-live) > .mo-pc__grid { flex: 1 0 auto; }
 }
-@media (min-width: 1024px) and (max-height: 860px), (min-width: 640px) and (max-width: 1023px) and (max-height: 1100px) {
-  #phan-tich .app.ui { margin-top: var(--s-5); }
-  #phan-tich .hv-uplink { display: none; }
-  .hv-spec { height: 48px; }
-  .hv-open { gap: 12px; padding-block: 14px 16px; }
-  .hv-verdict { padding-block: 10px; gap: 4px; }
-}
-/* tall tablets: the questions take the whole screen */
-@media (min-width: 640px) and (max-width: 1023px) and (min-height: 1100px) {
-  #cau-hoi .faq > .faq__item { padding-block: 24px 40px; }
-  .hv-runs { margin-top: var(--s-6); }
-}
-
-/* how it is used: three step cards on the lit ground */
-#cach-dung .panel { --p-h: 260px; }
-@media (min-width: 640px) and (max-width: 1023px) { #cach-dung { --h: 2; } }
-#tuyen-bo > .wrap { justify-content: center; }
-@media (max-width: 639px) { #tuyen-bo .mo-lt__type { font-size: clamp(48px, 17vw, 84px); } }
-/* tablets and phones: each section one or two whole screens */
 @media (min-width: 640px) and (max-width: 1023px) {
-  #tuyen-bo .mo-lt__type { font-size: clamp(64px, 16vw, 150px); }
-  .faq > .faq__item { padding-block: var(--s-4); }
+  #tieu-chi:not(.is-live) .mo-pc__text { gap: var(--s-5); }
+  #tieu-chi:not(.is-live) .mo-pc__steps { gap: var(--s-4); }
+  #tieu-chi:not(.is-live) .mo-pc__step { padding-top: var(--s-4); }
+  #tieu-chi:not(.is-live) .mo-pc__visual--lit { padding: 10px; }
+  #tieu-chi:not(.is-live) .hv-frag { --row: 26px; }
+  #tieu-chi:not(.is-live) .hv-frag__head { padding-block: 8px; }
 }
-@media (max-width: 1023px) { .hv-verdict { background: none; } }
 @media (max-width: 639px) {
-  .hero__proof { display: none; }
-  #cach-dung { --hm: 2; }
-  #cau-hoi > .wrap > .grid { display: contents; }
-  #doc-ket-qua .grid.fill { flex: 1 0 auto; }
-  .closing__links .footer__lede { display: none; }
+  main > #tieu-chi:not(.is-live) { min-height: 200vh; min-height: 200lvh; }
+  #tieu-chi:not(.is-live) .mo-pc__step { grid-template-rows: auto auto minmax(150px, 1fr); }
 }
-/* the bar's button says only the verb on the narrowest phones, so name, button and menu fit 320px */
-@media (max-width: 379px) { .nav__actions .btn .xs-hide { display: none; } }
-#cach-dung .stage > .at-rise { --ax: 24px; --ay: 32px; --fit-max: 320px; }
-@media (max-width: 639px) { #cach-dung .panel { --p-h: 200px; } }
-.hv-file { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid rgb(0 0 0 / .06); }
-.hv-file:first-of-type { border-top: 0; }
-.hv-file b { font-weight: 500; color: #16181a; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.hv-file small { color: #6b7076; font-size: 12px; }
-.hv-file .hv-ext { width: 28px; height: 28px; border-radius: 7px; display: grid; place-items: center; background: #eef2f5; color: #2a3a48; font: 600 10px/1 var(--font-mono); }
-.hv-mini { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 4px 0 8px; }
-.hv-mini i { aspect-ratio: 1; border-radius: 2px; background: var(--k, #d9dde1); }
-.hv-wave { display: flex; align-items: center; gap: 2px; height: 34px; margin-top: 8px; }
-.hv-wave i { flex: 1; background: #16181a; opacity: .75; border-radius: 1px; }
-.hv-check { display: grid; grid-template-columns: 18px 1fr; gap: 10px; align-items: start; padding: 7px 0; border-top: 1px solid rgb(0 0 0 / .06); color: #3d4247; }
-.hv-check:first-of-type { border-top: 0; }
-.hv-check span:first-child { width: 18px; height: 18px; border-radius: 5px; box-shadow: inset 0 0 0 1.5px #16181a; }
-.hv-check.is-done span:first-child { background: #16181a; box-shadow: none; position: relative; }
-.hv-check.is-done span:first-child::after { content: ""; position: absolute; left: 6px; top: 3px; width: 5px; height: 9px; border: solid #fff; border-width: 0 2px 2px 0; transform: rotate(45deg); }
 
-/* reading the result: the three verdicts in the split frame on the dark band */
-.hv-guide { width: 100%; }
-#doc-ket-qua .frame--lit { --ratio: 60%; }
-@media (max-width: 639px) { #doc-ket-qua .frame--lit { --ratio: 100%; } }
-.hv-guide__body { padding: 8px 20px 14px; font: 400 14px/1.45 var(--font-text); }
-.hv-guide__row { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px 0; color: var(--u-text-2); }
-.hv-guide__row + .hv-guide__row { border-top: 1px solid var(--u-line); }
-.hv-guide__row .hv-chip { justify-self: start; margin-top: 1px; }
-.hv-guide__row p { margin: 0; }
-.hv-guide__row b { color: var(--u-ink); font-weight: 600; }
-@media (max-width: 639px) { .hv-guide__row { grid-template-columns: 1fr; gap: 8px; } }
+/* ---- the diary of the four hives, on the light band */
+/* the hive picker over the split: the hive's facts and results at the left, its chart at the right */
+.hv-diary { display: flex; flex-direction: column; gap: var(--s-5); margin-top: var(--head-gap); --u-ink: var(--ink); --u-muted: var(--muted); --u-text-2: var(--ink); --u-line: var(--line); --u-bg: var(--bg); }
+.hv-diary__grid { flex: 1 1 0; min-height: 0; grid-template-rows: minmax(0, 1fr); }
+.hv-diary__side { display: flex; flex-direction: column; gap: var(--s-5); min-width: 0; }
+.hv-diary__main { display: flex; flex-direction: column; gap: var(--s-3); min-width: 0; min-height: 0; }
+.hv-diary .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); width: calc((5 * 100% - 7 * var(--gutter)) / 12); }
+.hv-diary .tab { padding: 0; }
+.hv-diary .tab[aria-pressed="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.hv-diary__facts { margin: 0; }
+.hv-sum { width: 100%; border-collapse: collapse; font-size: var(--t-small); line-height: 1.35; }
+.hv-sum th, .hv-sum td { padding: 9px 0 9px 12px; border-top: 1px solid var(--line); text-align: right; vertical-align: top; }
+.hv-sum th:first-child { padding-left: 0; text-align: left; }
+.hv-sum thead th { border-top: 0; padding-top: 0; color: var(--muted); font-weight: 500; }
+.hv-sum tbody th { font-weight: 400; }
+.hv-sum td { font-family: var(--font-mono); white-space: nowrap; }
+.hv-events { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--t-small); line-height: 1.35; }
+.hv-events li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; line-height: 20px; }
+.hv-events b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ch-text); font: 500 11px/1 var(--font-mono); }
+.hv-events time { color: var(--muted); font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: nowrap; }
+.hv-diary .hv-legend { font-size: 13px; line-height: 20px; color: var(--ink); }
+.hv-diary .hv-chart { min-height: 260px; }
+.hv-diary .hv-chart text { font-size: 13px; }
+.hv-diary .hv-chart .hv-pt { font-size: 13px; }
+.hv-diary .hv-chart .hv-evt { font-size: 11px; }
+.hv-diary .hv-tip { font-size: 13px; }
+/* below the desktop the sections grow with what they hold: the diary never shrinks under its content */
+@media (max-width: 1279px) { #nhat-ky .hv-diary, #nhat-ky .hv-diary__grid { flex: 1 0 auto; min-height: auto; } }
+@media (max-width: 1023px) {
+  .hv-diary .tabs { width: auto; }
+  .hv-diary__grid { display: flex; flex-direction: column; gap: var(--s-5); }
+  .hv-diary__main { flex: 1 0 auto; min-height: 420px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .hv-diary__main { min-height: 320px; }
+  .hv-diary .hv-chart { min-height: 220px; }
+  .hv-diary .hv-legend { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px var(--gutter); }
+  /* the four hive buttons on the grid's own gutter, so the third starts on the split line */
+  .hv-diary .tabs { column-gap: var(--gutter); }
+  .hv-diary .hv-legend li { white-space: normal; }
+  .hv-diary__side { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s-4) var(--gutter); align-items: start; }
+  .hv-diary__side > :nth-child(2) { grid-column: 2; grid-row: 1 / span 2; }
+}
+@media (max-width: 639px) {
+  #nhat-ky { --hm: 2; }
+  .hv-diary__side { gap: var(--s-4); }
+  .hv-diary__main { min-height: 520px; }
+  .hv-diary .tab { height: 44px; }
+  /* the keys in two columns on the tabs' middle line, so every key starts on a line the section shares */
+  .hv-diary .hv-legend { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px var(--s-2); }
+  .hv-diary .hv-legend li { white-space: normal; }
+}
+
+/* ---- the measured figures: a statement, four rows on the open ground */
+/* the figures at the kit's stat size, the line beside each on the page's split line; both start under the rule */
+.hv-stats { display: grid; grid-auto-rows: minmax(0, 1fr); margin: var(--head-gap) 0 0; padding: 0; list-style: none; }
+.hv-stats > li { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; align-content: start; padding-top: var(--s-5); border-top: 1px solid var(--line); }
+.hv-stats .t-stat { grid-column: 1 / span 5; margin: 0; line-height: 1; }
+.hv-stats .t-stat + p { grid-column: 7 / span 6; margin: 0; font-size: var(--t-lead); line-height: 1.4; text-wrap: pretty; }
+@media (max-width: 1279px) { #so-do .hv-stats { flex: 1 0 auto; } }
+@media (max-width: 639px) {
+  .hv-stats { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: auto; column-gap: var(--gutter); }
+  .hv-stats > li { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-3); padding-block: var(--s-4); }
+  .hv-stats .t-stat, .hv-stats .t-stat + p { grid-column: 1; }
+  .hv-stats .t-stat + p { font-size: 15px; }
+}
+
+/* ---- the limits: four in words, three as measured dots */
+.hv-limitgrid { margin-top: var(--head-gap); grid-template-rows: minmax(0, 1fr); }
+.hv-limits { display: grid; grid-auto-rows: minmax(0, 1fr); margin: 0; padding: 0; list-style: none; }
+.hv-limits > li { display: grid; gap: 6px; align-content: start; padding: var(--s-4) 0 var(--s-3); border-top: 1px solid var(--line); }
+.hv-limits h3 { font: 500 var(--t-lead)/1.3 var(--font-text); letter-spacing: -0.01em; }
+.hv-limits p { margin: 0; max-width: 60ch; }
+.hv-proof { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
+.hv-proof__body { display: grid; grid-template-rows: 3fr 8fr 4fr auto; gap: 10px; min-height: 0; padding: 12px 14px 14px; }
+.hv-plot { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 4px; min-height: 0; }
+.hv-plot__t { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0; }
+.hv-plot__t b { font-weight: 500; }
+.hv-plot__t span { color: var(--u-muted); }
+.hv-dotplot { display: grid; grid-auto-rows: minmax(18px, 1fr); }
+.hv-dotplot li, .hv-plot__axis { display: grid; grid-template-columns: 104px minmax(0, 1fr) 24px; align-items: center; gap: 10px; }
+.hv-dotplot li > span { color: var(--u-muted); white-space: nowrap; }
+.hv-dotplot li > i { position: relative; height: 1px; background: var(--u-line-2); }
+.hv-dotplot li > i::after { content: ""; position: absolute; left: var(--v); top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--u-ink); }
+.hv-dotplot li > b { font: 500 12px/1 var(--font-mono); text-align: right; }
+.hv-dotplot li[data-rule] > span { color: var(--u-ink); font-weight: 500; }
+.hv-dotplot li[data-rule] > i::after { background: var(--u-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--u-accent) 30%, transparent); }
+.hv-plot__axis { color: var(--u-muted); font: 400 12px/16px var(--font-mono); }
+.hv-plot__axis > span:nth-child(2) { display: flex; justify-content: space-between; }
+.hv-plot__key { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/16px var(--font-text); white-space: nowrap; }
+.hv-plot__key i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-accent); }
+@media (min-width: 1024px) and (max-width: 1279px) { .hv-limits p { font-size: 15px; } }
+@media (max-width: 1279px) { #gioi-han .hv-limitgrid { flex: 1 0 auto; } }
+@media (max-width: 1023px) {
+  .hv-limitgrid { display: flex; flex-direction: column; gap: var(--s-6); }
+  .hv-limits { flex: 0 0 auto; grid-auto-rows: auto; }
+  .hv-limits > li { padding: var(--s-4) 0; }
+  .hv-proof { flex: 1 0 auto; min-height: 420px; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  main > #gioi-han { --h: 2; }
+  main > #gioi-han > .wrap { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 0;
+    grid-template-rows: auto minmax(0, 1fr) calc(var(--padt) + var(--padb) + var(--bar, 0px)) calc(100vh - var(--padt) - var(--padb) - var(--bar, 0px));
+    grid-template-rows: auto minmax(0, 1fr) calc(var(--padt) + var(--padb) + var(--bar, 0px)) calc(100svh - var(--padt) - var(--padb) - var(--bar, 0px)); }
+  #gioi-han .hv-limitgrid { display: contents; }
+  #gioi-han .hv-limits { grid-row: 2; margin-top: var(--head-gap); grid-auto-rows: minmax(0, 1fr); }
+  #gioi-han .hv-proof { grid-row: 4; min-height: 0; }
+}
+@media (max-width: 639px) {
+  #gioi-han { --hm: 2; }
+  .hv-proof { min-height: 520px; }
+  .hv-dotplot li, .hv-plot__axis { grid-template-columns: 92px minmax(0, 1fr) 24px; }
+}
+/* ---- the close on a phone: the link rows a step tighter, so the close and the links share one screen */
+@media (max-width: 639px) {
+  #contact .closing__links { gap: var(--s-4); }
+  #contact .closing__links > .grid { row-gap: var(--s-4); }
+}
 </style>
 </head>
 <body>
-<!-- type: software (AI tool for beekeepers)
-     deal: hero collage, nav nav-centre, close close-type, footer footer-dark, rhythm dark-band, buttons arrow, mark initial,
-           palette swap-pastels, type geist, lit ground sky, effect silk-folds (hero frame) with the 3D bees flying over it (bee/bee.js, the page's one WebGL part)
-     moments: liquid-type in #tuyen-bo (the statement: the one line a pointer ripples) -->
+<!-- type: software (a hive notebook for beekeepers)
+     deal: hero centred, nav nav-centre, close close-word, footer footer-statement, rhythm dark-band (the diary is the light band of a dark page),
+           buttons solid, mark wordmark, palette lunar-grey-bronze, type epilogue, lit ground sand, effect painterly-landscape (hero frame)
+     moments: pinned-chapters in #tieu-chi (the three rules, one picture each), counter-rolls in #so-do (the measured figures) -->
 <header class="nav nav--centre">
   <div class="wrap nav__bar">
     <a class="skip-link" href="#top">Đến nội dung</a>
-    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">N</span>Nghe Tổ</a>
+    <a class="nav__logo" href="#top">Nghe Tổ</a>
     <nav class="nav__links" aria-label="Chính">
       <div class="nav__item">
-        <a class="nav__link" href="#phan-tich">Phân tích <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="nav__link" href="#so-to">Sổ tổ <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
             <div class="menu-col span-3">
-              <p class="t-label">Xem kết quả</p>
-              <a href="#phan-tich">@@N_ITEMS@@ bản ghi có sẵn<span>Mỗi đoạn 2 giây một màu</span></a>
-              <a href="#phan-tich">Ba mẫu nghe được<span>Mỗi mẫu dài 1 phút</span></a>
+              <p class="t-label">Trong sổ</p>
+              <a href="#so-to">Thêm bản ghi<span>Chọn tệp hoặc thu âm</span></a>
+              <a href="#so-to">Kết luận trong ngày<span>Điểm ngày so với hai vạch</span></a>
             </div>
             <div class="menu-col span-3">
-              <p class="t-label">Tệp của bạn</p>
-              <a href="#cach-dung">Ghi âm ở tổ<span>WAV, FLAC, OGG hoặc MP3</span></a>
-              <a href="#doc-ket-qua">Đọc kết luận<span>Kèm việc cần làm</span></a>
+              <p class="t-label">Xem trước</p>
+              <a href="#vi-du">@@N_SAMPLES@@ bản ghi mẫu<span>Nghe và mở kết quả</span></a>
+              <a href="#nhat-ky">Nhật ký @@N_HIVES@@ tổ thật<span>Từng giờ, kèm sự kiện</span></a>
             </div>
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#cach-dung">Cách dùng</a></div>
-      <div class="nav__item"><a class="nav__link" href="#doc-ket-qua">Đọc kết quả</a></div>
-      <div class="nav__item"><a class="nav__link" href="#cau-hoi">Câu hỏi</a></div>
+      <div class="nav__item"><a class="nav__link" href="#tieu-chi">Tiêu chí</a></div>
+      <div class="nav__item"><a class="nav__link" href="#nhat-ky">Nhật ký</a></div>
+      <div class="nav__item"><a class="nav__link" href="#gioi-han">Giới hạn</a></div>
     </nav>
     <div class="nav__actions">
-      <a class="btn btn--primary" href="#phan-tich">Phân tích<span class="xs-hide"> bản ghi</span></a>
+      <a class="btn btn--primary" href="#so-to">Mở sổ tổ</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
   </div>
 </header>
 
 <main id="top">
-  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text grid hero__grid">
-      <div class="hero__text span-5">
-        <h1 id="hero-h">Phần mềm nghe tiếng tổ ong cho người nuôi ong</h1>
-        <p class="hero__lead">Tải lên bản ghi âm ở tổ. Nghe Tổ chấm từng đoạn 2 giây: tổ bình thường, nghi mất ong chúa hay không có ong, rồi nói việc cần làm. Bản ghi 10 phút xong trong khoảng @@SPEED_CPU@@ giây trên laptop thường.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="#phan-tich">Phân tích bản ghi<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#doc-ket-qua">Đọc kết quả</a></div>
-        <p class="hero__proof">Chạy ngay trên máy bạn; tệp ghi âm không gửi đi đâu.</p>
+  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text">
+      <div class="hero__c">
+        <a class="pill" href="#nhat-ky"><span>Đo trên @@N_HIVES@@ tổ ong thật</span><span class="muted">Xem nhật ký</span></a>
+        <h1 id="hero-h">Sổ nghe tổ ong cho người nuôi ong</h1>
+        <p class="hero__lead">Ghi âm mỗi tổ vài lần một ngày. Nghe Tổ so @@DAY_HOURS@@ giờ gần nhất với lúc tổ còn ổn và báo khi nghi ong chúa có vấn đề.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#so-to">Mở sổ tổ</a><a class="btn btn--secondary" href="#vi-du">Nghe bản ghi mẫu</a></div>
       </div>
-      <div class="hero__art span-6 start-7" data-bee data-bee-still="bee/bee-still.png" data-fx="silk-folds" data-fx-seed="11" data-fx-params='{"tone":0,"speed":0.04,"sheen":0.5}' role="img" aria-label="Danh sách bản ghi của Nghe Tổ với kết luận từng tổ, và thẻ kết quả của @@HERO_ALT@@">
-        <div class="ly-piece ly-piece--main ui ui-panel ui-win" aria-hidden="true">
+      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="Sổ của tổ @@HERO_HIVE@@ trong Nghe Tổ: điểm từng giờ, kết luận trong ngày và đường điểm ngày so với vạch theo dõi và vạch báo động">
+        <div class="ly-piece ui ui-panel hv-dark hv-hero" aria-hidden="true">
           <div class="ui-win__bar">
             <span class="ui-dots"><i></i><i></i><i></i></span>
-            <span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Bản ghi</b></span>
+            <span class="ui-win__crumb">Nghe Tổ <i>/</i> Sổ tổ <i>/</i> <b>Tổ @@HERO_HIVE@@</b></span>
           </div>
-          <div class="ui-win__body">
-            <nav class="ui-win__side">
-              <span class="ui-win__nav is-on">Tất cả<em>@@N_ITEMS@@</em></span>
-              <span class="ui-win__nav">Mất chúa?<em>@@N_NOQUEEN@@</em></span>
-              <span class="ui-win__nav">Bình thường<em>@@N_BEE@@</em></span>
-              <span class="ui-win__label">Tổ</span>
-              <span class="ui-win__nav"><span class="ui-win__hash">#</span>Tổ 1</span>
-              <span class="ui-win__nav"><span class="ui-win__hash">#</span>Tổ 3</span>
-            </nav>
-            <div class="ui-win__main">
-              <div class="ui-win__cols"><span></span><span>Tổ</span><span>Ngày, giờ ghi</span><span>Kết luận</span></div>
-              <ul class="ui-win__rows">
-@@HERO_ROWS@@
-              </ul>
+          <div class="hv-hero__body">
+            <div class="hv-hero__list">
+              <div class="hv-hero__cols"><span>Giờ ghi</span><span>Điểm giờ</span><span>Mức ngày</span></div>
+              <ul>@@HERO_ROWS@@</ul>
+            </div>
+            <div class="hv-hero__day">
+              <div class="hv-hero__top"><span class="hv-chip" data-st="@@HERO_ST@@">@@HERO_ST_VI@@</span><b>@@HERO_TITLE@@</b></div>
+              <p class="hv-hero__line">Điểm ngày @@HERO_SCORE@@ lúc @@HERO_WHEN@@, @@HERO_AFTER@@ giờ sau khi bắt chúa ra</p>
+              <ul class="hv-legend"><li><i class="hv-key hv-key--a"></i>Điểm ngày</li><li><i class="hv-key hv-key--watch"></i>Vạch theo dõi @@HERO_WATCH@@</li><li><i class="hv-key hv-key--alarm"></i>Vạch báo động @@HERO_ALARM@@</li></ul>
+              <div class="hv-hero__chart">@@HERO_CHART@@</div>
             </div>
           </div>
-        </div>
-        <div class="ly-piece ly-piece--note ui hv-card" aria-hidden="true" data-ly-steps="700">
-          <div class="hv-card__row"><h5>@@HERO_TITLE@@</h5><span class="hv-chip" data-k="@@HERO_STATUS@@" data-step data-step-at="3">@@HERO_STATUS_VI@@</span></div>
-          <div class="hv-line" data-step><i data-k="noqueen"></i><span><b>@@HERO_NQ@@ / @@HERO_SOUND@@</b> đoạn có tiếng ong nghe như mất chúa</span></div>
-          <div class="hv-line" data-step><i data-k="nobee"></i><span><b>@@HERO_NB@@</b> đoạn vắng tiếng ong</span></div>
-          <div class="hv-line" data-step><i></i><span>Mở tổ kiểm tra trong <b>1–2 ngày</b></span></div>
         </div>
       </div>
     </div></div>
   </section>
 
-  <section class="section" id="phan-tich" aria-labelledby="phan-tich-h">
+  <section class="section g2 g2m" id="so-to" aria-labelledby="so-to-h">
     <div class="wrap">
-      <div class="grid">
-        <h2 id="phan-tich-h" class="span-5">Khớp thực tế @@N_RIGHT@@ trên @@N_REC@@ bản ghi 10 phút</h2>
-        <div class="span-6 start-7 stack-4">
-          <p>Mỗi bản ghi do bản Nghe Tổ chưa nghe bản ghi đó chấm, rồi đối chiếu với ghi chép thực tế. Cả @@N_SURE_RIGHT@@ kết luận không gắn “Chưa chắc” đều khớp.</p>
-          <p class="hv-uplink"><button type="button" class="link" data-upload-link>Phân tích tệp của bạn</button></p>
+      <div class="group">
+        <div class="grid">
+          <h2 id="so-to-h" class="span-5">Sổ tổ của từng tổ ong</h2>
+          <div class="span-6 start-7 stack-4">
+            <p>Thêm bản ghi của từng tổ, đánh dấu những bản ghi lúc tổ còn ổn làm mốc. Sổ lấy trung bình @@DAY_HOURS@@ giờ gần nhất, so với mốc và cho biết tổ đang ổn, cần theo dõi hay báo động. Sổ lưu ngay trong trình duyệt này.</p>
+            <p><a class="link" href="#tieu-chi">Cách máy kết luận</a></p>
+          </div>
+        </div>
+        <div class="ui ui-panel app fill hv-dark" data-visual data-book data-view="list" role="region" aria-label="Sổ tổ: thêm bản ghi và kết luận trong ngày">
+          <div class="ui-win__bar app__bar">
+            <span class="ui-dots"><i></i><i></i><i></i></span>
+            <span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Sổ tổ</b></span>
+          </div>
+          <div class="hv-seg">
+            <button type="button" class="hv-btn" data-view-btn="list" aria-pressed="true">Thêm bản ghi</button>
+            <button type="button" class="hv-btn" data-view-btn="open" aria-pressed="false">Kết luận trong ngày</button>
+          </div>
+          <div class="app__pane app__pane--list">
+            <div class="hv-scroll"><div class="ui ui-panel hv-body hv-body--form">
+              <p class="hv-off" data-off hidden>Trang này đang chạy không kèm máy phân tích, nên chưa nhận bản ghi mới. Sổ đã lưu, bản ghi mẫu và nhật ký vẫn xem được.</p>
+              <div class="hv-hivebox">
+                <div class="hv-field" data-hive-row>
+                  <label class="hv-lab" for="hv-hive">Tổ</label>
+                  <div class="hv-inrow">
+                    <select class="hv-in" id="hv-hive" data-hive></select>
+                    <button type="button" class="hv-btn" data-hive-add>Thêm tổ</button>
+                  </div>
+                </div>
+                <div class="hv-field" data-hive-new hidden>
+                  <label class="hv-lab" for="hv-hive-name">Tên tổ mới</label>
+                  <div class="hv-inrow">
+                    <input class="hv-in" id="hv-hive-name" type="text" autocomplete="off" maxlength="40">
+                    <button type="button" class="hv-btn" data-hive-save>Lưu tổ</button>
+                  </div>
+                </div>
+              </div>
+              <form class="hv-form" data-form novalidate>
+                <div class="hv-field" role="group" aria-labelledby="hv-file-lab">
+                  <span class="hv-lab" id="hv-file-lab">Bản ghi âm</span>
+                  <div class="hv-btnrow">
+                    <button type="button" class="hv-btn" data-pick>Chọn tệp</button>
+                    <button type="button" class="hv-btn" data-record aria-pressed="false"><span data-record-text>Thu âm</span></button>
+                  </div>
+                  <p class="hv-hint" data-file-name>WAV, FLAC, OGG hoặc MP3; nên dài từ @@MIN_LEN@@ giây.</p>
+                  <input type="file" accept=".wav,.flac,.ogg,.mp3,audio/*" data-file hidden aria-labelledby="hv-file-lab">
+                </div>
+                <div class="hv-field">
+                  <label class="hv-lab" for="hv-time">Ngày giờ ghi</label>
+                  <input class="hv-in" id="hv-time" type="datetime-local" data-time>
+                </div>
+                <label class="hv-check"><input type="checkbox" data-mark><span>Đánh dấu là mốc: tổ đang ổn</span></label>
+                <details class="hv-more">
+                  <summary>Số đo cảm biến, nếu có</summary>
+                  <div class="hv-more__grid">
+                    <div class="hv-field"><label class="hv-lab" for="hv-s1">Nhiệt độ trong tổ, °C</label><input class="hv-in" id="hv-s1" inputmode="decimal" autocomplete="off" data-sensor="hive_temp"></div>
+                    <div class="hv-field"><label class="hv-lab" for="hv-s2">Độ ẩm trong tổ, %</label><input class="hv-in" id="hv-s2" inputmode="decimal" autocomplete="off" data-sensor="hive_humidity"></div>
+                    <div class="hv-field"><label class="hv-lab" for="hv-s3">Nhiệt độ ngoài trời, °C</label><input class="hv-in" id="hv-s3" inputmode="decimal" autocomplete="off" data-sensor="weather_temp"></div>
+                    <div class="hv-field"><label class="hv-lab" for="hv-s4">Độ ẩm ngoài trời, %</label><input class="hv-in" id="hv-s4" inputmode="decimal" autocomplete="off" data-sensor="weather_humidity"></div>
+                    <div class="hv-field"><label class="hv-lab" for="hv-s5">Gió, m/s</label><input class="hv-in" id="hv-s5" inputmode="decimal" autocomplete="off" data-sensor="wind_speed"></div>
+                    <div class="hv-field"><label class="hv-lab" for="hv-s6">Mây che, %</label><input class="hv-in" id="hv-s6" inputmode="decimal" autocomplete="off" data-sensor="cloud"></div>
+                  </div>
+                </details>
+                <p class="hv-msg" data-form-msg role="status" hidden></p>
+                <button type="submit" class="hv-btn hv-btn--go" data-submit>Phân tích và ghi vào sổ</button>
+              </form>
+            </div></div>
+          </div>
+          <div class="app__pane app__pane--open">
+            <div class="hv-scroll"><div class="ui ui-panel hv-body" data-day aria-live="polite"></div></div>
+          </div>
         </div>
       </div>
-      <div class="ui ui-app app fill" data-app data-ui-pause-host role="region" aria-label="Nghe Tổ: danh sách bản ghi và kết quả phân tích bản ghi đang mở">
-        <div class="app__pane app__pane--list">
-          <div class="ui-panel ui-win">
-            <div class="ui-win__bar">
-              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-              <span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Bản ghi</b></span>
-              <span class="ui-spacer"></span>
-              <button type="button" class="hv-btn hv-btn--rec" data-record aria-pressed="false"><i aria-hidden="true"></i><span data-record-text>Thu âm</span></button>
-              <button type="button" class="hv-btn" data-upload>Tải tệp lên</button>
+      <div class="ui ui-panel app fill hv-dark" id="vi-du" data-visual data-recs data-view="open" role="region" aria-label="Bản ghi của tổ và bản ghi mẫu, cùng kết quả phân tích của bản ghi đang mở">
+        <div class="ui-win__bar app__bar">
+          <span class="ui-dots"><i></i><i></i><i></i></span>
+          <span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Bản ghi</b></span>
+        </div>
+        <div class="hv-seg">
+          <button type="button" class="hv-btn" data-view-btn="list" aria-pressed="false">Danh sách</button>
+          <button type="button" class="hv-btn" data-view-btn="open" aria-pressed="true">Bản ghi đang mở</button>
+        </div>
+        <div class="app__pane app__pane--list app__pane--stack">
+          <div class="hv-src">
+            <button type="button" class="hv-btn hv-btn--sm" data-src="hive" aria-pressed="false"><span data-src-hive>Sổ của tổ</span></button>
+            <button type="button" class="hv-btn hv-btn--sm" data-src="samples" aria-pressed="true">Bản ghi mẫu (@@N_SAMPLES@@)</button>
+          </div>
+          <div class="hv-listwrap">
+            <div class="hv-scroll"><ul class="ui ui-panel hv-body hv-list" data-list></ul></div>
+          </div>
+          <div class="hv-foot" data-foot hidden>
+            <div class="hv-foot__main" data-foot-main>
+              <button type="button" class="hv-btn hv-btn--sm" data-csv>Xuất CSV</button>
+              <button type="button" class="hv-btn hv-btn--sm" data-hive-del>Xoá tổ</button>
             </div>
-            <div class="ui-win__body">
-              <nav class="ui-win__side" data-side aria-label="Lọc theo kết luận">
-                <button type="button" class="ui-win__nav is-on" data-filter="all" aria-pressed="true">Tất cả<em></em></button>
-                <button type="button" class="ui-win__nav" data-filter="noqueen" data-k="noqueen" aria-pressed="false"><i></i>Mất chúa?<em></em></button>
-                <button type="button" class="ui-win__nav" data-filter="bee" data-k="bee" aria-pressed="false"><i></i>Bình thường<em></em></button>
-                <button type="button" class="ui-win__nav" data-filter="nobee" data-k="nobee" aria-pressed="false"><i></i>Không có ong<em></em></button>
-              </nav>
-              <div class="ui-win__main">
-                <ul class="ui-win__rows" data-list></ul>
-                <div class="hv-pager" data-pager><span data-pager-text></span><button type="button" class="hv-btn" data-page="-1" aria-label="Trang trước">‹</button><button type="button" class="hv-btn" data-page="1" aria-label="Trang sau">›</button></div>
-              </div>
+            <div class="hv-foot__ask" data-confirm hidden>
+              <span data-confirm-text></span>
+              <button type="button" class="hv-btn hv-btn--sm" data-confirm-yes>Xoá</button>
+              <button type="button" class="hv-btn hv-btn--sm" data-confirm-no>Giữ lại</button>
             </div>
           </div>
         </div>
         <div class="app__pane app__pane--open">
-          <div data-open></div>
+          <div class="hv-scroll"><div class="ui ui-panel hv-body" data-open></div></div>
         </div>
-        <div class="hv-note" data-note hidden role="status"><p data-note-text></p><button type="button" data-note-close>Đóng</button></div>
-        <input type="file" accept=".wav,.flac,.ogg,.mp3,audio/*" data-file hidden>
       </div>
     </div>
   </section>
 
-  <section class="section" id="cach-dung" aria-labelledby="cach-dung-h">
-    <div class="wrap">
-      <div class="section-head">
-        <h2 id="cach-dung-h">Dùng Nghe Tổ trong ba bước</h2>
-      </div>
-      <div class="grid">
-        <article class="card card--row card--open span-4 m-nolift">
-          <span class="step-num">1</span>
-          <h3>Ghi âm ở tổ ong</h3>
-          <p>Micro đặt trong hoặc sát thùng. Bấm Thu âm vài phút, hoặc tải tệp WAV, FLAC, OGG, MP3 có sẵn.</p>
-          <div class="panel" role="img" aria-label="Hai tệp ghi âm 10 phút ở tổ 3, sẵn sàng tải lên">
-            <div class="stage stage--fade-b"><div class="at-rise fit"><div class="ui hv-card" aria-hidden="true">
-              <div class="hv-card__row"><h5>Ghi âm tổ 3</h5><span class="hv-chip">2 tệp</span></div>
-              <div class="hv-file"><span class="hv-ext">WAV</span><span><b>to3_0610.wav</b><small>10 phút</small></span><small>104 MB</small></div>
-              <div class="hv-file"><span class="hv-ext">WAV</span><span><b>to3_0620.wav</b><small>10 phút</small></span><small>104 MB</small></div>
-              <div class="hv-wave">@@WAVE@@</div>
-            </div></div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-4 m-nolift">
-          <span class="step-num">2</span>
-          <h3>Chấm từng đoạn 2 giây</h3>
-          <p>Nghe Tổ cắt bản ghi thành đoạn 2 giây và xếp mỗi đoạn vào một trong ba loại.</p>
-          <div class="panel" role="img" aria-label="Một bản ghi được chia thành các ô màu, mỗi ô là một đoạn 2 giây">
-            <div class="stage stage--fade-b"><div class="at-rise fit"><div class="ui hv-card" aria-hidden="true">
-              <div class="hv-card__row"><h5>@@HERO_TITLE@@</h5><span class="hv-chip">@@HERO_N@@ đoạn</span></div>
-              <div class="hv-mini">@@STRIP@@</div>
-              <div class="hv-line"><i data-k="noqueen"></i><span>Cam: nghe như <b>mất chúa</b></span></div>
-              <div class="hv-line"><i data-k="bee"></i><span>Xanh dương: <b>bình thường</b></span></div>
-            </div></div></div>
-          </div>
-        </article>
-        <article class="card card--row card--open span-4 m-nolift">
-          <span class="step-num">3</span>
-          <h3>Mở tổ khi Nghe Tổ cảnh báo</h3>
-          <p>Kết luận nghi mất chúa kèm việc cần làm trong 1–2 ngày, để mở đúng tổ trước.</p>
-          <div class="panel" role="img" aria-label="Danh sách việc cần làm khi tổ nghi mất ong chúa">
-            <div class="stage stage--fade-b"><div class="at-rise fit"><div class="ui hv-card" aria-hidden="true">
-              <div class="hv-card__row"><h5>Tổ 3, mở kiểm tra</h5><span class="hv-chip" data-k="noqueen">Mất chúa?</span></div>
-              <div class="hv-check is-done"><span></span><span>Tìm ong chúa trên các cầu</span></div>
-              <div class="hv-check is-done"><span></span><span>Tìm trứng mới trong lỗ tổ</span></div>
-              <div class="hv-check"><span></span><span>Tìm mũ chúa, ghi lại ngày</span></div>
-            </div></div></div>
-          </div>
-        </article>
-      </div>
-    </div>
-  </section>
-
-  <section class="section statement" id="tuyen-bo" aria-labelledby="tuyen-bo-h">
-    <div class="wrap">
-      <div data-moment="liquid-type" class="section-head" style="max-width:none">
-        <h2 id="tuyen-bo-h" class="mo-lt__type">Tổ mất chúa kêu khác hẳn</h2>
-        <p>Đàn mất ong chúa kêu khác đàn có chúa. Nghe Tổ nhận ra sự khác đó trong vài phút ghi âm, để bạn biết tổ nào cần mở trước mà không phải mở từng tổ.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section ground-inverse" id="doc-ket-qua" aria-labelledby="doc-ket-qua-h">
-    <div class="wrap">
-      <div class="grid fill">
-        <div class="span-5 stack-6">
-          <h2 id="doc-ket-qua-h">Ba kết luận của Nghe Tổ, ba việc cần làm</h2>
-          <p class="t-lead">Mỗi bản ghi nhận một kết luận kèm việc nên làm. Trước khi thay chúa hay nhập đàn, luôn mở tổ xem tận mắt.</p>
-          <div class="stack-3">
-            <p><b>Đoạn tô nhạt</b> là đoạn máy chưa chắc; nghe lại đoạn đó nếu cần.</p>
-            <p><b>Rê chuột</b> lên dải màu để xem từng đoạn 2 giây.</p>
-            <p><b>Thu âm</b> ngay trong ứng dụng: bấm dừng là có kết luận.</p>
-          </div>
-          <p><a class="link" href="#cau-hoi">Đọc câu hỏi thường gặp</a></p>
-        </div>
-        <div class="frame frame--split frame--lit frame--fill span-6 start-7" role="img" aria-label="Ba kết luận của Nghe Tổ và việc cần làm với mỗi kết luận">
-          <div class="stage stage--fade-b"><div class="at-corner to-edge fit" style="--ax:48px;--ay:48px;--fit-max:560px">
-            <div class="ui ui-panel ui-win hv-guide" aria-hidden="true">
-              <div class="ui-win__bar"><span class="ui-dots"><i></i><i></i><i></i></span><span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Kết luận</b></span></div>
-              <div class="hv-guide__body">
-                <div class="hv-guide__row"><span class="hv-chip" data-k="noqueen">Mất chúa?</span><p><b>Mở tổ trong 1–2 ngày.</b> Tìm ong chúa, trứng mới trong lỗ tổ và mũ chúa.</p></div>
-                <div class="hv-guide__row"><span class="hv-chip" data-k="bee">Bình thường</span><p><b>Không cần mở tổ.</b> Ghi âm lại theo lịch để so sánh.</p></div>
-                <div class="hv-guide__row"><span class="hv-chip" data-k="nobee">Không có ong</span><p><b>Dời micro lại gần tổ</b> rồi ghi lại; micro ổn mà vẫn vậy thì kiểm tra tổ có bị bỏ không.</p></div>
+  <section class="section" id="tieu-chi" data-moment="pinned-chapters" aria-labelledby="tieu-chi-h">
+    <div class="wrap mo-pc__grid">
+      <div class="mo-pc__text">
+        <h2 id="tieu-chi-h">Ba tiêu chí Nghe Tổ dùng để kết luận</h2>
+        <ol class="mo-pc__steps">
+          <li class="mo-pc__step">
+            <h3>Mốc tiếng ong của chính tổ</h3>
+            <p>Mỗi tổ có tiếng riêng, nên máy so tổ với chính nó: mốc là trung bình ít nhất @@MIN_MARK@@ bản ghi lúc tổ còn ổn. Không mốc, máy xếp đúng @@MARK_NONE@@ trên 100 lần so; có mốc, @@MARK_RULE@@.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit">
+              <div class="ui ui-panel hv-dark hv-frag">
+                <div class="hv-frag__head"><b>Mốc của @@N_HIVES@@ tổ mẫu</b><span>trung bình @@MARKS_N@@ bản ghi đầu</span></div>
+                <ul class="hv-frag__rows hv-frag__rows--marks">@@PC_MARKS@@</ul>
               </div>
-            </div>
-          </div></div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Điểm ngày và hai vạch</h3>
+            <p>Điểm ngày là trung bình @@DAY_HOURS@@ giờ gần nhất, trừ đi mốc. Từ @@WATCH_LINE@@ là cần theo dõi, từ @@ALARM_LINE@@ là báo động.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit">
+              <div class="ui ui-panel hv-dark hv-frag">
+                <div class="hv-frag__head"><b>Điểm ngày</b><span>so với mốc của tổ</span></div>
+                <div class="hv-frag__meter"><div class="hv-meter">@@PC_METER@@</div></div>
+                <ul class="hv-frag__rows hv-frag__rows--cost">
+                  <li><span class="hv-chip" data-st="watch">Theo dõi</span><span>bắt @@WATCH_SENS@@% giờ có vấn đề</span><b>nhầm @@WATCH_FALSE@@%</b></li>
+                  <li><span class="hv-chip" data-st="alarm">Báo động</span><span>bắt @@ALARM_SENS@@% giờ có vấn đề</span><b>nhầm @@ALARM_FALSE@@%</b></li>
+                </ul>
+              </div>
+            </figure>
+          </li>
+          <li class="mo-pc__step">
+            <h3>Hai nhãn “Chưa chắc” và “Không nghe ong”</h3>
+            <p>Thiếu bản ghi, hoặc điểm ngày nằm sát một vạch, thì kết luận kèm nhãn “Chưa chắc”. Bản ghi vắng tiếng ong được báo riêng bằng nhãn “Không nghe ong”.</p>
+            <figure class="mo-pc__visual mo-pc__visual--lit">
+              <div class="ui ui-panel hv-dark hv-frag">
+                <div class="hv-frag__head"><b>Điều kiện</b><span>Ghi kèm kết luận</span></div>
+                <ul class="hv-frag__rows">
+                  <li><span>Mốc có dưới @@MIN_MARK@@ bản ghi</span><span class="hv-chip hv-chip--plain">Chưa chắc</span></li>
+                  <li><span>Ngày có dưới @@MIN_REC@@ bản ghi</span><span class="hv-chip hv-chip--plain">Chưa chắc</span></li>
+                  <li><span>Điểm ngày cách vạch dưới @@MARGIN@@</span><span class="hv-chip hv-chip--plain">Chưa chắc</span></li>
+                  <li><span>Từ @@NOBEE_PCT@@% số đoạn @@WINDOW_S@@ giây vắng tiếng ong</span><span class="hv-chip" data-st="none">Không nghe ong</span></li>
+                </ul>
+              </div>
+            </figure>
+          </li>
+        </ol>
+      </div>
+      <div class="mo-pc__visuals frame"></div>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="nhat-ky" aria-labelledby="nhat-ky-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="nhat-ky-h" class="span-5">Nhật ký từng giờ của @@N_HIVES@@ tổ thật</h2>
+        <div class="span-6 start-7">
+          <p>Bốn tổ trong bộ dữ liệu đều qua một lần bắt chúa ra rồi thả chúa mới. Biểu đồ là kết luận của bản Nghe Tổ chưa từng nghe tổ đó, từng giờ một, đặt cạnh ghi chép của người nuôi.</p>
+        </div>
+      </div>
+      <div class="fill hv-diary" data-diary="@@HERO_HIVE@@">
+        <div class="tabs" data-diary-tabs role="group" aria-label="Chọn tổ"></div>
+        <div class="grid hv-diary__grid">
+          <div class="span-5 hv-diary__side">
+            <p class="hv-diary__facts" data-diary-facts></p>
+            <div data-diary-sum></div>
+            <div data-diary-events></div>
+          </div>
+          <div class="span-6 start-7 hv-diary__main">
+            <div data-diary-legend></div>
+            <div class="hv-chart" data-diary-chart></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section section--faq g2m" id="cau-hoi" aria-labelledby="cau-hoi-h">
+  <section class="section statement" id="so-do" data-moment="counter-rolls" aria-labelledby="so-do-h">
     <div class="wrap">
       <div class="grid">
-        <div class="span-5 stack-4">
-          <h2 id="cau-hoi-h">Câu hỏi về Nghe Tổ</h2>
-          <p>Điều người nuôi ong hay hỏi trước khi thử.</p>
-          <div class="ui ui-panel hv-card hv-runs" role="img" aria-label="Nghe Tổ chạy trên máy của bạn, không lưu tệp, bản ghi 10 phút xong trong khoảng @@SPEED_CPU@@ giây">
-            <div class="hv-card__row"><h5>Nghe Tổ trên máy bạn</h5><span class="hv-chip" data-k="nobee">Đang chạy</span></div>
-            <div class="hv-line"><i data-k="bee"></i><span>Chạy <b>ngay trên máy bạn</b>, không cần mạng</span></div>
-            <div class="hv-line"><i data-k="bee"></i><span>Tệp ghi âm <b>không lưu lại</b></span></div>
-            <div class="hv-line"><i data-k="bee"></i><span>Bản ghi 10 phút: <b>khoảng @@SPEED_CPU@@ giây</b></span></div>
-          </div>
+        <h2 id="so-do-h" class="span-5">Số đo trên tổ máy chưa từng nghe</h2>
+        <div class="span-6 start-7">
+          <p>Mỗi lần thử, một tổ được để riêng: máy học trên các tổ còn lại rồi chấm tổ nó chưa từng nghe. Trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn, máy xếp đúng khoảng @@AUROC_ALL@@ lần; đoán mò thì được 50.</p>
         </div>
-        <div class="faq span-6 start-7">
-          <div class="faq__item"><h3>Nghe Tổ có thay được việc mở tổ không?</h3><p>Không. Nghe Tổ mới học từ hai tổ ong, nên với tổ của bạn nó có thể nhầm. Kết luận chỉ giúp chọn tổ mở trước.</p></div>
-          <div class="faq__item"><h3>Ghi âm tổ ong thế nào cho đúng?</h3><p>Đặt micro trong thùng hoặc sát cửa tổ, tránh gió, ghi vài phút. Tệp dài tối đa 30 phút.</p></div>
-          <div class="faq__item"><h3>Khi nào Nghe Tổ báo chưa chắc?</h3><p>Khi số đoạn hai phía gần bằng nhau hoặc bản ghi quá ngắn. Hãy ghi âm thêm một lần rồi so sánh.</p></div>
-          <div class="faq__item"><h3>Tiếng ong ghi lại có bị gửi đi không?</h3><p>Không. Nghe Tổ chạy trên máy bạn; tệp chỉ được đọc để phân tích, không lưu lại.</p></div>
-          <div class="faq__item"><h3>Máy nào chạy được Nghe Tổ?</h3><p>Laptop thường là đủ: bản ghi 10 phút mất khoảng @@SPEED_CPU@@ giây. Máy có card đồ hoạ rời còn nhanh hơn.</p></div>
+      </div>
+      <ul class="hv-stats fill">
+        <li><p class="t-stat">@@N_HIVES@@</p><p>tổ ong thật, mỗi tổ qua một lần bắt chúa ra và thả chúa mới</p></li>
+        <li><p class="t-stat">@@N_REC_FIG@@</p><p>bản ghi âm từ bộ dữ liệu @@DATASET@@</p></li>
+        <li><p class="t-stat">@@N_HOURS@@</p><p>giờ ghi âm đã dùng để học và để đo</p></li>
+        <li><p class="t-stat">@@AUROC_ALL@@</p><p>lần xếp đúng trên 100 lần so, khi dùng điểm ngày và mốc của chính tổ</p></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" id="gioi-han" aria-labelledby="gioi-han-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="gioi-han-h" class="span-5">Giới hạn của Nghe&nbsp;Tổ, kèm số đo</h2>
+        <div class="span-6 start-7">
+          <p>Nghe Tổ là lời nhắc mở tổ kiểm tra, không thay cho việc kiểm tra. Mỗi giới hạn đi kèm số đo trên @@N_HIVES@@ tổ mẫu.</p>
+        </div>
+      </div>
+      <div class="grid fill hv-limitgrid">
+        <ul class="span-6 hv-limits">
+          <li>
+            <h3>Còn sót @@WATCH_MISS@@ đến @@ALARM_MISS@@% số giờ tổ có vấn đề</h3>
+            <p>Vạch theo dõi bắt @@WATCH_SENS@@% số giờ tổ có vấn đề và báo nhầm @@WATCH_FALSE@@% số giờ yên ổn. Vạch báo động bắt @@ALARM_SENS@@%, nhầm @@ALARM_FALSE@@%.</p>
+          </li>
+          <li>
+            <h3>Không tách mất chúa với ong chúa mới chưa được nhận</h3>
+            <p>Hai trường hợp nghe gần giống nhau, nên máy chỉ báo chung là nghi có vấn đề về ong chúa. Phải mở tổ mới biết là trường hợp nào.</p>
+          </li>
+          <li>
+            <h3>Một bản ghi lẻ chỉ xếp đúng @@ONE_MARK@@ trên 100 lần so</h3>
+            <p>Đó là khi tổ có mốc; không có mốc thì còn @@ONE_ABS@@. Trong @@N_TROUBLE@@ bản ghi mẫu lúc tổ có vấn đề, máy báo động ở @@N_TROUBLE_HIT@@, nên sổ dựa vào điểm ngày.</p>
+          </li>
+          <li>
+            <h3>Máy ghi loại khác chỉ xếp đúng @@OTHER_ALL@@ trên 100 lần so</h3>
+            <p>Đo trên loại máy ghi Nghe Tổ chưa từng nghe. Riêng lúc mất chúa: @@OTHER_LOSS@@, có thể chỉ từ @@OTHER_LOSS_LO@@ đến @@OTHER_LOSS_HI@@, chưa chắc hơn đoán mò.</p>
+          </li>
+        </ul>
+        <div class="span-6 ui ui-panel hv-dark hv-proof" data-visual>
+          <div class="hv-frag__head"><b>Trong 100 lần so, số lần máy xếp đúng</b><span>50 là đoán mò</span></div>
+          <div class="hv-proof__body">
+            <div class="hv-plot">
+              <p class="hv-plot__t"><b>Mới học từ @@N_HIVES@@ tổ</b><span>theo số tổ máy đã học</span></p>
+              <ul class="hv-dotplot">@@LIMIT_HIVES@@</ul>
+            </div>
+            <div class="hv-plot">
+              <p class="hv-plot__t"><b>Cần ghi đều trong ngày</b><span>theo số bản ghi mỗi ngày</span></p>
+              <ul class="hv-dotplot">@@LIMIT_DAY@@</ul>
+            </div>
+            <div class="hv-plot">
+              <p class="hv-plot__t"><b>Cần mốc của chính tổ</b><span>theo số giờ làm mốc</span></p>
+              <ul class="hv-dotplot">@@LIMIT_MARK@@</ul>
+            </div>
+            <div class="hv-plot__axis"><span class="hv-plot__key"><i></i>mức sổ dùng</span><span><span>50</span><span>75</span><span>100</span></span><span></span></div>
+          </div>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer class="footer closing footer--dark ground-inverse" id="contact" aria-labelledby="close-h">
+<footer class="footer closing footer--statement" id="contact" aria-labelledby="close-h">
   <div class="wrap">
-    <div class="closing__cta close--type">
-      <div class="section-head">
-        <h2 id="close-h">Thử với bản ghi tổ của bạn</h2>
-        <p>Chạy ngay trên máy bạn, không cần tài khoản.</p>
+    <div class="closing__cta close--word">
+      <div class="section-head--split">
+        <div>
+          <h2 id="close-h">Mở sổ cho tổ ong của bạn</h2>
+          <p class="t-lead">Sổ lưu ngay trong trình duyệt này, không cần tài khoản.</p>
+        </div>
+        <a class="btn btn--primary" href="#so-to">Mở sổ tổ</a>
       </div>
-      <a class="btn btn--primary btn--xl btn--wide" href="#phan-tich">Phân tích bản ghi<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a>
+      <p class="close__word" aria-hidden="true">Nghe Tổ</p>
     </div>
     <div class="closing__links">
       <div class="grid">
-        <div class="span-4 stack-4">
-          <a class="footer__mark" href="#top">Nghe Tổ</a>
-          <p class="footer__lede">Nghe tiếng tổ ong để biết tổ nào cần mở trước.</p>
+        <div class="span-3 footer__col">
+          <h3>Sổ tổ</h3>
+          <ul>
+            <li><a href="#so-to">Thêm bản ghi</a></li>
+            <li><a href="#vi-du">Bản ghi mẫu</a></li>
+          </ul>
         </div>
-        <div class="span-2 footer__col"><h3>Phân tích</h3><ul><li><a href="#phan-tich">@@N_ITEMS@@ bản ghi</a></li><li><a href="#phan-tich">Tệp của bạn</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Cách dùng</h3><ul><li><a href="#cach-dung">Ghi âm ở tổ</a></li><li><a href="#cach-dung">Mở tổ kiểm tra</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Đọc kết quả</h3><ul><li><a href="#doc-ket-qua">Ba kết luận</a></li><li><a href="#doc-ket-qua">Việc cần làm</a></li></ul></div>
-        <div class="span-2 footer__col"><h3>Câu hỏi</h3><ul><li><a href="#cau-hoi">Ghi âm đúng cách</a></li><li><a href="#cau-hoi">Khi máy chưa chắc</a></li></ul></div>
+        <div class="span-3 footer__col">
+          <h3>Tiêu chí</h3>
+          <ul>
+            <li><a href="#tieu-chi">Mốc và hai vạch</a></li>
+          </ul>
+        </div>
+        <div class="span-3 footer__col">
+          <h3>Nhật ký</h3>
+          <ul>
+            <li><a href="#nhat-ky">@@N_HIVES@@ tổ thật</a></li>
+            <li><a href="#so-do">Số đo</a></li>
+          </ul>
+        </div>
+        <div class="span-3 footer__col">
+          <h3>Giới hạn</h3>
+          <ul>
+            <li><a href="#gioi-han">Điều máy chưa làm được</a></li>
+          </ul>
+        </div>
       </div>
-      <div class="footer__legal">
-        <span>&copy; 2026 Nghe Tổ · Âm thanh mẫu: NU-Hive (Nolasco và Benetos), CC BY 4.0</span>
-        <div class="socials"></div>
-      </div>
+      <div class="footer__legal"><span>&copy; 2026 Nghe Tổ · Dữ liệu: @@DATASET@@</span></div>
     </div>
   </div>
 </footer>
@@ -521,6 +815,5 @@ button.link { border: 0; background: none; padding: 0; font: inherit; font-weigh
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
 <script type="module" src="app.js?v=@@APP_V@@"></script>
-<script type="module" src="bee/bee.js"></script>
 </body>
 </html>

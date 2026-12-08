@@ -121,10 +121,21 @@ thì im. Bảng này nằm nguyên trong ứng dụng, để người dùng bi�
 
 ## Ứng dụng web cho người nuôi ong
 
+![Trang chủ: sổ của tổ S4, điểm từng giờ và kết luận trong ngày](assets/screenshots/trang-chu.jpg)
+
 Trang web là một **sổ theo dõi từng tổ**: thu âm hoặc tải tệp lên, đánh dấu những bản ghi lúc tổ đang ổn làm mốc, và
 mỗi ngày nhận một trong ba lời: *yên ổn*, *theo dõi*, *báo động*, kèm việc cần làm. Tiêu chí của từng lời, số bản ghi
-còn thiếu, độ tin đã đo và giới hạn đều hiện ngay trên trang, bằng lời của người nuôi ong. Nhật ký thật của bốn tổ,
-cùng nhiệt độ và độ ẩm, có sẵn để xem cảnh báo chạy ra sao qua cả đợt thay chúa.
+còn thiếu, độ tin đã đo và giới hạn đều hiện ngay trên trang, bằng lời của người nuôi ong.
+
+29 bản ghi mẫu của bốn tổ nghe được ngay trên trang, mỗi bản kèm phổ âm, kết luận từng đoạn 5 giây, điểm so với mốc
+của tổ và ghi chú từ cảm biến trong tổ.
+
+![Một bản ghi mẫu: điểm so với mốc, từng đoạn 5 giây, phổ âm và ghi chú cảm biến](assets/screenshots/ban-ghi.jpg)
+
+Nhật ký thật của bốn tổ, từng giờ một, đặt cạnh nhiệt độ, độ ẩm và ghi chép của người nuôi: xem cảnh báo lên tiếng
+khi nào qua cả đợt bắt chúa ra và thả chúa mới.
+
+![Nhật ký từng giờ của tổ S4: điểm ngày, hai vạch, giờ báo động, nhiệt độ và độ ẩm](assets/screenshots/nhat-ky.jpg)
 
 ## So với bản 1
 

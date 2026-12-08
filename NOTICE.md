@@ -10,7 +10,7 @@ Mã nguồn trong kho này dùng giấy phép MIT (tệp `LICENSE`). Những ph�
 | Trọng số CNN14 của PANNs (tải về `models/pretrained/` khi chạy, không đưa vào kho; chỉ dùng trong phép so sánh, không nằm trong mô hình của ứng dụng) | Qiuqiang Kong và cộng sự, *PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition*, Zenodo, doi:10.5281/zenodo.3987831 | CC BY 4.0 |
 | Trọng số ImageNet của các mạng tải qua `timm` khi chạy (chỉ dùng trong phép so sánh) | timm, Hugging Face | Theo giấy phép của từng trọng số |
 | Bộ giao diện `web/static/assets/` (CSS, JS, hiệu ứng) | tasteskill (Leonxlnx) | MIT, xem `web/static/assets/LICENSE-tasteskill.txt` |
-| Phông chữ Geist, Geist Mono (tải từ Google Fonts khi mở trang) | Vercel | SIL Open Font License 1.1 |
+| Phông chữ Epilogue và JetBrains Mono (tải từ Google Fonts khi mở trang) | Etcetera Type Co; JetBrains | SIL Open Font License 1.1 |
 
 Mô hình trong `models/nghe_to/` do kho mã này huấn luyện trên bộ Smart Bee Colony Monitor (bước "có ong hay không" dùng thêm NU-Hive, ghi nguồn như trên).
 
