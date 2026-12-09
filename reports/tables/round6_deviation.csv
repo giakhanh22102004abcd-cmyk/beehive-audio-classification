@@ -1,0 +1,4 @@
+model,loss,recovery,robust
+A shipped (logit minus baseline),0.4895,0.5622,0.4895
+B learned deviation,0.5655,0.673,0.5655
+decision,,,LOSS: keep shipped recipe
