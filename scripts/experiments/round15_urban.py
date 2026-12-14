@@ -71,6 +71,16 @@ Rules, fixed now:
   R5 If more than half of a hive's recordings are "nobee", that hive is reported as not measurable
      by the product and left out of the primary (S7 keeps it).
 
+ADDED AFTER THE DOWNLOAD, BEFORE ANY LABELLED SCORE WAS LOOKED AT (2026-12-14). Only the number of
+recordings per day was read. 1,623 recordings were kept (3.0 GB). The packs of hive 6 are sparse:
+June holds 1-4 June (121 recordings, QL) and 16-20 June (178, NQ), nothing between; July holds 7
+recordings on 4 July (all inside the 12 mark hours), 39 on 11 July (left out) and 16 on 12 July (QL).
+So hive 6 has no queenright recording outside its mark, and S3a cannot be computed: R2 cannot be met,
+whatever the other numbers are. The July packs of 3690 and 3693 start at 15:30 and 15:15 on 4 July,
+so their mark is the rest of that day (17 and 16 recordings). No rule, label or window is changed.
+(The first fetch stopped at the end of a pack that has no end-of-archive blocks; urban_fetch.py now
+reads a past-the-end answer as the end, and the second run found nothing missing.)
+
     python round15_urban.py score     run the model over the fetched recordings (cached)
     python round15_urban.py report    the tables above
 """

@@ -25,6 +25,7 @@ import io
 import struct
 import sys
 import time
+import urllib.error
 import urllib.request
 import wave
 from concurrent.futures import ThreadPoolExecutor
@@ -55,8 +56,8 @@ def get(url: str, start: int, end: int, tries: int = 6) -> bytes:
                 if r.status != 206:
                     raise IOError(f"status {r.status}, range not honoured")
                 return r.read()
-        except Exception:  # network trouble: wait and retry
-            if k == tries - 1:
+        except Exception as e:  # network trouble: wait and retry
+            if getattr(e, "code", None) == 416 or k == tries - 1:
                 raise
             time.sleep(2 * (k + 1))
     raise IOError("unreachable")
@@ -135,7 +136,12 @@ def fetch_pack(pack: str, out: Path, pool: ThreadPoolExecutor, limit: int = 0) -
         writer.writeheader()
     jobs, n, long_name = [], len(done), None
     while True:
-        buf = get(url, at, at + 2047)
+        try:
+            buf = get(url, at, at + 2047)
+        except urllib.error.HTTPError as e:  # some packs end without the two zero blocks
+            if e.code != 416:
+                raise
+            buf = bytes(512)
         h = header(buf[:512])
         if h is None:
             writer.writerow({"member": "END", "header_at": at, "data_at": at, "size": 0})
