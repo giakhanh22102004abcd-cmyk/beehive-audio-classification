@@ -1,0 +1,3 @@
+score,loss,recovery,weakest,loss_S1,dB_S1,loss_S3,dB_S3,loss_S4,dB_S4,loss_S5,dB_S5,verdict
+level,0.5048,0.6470,0.5048,0.5080,-0.1582,0.7603,0.9880,0.6898,0.1952,,,does not carry over
+low,0.4510,0.6199,0.4510,0.5344,-0.1588,0.6105,0.7155,0.2715,-0.4525,,,does not carry over
