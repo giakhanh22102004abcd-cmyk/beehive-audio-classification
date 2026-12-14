@@ -233,7 +233,12 @@ def client(bundle, tmp_path_factory):
 
     static = tmp_path_factory.mktemp("static")
     (static / "index.html").write_text("<h1>Nghe Tổ</h1>", encoding="utf-8")
-    return TestClient(server.create_app(lambda: HiveAnalyzer.load(bundle, device="cpu"), static))
+    from beehive.trace import Tracer
+
+    tracer = Tracer(tmp_path_factory.mktemp("traces"), enabled=True)
+    c = TestClient(server.create_app(lambda: HiveAnalyzer.load(bundle, device="cpu"), static, tracer))
+    c.tracer = tracer
+    return c
 
 
 def test_api_analyses_an_upload_with_and_without_sensors(client):
@@ -273,3 +278,40 @@ def test_api_gives_the_daily_verdict_of_a_hive_notebook(client):
     assert client.post("/api/monitor", json={"entries": []}).json()["status"] == "need_mark"
     assert client.post("/api/monitor", json={"entries": "x"}).status_code == 422
     assert client.post("/api/monitor", json={"entries": [{"t": "2026-06-01T06:00", "score_raw": 0.0}] * 5001}).status_code == 413
+
+
+def test_every_inference_leaves_a_trace_that_can_be_found_again(client):
+    r = client.post("/api/analyze", files={"file": ("to3.wav", wav(), "audio/wav")}, data={"hive_temp": "35.2"})
+    tid = r.json()["trace_id"]
+    assert r.headers["X-Trace-Id"] == tid
+    t = client.get(f"/api/trace/{tid}").json()
+    assert t["ok"] and t["kind"] == "analyze" and t["output"]["status"] == r.json()["verdict"]["status"]
+    assert t["output"]["score_raw"] == r.json()["verdict"]["score_raw"] and t["output"]["sensors_used"]
+    assert set(t["steps"]) == {"decode", "load_model", "analyze"} and t["ms"] > 0 and t["model"]["rules"]
+    # the same sound gives the same fingerprint; neither the file name nor a sensor value is kept
+    again = client.post("/api/analyze", files={"file": ("khac.wav", wav(), "audio/wav")}).json()["trace_id"]
+    assert client.get(f"/api/trace/{again}").json()["input"]["audio"] == t["input"]["audio"]
+    text = "".join(f.read_text(encoding="utf-8") for f in client.tracer.dir.glob("*.jsonl"))
+    assert "to3.wav" not in text and "35.2" not in text
+    # a refused upload is traced with the step that refused it
+    bad = client.post("/api/analyze", files={"file": ("broken.wav", b"not audio", "audio/wav")})
+    t = client.get(f"/api/trace/{bad.headers['X-Trace-Id']}").json()
+    assert not t["ok"] and t["error"]["stage"] == "decode" and t["error"]["http_status"] == 400
+    m = client.post("/api/monitor", json={"entries": []}).json()
+    assert client.get(f"/api/trace/{m['trace_id']}").json()["output"]["status"] == "need_mark"
+    stats = client.get("/api/stats").json()
+    assert stats["failed"] >= 1 and stats["errors"]["decode: HTTPException"] >= 1 and stats["status"]["need_mark"] >= 1
+    assert client.get("/api/trace/khongco").status_code == 404
+
+
+def test_tracing_can_be_switched_off_and_old_days_are_removed(tmp_path):
+    from beehive.trace import Tracer
+
+    off = Tracer(tmp_path / "off", enabled=False)
+    off.finish(off.start("analyze"))
+    assert not (tmp_path / "off").exists()
+    t = Tracer(tmp_path / "on", keep_days=30, enabled=True)
+    t.dir.mkdir()
+    (t.dir / "suy_luan-2020-01-01.jsonl").write_text("{}\n", encoding="utf-8")
+    tid = t.finish(t.start("analyze"))
+    assert not (t.dir / "suy_luan-2020-01-01.jsonl").exists() and t.find(tid)["trace_id"] == tid

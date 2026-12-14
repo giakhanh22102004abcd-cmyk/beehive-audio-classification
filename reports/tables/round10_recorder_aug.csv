@@ -1,0 +1,4 @@
+model,hive_weakest,device_weakest,robust,bulic,bootstrap_share_device
+C0 clean,0.7813,0.6050,0.6050,0.6601,
+AUG clean + 2 recorders,0.8151,0.6999,0.6999,0.6515,0.8200
+C0 heard through a simulated recorder,0.8092,0.6459,0.6459,,

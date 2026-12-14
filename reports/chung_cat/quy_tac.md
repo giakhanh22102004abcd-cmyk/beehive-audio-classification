@@ -47,6 +47,9 @@ Mỗi quy tắc đến từ một lần làm sai hoặc một lần thử đã c
 24b. Quy tắc 24 đã có kết cục: con số 0,675 được chạy xác nhận ở vòng 8 và **không** được xác nhận.
 29. **Không dùng độ to (dB) làm dấu hiệu mất chúa, kể cả sau khi trừ mốc của tổ.** Vòng 9: câu mất chúa 0,505 (độ to chung) và 0,451 (dải thấp); chỉ một trong ba tổ to lên. Kết quả trung bình của một bài trên hàng nghìn tổ không tự động đúng cho từng tổ theo thời gian.
 30. **Không tải hay ghép một bộ dữ liệu mới khi chưa biết nó có mã tổ, ngày ghi, và cùng một tổ ở cả hai trạng thái trong nhiều ngày.** Thiếu một trong ba thứ là rơi vào quy tắc 1 hoặc 7.
+31. **Không chạy lại một vòng suýt qua với luật nới ra, thêm bản sao hay chỉnh tham số cho đến khi qua.** Vòng 10 qua 4 trong 5 điều kiện (robust 0,700 so với 0,605) nhưng bootstrap chỉ 82 %. Chạy lại đến khi qua là chọn theo nhiễu. Chỉ chạy lại khi có dữ liệu mới, với đúng luật cũ.
+32. **Không coi một mức tăng trên "máy ghi lạ" của SBCM là đã chữa được máy lạ khi Bulić không tăng.** Vòng 10: SBCM máy lạ +0,095, Bulić −0,008.
+33. **Không gọi họ đặc trưng motion là "bất biến với máy ghi".** Vòng 10 đo được: qua một máy ghi giả lập, mỗi đặc trưng lệch trung vị 0,36 độ lệch chuẩn. Nó chỉ bất biến với đáp ứng tần số cố định, không bất biến với nhiễu nền và cắt đỉnh.
 
 ## E. Cách làm việc
 

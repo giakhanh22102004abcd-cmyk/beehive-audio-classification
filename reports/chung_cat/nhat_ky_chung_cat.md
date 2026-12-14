@@ -2,6 +2,31 @@
 
 Mỗi vòng: luật đặt trước, số đo, bài học, và hàng chờ ý tưởng. Cách người khác làm: [tai_lieu.md](tai_lieu.md). Việc không được làm: [quy_tac.md](quy_tac.md).
 
+## Vòng 10 (lần 33), 14/12/2026: máy ghi giả lập, qua 4 trong 5 điều kiện, KHÔNG nhận
+
+Script: `scripts/experiments/round10_recorder_aug.py` (16 phút, có GPU để tính lại đặc trưng). Bảng: `reports/tables/round10_recorder_aug.csv`, `round10_recorder_aug_runs.csv`. Đây là ý 4 trong hàng chờ, học từ các hệ thống DCASE (tài liệu mục 7).
+
+Cách làm: mỗi bản ghi của tổ huấn luyện được cho qua hai "máy ghi" ngẫu nhiên (đáp ứng tần số, nhiễu nền 5 đến 30 dB, cắt đỉnh mềm, 8 đến 12 bit), tính lại đặc trưng từ âm thanh, rồi huấn luyện công thức đang xuất trên bản sạch cộng hai bản đó. Chấm luôn trên bản sạch. Không có nhánh nhãn mềm (quy tắc 21, 22).
+
+| Điều kiện đặt trước | C0 đang xuất | Có máy ghi giả lập | Kết quả |
+| --- | --- | --- | --- |
+| 1. Robust hơn ít nhất 0,03 | 0,605 | 0,700 | Đạt |
+| 2. Không tình huống nào tụt quá 0,01 (tổ lạ / máy lạ) | 0,781 / 0,605 | 0,815 / 0,700 | Đạt |
+| 3. Bulić không tụt quá 0,01 | 0,660 | 0,652 | Đạt |
+| 4. Không tụt quá 0,02 ở ít nhất 2 trong 3 tổ (máy lạ) | S1 0,583; S3 0,333; S4 0,973 | S1 0,697; S3 0,554; S4 0,998 | Đạt |
+| 5. Máy lạ: hơn trong ít nhất 90 % lần lấy mẫu lại theo ngày | | 82,0 %; chênh +0,087 [−0,046; +0,231] | **Hỏng** |
+
+Độ lệch giữa 3 hạt giống: 0,003 đến 0,006. Mô tả thêm: đặc trưng motion lệch 0,36 độ lệch chuẩn khi đổi máy ghi giả lập (không bất biến như tên gọi); mô hình cũ nghe bản thử qua máy giả lập cho tổ lạ 0,809 và máy lạ 0,646, tức là nhiễu thêm vào không làm nó kém đi.
+
+### Đọc kết quả
+
+1. **Đây là lần gần nhất trong 33 lần thử**, và khác vòng 8 ở ba chỗ: không thêm đặc trưng nào, cả ba tổ cùng tăng, trại ngoài không tụt.
+2. **Vẫn không nhận, vì hai lý do.** Luật ghi trước đòi 90 % và chỉ được 82 %. Và ở trại ngoài Bulić, nơi máy ghi lạ thật, không có gì cải thiện (0,652 so với 0,660): thứ được cho là chữa bệnh "máy lạ" lại không giúp ở máy lạ thật.
+3. **Khoảng tin cậy rộng là do số ngày ít, không phải do phương pháp.** Thêm bản giả lập hay thêm hạt giống không làm nó hẹp lại; chỉ thêm tổ và thêm ngày mới làm được.
+4. Không được chạy lại vòng này với luật nới ra hay với cấu hình chỉnh cho đến khi qua (quy tắc 5, 31).
+
+Điều này đổi cái gì: ý 4 không đóng. Nó là ứng viên đầu tiên đáng chạy lại **khi có thêm tổ**, với đúng luật này.
+
 ## Vòng 9 (lần 32), 14/12/2026: "tổ mất chúa to hơn" KHÔNG lặp lại được
 
 Script: `scripts/experiments/round9_loudness.py` (vài giây, không huấn luyện gì). Bảng: `reports/tables/round9_loudness.csv`.
@@ -99,7 +124,7 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 | 1 | Xác nhận tập hợp `big` làm mô hình (không chưng cất), rồi mới tính chuyện thu nhỏ | 2 | Khai báo trước; đo riêng từng thành viên chỉ để mô tả, không để chọn; cân nhắc 327 MB **ĐÃ ĐÓNG sau vòng 8** |
 | 2 | Trò 3 trạng thái: nhãn mềm là phân phối 3 lớp của thầy, để không mất 0,05 của đường 2 lớp | 1 | Chỉ đáng làm nếu ý 1 xác nhận thầy hơn thật **ĐÃ ĐÓNG sau vòng 8** |
 | 3 | Trò học cả đặc trưng CNN14 nén (PCA) thay vì chỉ motion | 7 | Như trên; khi đó là đổi đặc trưng, không còn là chưng cất **ĐÃ ĐÓNG sau vòng 8** |
-| 4 | Giả lập máy ghi lạ cho thầy (đáp ứng xung micro, Freq-MixStyle) | 7 | Phải tính lại đặc trưng từ âm thanh gốc; kiểm trước xem lỗi trên máy lạ có phải do micro |
+| 4 | Giả lập máy ghi lạ cho thầy (đáp ứng xung micro, Freq-MixStyle) | 7 | Phải tính lại đặc trưng từ âm thanh gốc; kiểm trước xem lỗi trên máy lạ có phải do micro **ĐÃ THỬ ở vòng 10: +0,095 trên SBCM, Bulić không đổi, bootstrap 82 %. Chờ thêm tổ rồi chạy lại đúng luật cũ** |
 | 5 | Chấm nhãn mềm cho bản ghi không nhãn của tổ khác (học trò ồn) | 2, 8, 9 | Cần tổ không nhãn ngoài SBCM và ngoài Bulić; hiện chưa có nguồn hợp lệ |
 | 6 | Thầy là bộ mã hoá âm thanh sinh vật (BioME) | 11 | Kiểm giấy phép và kích thước; lần 4, 5 cho thấy biểu diễn chung không hơn **ĐÃ ĐÓNG sau vòng 8** |
 

@@ -15,6 +15,19 @@ thuộc, đem ra đúng phép thử ấy, chỉ ngang tung đồng xu.
 
 ![Bốn tổ ong qua từng giờ: điểm theo dõi, mức theo dõi và mức báo động](reports/figures/timeline.png)
 
+## Cải tiến mỗi ngày
+
+Dự án được làm tiếp hằng ngày, và lần thử nào cũng được ghi lại, kể cả lần thua. Toàn bộ nằm trong
+[sổ cải tiến theo ngày](NHAT_KY_CAI_TIEN.md).
+
+| Ngày | Việc mới nhất |
+| :--- | :--- |
+| 14/12/2026 | Sản phẩm truy vết được từng lần phân tích; thử thêm 4 hướng cải tiến mô hình, hướng "máy ghi giả lập" đạt 0,700 so với 0,605 nhưng chưa qua đủ điều kiện nên chưa nhận |
+| 09/12/2026 | Đem mô hình ra chấm ở một trại ong hoàn toàn mới (0,66); thử 11 cách cải tiến, giữ mô hình |
+| 08/12/2026 | Phát hành bản 2 và trang web cho người nuôi ong |
+
+Đến nay: **33 lần thử có ghi số**, **33 quy tắc** rút ra từ những lần thua, 76 kiểm thử tự động.
+
 ## Những con số đáng nói nhất
 
 | | |

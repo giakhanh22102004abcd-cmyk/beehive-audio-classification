@@ -29,7 +29,8 @@ from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile  # noqa
 from fastapi.responses import JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
-from beehive.inference import SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
+from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
+from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_BYTES = 200 * 1024 * 1024
@@ -37,16 +38,35 @@ ALLOWED = (".wav", ".flac", ".ogg", ".mp3")
 MAX_ENTRIES = 5000  # a notebook of one hive: a recording every hour for half a year
 
 
-def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR) -> FastAPI:
+def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None) -> FastAPI:
     app = FastAPI(title="Nghe Tổ", docs_url="/api/docs", redoc_url=None)
     lock = threading.Lock()
     state: dict = {}
+    tracer = tracer or Tracer()
 
     def analyzer() -> HiveAnalyzer:
         with lock:
             if "analyzer" not in state:
                 state["analyzer"] = load_analyzer()
+                state["model"] = model_identity(state["analyzer"].card, BUNDLE_DIR if load_analyzer == HiveAnalyzer.load else None)
             return state["analyzer"]
+
+    def traced(span, stage_of):
+        """Close a trace whatever happened; a refused request is traced with the stage that refused it."""
+        span.set(model=state.get("model"))
+        return tracer.finish(span)
+
+    @app.get("/api/stats")
+    def stats(days: int = 7):
+        """Numbers to watch over the last days: requests, failures by stage, speed, answers given."""
+        return {**summary(tracer.read(max(1, min(days, 90)))), "trace_write_errors": tracer.write_errors, "tracing": tracer.enabled}
+
+    @app.get("/api/trace/{trace_id}")
+    def trace(trace_id: str):
+        found = tracer.find(trace_id)
+        if found is None:
+            raise HTTPException(404, "Không tìm thấy mã truy vết này.")
+        return found
 
     @app.get("/api/health")
     def health():
@@ -69,44 +89,79 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR) -
         mark: str | None = Form(None),
         baseline: UploadFile | None = File(None),
     ):
-        name = (file.filename or "").lower()
-        if not name.endswith(ALLOWED):
-            raise HTTPException(400, "Chỉ nhận tệp WAV, FLAC, OGG hoặc MP3.")
-        data = await file.read(MAX_BYTES + 1)
-        if len(data) > MAX_BYTES:
-            raise HTTPException(413, "Tệp lớn hơn 200 MB. Hãy cắt bản ghi ngắn hơn 30 phút.")
-        given = dict(zip((*SENSOR_FIELDS, "hour"), (hive_temp, hive_humidity, weather_temp, weather_humidity, wind_speed, cloud, hour)))
+        span, stage = tracer.start("analyze"), "validate"
         try:
-            mark_value = float(mark) if mark not in (None, "") else None
-        except ValueError:
-            raise HTTPException(400, "Mốc của tổ phải là một con số.") from None
-        if mark_value is not None and not -20 <= mark_value <= 20:
-            raise HTTPException(400, "Mốc của tổ nằm ngoài khoảng hợp lệ.")
-        base = None
-        if baseline is not None and baseline.filename:
-            if not baseline.filename.lower().endswith(ALLOWED):
-                raise HTTPException(400, "Bản ghi mốc phải là tệp WAV, FLAC, OGG hoặc MP3.")
-            base_bytes = await baseline.read(MAX_BYTES + 1)
-            if len(base_bytes) > MAX_BYTES:
-                raise HTTPException(413, "Bản ghi mốc lớn hơn 200 MB.")
-        try:
+            name = (file.filename or "").lower()
+            if not name.endswith(ALLOWED):
+                raise HTTPException(400, "Chỉ nhận tệp WAV, FLAC, OGG hoặc MP3.")
+            data = await file.read(MAX_BYTES + 1)
+            if len(data) > MAX_BYTES:
+                raise HTTPException(413, "Tệp lớn hơn 200 MB. Hãy cắt bản ghi ngắn hơn 30 phút.")
+            span.set(input={"audio": fingerprint(data), "bytes": len(data), "format": name.rsplit(".", 1)[-1]})
+            given = dict(zip((*SENSOR_FIELDS, "hour"), (hive_temp, hive_humidity, weather_temp, weather_humidity, wind_speed, cloud, hour)))
+            try:
+                mark_value = float(mark) if mark not in (None, "") else None
+            except ValueError:
+                raise HTTPException(400, "Mốc của tổ phải là một con số.") from None
+            if mark_value is not None and not -20 <= mark_value <= 20:
+                raise HTTPException(400, "Mốc của tổ nằm ngoài khoảng hợp lệ.")
+            base = None
             if baseline is not None and baseline.filename:
-                try:
-                    base = decode(base_bytes)
-                except AudioError as exc:
-                    raise AudioError(f"Bản ghi mốc: {exc}") from exc
-            y, sr = decode(data)
-            result = analyzer().analyze(y, sr, sensors=given, mark=mark_value, baseline=base)
-        except AudioError as exc:
-            raise HTTPException(400, str(exc)) from exc
+                if not baseline.filename.lower().endswith(ALLOWED):
+                    raise HTTPException(400, "Bản ghi mốc phải là tệp WAV, FLAC, OGG hoặc MP3.")
+                base_bytes = await baseline.read(MAX_BYTES + 1)
+                if len(base_bytes) > MAX_BYTES:
+                    raise HTTPException(413, "Bản ghi mốc lớn hơn 200 MB.")
+                span.record["input"]["baseline_audio"] = fingerprint(base_bytes)
+            try:
+                if baseline is not None and baseline.filename:
+                    stage = "decode_baseline"
+                    try:
+                        with span.step(stage):
+                            base = decode(base_bytes)
+                    except AudioError as exc:
+                        raise AudioError(f"Bản ghi mốc: {exc}") from exc
+                stage = "decode"
+                with span.step(stage):
+                    y, sr = decode(data)
+                stage = "load_model"
+                with span.step(stage):
+                    model = analyzer()
+                stage = "analyze"
+                with span.step(stage):
+                    result = model.analyze(y, sr, sensors=given, mark=mark_value, baseline=base)
+            except AudioError as exc:
+                raise HTTPException(400, str(exc)) from exc
+            span.result(result)
+        except HTTPException as exc:
+            span.fail(stage, exc, exc.status_code)
+            span.record["error"]["message"] = str(exc.detail)[:300]
+            exc.headers = {**(exc.headers or {}), "X-Trace-Id": traced(span, stage)}
+            raise
+        except Exception as exc:  # a fault of ours: keep where it happened, then let the server answer 500
+            span.fail(stage, exc, 500)
+            traced(span, stage)
+            raise
         result["file"] = file.filename
-        return JSONResponse(result)
+        result["trace_id"] = traced(span, stage)
+        return JSONResponse(result, headers={"X-Trace-Id": result["trace_id"]})
 
     @app.post("/api/monitor")
     def monitor_hive(entries: list[dict] = Body(..., embed=True)):
         if len(entries) > MAX_ENTRIES:
             raise HTTPException(413, f"Sổ tổ dài hơn {MAX_ENTRIES} bản ghi.")
-        return monitor(entries, analyzer().card.get("rules", {}))
+        span = tracer.start("monitor")
+        try:
+            with span.step("monitor"):
+                out = monitor(entries, analyzer().card.get("rules", {}))
+        except Exception as exc:
+            span.fail("monitor", exc, 500)
+            traced(span, "monitor")
+            raise
+        span.set(input={"entries": len(entries)},
+                 output={k: out.get(k) for k in ("status", "score", "mark", "confident", "close_call", "threshold", "recordings")})
+        out["trace_id"] = traced(span, "monitor")
+        return out
 
     if static_dir.is_dir():
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
