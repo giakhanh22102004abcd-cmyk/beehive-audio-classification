@@ -13,7 +13,7 @@ recorder out) and the Bulić 2026 farm. Before another candidate is judged, meas
              scores every NU-Hive day there is on disk: the two full days per hive of the NUHIVE
              folder and the days found in the TBON folder (Hive3: 12, 15 and 20 July 2017). Per
              day: mean alarm probability. Per (queenless day, queenright day) of one hive: is the
-             queenless day higher, and the AUROC between their units. The three OSBH hives have
+             queenless day higher, and the AUROC between their units. The four OSBH hives (CF001 gives one unit) have
              one state each and are listed, not scored.
 
 WHAT THE NUMBERS WILL BE USED FOR, WRITTEN BEFORE THE RUN (2026-12-14):
