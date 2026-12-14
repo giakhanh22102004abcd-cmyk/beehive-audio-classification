@@ -199,7 +199,8 @@ khác đã được mở lại bài gốc để kiểm: [reports/chung_cat/moc_c
 | NU-Hive (2 tổ), học tổ này chấm tổ kia | AUC 0,91 đến 0,94 ([Nolasco và cộng sự, 2019](https://arxiv.org/abs/1811.06330); [BioME, 2026](https://arxiv.org/abs/2602.09970)) | 0,48. Chưa so được: trên dữ liệu đang có, chính công thức của bài cũng chỉ cho 0,69 |
 | Trại chưa nghe | AUROC 0,63 (3.285 tổ, kho riêng, [Abdollahi và cộng sự, 2026](https://arxiv.org/html/2609.37845v1)) | Chưa đo được |
 
-Trên đúng 4 tổ SBCM, khi giấu từng tổ, AUROC của Nghe Tổ (0,60) cao hơn các AUROC đã công bố (0,23 đến 0,46). Nhưng
+Trên đúng 4 tổ SBCM, khi giấu từng tổ, AUROC từng bản ghi của Nghe Tổ (0,60 gộp 4 tổ; 0,57 đến 0,75 trong từng tổ)
+cao hơn các AUROC đã công bố (0,23 đến 0,46). Nhưng
 khoảng tin cậy của 0,60 còn chứa 0,5, các số đã công bố cũng quanh mức may rủi, và khi giấu cả đợt thì Nghe Tổ chưa
 tách được khỏi may rủi. Mốc có ý nghĩa với người nuôi ong là tổ mới, ở
 thời điểm mới và nơi mới. Với bốn tổ thì chưa đo được mốc đó. Nguồn duy nhất tìm được đủ điều kiện để đo là
