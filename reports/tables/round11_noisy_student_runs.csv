@@ -1,0 +1,52 @@
+test,model,seed,pooled,B1/esp32-02,B1/esp32-03,B2/esp32-01,strata_mean,mean_p
+Bulić,T0,42,0.5067,0.6434,0.4880,0.8638,0.6651,0.7370
+Bulić,NS,42,0.5354,0.6213,0.5167,0.9127,0.6836,0.7804
+Bulić,NS2,42,0.5331,0.6305,0.5455,0.9418,0.7059,0.7884
+pseudo-label agreement with the unused NU-Hive labels,NS,42,0.4843,,,,,0.7771
+pseudo-label agreement with the unused NU-Hive labels,NS2,42,0.4959,,,,,0.8809
+SBCM left out S1,T0,42,0.5273,,,,,
+SBCM left out S1,NS,42,0.5267,,,,,
+SBCM left out S1,NS2,42,0.5283,,,,,
+SBCM left out S3,T0,42,0.5776,,,,,
+SBCM left out S3,NS,42,0.5866,,,,,
+SBCM left out S3,NS2,42,0.5941,,,,,
+SBCM left out S4,T0,42,0.5577,,,,,
+SBCM left out S4,NS,42,0.5885,,,,,
+SBCM left out S4,NS2,42,0.6112,,,,,
+SBCM left out S5,T0,42,0.6034,,,,,
+SBCM left out S5,NS,42,0.5798,,,,,
+SBCM left out S5,NS2,42,0.5859,,,,,
+Bulić,T0,43,0.5197,0.6471,0.4976,0.8638,0.6695,0.7370
+Bulić,NS,43,0.5310,0.6232,0.4976,0.9087,0.6765,0.7812
+Bulić,NS2,43,0.5298,0.6379,0.5455,0.9392,0.7075,0.7889
+pseudo-label agreement with the unused NU-Hive labels,NS,43,0.4870,,,,,0.7797
+pseudo-label agreement with the unused NU-Hive labels,NS2,43,0.4968,,,,,0.8817
+SBCM left out S1,T0,43,0.5271,,,,,
+SBCM left out S1,NS,43,0.5269,,,,,
+SBCM left out S1,NS2,43,0.5298,,,,,
+SBCM left out S3,T0,43,0.5782,,,,,
+SBCM left out S3,NS,43,0.5854,,,,,
+SBCM left out S3,NS2,43,0.5949,,,,,
+SBCM left out S4,T0,43,0.5560,,,,,
+SBCM left out S4,NS,43,0.5906,,,,,
+SBCM left out S4,NS2,43,0.6112,,,,,
+SBCM left out S5,T0,43,0.6046,,,,,
+SBCM left out S5,NS,43,0.5767,,,,,
+SBCM left out S5,NS2,43,0.5814,,,,,
+Bulić,T0,44,0.5182,0.6507,0.5072,0.8571,0.6717,0.7390
+Bulić,NS,44,0.5354,0.6342,0.4880,0.9272,0.6832,0.7827
+Bulić,NS2,44,0.5384,0.6507,0.5789,0.9550,0.7282,0.7902
+pseudo-label agreement with the unused NU-Hive labels,NS,44,0.4872,,,,,0.7800
+pseudo-label agreement with the unused NU-Hive labels,NS2,44,0.4957,,,,,0.8812
+SBCM left out S1,T0,44,0.5274,,,,,
+SBCM left out S1,NS,44,0.5277,,,,,
+SBCM left out S1,NS2,44,0.5324,,,,,
+SBCM left out S3,T0,44,0.5742,,,,,
+SBCM left out S3,NS,44,0.5876,,,,,
+SBCM left out S3,NS2,44,0.5959,,,,,
+SBCM left out S4,T0,44,0.5560,,,,,
+SBCM left out S4,NS,44,0.5891,,,,,
+SBCM left out S4,NS2,44,0.6104,,,,,
+SBCM left out S5,T0,44,0.6019,,,,,
+SBCM left out S5,NS,44,0.5790,,,,,
+SBCM left out S5,NS2,44,0.5843,,,,,

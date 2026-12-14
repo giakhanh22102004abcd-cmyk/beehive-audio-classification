@@ -1,0 +1,25 @@
+protocol,scoring,question,auroc,within_hive,n
+hive,one-minute clip alone,all,0.5742,0.5977,6880.0000
+hive,hourly recording alone,all,0.6015,0.6463,1184.0000
+hive,minus the hive's own first 12 hours,all,0.6622,0.6463,1184.0000
+hive,then the mean of the last 24 hours (product),all,0.8158,0.8115,1184.0000
+hive,one-minute clip alone,loss,0.5800,0.6008,3317.0000
+hive,hourly recording alone,loss,0.5998,0.6373,554.0000
+hive,minus the hive's own first 12 hours,loss,0.6368,0.6373,554.0000
+hive,then the mean of the last 24 hours (product),loss,0.7813,0.8173,554.0000
+hive,one-minute clip alone,recovery,0.5729,0.6113,6062.0000
+hive,hourly recording alone,recovery,0.6019,0.6680,1047.0000
+hive,minus the hive's own first 12 hours,recovery,0.6677,0.6680,1047.0000
+hive,then the mean of the last 24 hours (product),recovery,0.8233,0.8378,1047.0000
+device,one-minute clip alone,all,0.5930,0.5579,6880.0000
+device,hourly recording alone,all,0.6373,0.5965,1184.0000
+device,minus the hive's own first 12 hours,all,0.5964,0.5965,1184.0000
+device,then the mean of the last 24 hours (product),all,0.6963,0.6661,1184.0000
+device,one-minute clip alone,loss,0.5087,0.5553,3317.0000
+device,hourly recording alone,loss,0.5184,0.5964,554.0000
+device,minus the hive's own first 12 hours,loss,0.5739,0.5964,554.0000
+device,then the mean of the last 24 hours (product),loss,0.6050,0.6301,554.0000
+device,one-minute clip alone,recovery,0.6123,0.5801,6062.0000
+device,hourly recording alone,recovery,0.6632,0.6164,1047.0000
+device,minus the hive's own first 12 hours,recovery,0.6013,0.6164,1047.0000
+device,then the mean of the last 24 hours (product),recovery,0.7162,0.7830,1047.0000

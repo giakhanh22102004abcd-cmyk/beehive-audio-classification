@@ -1,0 +1,55 @@
+cut,detail,recipe,auroc,auroc_inside_hive,accuracy,balanced_accuracy,share_no_queen,units_queen,units_no_queen,files_queen,files_no_queen,auroc_seed_range
+1 random,"paper days, both hives",motion,0.9092,0.9083,0.8249,0.8249,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0015
+2 file,"paper days, both hives",motion,0.8957,0.8946,0.8117,0.8116,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0002
+3 day,"fit N3 paper days + N1, score N3 other days",motion,0.2986,,0.4606,0.2910,0.9212,52.0000,608.0000,2.0000,16.0000,0.0021
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,0.0804,,0.2167,0.1621,0.8779,52.0000,374.0000,2.0000,10.0000,0.0037
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,0.6474,,0.7564,0.4972,0.8182,52.0000,234.0000,2.0000,6.0000,0.0062
+3 day,"fit N3 other days + N1, score N3 paper days",motion,0.5446,,0.5213,0.5215,0.5017,858.0000,864.0000,143.0000,144.0000,0.0011
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",motion,0.5282,,0.4959,0.4963,0.5017,858.0000,864.0000,143.0000,144.0000,0.0040
+4 hive,"fit N1, score N3 other days (same model)",motion,0.2706,,0.3808,0.2888,0.9212,52.0000,608.0000,2.0000,16.0000,0.0028
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",motion,0.0264,,0.0595,0.1111,0.8779,52.0000,374.0000,2.0000,10.0000,0.0007
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,0.6610,,0.8228,0.5726,0.8182,52.0000,234.0000,2.0000,6.0000,0.0067
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",motion,0.4487,,0.4973,0.4973,0.5000,864.0000,864.0000,144.0000,144.0000,0.0036
+4 hive,"fit N3 paper and other days, score N1",motion,0.4040,,0.4518,0.4518,0.5000,864.0000,864.0000,144.0000,144.0000,0.0018
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",motion,0.3933,,0.3826,0.4133,0.0833,440.0000,40.0000,14.0000,4.0000,0.0033
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",motion,0.5498,0.5516,0.5540,0.5544,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0052
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",motion,0.4609,0.4585,0.4952,0.4944,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0016
+6 study,"fit SBCM (4 hives), score N3 other days",motion,0.2713,,0.7475,0.4057,0.9212,52.0000,608.0000,2.0000,16.0000,0.0082
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,0.1777,,0.6315,0.3596,0.8779,52.0000,374.0000,2.0000,10.0000,0.0059
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,0.4209,,0.7844,0.4793,0.8182,52.0000,234.0000,2.0000,6.0000,0.0154
+1 random,"paper days, both hives",all,0.9963,0.9962,0.9714,0.9714,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0004
+2 file,"paper days, both hives",all,0.9930,0.9929,0.9641,0.9641,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0002
+3 day,"fit N3 paper days + N1, score N3 other days",all,0.3651,,0.3965,0.2416,0.9212,52.0000,608.0000,2.0000,16.0000,0.0006
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,0.0162,,0.0673,0.0632,0.8779,52.0000,374.0000,2.0000,10.0000,0.0021
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,0.9227,,0.8252,0.5267,0.8182,52.0000,234.0000,2.0000,6.0000,0.0021
+3 day,"fit N3 other days + N1, score N3 paper days",all,0.8630,,0.7793,0.7793,0.5017,858.0000,864.0000,143.0000,144.0000,0.0028
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",all,0.5926,,0.5563,0.5567,0.5017,858.0000,864.0000,143.0000,144.0000,0.0037
+4 hive,"fit N1, score N3 other days (same model)",all,0.2287,,0.3237,0.2636,0.9212,52.0000,608.0000,2.0000,16.0000,0.0020
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",all,0.0002,,0.0235,0.0962,0.8779,52.0000,374.0000,2.0000,10.0000,0.0001
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,0.5938,,0.7471,0.5313,0.8182,52.0000,234.0000,2.0000,6.0000,0.0050
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",all,0.5399,,0.5289,0.5289,0.5000,864.0000,864.0000,144.0000,144.0000,0.0045
+4 hive,"fit N3 paper and other days, score N1",all,0.4631,,0.4699,0.4699,0.5000,864.0000,864.0000,144.0000,144.0000,0.0055
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",all,0.4594,,0.8229,0.4678,0.0833,440.0000,40.0000,14.0000,4.0000,0.0728
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",all,0.4655,0.4747,0.4969,0.4977,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0184
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",all,0.3773,0.4041,0.4223,0.4216,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0211
+6 study,"fit SBCM (4 hives), score N3 other days",all,0.3083,,0.6601,0.3935,0.9212,52.0000,608.0000,2.0000,16.0000,0.0154
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,0.2255,,0.5196,0.3290,0.8779,52.0000,374.0000,2.0000,10.0000,0.0175
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,0.4407,,0.7634,0.4964,0.8182,52.0000,234.0000,2.0000,6.0000,0.0328
+1 random,"paper days, both hives",mfcc_svm,0.9981,0.9979,0.9801,0.9801,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0002
+2 file,"paper days, both hives",mfcc_svm,0.9924,0.9920,0.9591,0.9591,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0000
+3 day,"fit N3 paper days + N1, score N3 other days",mfcc_svm,0.4508,,0.5030,0.3961,0.9212,52.0000,608.0000,2.0000,16.0000,0.0000
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,0.1860,,0.2347,0.2496,0.8779,52.0000,374.0000,2.0000,10.0000,0.0000
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,0.8742,,0.8601,0.6303,0.8182,52.0000,234.0000,2.0000,6.0000,0.0000
+3 day,"fit N3 other days + N1, score N3 paper days",mfcc_svm,0.8424,,0.7602,0.7599,0.5017,858.0000,864.0000,143.0000,144.0000,0.0000
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",mfcc_svm,0.5840,,0.5592,0.5601,0.5017,858.0000,864.0000,143.0000,144.0000,0.0000
+4 hive,"fit N1, score N3 other days (same model)",mfcc_svm,0.2880,,0.0879,0.4610,0.9212,52.0000,608.0000,2.0000,16.0000,0.0000
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",mfcc_svm,0.1118,,0.1103,0.4519,0.8779,52.0000,374.0000,2.0000,10.0000,0.0000
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,0.5697,,0.2028,0.4754,0.8182,52.0000,234.0000,2.0000,6.0000,0.0000
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",mfcc_svm,0.6461,,0.5880,0.5880,0.5000,864.0000,864.0000,144.0000,144.0000,0.0000
+4 hive,"fit N3 paper and other days, score N1",mfcc_svm,0.5534,,0.5353,0.5353,0.5000,864.0000,864.0000,144.0000,144.0000,0.0000
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",mfcc_svm,0.7413,,0.7604,0.4148,0.0833,440.0000,40.0000,14.0000,4.0000,0.0000
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",mfcc_svm,0.6605,0.6688,0.4991,0.5000,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0000
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",mfcc_svm,0.6382,0.6503,0.5513,0.5510,0.5009,1722.0000,1728.0000,287.0000,288.0000,0.0000
+6 study,"fit SBCM (4 hives), score N3 other days",mfcc_svm,0.2601,,0.6091,0.3306,0.9212,52.0000,608.0000,2.0000,16.0000,0.0000
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,0.1463,,0.4366,0.2487,0.8779,52.0000,374.0000,2.0000,10.0000,0.0000
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,0.4420,,0.7552,0.4615,0.8182,52.0000,234.0000,2.0000,6.0000,0.0000

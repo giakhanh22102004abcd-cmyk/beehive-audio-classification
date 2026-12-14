@@ -1,0 +1,10 @@
+,all_auroc,all_auroc,loss_auroc,loss_auroc,recovery_auroc,recovery_auroc
+,mean,count,mean,count,mean,count
+training holds,,,,,,
+same recorder,0.7,4,0.888,3,0.614,3
+batch twin,0.565,4,0.736,3,0.552,3
+unrelated,0.633,4,0.514,3,0.747,3
+batch twin + unrelated,0.664,4,0.629,3,0.783,3
+same recorder + unrelated,0.701,4,0.666,3,0.749,3
+batch twin + same recorder,0.854,4,0.956,3,0.818,3
+batch twin + same recorder + unrelated,0.805,4,0.811,3,0.835,3

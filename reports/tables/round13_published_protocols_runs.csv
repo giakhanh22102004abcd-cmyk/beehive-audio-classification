@@ -1,0 +1,163 @@
+cut,detail,recipe,seed,auroc,accuracy,balanced_accuracy,n,share_no_queen,units_queen,units_no_queen,files_queen,files_no_queen,auroc_inside_hive
+1 random,"paper days, both hives",motion,42,0.9083,0.8284,0.8284,3450,0.5009,1722,1728,287,288,0.9073
+2 file,"paper days, both hives",motion,42,0.8957,0.8110,0.8110,3450,0.5009,1722,1728,287,288,0.8946
+3 day,"fit N3 paper days + N1, score N3 other days",motion,42,0.2976,0.4621,0.2948,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,42,0.0786,0.2207,0.1671,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,42,0.6476,0.7552,0.4989,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",motion,42,0.5454,0.5238,0.5240,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",motion,42,0.5297,0.4988,0.4992,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",motion,42,0.2696,0.3818,0.2864,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",motion,42,0.0260,0.0610,0.1093,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,42,0.6589,0.8217,0.5694,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",motion,42,0.4496,0.4959,0.4959,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",motion,42,0.4051,0.4537,0.4537,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",motion,42,0.3922,0.3854,0.4148,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",motion,42,0.5467,0.5536,0.5541,3450,0.5009,1722,1728,287,288,0.5488
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",motion,42,0.4618,0.4954,0.4946,3450,0.5009,1722,1728,287,288,0.4591
+6 study,"fit SBCM (4 hives), score N3 other days",motion,42,0.2740,0.7439,0.4038,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,42,0.1805,0.6291,0.3583,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,42,0.4236,0.7797,0.4765,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",motion,43,0.9098,0.8223,0.8223,3450,0.5009,1722,1728,287,288,0.9087
+2 file,"paper days, both hives",motion,43,0.8957,0.8125,0.8124,3450,0.5009,1722,1728,287,288,0.8946
+3 day,"fit N3 paper days + N1, score N3 other days",motion,43,0.2997,0.4576,0.2923,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,43,0.0803,0.2136,0.1631,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,43,0.6503,0.7552,0.4989,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",motion,43,0.5442,0.5174,0.5176,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",motion,43,0.5291,0.4930,0.4934,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",motion,43,0.2724,0.3803,0.2943,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",motion,43,0.0266,0.0587,0.1162,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,43,0.6654,0.8252,0.5791,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",motion,43,0.4464,0.4988,0.4988,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",motion,43,0.4036,0.4502,0.4502,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",motion,43,0.3955,0.3812,0.4125,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",motion,43,0.5519,0.5551,0.5555,3450,0.5009,1722,1728,287,288,0.5536
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",motion,43,0.4607,0.4942,0.4934,3450,0.5009,1722,1728,287,288,0.4588
+6 study,"fit SBCM (4 hives), score N3 other days",motion,43,0.2739,0.7530,0.4087,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,43,0.1780,0.6385,0.3636,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,43,0.4272,0.7867,0.4808,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",motion,44,0.9096,0.8241,0.8240,3450,0.5009,1722,1728,287,288,0.9089
+2 file,"paper days, both hives",motion,44,0.8956,0.8116,0.8116,3450,0.5009,1722,1728,287,288,0.8945
+3 day,"fit N3 paper days + N1, score N3 other days",motion,44,0.2985,0.4621,0.2860,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,44,0.0823,0.2160,0.1561,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,44,0.6441,0.7587,0.4936,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",motion,44,0.5442,0.5226,0.5228,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",motion,44,0.5257,0.4959,0.4963,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",motion,44,0.2699,0.3803,0.2856,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",motion,44,0.0266,0.0587,0.1079,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,44,0.6586,0.8217,0.5694,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",motion,44,0.4500,0.4971,0.4971,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",motion,44,0.4033,0.4514,0.4514,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",motion,44,0.3923,0.3812,0.4125,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",motion,44,0.5507,0.5533,0.5538,3450,0.5009,1722,1728,287,288,0.5524
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",motion,44,0.4602,0.4959,0.4952,3450,0.5009,1722,1728,287,288,0.4576
+6 study,"fit SBCM (4 hives), score N3 other days",motion,44,0.2659,0.7455,0.4046,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",motion,44,0.1746,0.6268,0.3570,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",motion,44,0.4118,0.7867,0.4808,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",all,42,0.9960,0.9713,0.9713,3450,0.5009,1722,1728,287,288,0.9959
+2 file,"paper days, both hives",all,42,0.9929,0.9638,0.9638,3450,0.5009,1722,1728,287,288,0.9928
+3 day,"fit N3 paper days + N1, score N3 other days",all,42,0.3648,0.3970,0.2418,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,42,0.0162,0.0681,0.0636,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,42,0.9220,0.8252,0.5267,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",all,42,0.8615,0.7811,0.7811,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",all,42,0.5938,0.5598,0.5602,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",all,42,0.2277,0.3242,0.2639,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",all,42,0.0002,0.0235,0.0962,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,42,0.5912,0.7483,0.5321,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",all,42,0.5406,0.5307,0.5307,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",all,42,0.4631,0.4693,0.4693,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",all,42,0.4136,0.8208,0.4591,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",all,42,0.4770,0.4977,0.4985,3450,0.5009,1722,1728,287,288,0.4864
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",all,42,0.3855,0.4203,0.4196,3450,0.5009,1722,1728,287,288,0.4133
+6 study,"fit SBCM (4 hives), score N3 other days",all,42,0.3159,0.6591,0.3929,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,42,0.2346,0.5211,0.3299,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,42,0.4459,0.7587,0.4936,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",all,43,0.9964,0.9716,0.9716,3450,0.5009,1722,1728,287,288,0.9963
+2 file,"paper days, both hives",all,43,0.9930,0.9643,0.9644,3450,0.5009,1722,1728,287,288,0.9928
+3 day,"fit N3 paper days + N1, score N3 other days",all,43,0.3654,0.3985,0.2427,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,43,0.0173,0.0704,0.0649,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,43,0.9219,0.8252,0.5267,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",all,43,0.8643,0.7799,0.7799,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",all,43,0.5937,0.5569,0.5573,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",all,43,0.2296,0.3242,0.2639,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",all,43,0.0003,0.0235,0.0962,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,43,0.5962,0.7483,0.5321,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",all,43,0.5374,0.5255,0.5255,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",all,43,0.4604,0.4670,0.4670,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",all,43,0.4864,0.8271,0.4739,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",all,43,0.4608,0.4965,0.4973,3450,0.5009,1722,1728,287,288,0.4717
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",all,43,0.3818,0.4209,0.4202,3450,0.5009,1722,1728,287,288,0.4112
+6 study,"fit SBCM (4 hives), score N3 other days",all,43,0.3085,0.6606,0.3937,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,43,0.2171,0.5188,0.3286,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,43,0.4545,0.7657,0.4979,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",all,44,0.9964,0.9713,0.9713,3450,0.5009,1722,1728,287,288,0.9963
+2 file,"paper days, both hives",all,44,0.9932,0.9641,0.9641,3450,0.5009,1722,1728,287,288,0.9931
+3 day,"fit N3 paper days + N1, score N3 other days",all,44,0.3650,0.3939,0.2402,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,44,0.0152,0.0634,0.0609,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,44,0.9241,0.8252,0.5267,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",all,44,0.8632,0.7770,0.7770,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",all,44,0.5902,0.5523,0.5527,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",all,44,0.2287,0.3227,0.2631,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",all,44,0.0002,0.0235,0.0962,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,44,0.5939,0.7448,0.5299,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",all,44,0.5418,0.5307,0.5307,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",all,44,0.4659,0.4734,0.4734,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",all,44,0.4781,0.8208,0.4705,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",all,44,0.4586,0.4965,0.4973,3450,0.5009,1722,1728,287,288,0.4659
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",all,44,0.3644,0.4258,0.4251,3450,0.5009,1722,1728,287,288,0.3877
+6 study,"fit SBCM (4 hives), score N3 other days",all,44,0.3005,0.6606,0.3937,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",all,44,0.2247,0.5188,0.3286,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",all,44,0.4217,0.7657,0.4979,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",mfcc_svm,42,0.9981,0.9794,0.9794,3450,0.5009,1722,1728,287,288,0.9979
+2 file,"paper days, both hives",mfcc_svm,42,0.9924,0.9591,0.9591,3450,0.5009,1722,1728,287,288,0.9920
+3 day,"fit N3 paper days + N1, score N3 other days",mfcc_svm,42,0.4508,0.5030,0.3961,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,42,0.1860,0.2347,0.2496,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,42,0.8742,0.8601,0.6303,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",mfcc_svm,42,0.8424,0.7602,0.7599,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",mfcc_svm,42,0.5840,0.5592,0.5601,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",mfcc_svm,42,0.2880,0.0879,0.4610,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",mfcc_svm,42,0.1118,0.1103,0.4519,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,42,0.5697,0.2028,0.4754,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",mfcc_svm,42,0.6461,0.5880,0.5880,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",mfcc_svm,42,0.5534,0.5353,0.5353,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",mfcc_svm,42,0.7413,0.7604,0.4148,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",mfcc_svm,42,0.6605,0.4991,0.5000,3450,0.5009,1722,1728,287,288,0.6688
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",mfcc_svm,42,0.6382,0.5513,0.5510,3450,0.5009,1722,1728,287,288,0.6503
+6 study,"fit SBCM (4 hives), score N3 other days",mfcc_svm,42,0.2601,0.6091,0.3306,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,42,0.1463,0.4366,0.2487,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,42,0.4420,0.7552,0.4615,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",mfcc_svm,43,0.9981,0.9800,0.9800,3450,0.5009,1722,1728,287,288,0.9978
+2 file,"paper days, both hives",mfcc_svm,43,0.9924,0.9591,0.9591,3450,0.5009,1722,1728,287,288,0.9920
+3 day,"fit N3 paper days + N1, score N3 other days",mfcc_svm,43,0.4508,0.5030,0.3961,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,43,0.1860,0.2347,0.2496,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,43,0.8742,0.8601,0.6303,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",mfcc_svm,43,0.8424,0.7602,0.7599,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",mfcc_svm,43,0.5840,0.5592,0.5601,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",mfcc_svm,43,0.2880,0.0879,0.4610,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",mfcc_svm,43,0.1118,0.1103,0.4519,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,43,0.5697,0.2028,0.4754,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",mfcc_svm,43,0.6461,0.5880,0.5880,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",mfcc_svm,43,0.5534,0.5353,0.5353,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",mfcc_svm,43,0.7413,0.7604,0.4148,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",mfcc_svm,43,0.6605,0.4991,0.5000,3450,0.5009,1722,1728,287,288,0.6688
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",mfcc_svm,43,0.6382,0.5513,0.5510,3450,0.5009,1722,1728,287,288,0.6503
+6 study,"fit SBCM (4 hives), score N3 other days",mfcc_svm,43,0.2601,0.6091,0.3306,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,43,0.1463,0.4366,0.2487,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,43,0.4420,0.7552,0.4615,286,0.8182,52,234,2,6,
+1 random,"paper days, both hives",mfcc_svm,44,0.9982,0.9809,0.9809,3450,0.5009,1722,1728,287,288,0.9980
+2 file,"paper days, both hives",mfcc_svm,44,0.9924,0.9591,0.9591,3450,0.5009,1722,1728,287,288,0.9920
+3 day,"fit N3 paper days + N1, score N3 other days",mfcc_svm,44,0.4508,0.5030,0.3961,660,0.9212,52,608,2,16,
+3 day,"fit N3 paper days + N1, score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,44,0.1860,0.2347,0.2496,426,0.8779,52,374,2,10,
+3 day,"fit N3 paper days + N1, score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,44,0.8742,0.8601,0.6303,286,0.8182,52,234,2,6,
+3 day,"fit N3 other days + N1, score N3 paper days",mfcc_svm,44,0.8424,0.7602,0.7599,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 paper days (the 2019 cut)",mfcc_svm,44,0.5840,0.5592,0.5601,1722,0.5017,858,864,143,144,
+4 hive,"fit N1, score N3 other days (same model)",mfcc_svm,44,0.2880,0.0879,0.4610,660,0.9212,52,608,2,16,
+4 hive,"fit N1, score N3 other days (same model): 12 July 15-17 h vs 20 July 06 h",mfcc_svm,44,0.1118,0.1103,0.4519,426,0.8779,52,374,2,10,
+4 hive,"fit N1, score N3 other days (same model): 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,44,0.5697,0.2028,0.4754,286,0.8182,52,234,2,6,
+4 hive,"fit N3 paper days, score N1 (the 2019 cut)",mfcc_svm,44,0.6461,0.5880,0.5880,1728,0.5000,864,864,144,144,
+4 hive,"fit N3 paper and other days, score N1",mfcc_svm,44,0.5534,0.5353,0.5353,1728,0.5000,864,864,144,144,
+5 site,"fit NU-Hive, score OSBH pooled (one state per hive)",mfcc_svm,44,0.7413,0.7604,0.4148,480,0.0833,440,40,14,4,
+5 site,"fit OSBH (one state per hive), score NU-Hive paper days",mfcc_svm,44,0.6605,0.4991,0.5000,3450,0.5009,1722,1728,287,288,0.6688
+6 study,"fit SBCM (4 hives), score NU-Hive paper days",mfcc_svm,44,0.6382,0.5513,0.5510,3450,0.5009,1722,1728,287,288,0.6503
+6 study,"fit SBCM (4 hives), score N3 other days",mfcc_svm,44,0.2601,0.6091,0.3306,660,0.9212,52,608,2,16,
+6 study,"fit SBCM (4 hives), score N3 other days: 12 July 15-17 h vs 20 July 06 h",mfcc_svm,44,0.1463,0.4366,0.2487,426,0.8779,52,374,2,10,
+6 study,"fit SBCM (4 hives), score N3 other days: 15 July 06-07 h vs 20 July 06 h (hour-matched)",mfcc_svm,44,0.4420,0.7552,0.4615,286,0.8182,52,234,2,6,

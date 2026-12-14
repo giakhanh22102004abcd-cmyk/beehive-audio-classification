@@ -1,0 +1,13 @@
+protocol,hive,scored_hours_before_removal,watch_share_before_removal,delay_hours,watch_runs_per_hive_week,queenright_hours,caught_within_96h
+cohort,S1,66,0.0000,96.0000,0.0000,355,False
+cohort,S3,54,0.0000,29.9147,0.0000,54,True
+cohort,S4,17,0.0000,5.9125,3.0270,333,True
+cohort,S5,0,,,6.7200,25,
+hive,S1,66,0.2121,48.1925,1.4197,355,True
+hive,S3,54,0.4630,18.2747,21.7778,54,True
+hive,S4,17,0.0000,3.9414,1.5135,333,True
+hive,S5,0,,,6.7200,25,
+device,S1,66,0.4394,0.0000,2.8394,355,True
+device,S3,54,0.0000,96.0000,0.0000,54,False
+device,S4,17,0.0000,43.2836,1.0090,333,True
+device,S5,0,,,6.7200,25,

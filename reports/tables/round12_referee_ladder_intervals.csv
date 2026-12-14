@@ -1,0 +1,5 @@
+scoring,auroc,sd,ci_low,ci_high
+one-minute clip alone,0.5742,0.0514,0.4734,0.6737
+hourly recording alone,0.6015,0.0659,0.4709,0.7293
+minus the hive's own first 12 hours,0.6623,0.0304,0.6025,0.7202
+then the mean of the last 24 hours (product),0.8157,0.0530,0.7011,0.9076

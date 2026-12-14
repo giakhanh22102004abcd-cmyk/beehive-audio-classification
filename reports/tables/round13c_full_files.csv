@@ -1,0 +1,11 @@
+arm,fit,score,seed,auroc,files
+svm_file,N1,N3,0,0.5513,288
+svm_units,N1,N3,0,0.5571,288
+motion_units,N1,N3,42,0.5490,288
+motion_units,N1,N3,43,0.5508,288
+motion_units,N1,N3,44,0.5489,288
+svm_file,N3,N1,0,0.8246,288
+svm_units,N3,N1,0,0.8447,288
+motion_units,N3,N1,42,0.4167,288
+motion_units,N3,N1,43,0.4168,288
+motion_units,N3,N1,44,0.4180,288
