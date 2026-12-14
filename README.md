@@ -39,7 +39,10 @@ Dự án được làm tiếp hằng ngày, và lần thử nào cũng được 
 | **Cùng phép thử, cách làm quen thuộc** | AUROC 0,49 đến 0,52 |
 | **Mức "theo dõi"** | Bắt được **65 %** số giờ tổ có vấn đề, **81 %** số giờ yên ổn không bị nhắc |
 | **Mức "báo động"** | Chắc tay hơn: **89 %** số giờ yên ổn không bị báo, bắt 38 % số giờ có vấn đề |
-| **Độ tin của mã** | 71 kiểm thử tự động, chạy lại sau mỗi lần đẩy mã |
+| **Chấm ở một trại hoàn toàn mới** (máy ghi ESP32, không học lại gì) | AUROC **0,66** trong cùng tổ và cùng máy |
+| **Số lần thử có ghi số** | **33**, lần thua cũng ghi lại; từ vòng 7, luật nhận hay bỏ được ghi trước khi chạy |
+| **Độ tin của mã** | 76 kiểm thử tự động, chạy lại sau mỗi lần đẩy mã |
+| **Truy vết** | Mỗi lần phân tích để lại một dòng ghi và một mã để tìm lại |
 
 ## Vì sao tin được con số này
 
@@ -65,8 +68,24 @@ Tổ giữ quy trình 24 phương án; bảng so sánh nằm trong
 9/2026 bằng máy ESP32 ở một trại khác hẳn, mỗi tổ chia đôi, nửa giữ chúa, nửa mất chúa. Không học lại gì, mô hình vẫn
 xếp đúng **0,66** trong cùng tổ và cùng máy (học theo đoạn 10 giây: **0,70**). Ba vòng thử tiếp theo (thêm hai tổ
 NU-Hive, chuẩn hoá theo tổ, phổ điều biến đầy đủ, lọc đặc trưng, đổi cách gộp điểm; 66 công thức, so từng cặp) không
-công thức nào vượt mô hình đang dùng. Nhật ký đủ 28 lần thử, mỗi lần học được gì và vì sao bỏ:
-[reports/nhat_ky_huan_luyen.md](reports/nhat_ky_huan_luyen.md).
+công thức nào vượt mô hình đang dùng.
+
+**Luật ghi trước, và trại ngoài là trọng tài.** Từ vòng 7, mỗi lần thử ghi điều kiện nhận hay bỏ vào đầu tệp mã trước
+khi chạy, và phải qua thêm trại mới ở trên. Bốn vòng gần nhất cho thấy vì sao cần cả hai:
+
+| Lần thử | Trên bộ gốc (câu khó nhất, máy ghi lạ) | Ở trại mới | Kết luận |
+| :--- | :--- | :--- | :--- |
+| Mô hình đang dùng | 0,605 | 0,660 | |
+| Chưng cất mô hình, 8 cách dạy trò | cao nhất 0,581 | cao nhất 0,694 | Thua, bỏ |
+| Ghép 5 mô hình, có mạng học sẵn CNN14 | **0,677** | **0,519** | Hơn ở nhà, đoán mò ở trại lạ: bỏ |
+| Độ to của tổ so với mốc | 0,505 | | Không có tín hiệu, bỏ |
+| Cho mô hình nghe qua máy ghi giả lập | **0,700** | 0,652 | Qua 4 trong 5 điều kiện, chưa nhận |
+
+Lần ghép 5 mô hình sẽ được phát hành nếu chỉ nhìn bộ gốc. Lần máy ghi giả lập là kết quả gần nhất từ trước tới nay,
+cả ba tổ cùng tăng, nhưng khi lấy mẫu lại theo ngày nó chỉ hơn trong 82 % số lần, dưới mức 90 % đã ghi trước; nó sẽ
+được chạy lại đúng luật đó khi có thêm tổ. Nhật ký đủ 33 lần thử, mỗi lần học được gì và vì sao bỏ:
+[reports/nhat_ky_huan_luyen.md](reports/nhat_ky_huan_luyen.md). 33 điều rút ra từ những lần thua:
+[reports/chung_cat/quy_tac.md](reports/chung_cat/quy_tac.md).
 
 **Ba câu hỏi, không phải một.** Mùa mật trôi đi, tiếng tổ cũng đổi theo, nên một mô hình chỉ cần đoán "đầu mùa hay
 cuối mùa" là đã có điểm đẹp. Nghe Tổ chấm riêng câu khó: mất chúa so với chúa cũ (0,78), và hồi phục so với chưa có
@@ -138,6 +157,9 @@ thì im. Bảng này nằm nguyên trong ứng dụng, để người dùng bi�
 - **Một đoạn ghi lẻ chỉ để tham khảo:** 0,57 đến 0,64. Kết luận đến từ cả ngày, không đến từ một phút.
 - **Chưa phân biệt "mất chúa" với "chúa mới chưa được nhận"** (0,58): ứng dụng gộp thành một lời nhắc, "nghi có vấn đề
   về ong chúa, mở tổ kiểm tra".
+- **Trại lạ còn khó hơn tổ lạ:** ở trại mới với máy ghi ESP32, điểm là 0,66. Một nhóm nghiên cứu có 3.285 tổ
+  ([Abdollahi và cộng sự, 2026](https://arxiv.org/html/2609.37845v1)) cũng đo được 0,81 trên tổ chưa nghe và 0,63
+  trên trại chưa nghe. Khoảng cách này là của bài toán, chưa ai xoá được.
 - **Mới có bốn tổ.** Đây cũng là tin tốt nhất: học từ 1 tổ được 0,63, 2 tổ được 0,74, 3 tổ được 0,80. Đường đi lên
   chưa có dấu hiệu chững lại, mỗi tổ mới thêm vào là một bậc nữa.
 
@@ -165,6 +187,11 @@ khi nào qua cả đợt bắt chúa ra và thả chúa mới.
 
 ![Nhật ký từng giờ của tổ S4: điểm ngày, hai vạch, giờ báo động, nhiệt độ và độ ẩm](assets/screenshots/nhat-ky.jpg)
 
+**Mỗi kết quả đều tìm lại được.** Máy chủ trả kèm một mã truy vết cho mỗi lần phân tích. Từ mã đó đọc lại được mô
+hình nào đã trả lời (phiên bản và mã băm tệp), bản ghi dài bao nhiêu, từng bước mất bao lâu, kết luận và lý do chưa
+chắc. Âm thanh, tên tệp và số đo cảm biến không được lưu. Cách vận hành, gỡ lỗi và các số cần theo dõi nằm trong
+[docs/quan_ly_van_hanh.md](docs/quan_ly_van_hanh.md).
+
 ## So với bản 1
 
 | | Bản 1 | Bản 2 |
@@ -176,10 +203,16 @@ khi nào qua cả đợt bắt chúa ra và thả chúa mới.
 | Câu trả lời cho người dùng | Nhãn của một bản ghi | Theo dõi mỗi ngày, hai mức cảnh báo, tiêu chí rõ ràng |
 | Mô hình | ResNet50 và SVM | 522 đặc trưng biến động, hồi quy logistic và rừng ngẫu nhiên |
 
-## Nguồn dữ liệu và giấy phép
+## Giấy phép và nguồn dữ liệu
 
-- **Smart Bee Colony Monitor** (Anna Yang, Kaggle `annajyang/beehive-sounds`), CC0: âm thanh, cảm biến trong tổ, thời
-  tiết và ghi chú tình trạng ong chúa.
-- **NU-Hive** (Nolasco và Benetos, Zenodo [10.5281/zenodo.1321278](https://doi.org/10.5281/zenodo.1321278)), CC BY 4.0:
-  chỉ dùng cho bước nhận biết "có nghe thấy ong hay không".
-- Mã nguồn: MIT. Ghi công đầy đủ trong [NOTICE.md](NOTICE.md).
+Mã nguồn, mô hình đã huấn luyện và tài liệu trong kho dùng **giấy phép MIT**: được dùng, sửa và phân phối, kể cả cho
+mục đích thương mại, miễn là giữ dòng bản quyền và văn bản giấy phép. Phần mềm được cung cấp nguyên trạng, không bảo hành.
+
+| Phần | Nguồn | Giấy phép | Dùng để |
+| :--- | :--- | :--- | :--- |
+| Mã nguồn, mô hình, tài liệu | Kho này | MIT, xem [LICENSE](LICENSE) | |
+| Smart Bee Colony Monitor | Anna Yang, Kaggle `annajyang/beehive-sounds` | CC0 1.0 | Huấn luyện, chấm điểm, bản ghi mẫu trên trang web |
+| NU-Hive | Nolasco và Benetos, Zenodo [10.5281/zenodo.1321278](https://doi.org/10.5281/zenodo.1321278) | CC BY 4.0 | Chỉ bước nhận biết "có nghe thấy ong hay không" |
+| Bulić 2026 (ba tổ, máy ESP32) | Bộ dữ liệu của Bulić | Không ghi giấy phép | Chỉ chấm điểm; không huấn luyện, không nằm trong kho |
+
+Bảng đầy đủ từng phần, điều kiện dùng lại và cách ghi công: [NOTICE.md](NOTICE.md).

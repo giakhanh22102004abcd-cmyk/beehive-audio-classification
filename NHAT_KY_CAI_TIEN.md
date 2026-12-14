@@ -11,6 +11,8 @@ Thước đo dùng xuyên suốt là AUROC trên tổ và máy ghi mà mô hình
 - Mỗi lần phân tích để lại một dòng ghi mô hình nào trả lời, nhận gì, từng bước mất bao lâu, kết luận gì và vì sao chưa chắc. Người dùng nhận một mã truy vết để tìm lại đúng lần đó. Không lưu âm thanh hay tên tệp. Mã nguồn: [trace.py](src/beehive/trace.py).
 - Thêm trang số theo dõi (`/api/stats`) và công cụ đọc log [trace_report.py](scripts/trace_report.py). Bộ kiểm thử từ 74 lên 76.
 - Viết [quy trình quản lý và vận hành](docs/quan_ly_van_hanh.md): sáu quy trình, giới hạn công cụ, điều kiện nhận một thay đổi, cách gỡ lỗi, quản lý log.
+- Viết lại phần giấy phép cho rõ: [NOTICE.md](NOTICE.md) nói phần nào dùng giấy phép nào, được làm gì, ghi công ai; README có bảng tóm tắt.
+- Cập nhật README theo kết quả mới: bảng bốn vòng thử gần nhất, giới hạn ở trại lạ, mục truy vết.
 
 **Mô hình: bốn hướng mới, chưa hướng nào đủ điều kiện thay mô hình.**
 

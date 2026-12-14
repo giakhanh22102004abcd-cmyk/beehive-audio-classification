@@ -21,8 +21,8 @@ Agent là phiên Claude làm việc trong kho này. Ba mức:
 
 | Mức | Việc | Lý do |
 | --- | --- | --- |
-| Tự làm | Đọc mã và dữ liệu; viết script thí nghiệm; chạy thí nghiệm trong giới hạn máy; chạy kiểm thử; ghi nhật ký, quy tắc, tài liệu; tìm bài báo trên mạng | Không đổi sản phẩm, làm lại được |
-| Phải hỏi trước | Commit và push; đổi tệp trong `models/nghe_to/`; đổi luật trong `card.json`; tải bộ dữ liệu mới; cài thư viện mới; sửa README hay trang web; xoá tệp không phải do phiên đó tạo | Đổi thứ người khác nhìn thấy hoặc khó quay lại |
+| Tự làm | Đọc mã và dữ liệu; viết script thí nghiệm; chạy thí nghiệm trong giới hạn máy; chạy kiểm thử; ghi nhật ký, quy tắc, tài liệu; tìm bài báo trên mạng; **commit và push lên GitHub khi thay đổi làm kho tốt hơn** (kiểm thử qua, README đã cập nhật) | Không đổi sản phẩm, làm lại được |
+| Phải hỏi trước | Đổi tệp trong `models/nghe_to/`; đổi luật trong `card.json`; tải bộ dữ liệu mới; cài thư viện mới; sửa README hay trang web; xoá tệp không phải do phiên đó tạo | Đổi thứ người khác nhìn thấy hoặc khó quay lại |
 | Không bao giờ | Huấn luyện trên Bulić (quy tắc 8); đổi luật sau khi thấy số (quy tắc 5); dừng tiến trình của phiên khác; đưa mật khẩu hay khoá vào tệp; ghi âm thanh hay tên tệp của người dùng vào log | Phá bằng chứng hoặc dữ liệu của người khác |
 
 Giới hạn máy (máy dùng chung, RAM là thứ hết trước): tối đa 3 việc CPU và 1 việc GPU cùng lúc; tệp tạm để ở `D:` qua biến `TMP`, `TEMP`, `JOBLIB_TEMP_FOLDER`; số luồng đặt bằng `BEEHIVE_JOBS`. Việc dài hơn 2 phút chạy nền, ghi log vào `data/tmp/`.
@@ -113,7 +113,9 @@ Một phiên agent được coi là làm đúng khi người đọc sau trả l�
 | Số có chạy lại được không? | `reports/tables/roundN_*.csv` và lệnh chạy trong nhật ký |
 | Sản phẩm có bị đổi không? | `git log -- models/nghe_to web src`; mã băm mô hình trong truy vết |
 
-Việc cuối mỗi phiên: ghi nhật ký, thêm quy tắc nếu có bài học, cập nhật `TIEN_DO.md`, nói rõ cái gì chưa commit. Agent không tự commit, không tự phát hành.
+Nguyên tắc: **có thay đổi thì README phải được cập nhật trong cùng lần đó.** Thay đổi ở đây là kết quả mới, lần thử mới (kể cả thua), tính năng mới của sản phẩm, số kiểm thử, nguồn dữ liệu. Cụ thể là sửa con số hay đoạn liên quan trong `README.md`, thêm mục của ngày vào `NHAT_KY_CAI_TIEN.md`, và sửa bảng "Cải tiến mỗi ngày". Một commit đổi mã hay kết quả mà README còn số cũ là chưa xong.
+
+Việc cuối mỗi phiên: ghi nhật ký, thêm quy tắc nếu có bài học, cập nhật README theo nguyên tắc trên, cập nhật `TIEN_DO.md`, nói rõ cái gì chưa commit. Agent tự commit và push những thay đổi làm kho tốt hơn (nguyên tắc của chủ dự án, 14/12/2026), nhưng không tự phát hành mô hình: đổi `models/nghe_to/` vẫn cần qua mục 3 và chủ dự án đồng ý.
 
 ## 8. Chưa có
 
