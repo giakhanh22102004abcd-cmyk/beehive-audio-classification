@@ -1,3 +1,5 @@
+[![Nghe Tổ · Phân loại âm thanh tổ ong · Đặng Gia Khánh](docs/images/portfolio-cover.jpg)](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive)
+
 # Nghe Tổ · Phân loại âm thanh tổ ong
 
 [Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) · [Nhật ký dự án](https://app.notion.com/p/Ph-n-lo-i-m-thanh-t-ong-71f9a2d45069831b8726812e0b46d84c) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf)
@@ -8,15 +10,17 @@
 
 ## Kết quả và phạm vi
 
-Nhóm dùng 118 giờ âm thanh từ **4 tổ trong 2 đợt lấy ong chúa**. Trong 1.184 bản ghi theo giờ được chấm, 417 bản ghi thuộc giai đoạn mất chúa hoặc chúa mới chưa được đàn chấp nhận. Mỗi cách chia dưới đây kiểm tra một tình huống khác nhau.
+Nhóm dùng 118 giờ âm thanh từ **4 tổ trong 2 đợt lấy ong chúa**. Sau khi gộp điểm theo 24 giờ, AUROC đạt **0,81 khi giữ riêng từng tổ** và giảm còn **0,59 khi giữ riêng cả đợt**.
 
-| Phần giữ riêng khi huấn luyện | AUROC sau khi gộp 24 giờ | Khoảng ước lượng theo ngày |
+| Giữ riêng | AUROC | Khoảng ước lượng |
 | --- | ---: | ---: |
-| Từng tổ, vẫn có tổ cùng đợt và tổ cùng loại máy ghi trong tập học | **0,81** | 0,70–0,91 |
-| Từng loại máy ghi | 0,69 | 0,56–0,82 |
-| Cả đợt lấy chúa, gồm hai tổ cùng ngày | **0,59** | 0,45–0,73 |
+| Từng tổ | **0,81** | 0,70–0,91 |
+| Loại máy ghi | 0,69 | 0,56–0,82 |
+| Đợt lấy chúa | **0,59** | 0,45–0,73 |
 
-AUROC đo khả năng xếp giờ có vấn đề cao hơn giờ ổn định. Khi giữ riêng cả đợt, khoảng ước lượng chứa mức ngẫu nhiên 0,50. **Cần thêm đợt ghi độc lập trước khi kết luận mô hình hoạt động tốt ở trại mới.**
+Trong 1.184 bản ghi theo giờ được chấm, 417 bản ghi thuộc giai đoạn mất chúa hoặc chúa mới chưa được đàn chấp nhận. AUROC đo khả năng xếp giờ có vấn đề cao hơn giờ ổn định. Nhóm ước lượng khoảng dao động bằng cách lấy mẫu lại theo ngày.
+
+Khi giữ riêng từng tổ, tập huấn luyện vẫn có tổ cùng đợt và tổ cùng loại máy ghi. Khi giữ riêng cả hai tổ bị lấy chúa cùng ngày, khoảng ước lượng chứa mức ngẫu nhiên 0,50. **Cần thêm đợt ghi độc lập để đánh giá ở trại mới.**
 
 ## Cách kiểm chứng
 
@@ -30,11 +34,13 @@ AUROC đo khả năng xếp giờ có vấn đề cao hơn giờ ổn định. K
 
 Nhóm trích 522 đặc trưng mô tả biến động âm thanh, sau đó kết hợp hồi quy logistic và rừng ngẫu nhiên. Mỗi máy ghi có thể thu âm khác nhau. Để giảm ảnh hưởng này, hệ thống dùng **12 giờ đầu của mỗi tổ** làm mốc, trừ mốc khỏi điểm từng giờ rồi lấy trung bình trong 24 giờ gần nhất.
 
-| Cách xử lý khi giữ riêng từng tổ | AUROC |
+Khi giữ riêng từng tổ, mỗi bước xử lý làm thay đổi điểm như sau.
+
+| Cách tính điểm | AUROC |
 | --- | ---: |
-| Chấm trực tiếp từng giờ | 0,60 |
-| Trừ mốc riêng của tổ | 0,66 |
-| Trừ mốc và gộp 24 giờ | 0,81 |
+| Từng giờ | 0,60 |
+| Trừ mốc riêng | 0,66 |
+| Trừ mốc và gộp 24 giờ | **0,81** |
 
 ![Chấm thẳng, trừ mốc của tổ, rồi lấy trung bình 24 giờ](reports/figures/own_mark.png)
 
@@ -59,16 +65,19 @@ Nhiệt độ, độ ẩm, áp suất và thời tiết có thể thay đổi c�
 
 ## Hai mức cảnh báo
 
-Nhóm đặt ngưỡng từ ba tổ rồi kiểm tra trên tổ còn lại. Mức *theo dõi* phát hiện 65% số giờ có vấn đề và bỏ qua 81% số giờ ổn định. Mức *báo động* giảm số lần nhắc nhầm, đồng thời chỉ phát hiện 38% số giờ có vấn đề.
+Nhóm đặt ngưỡng từ ba tổ rồi kiểm tra trên tổ còn lại. Mức *theo dõi* phát hiện **65%** số giờ có vấn đề và bỏ qua 81% số giờ ổn định. Mức *báo động* giảm số lần nhắc nhầm nhưng chỉ phát hiện **38%** số giờ có vấn đề.
 
-| Tổ | Tỉ lệ giờ có vấn đề được đánh dấu theo dõi | Độ trễ theo dõi | Tỉ lệ giờ có vấn đề được báo động |
-| --- | ---: | --- | ---: |
-| S4 | 96% | 3,9 giờ | 95% |
-| S5 | 60% | Đã mất chúa khi bắt đầu chấm | 50% |
-| S3 | 71% | 18 giờ | 23% |
-| S1 | 38% | 48 giờ | 0% |
+| Tổ ong | Theo dõi | Báo động |
+| --- | ---: | ---: |
+| S1 | 38% | 0% |
+| S3 | 71% | 23% |
+| S4 | 96% | 95% |
+| S5 | 60% | 50% |
+| **Cả bốn tổ** | **65%** | **38%** |
 
-Với S3, mức theo dõi đã bật trong 46% thời gian trước khi mất chúa. Khi giữ riêng cả đợt lấy chúa, S1 không có cảnh báo trong bốn ngày quan sát. Một bản ghi rời rạc hoặc một ngày không có cảnh báo đều chưa đủ để kết luận tổ khỏe.
+Mỗi tỉ lệ cho biết trong số giờ tổ có vấn đề, bao nhiêu phần trăm được đánh dấu ở từng mức. Tỉ lệ chung tính trên số giờ của cả bốn tổ.
+
+**Độ trễ theo dõi** là 3,9 giờ ở S4, 18 giờ ở S3 và 48 giờ ở S1. S5 đã mất chúa khi bắt đầu chấm nên không đo được độ trễ. Với S3, mức theo dõi đã bật trong 46% thời gian trước khi mất chúa. Khi giữ riêng cả đợt, S1 không có cảnh báo trong bốn ngày quan sát. Một bản ghi rời rạc hoặc một ngày không có cảnh báo đều chưa đủ để kết luận tổ khỏe.
 
 <details>
 <summary>Tần suất ghi, độ dài mốc và số tổ huấn luyện</summary>
@@ -100,13 +109,18 @@ Mỗi lượt phân tích có mã truy vết để xem lại phiên bản mô h�
 
 ## Nguồn dữ liệu và giấy phép
 
-| Phần | Nguồn | Giấy phép | Dùng để |
-| :--- | :--- | :--- | :--- |
-| Mã nguồn, mô hình, tài liệu | Kho này | MIT, xem [LICENSE](LICENSE) | |
-| Smart Bee Colony Monitor | Anna Yang, Kaggle `annajyang/beehive-sounds` | CC0 1.0 | Huấn luyện, chấm điểm, bản ghi mẫu trên trang web |
-| NU-Hive | Nolasco và Benetos, Zenodo [10.5281/zenodo.1321278](https://doi.org/10.5281/zenodo.1321278) | CC BY 4.0 | Chỉ bước nhận biết "có nghe thấy ong hay không" |
-| Bulić 2026 (ba tổ, máy ESP32) | Bộ dữ liệu của Bulić | Không ghi giấy phép | Chỉ dùng để đối chiếu, không nằm trong kho |
-| Bee Together (đoạn NU-Hive và TBON) | Kaggle `augustin23/beetogether` | Chưa kiểm được | Chỉ dùng trong các lần thử, không vào mô hình phát hành, không nằm trong kho |
+Mã nguồn, mô hình và tài liệu dùng [giấy phép MIT](LICENSE). Điều kiện sử dụng dữ liệu tùy từng nguồn.
+
+| Bộ dữ liệu | Giấy phép |
+| --- | --- |
+| Smart Bee Colony Monitor | CC0 1.0 |
+| [NU-Hive](https://doi.org/10.5281/zenodo.1321278) | CC BY 4.0 |
+| Bulić 2026 | Chưa công bố |
+| Bee Together | Chưa xác minh |
+
+- **Smart Bee Colony Monitor** của Anna Yang trên Kaggle (`annajyang/beehive-sounds`) cung cấp dữ liệu huấn luyện, kiểm thử và bản ghi mẫu trên web.
+- **NU-Hive** của Nolasco và Benetos trên Zenodo chỉ dùng để nhận biết có tiếng ong hay không.
+- **Bulić 2026** gồm ba tổ dùng máy ESP32, chỉ dùng để đối chiếu. **Bee Together** trên Kaggle (`augustin23/beetogether`) gồm các đoạn NU-Hive và TBON, chỉ dùng trong thử nghiệm. Cả hai bộ này đều nằm ngoài kho và mô hình phát hành.
 
 Xem [thông tin ghi công và phạm vi sử dụng từng bộ dữ liệu](NOTICE.md).
 
