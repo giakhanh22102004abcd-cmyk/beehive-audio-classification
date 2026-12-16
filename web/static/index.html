@@ -38,6 +38,27 @@
   --display-tracking-xl: -0.045em;
   --ly-scale: 0.97;
 }
+
+/* ---- capability block: concise product skills and a visible workflow */
+.soft-skill-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-top: var(--head-gap); }
+.soft-skill { display: grid; gap: 8px; min-height: 148px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in oklab, var(--bg) 82%, var(--accent, #a08672)); }
+.soft-skill__num { color: var(--accent, #a08672); font: 500 12px/1 var(--font-mono); }
+.soft-skill h3 { margin: 0; font: 500 var(--t-lead)/1.25 var(--font-text); letter-spacing: -0.01em; }
+.soft-skill p { margin: 0; color: var(--muted); }
+.soft-flow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: var(--s-5); color: var(--ink); }
+.soft-flow span { padding: 8px 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--bg); font-size: 13px; }
+.soft-flow i { color: var(--accent, #a08672); font-style: normal; }
+.soft-note { max-width: 64ch; margin: var(--s-5) 0 0; color: var(--muted); }
+.soft-note strong { color: var(--ink); font-weight: 500; }
+@media (max-width: 1279px) { .soft-skill-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 639px) {
+  .soft-skill-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .soft-skill { min-height: auto; padding: 14px; }
+  .soft-flow { align-items: stretch; flex-direction: column; }
+  .soft-flow i { display: none; }
+  .soft-flow span { width: 100%; }
+}
+
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
@@ -470,6 +491,7 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
         </div>
       </div>
       <div class="nav__item"><a class="nav__link" href="#tieu-chi">Tiêu chí</a></div>
+      <div class="nav__item"><a class="nav__link" href="#nang-luc">Năng lực</a></div>
       <div class="nav__item"><a class="nav__link" href="#nhat-ky">Nhật ký</a></div>
       <div class="nav__item"><a class="nav__link" href="#gioi-han">Giới hạn</a></div>
     </nav>
@@ -711,6 +733,28 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
         <li><p class="t-stat">118</p><p>giờ ghi âm đã dùng để học và để đo</p></li>
         <li><p class="t-stat">81</p><p>lần xếp đúng trên 100 lần so, khi dùng điểm ngày và mốc của chính tổ</p></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="section ground-inverse" id="nang-luc" aria-labelledby="nang-luc-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="nang-luc-h" class="span-5">Năng lực &amp; kỹ năng mềm</h2>
+        <div class="span-6 start-7">
+          <p>Một sản phẩm AI tốt cần cả kỹ thuật, quy trình và cách truyền đạt dễ hiểu.</p>
+        </div>
+      </div>
+      <div class="soft-skill-grid" role="list" aria-label="Năng lực thể hiện qua dự án">
+        <article class="soft-skill" role="listitem"><span class="soft-skill__num">01</span><h3>Giao tiếp dữ liệu</h3><p>Biến điểm số thành hành động rõ ràng.</p></article>
+        <article class="soft-skill" role="listitem"><span class="soft-skill__num">02</span><h3>Phối hợp nhóm</h3><p>Chia sẻ dữ liệu, kiểm chứng và phản hồi.</p></article>
+        <article class="soft-skill" role="listitem"><span class="soft-skill__num">03</span><h3>Tư duy phản biện</h3><p>Đọc đúng sai số theo tổ, thiết bị và đợt.</p></article>
+        <article class="soft-skill" role="listitem"><span class="soft-skill__num">04</span><h3>Quản lý quy trình</h3><p>Theo dõi từ bản ghi đến cảnh báo.</p></article>
+        <article class="soft-skill" role="listitem"><span class="soft-skill__num">05</span><h3>Trình bày sản phẩm</h3><p>Giải thích mô hình cho người không chuyên.</p></article>
+      </div>
+      <div class="soft-flow" aria-label="Quy trình sử dụng">
+        <span>Thu âm</span><i aria-hidden="true">→</i><span>Tạo mốc riêng</span><i aria-hidden="true">→</i><span>Tính điểm 24 giờ</span><i aria-hidden="true">→</i><span>Theo dõi / báo động</span>
+      </div>
+      <p class="soft-note"><strong>Nguyên tắc dùng:</strong> AI chỉ gợi ý; luôn đối chiếu với kiểm tra thực tế trong tổ.</p>
     </div>
   </section>
 
