@@ -107,6 +107,18 @@ Người nuôi có thể tải tệp lên, đánh dấu các bản ghi ổn đ�
 
 Mỗi lượt phân tích có mã truy vết để xem lại phiên bản mô hình, thời lượng đầu vào, thời gian xử lý và kết quả. Xem [tài liệu vận hành](docs/quan_ly_van_hanh.md) để tra cứu nhật ký và cách gỡ lỗi.
 
+## Năng lực thể hiện qua dự án
+
+Giao diện mới tóm tắt quy trình theo một dòng: **Thu âm → tạo mốc riêng → tính điểm 24 giờ → theo dõi hoặc báo động**.
+
+- **Giao tiếp dữ liệu:** biến chỉ số âm thanh thành hành động dễ hiểu.
+- **Phối hợp nhóm:** chia sẻ dữ liệu, kiểm chứng và phản hồi theo cùng một quy trình.
+- **Tư duy phản biện:** đọc sai số theo từng tổ, thiết bị và đợt ghi.
+- **Quản lý quy trình:** theo dõi từ bản ghi, mốc chuẩn đến cảnh báo.
+- **Trình bày sản phẩm:** giải thích kết quả cho người nuôi ong không chuyên kỹ thuật.
+
+Phần này mô tả năng lực của người làm dự án; kết quả AI vẫn chỉ là tín hiệu tham khảo và phải được đối chiếu với kiểm tra thực tế trong tổ.
+
 ## Nguồn dữ liệu và giấy phép
 
 Mã nguồn, mô hình và tài liệu dùng [giấy phép MIT](LICENSE). Điều kiện sử dụng dữ liệu tùy từng nguồn.
