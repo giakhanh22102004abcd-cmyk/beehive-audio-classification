@@ -24,6 +24,10 @@ Khi giữ riêng từng tổ, tập huấn luyện vẫn có tổ cùng đợt v
 
 ## Cách kiểm chứng
 
+Chạy `python scripts/summarize_auroc.py` từ thư mục gốc với Python 3.8 trở lên. [Chương trình](scripts/summarize_auroc.py) đọc báo cáo đã lưu và in JSON chuẩn cho ba cách chia dữ liệu, không cần tải âm thanh hay huấn luyện lại.
+
+Một số độ trễ và tỉ lệ cảnh báo không xác định được ghi là `NaN` trong báo cáo gốc. Chương trình coi các giá trị đó là dữ liệu khuyết và chỉ xuất số mẫu, số giờ có vấn đề, AUROC và hai cận ước lượng. Kết quả làm tròn theo thứ tự tổ, máy ghi và đợt lấy chúa là **0,81 · 0,69 · 0,59**.
+
 1. Trong [kết quả mô hình](reports/final.json), mở `protocols` và so sánh `own_mark_day.auroc` ở ba mục `hive`, `device` và `cohort`. Đối chiếu `n`, `n_alarm`, `ci_low` và `ci_high` cùng hàng.
 2. Đọc [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) để xem cách tạo mốc, chọn mô hình và chạy lại thí nghiệm. [Nhật ký cải tiến](NHAT_KY_CAI_TIEN.md) ghi cả những thay đổi nhóm đã loại bỏ.
 3. So sánh với [các nghiên cứu cùng bài toán](reports/chung_cat/moc_cong_bo.md) theo đúng đơn vị chấm. Điểm của một bản ghi lẻ và điểm gộp cả ngày trả lời hai câu hỏi khác nhau.
