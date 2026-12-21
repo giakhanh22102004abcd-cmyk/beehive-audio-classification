@@ -96,9 +96,17 @@ Mỗi tỉ lệ cho biết trong số giờ tổ có vấn đề, bao nhiêu ph�
 
 ## Sổ theo dõi trên web
 
+**Xem 29 bản ghi mẫu mà không cần cài thư viện.** Chạy lệnh sau từ thư mục gốc với Python 3.8 trở lên, rồi mở [sổ theo dõi](http://127.0.0.1:8000/). Chọn một bản ghi để đối chiếu phổ âm với điểm từng đoạn năm giây.
+
+```bash
+python -m http.server 8000 --bind 127.0.0.1 --directory web/static
+```
+
+Bản tĩnh đọc kết quả tính sẵn. Để phân tích tệp mới, dừng máy chủ tĩnh, cài môi trường theo [requirements.txt](requirements.txt) rồi chạy `python web/server.py` trên cùng cổng.
+
 ![Trang chủ: sổ của tổ S4, điểm từng giờ và kết luận trong ngày](assets/screenshots/trang-chu.jpg)
 
-Người nuôi có thể tải tệp lên, đánh dấu các bản ghi ổn định để tạo mốc và xem trạng thái theo ngày. Bản thử có 29 bản ghi mẫu của bốn tổ. Mỗi bản ghi có phổ âm và điểm theo từng đoạn năm giây.
+Ở chế độ này, người nuôi có thể tải tệp lên, đánh dấu các bản ghi ổn định để tạo mốc và xem trạng thái theo ngày.
 
 <details>
 <summary>Xem một bản ghi và nhật ký của tổ S4</summary>
