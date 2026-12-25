@@ -48,7 +48,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Bổ sung nhật ký vòng 15.** Luật R1 buộc báo mọi con số, mà bản đầu thiếu ba thứ: trung bình trong ba tổ (0,47), p dịch thời gian của từng tổ, và câu không tính được.
 - `check_report.py` tính lại thêm phép dịch thời gian và điểm theo đúng quy tắc của sổ (0,805 thay vì 0,811).
 - Thẻ mô hình liệt kê đủ 522 đặc trưng. Phần phản biện thêm câu vì sao mất chúa làm tiếng ong đổi; cả 21 câu đều có dòng "Tự kiểm".
-- Hai hình mới: [ba bước](reports/figures/three_steps.png) và [trong 100 giờ](reports/figures/per_hundred.png). README có ảnh động kéo thời gian trong sổ của tổ S4.
+- Ba hình mới: [ba bước](reports/figures/three_steps.png), [trong 100 giờ](reports/figures/per_hundred.png) và [cạnh các bài đã công bố](reports/figures/published.png). README có ảnh động kéo thời gian trong sổ của tổ S4.
 
 **Lỗi đã sửa**
 

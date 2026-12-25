@@ -221,7 +221,7 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 - Để riêng bản ghi, cùng tổ hai phía: một luận văn thạc sĩ ở Ljubljana, F1 0,971.
 - Sang trại khác thật: Ormeño-Arriagada và cộng sự 2026 ([Insects 17(6):547](https://www.mdpi.com/2075-4450/17/6/547)), học ở Berlin và NU-Hive, thử ở hai tổ tại Chile: tốt nhất 0,732 độ đúng, nhiều cấu hình dưới mức đoán mò; mô tả cách chia không nhất quán.
 - Không tìm thấy AUROC công bố nào trên trại chưa nghe cao hơn 0,63 của Abdollahi 2026 (mục 12).
-- Để riêng tổ trên đúng SBCM, ngoài Bricout (mục 19): hai kho GitHub chưa bình duyệt, một cho ROC-AUC theo bản ghi 0,23 đến 0,46 (rừng ngẫu nhiên và SVM trên MFCC), một cho 27% độ đúng 4 trạng thái. Cùng cách chia đó, mọi số đã công bố đều quanh hoặc dưới mức may rủi.
+- Để riêng tổ trên đúng SBCM, ngoài Bricout (mục 19): hai kho GitHub chưa bình duyệt (nhóm không giữ lại đường dẫn), một cho ROC-AUC theo bản ghi 0,23 đến 0,46 (rừng ngẫu nhiên và SVM trên MFCC), một cho 27% độ đúng 4 trạng thái. Cùng cách chia đó, mọi số đã công bố đều quanh hoặc dưới mức may rủi.
 - Ruvinga 2023 (98,61%) chấm trên 30 bản ghi chỉ có tổ có chúa: không phải phép phát hiện. Bảng đầy đủ, xếp theo cách chia: [moc_cong_bo.md](moc_cong_bo.md).
 
 ### 23. UrBAN, kiểm lại ngày 14/12 sau bản 2 (11/12/2026)

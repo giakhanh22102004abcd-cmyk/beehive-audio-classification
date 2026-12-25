@@ -13,7 +13,7 @@
 | Biết nhóm học từ những bài nào | [Ghi chú tài liệu](chung_cat/tai_lieu.md) |
 | Tự tính lại các con số | `python scripts/check_report.py` |
 
-## 16 hình, 16 câu trả lời
+## 17 hình, 17 câu trả lời
 
 > **Mục tiêu:** hiểu dự án chỉ bằng cách xem hình.\
 > **Điểm nhấn:** xem bốn hình đầu là đủ nắm ý chính.
@@ -27,6 +27,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | [per_hundred](figures/per_hundred.png) | Nhắc đúng bao nhiêu, nhầm bao nhiêu? | Mức theo dõi: 65 trên 100 giờ có vấn đề, đổi lại 19 trên 100 giờ yên ổn |
 | [timeline](figures/timeline.png) | Trong thực tế máy nhắc lúc nào? | Với vạch đặt từ ba tổ kia: S3, S4, S5 có lúc tới mức báo động sau khi mất chúa, S1 thì không |
 | [new_farm](figures/new_farm.png) | Đem sang trại khác thì sao? | Một tổ xếp đúng gần hết, hai tổ xếp ngược chiều |
+| [published](figures/published.png) | So với các bài đã công bố thì sao? | Ở trại lạ, bài tốt nhất tìm được đạt 0,63; Nghe Tổ đạt 0,50 |
 | [own_mark](figures/own_mark.png) | Bước nào giúp nhiều nhất? | So tổ với chính nó rồi gộp cả ngày: 0,60 lên 0,81 |
 | [ladder](figures/ladder.png) | Vì sao bài báo đạt 99%? | Vì chia ngẫu nhiên: 1,00, còn trên tổ lạ quanh 0,50 |
 | [recorder](figures/recorder.png) | Mô hình có học chiếc micro không? | Học từ màu âm thì có; học từ độ dao động thì bớt nhiều, chưa hết hẳn |
@@ -70,6 +71,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `tables/ml_recorder.csv`, `ml_window.csv` | Chỉ học tổ cùng máy ghi; trả lời từng đoạn 5 giây |
 | `tables/ml_bee.csv` | Bước nhận ra có tiếng ong hay không |
 | `tables/env_ablation.csv` | Cảm biến thêm được gì |
+| `tables/published_auroc.csv` | AUROC của các bài đã công bố, kèm đường dẫn và chỗ đọc ra số |
 | `tables/deep.csv`, `deep_history_cnn_fusion_hive.json` | Mạng sâu học từ đầu |
 
 **Các vòng thử sau bản phát hành** (mỗi vòng một tệp cùng tên trong `scripts/experiments/`)

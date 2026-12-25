@@ -365,6 +365,45 @@ def new_farm(final: dict) -> None:
     save(fig, "new_farm")
 
 
+# ------------------------------------------------------------------ beside the papers, scored their way
+def published(final: dict) -> None:
+    """AUROC only: papers that report accuracy alone are named in words, not drawn on this axis."""
+    papers = pd.read_csv(TABLES_DIR / "published_auroc.csv")
+    ours = pd.read_csv(TABLES_DIR / "ml_final.csv").set_index("protocol")["alarm_auroc"]
+    everything = pd.read_csv(TABLES_DIR / "ml_ladder.csv").query("features == 'acoustic' and model == 'lightgbm' and protocol == 'random'")["alarm_auroc"].iloc[0]
+    nuhive = pd.read_csv(TABLES_DIR / "round13c_full_files.csv").groupby("arm")["auroc"].mean()  # both directions, same number of seeds
+    farm = farm_summary().loc["S2 per recording, no mark, pooled", "auroc"]
+    of = lambda split, hives: papers.query("split == @split and hives == @hives")["auroc"].tolist()
+    rows = (
+        ("Chia ngẫu nhiên", "phút kế bên đã nằm trong phần học", [], "các bài chỉ báo độ đúng: 95 đến 99%", [(ours["random"], False), (everything, False)]),
+        ("Tổ lạ: 2 tổ NU-Hive", "mỗi trạng thái đúng một ngày ghi", of("unseen hive", 2), "", [(nuhive["motion_units"], False), (nuhive["svm_file"], True)]),
+        ("Tổ lạ: 4 tổ ở California", "bộ dữ liệu của Nghe Tổ", [], "bài cùng bốn tổ chỉ báo độ đúng: 34 đến 80%", [(final["protocols"]["hive"]["raw"]["auroc"], False)]),
+        ("Tổ lạ: 3.285 tổ", "kho riêng của nhóm Abdollahi", of("unseen hive", 3285), "", []),
+        ("Trại lạ", "bài: 47 trại; Nghe Tổ: 3 tổ ở Montréal", of("unseen apiary", 3285), "", [(farm, False)]),
+    )
+    fig, ax = sheet(4.75, "Ở trại lạ, bài tốt nhất tìm được đạt 0,63; Nghe Tổ đạt 0,50",
+                    "AUROC, chấm từng đoạn hoặc từng bản ghi, không có mốc riêng của tổ. Mỗi dòng là một bộ dữ liệu khác nhau,\nnên chỉ so trong cùng một dòng.",
+                    [key(ORANGE, "Bài đã công bố"), key(BLUE, "Nghe Tổ"), key(BLUE, "Công thức của bài, nhóm làm lại", hollow=True)], left=2.95, head=0.12)
+    for i, (name, how, theirs, words, mine) in enumerate(rows):
+        for v in theirs:
+            dot(ax, v, i - 0.17, ORANGE)
+        if theirs:
+            ax.annotate(vn(max(theirs)), (max(theirs), i - 0.17), xytext=(8, 0), textcoords="offset points", va="center", fontsize=BASE, fontweight=600)
+        if words:
+            ax.annotate(words, (1.0, i - 0.17), xytext=(4, 0), textcoords="offset points", ha="right", va="center", fontsize=SMALL, color=MUTED, zorder=6, **CLEAR)
+        for v, hollow in mine:
+            dot(ax, v, i + 0.17, BLUE, hollow=hollow)
+            ax.annotate(vn(v), (v, i + 0.17), xytext=(8, 0), textcoords="offset points", va="center", fontsize=BASE, zorder=6, **CLEAR)
+        ax.annotate(name, (0, i), xycoords=("axes fraction", "data"), xytext=(-202, 6), textcoords="offset points", va="center", fontweight=600)
+        ax.annotate(how, (0, i), xycoords=("axes fraction", "data"), xytext=(-202, -8), textcoords="offset points", va="center", fontsize=SMALL, color=MUTED)
+        if i:
+            ax.axhline(i - 0.5, color=GRID, lw=0.8, zorder=0)
+    ax.set_yticks([])
+    ax.set_ylim(len(rows) - 0.5, -0.5)
+    auroc_axis(ax, 0.4, 1.0, (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0))
+    save(fig, "published")
+
+
 # ------------------------------------------------------------------ how the test is set decides the figure
 def ladder(final: dict) -> None:
     d = pd.read_csv(TABLES_DIR / "ml_ladder.csv")
@@ -619,7 +658,7 @@ def confusion(final: dict) -> None:
     save(fig, "confusion")
 
 
-ALL = (three_steps, results, per_hundred, timeline, new_farm, ladder, environment, own_mark, models, season, recorder, hives_needed, per_day, mark_sweep, weather, confusion)
+ALL = (three_steps, results, per_hundred, timeline, new_farm, published, ladder, environment, own_mark, models, season, recorder, hives_needed, per_day, mark_sweep, weather, confusion)
 
 
 def main(names: list[str]) -> None:

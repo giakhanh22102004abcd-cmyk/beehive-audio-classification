@@ -178,7 +178,9 @@ Trại Bulić (Slovenia, 2026) chỉ được dùng làm phép thử khói vì q
 
 Muốn so công bằng phải cùng cách chia và cùng đơn vị chấm. Bài lớn nhất về chủ đề này (3.285 tổ, 47 trại) đạt **0,63** ở trại chưa nghe, chấm từng đoạn 15 giây. Con số cùng kiểu của Nghe Tổ, từng bản ghi một phút không có mốc ở trại mới, là **0,50**, tức là đoán mò. Con số 0,81 có thêm mốc riêng và gộp cả ngày nên không được đặt cạnh số của các bài.
 
-*Tự kiểm:* [bảng so sánh với 13 nguồn](../reports/chung_cat/moc_cong_bo.md).
+![Ở trại lạ, bài tốt nhất tìm được đạt 0,63; Nghe Tổ đạt 0,50](../reports/figures/published.png)
+
+*Tự kiểm:* [bảng so sánh với 13 nguồn](../reports/chung_cat/moc_cong_bo.md); [`published_auroc.csv`](../reports/tables/published_auroc.csv) ghi rõ từng số đọc ở đâu.
 
 ## Có chọn số đẹp không
 

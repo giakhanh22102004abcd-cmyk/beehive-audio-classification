@@ -3,17 +3,19 @@
 > **Mục tiêu:** trả lời ba câu: mốc nào so được với số nào của Nghe Tổ, Nghe Tổ đứng ở đâu, và cần gì để biết đã vượt hay chưa.\
 > **Điểm nhấn:** ở nơi mô hình chưa từng nghe, bài lớn nhất đạt AUROC **0,63**. Nghe Tổ chấm cùng kiểu đạt **0,50**, tức là đoán mò. Các con số 95 đến 99% trong nhiều bài đến từ cách chia dữ liệu.
 
-Cập nhật 25/12/2026. Mọi số của bài khác đã được mở lại bài gốc để kiểm; chỗ nào chỉ đọc được phần tóm tắt thì ghi rõ.
+Cập nhật 25/12/2026. Mọi số của bài khác đã được mở lại bài gốc để kiểm; chỗ nào chỉ đọc được phần tóm tắt thì ghi rõ. Ba kho mã không còn đường dẫn trong ghi chú của nhóm (serranisa, JephyrWing, ShowBees) được giữ lại để tham khảo, nhưng không kết luận nào dựa vào chúng.
 
 ## Đọc nhanh
 
 > **Mục tiêu:** thấy ngay cặp số nào đặt cạnh nhau được.\
 > **Điểm nhấn:** mỗi dòng so cùng cách chia và cùng đơn vị chấm. Con số 0,81 của sản phẩm không nằm trong bảng, vì chưa bài nào chấm như vậy.
 
+![Ở trại lạ, bài tốt nhất tìm được đạt 0,63; Nghe Tổ đạt 0,50](../figures/published.png)
+
 | Câu hỏi | Bài đã công bố | Nghe Tổ, chấm cùng kiểu | Đọc là |
 | --- | --- | --- | --- |
 | Chia ngẫu nhiên | 0,95 đến 1,00 | 0,92; mô hình khác trên cùng dữ liệu 1,00 | Dễ như nhau, không nói lên gì |
-| Tổ chưa nghe, cùng bốn tổ SBCM | 0,23 đến 0,46 (hai kho mã chưa bình duyệt) | 0,57 đến 0,75 trong từng tổ | Hơn, nhưng cả hai đều gần đoán mò |
+| Tổ chưa nghe, cùng bốn tổ SBCM | Độ đúng 34 đến 80% ([Bricout 2024](https://www.mdpi.com/1424-8220/24/18/6067)) | Độ đúng 29 đến 63% | Cả hai chỉ ngang hoặc thua cách đoán luôn một nhãn |
 | Tổ chưa nghe, hai tổ NU-Hive | 0,91 đến 0,94 | 0,48; làm lại công thức của bài: 0,69 | Chưa đạt, và chưa làm lại được số của bài |
 | **Trại chưa nghe** | **0,63** (3.285 tổ, 47 trại) | **0,50** (3 tổ ở Montréal) | Thấp hơn; hai trại khác nhau nên chỉ để tham khảo |
 
@@ -88,9 +90,9 @@ Tổ 4 cho thấy rõ vì sao cần mốc riêng. Mạng CNN của Bricout đún
 ## 4. So với từng mốc
 
 > **Mục tiêu:** nói thẳng đã vượt, chưa vượt, hay chưa so được.\
-> **Điểm nhấn:** chỉ vượt được những con số cũng gần đoán mò. Chưa vượt mốc nào có ý nghĩa cho sản phẩm.
+> **Điểm nhấn:** chưa vượt mốc nào đã qua bình duyệt.
 
-**Tổ chưa nghe, SBCM.** Cùng dữ liệu, cùng cách chia. CNN của Bricout đúng 34 đến 80% (ba tổ dưới mức đoán luôn "có chúa"), hai kho mã trên GitHub đạt 0,23 đến 0,46 AUROC và 27% độ đúng. Chấm từng bản ghi như vậy, Nghe Tổ đạt 0,57 đến 0,75 trong từng tổ. Đây là một nhận định yếu: khoảng tin cậy rộng, và khi giấu luôn tổ bị lấy chúa cùng ngày thì chưa phân biệt được với may rủi.
+**Tổ chưa nghe, SBCM.** Cùng dữ liệu, cùng cách chia. CNN của Bricout đúng 34 đến 80%, ba tổ dưới mức đoán luôn "có chúa". Nghe Tổ đúng 29 đến 63%, cả bốn tổ dưới mức đoán luôn. Tức là chấm bằng độ đúng thì chưa ai làm được. Chấm bằng AUROC từng bản ghi, Nghe Tổ đạt 0,57 đến 0,75 trong từng tổ, cao hơn 0,23 đến 0,46 của một kho mã trên GitHub; nhưng kho đó chưa bình duyệt và nhóm không giữ lại đường dẫn, nên không dùng làm chỗ dựa.
 
 **Tổ chưa nghe, NU-Hive (0,91 đến 0,94).** Mốc cao nhất tìm được cho "tổ chưa nghe", nhưng đứng trên 2 tổ, mỗi trạng thái đúng một ngày. Nghe Tổ chưa đạt mốc này. Ngay công thức của bài, làm lại trên dữ liệu nhóm có, cũng chỉ cho 0,688 (mục 5). Chưa ai biết mốc này đo ong chúa hay đo ngày.
 
