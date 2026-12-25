@@ -1,34 +1,57 @@
 # Nhật ký huấn luyện Nghe Tổ
 
-Mỗi lần huấn luyện đã làm gì, ra số bao nhiêu, học được gì, hỏng ở đâu và vì sao. Mục đích: lần sau không chạy lại thứ đã biết kết quả, và mọi thay đổi đều đứng trên bài học của lần trước.
+> **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
+> **Điểm nhấn:** 41 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+
+## Đọc nhanh: 41 lần thử trả lời bảy câu hỏi
+
+> **Mục tiêu:** nắm cả nhật ký trong một phút.\
+> **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
+
+| Câu hỏi | Lần thử | Câu trả lời |
+| --- | --- | --- |
+| Chấm thế nào cho đúng? | 1, 2, 9, 35, 37 | Giữ riêng cả tổ, cả loại máy ghi, cả đợt thay chúa. Chia ngẫu nhiên cho 0,97–1,00 mà không nói lên gì |
+| Nghe đặc trưng nào? | 3, 4, 5, 6, 8, 23, 24, 26, 32, 39 | Độ dao động của âm thanh. Màu âm phụ thuộc micro, cảm biến nhớ lịch, mạng sâu cần nhiều tổ hơn |
+| Dùng mô hình nào? | 10, 11, 12, 25, 27, 40 | Hồi quy logistic và rừng ngẫu nhiên cùng bỏ phiếu. Tìm thêm trên bốn tổ chỉ là chọn theo may rủi |
+| Gộp thành kết luận ra sao? | 7, 14, 15, 28, 29 | Trừ mốc của chính tổ rồi lấy trung bình 24 giờ: từ 0,60 lên 0,81 trên tổ lạ |
+| Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
+| Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
+| Đem sang trại khác thì sao? | 18, 38, 41 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47 |
 
 ## Cách đọc số
 
+> **Mục tiêu:** hiểu đúng các con số trong bảng dưới.\
+> **Điểm nhấn:** chỉ tin số chấm trên tổ, nơi hoặc máy ghi mà mô hình chưa từng nghe.
+
 - **AUROC**: 0,5 là đoán mò, 1 là xếp đúng hết. Đây là khả năng xếp bản ghi "có vấn đề về chúa" cao hơn bản ghi "tổ ổn".
-- **Chỉ tin số chấm trên tổ, nơi hoặc máy ghi mô hình chưa từng nghe.** Chia ngẫu nhiên luôn cho số gần 1 và không nói lên gì.
-- **Trong tổ** là xếp hạng các bản ghi của cùng một tổ với nhau, không bị lệch mức giữa các tổ. Đây là việc ứng dụng thật sự làm, vì nó so mỗi tổ với mốc của chính tổ đó. **Gộp** là mọi tổ chung một thang.
-- Dữ liệu: SBCM (4 tổ, 2022, 2 loại máy ghi) là bộ chính. Từ lần 19: thêm NU-Hive (2 tổ, 2017 và 2018) và Bulić (3 tổ, 2026, máy ESP32, chỉ để chấm).
+- **Trong tổ** là xếp hạng các bản ghi của cùng một tổ với nhau, không bị lệch mức giữa các tổ. **Gộp** là mọi tổ chung một thang.
+- **Mất chúa** là có vấn đề so với lúc còn chúa cũ; **hồi phục** là có vấn đề so với lúc đã nhận chúa mới. **Robust** là số yếu nhất trong các câu đó, trên cả tổ lạ lẫn máy ghi lạ.
+- **Dữ liệu**: SBCM (4 tổ, 2022, 2 loại máy ghi) là bộ chính. Thêm từ lần 19: NU-Hive (2 tổ, 2017 và 2018) và Bulić (3 tổ, 2026, chỉ để chấm). Từ lần 38: UrBAN (3 tổ, 2022, chỉ để chấm).
+- **Hạt giống**: cùng một công thức cho 0,811 với hạt giống 42 (số công bố) và 0,816 khi lấy trung bình 3 hạt giống. Hai số khác nhau trong nhật ký là vì vậy.
 
 ## Bảng tổng
+
+> **Mục tiêu:** tra từng lần thử: làm gì, ra số nào, học được gì, quyết định gì.\
+> **Điểm nhấn:** sản phẩm hình thành ở lần 3 đến 17; từ lần 18 tới nay mô hình chưa đổi. Tệp và bảng số của từng lần nằm ở mục [Chạy lại](#chạy-lại).
 
 | # | Lần thử | Kết quả | Học được | Kết luận |
 | --- | --- | --- | --- | --- |
 | 1 | Bản v1 (môn DPL302): chia ngẫu nhiên trên 2 tổ | Độ đúng 0,82; để riêng phiên ghi: 0/35 bản ghi đúng | Chia ngẫu nhiên đánh lừa: mô hình nhớ phiên ghi, không nhớ tiếng ong | Bỏ cách chấm này |
 | 2 | Bậc thang 6 cách chia, cùng một mô hình | Ngẫu nhiên 0,97–1,00; ngày chưa nghe 0,88–0,94; tổ chưa nghe 0,49–0,52; máy chưa nghe 0,38–0,49 | Mô hình học "tổ nào, ngày nào, máy nào" | Mọi lần sau chấm trên tổ chưa nghe |
-| 3 | Cảm biến trong tổ và thời tiết làm đặc trưng | Ngẫu nhiên 1,00; tổ chưa nghe 0,46; tổ và đợt chưa nghe 0,38 | Nhiệt độ, độ ẩm đi theo lịch nên chỉ là đường rò rỉ. Trừ phần điểm do nhiệt độ và giờ giải thích cũng không giúp | Không đưa vào mô hình; chỉ dùng làm ngữ cảnh (giờ nóng trên 28 °C, khô dưới 40 % hay nhắc nhầm) |
+| 3 | Cảm biến trong tổ và thời tiết làm đặc trưng | Ngẫu nhiên 1,00; tổ chưa nghe 0,46; tổ và đợt chưa nghe 0,38 | Nhiệt độ, độ ẩm đi theo lịch nên chỉ là đường rò rỉ. Trừ phần điểm do nhiệt độ và giờ giải thích cũng không giúp | Không đưa vào mô hình; chỉ dùng làm ngữ cảnh (giờ nóng trên 28 °C, khô dưới 40% hay nhắc nhầm) |
 | 4 | Học sâu: EfficientNet-B0 hợp nhất âm thanh và cảm biến | Tổ chưa nghe 0,45 (âm), 0,43 (cảm biến) | 4 tổ quá ít cho mạng sâu, nó học nhanh "tổ nào" | Đừng thử lại khi chưa có hàng chục tổ |
-| 5 | Biểu diễn học sẵn CNN14 (AudioSet) + LightGBM | Tổ lạ 0,70; máy lạ 0,58 | Không hơn đặc trưng tự làm mà cần mạng 327 MB | Bỏ khỏi sản phẩm |
-| 6 | Họ đặc trưng "màu âm" (acoustic) so với "độ dao động" (motion) | Acoustic: máy đã nghe 0,74 nhưng máy lạ đảo chiều 0,15–0,33. Motion: máy lạ 0,61–0,69 | Màu âm phụ thuộc micro; độ dao động thì không | Giữ motion |
+| 5 | *(có [đính chính](#đính-chính-ngày-25122026))* Biểu diễn học sẵn CNN14 (AudioSet) + LightGBM | Tổ lạ 0,70; máy lạ 0,58 | Không hơn đặc trưng tự làm mà cần mạng 327 MB | Bỏ khỏi sản phẩm |
+| 6 | *(có [đính chính](#đính-chính-ngày-25122026))* Họ đặc trưng "màu âm" (acoustic) so với "độ dao động" (motion) | Acoustic: máy đã nghe 0,74 nhưng máy lạ đảo chiều 0,15–0,33. Motion: máy lạ 0,61–0,69 | Màu âm phụ thuộc micro; độ dao động thì không | Giữ motion |
 | 7 | Mốc riêng của tổ (12 giờ đầu) và lấy trung bình | Tổ chưa nghe 0,53 lên 0,78; trung bình 24 giờ tốt hơn 6 giờ | So với chính tổ đó gỡ được khác biệt giữa các tổ; điểm dao động theo ngày đêm | Giữ, là lõi của ứng dụng |
 | 8 | Trừ mốc ở mức đặc trưng; đo "độ lệch khỏi mốc" không nhãn | 0,58–0,69, chập chờn | Trên 4 tổ cùng một nơi, cách này không ổn định | Bỏ (xem lại ở lần 20) |
-| 9 | Kiểm "bẫy thời gian": status 0 (chúa cũ) so với 3 (chúa mới đã nhận) | Mô hình 0,86 nhưng 0 với 3 là 0,92, còn 0 với mất chúa chỉ 0,53 | Nhãn "có chúa" gộp đầu mùa và cuối mùa, mô hình học mùa | Chấm riêng câu "mất chúa" và câu "hồi phục" |
+| 9 | *(có [đính chính](#đính-chính-ngày-25122026))* Kiểm "bẫy thời gian": status 0 (chúa cũ) so với 3 (chúa mới đã nhận) | Mô hình 0,86 nhưng 0 với 3 là 0,92, còn 0 với mất chúa chỉ 0,53 | Nhãn "có chúa" gộp đầu mùa và cuối mùa, mô hình học mùa | Chấm riêng câu "mất chúa" và câu "hồi phục" |
 | 10 | Vườn mô hình: hồi quy logistic, SVM, rừng ngẫu nhiên, XGBoost, LightGBM | Sát nhau; mô hình to không thắng | Nút thắt không nằm ở thuật toán | Giữ mô hình nhỏ |
 | 11 | Chọn lồng nhau vòng 1 (24 phương án, tiêu chí trường hợp xấu nhất) | Chung 0,77; mất chúa 0,76; hồi phục 0,77; máy lạ 0,72 / 0,49 / 0,77 | Con số trung thực nhất, tính cả khâu chọn | Giữ: motion, logistic C = 0,01 + rừng ngẫu nhiên lá 15 |
 | 12 | Vòng 2: mở rộng lên 41 phương án | Chung 0,84 nhưng mất chúa tụt 0,71; máy lạ 0,73 / 0,46 | Với 3 tổ để chọn, chọn giữa nhiều phương án thành may rủi | Đừng mở rộng tìm kiếm khi chưa thêm tổ |
-| 13 | Đổi số tổ huấn luyện | 1 tổ 0,63; 2 tổ 0,74; 3 tổ 0,80 | Đường còn đi lên (vòng 14: phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt) | Thêm tổ là đòn bẩy chính (vòng 14 sửa: trước hết để làm trọng tài, quy tắc 41) |
+| 13 | Đổi số tổ huấn luyện | 1 tổ 0,63; 2 tổ 0,74; 3 tổ 0,80 | Đường còn đi lên (vòng 14: phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt) | Thêm tổ trước hết để làm trọng tài (sửa ở lần 37, quy tắc 41) |
 | 14 | Đổi số bản ghi mỗi ngày | 24 bản 0,81; 8 bản 0,76; 4 bản 0,66; 1 bản 0,65 | Cần máy ghi tự động theo giờ | Ghi vào yêu cầu phần cứng |
 | 15 | Một đoạn ghi lẻ | Không mốc 0,57; mốc 3 bản ghi 0,64 | Một lần bấm không đủ để kết luận | Chỉ để tham khảo |
-| 16 | Tách "mất chúa" với "chúa mới chưa được nhận" | 0,58 | Không đủ tín hiệu với 4 tổ | Gộp thành một lời nhắc |
+| 16 | *(có [đính chính](#đính-chính-ngày-25122026))* Tách "mất chúa" với "chúa mới chưa được nhận" | 0,58 | Không đủ tín hiệu với 4 tổ | Gộp thành một lời nhắc |
 | 17 | Cổng "có tiếng ong không" (NU-Hive, để riêng 1 tổ) | 0,67–0,70 | Thô | Chỉ dùng để loại bản ghi rõ ràng không có ong |
 | 18 | Đem mô hình đang xuất ra một trại hoàn toàn mới (Bulić 2026, máy ESP32) | Gộp 0,50; trong cùng tổ và máy 0,59 / 0,64 / 0,75 (TB 0,66); học lại theo đơn vị 10 giây: 0,70 | Tín hiệu tương đối mang đi được, mức tuyệt đối thì không (mọi phiên quanh 0,7) | Ở nơi mới bắt buộc phải lấy mốc trước |
 | 19 | Tìm dữ liệu mới nhất có nhãn ong chúa | Bulić 2026 (3 tổ, chỉ để chấm vì không ghi giấy phép); Bee Together 16 GB nhưng chỉ NU-Hive (2 tổ) là mới; BAD không có nhãn ong chúa; TBON trùng NU-Hive (**sai, sửa ở lần 35**: TBON còn có 3 lát ngày khác của tổ N3, từ hai tệp 10 phút đến khoảng hai giờ mỗi lát, và 4 tổ OSBH, một trong đó chỉ có 1 đơn vị); UrBAN chỉ tải trọn gói qua Globus, hơn 185 GB; MSPB giấy phép phi thương mại và chỉ có đặc trưng làm sẵn; Nectar không công khai | Dữ liệu công khai dùng được cho sản phẩm thương mại gần như đã cạn | Chỉ thêm NU-Hive để thử |
@@ -41,17 +64,41 @@ Mỗi lần huấn luyện đã làm gì, ra số bao nhiêu, học được gì
 | 26 | Chỉ giữ đặc trưng đổi cùng chiều ở mọi tổ huấn luyện (chọn trong từng lượt, không nhìn tổ đem chấm) | Chỉ cần cùng chiều: còn 170/522 cột, 0,638 so với 0,650. Cùng chiều và lệch ít nhất 0,03: dưới 10 cột qua, còn 0,55 | Gần như không có đặc trưng nào đổi cùng chiều ở mọi tổ khi mất chúa; tín hiệu nằm ở tổ hợp đặc trưng | Bỏ. Đây là lý do khó đem sang nơi khác |
 | 27 | Kiểm lại chọn mô hình: rừng ngẫu nhiên riêng so với cặp bỏ phiếu | Theo từng bản ghi, không mốc: rừng 0,683–0,688 hơn cặp 0,650. Theo sản phẩm (mốc + 24 giờ): cặp 0,811 hơn rừng 0,695 | Hai thước đo trên cùng 4 tổ lệch nhau nhiều hơn khoảng cách giữa các mô hình | Giữ cặp bỏ phiếu; chênh dưới 0,03 là nhiễu khi chỉ có 4 tổ |
 | 28 | Cách gộp điểm theo giờ: mốc trừ trung bình / chia độ phân tán / trung vị; cửa sổ 24, 36, 48 giờ; trung bình hay trung vị (18 cách, không huấn luyện lại) | Cách đang dùng (trừ trung bình, 24 giờ) đạt 0,606 theo luật chọn; 48 giờ: tổ lạ 0,822 nhưng máy lạ tụt; chia độ phân tán: tổ lạ 0,844 nhưng câu mất chúa tụt; trung vị: 0,613 (hơn 0,007, là nhiễu) | Cách gộp đã ở điểm tốt nhất; mọi thay đổi đổi được tình huống này thì mất tình huống kia | Không đổi |
-| 29 | Học trực tiếp độ lệch khỏi mốc của chính tổ (đặc trưng trừ trung bình 12 giờ đầu, mô hình học trên đó) so với mô hình đang dùng (trừ mốc ở mức logit), leave-one-hive-out 4 tổ SBCM, đơn vị 10 giây, tiêu chí đặt trước | Mô hình đang dùng (chạy lại): loss 0,49, recovery 0,56, robust 0,49. Học trực tiếp độ lệch: loss 0,57, recovery 0,67, robust 0,57 | Cải thiện +0,08 nhưng chưa đạt ngưỡng đặt trước (0,60) | Hướng có tín hiệu, cần thêm tổ; số tuyệt đối khác 0,606 của nhật ký vì không dùng cùng thiết lập lồng nhau | Chưa thay mô hình; theo dõi khi có thêm tổ (`scripts/experiments/round6_deviation.py`, bảng `reports/tables/round6_deviation.csv`) |
-| 30 | Chưng cất mô hình (vòng 7): thầy `self` hoặc tập hợp 5 mô hình `big`, 4 kiểu nhãn mềm, trò là công thức đang xuất; chấm như sản phẩm, 3 hạt giống, luật đặt trước | Đối chứng robust 0,605. Phương án chính big/ctx 0,548; cả 8 trò thua (0,497 đến 0,581). Đường trò 2 lớp chưa chưng cất đã 0,553. Thầy `big` dùng thẳng: 0,675 (ngoài luật, 1 hạt giống) | Thầy chấm tổ lạ ở mức đoạn ghi chỉ xếp đúng 0,58 đến 0,60 nên nhãn mềm là nhiễu; nó dạy lại bẫy mùa (hồi phục tăng, mất chúa giảm) | Không đổi mô hình. Chi tiết, quy tắc và hàng chờ: `reports/chung_cat/` |
-| 31 | Xác nhận tập hợp 5 mô hình (motion × 3 + CNN14 × 2) dùng thẳng, luật 4 điều kiện đặt trước (vòng 8) | SBCM robust 0,677 so với 0,605 (đạt), nhưng lấy mẫu lại theo ngày chỉ hơn 83,7 % (cần 90 %) và trại ngoài Bulić 0,519 so với 0,660 | Mức tăng dồn vào tổ S3 và không mang sang máy ESP32; CNN14 đảo chiều ở trại ngoài (0,38 đến 0,41) | Không xác nhận, giữ mô hình. Đừng dùng CNN14; mọi thay đổi phải qua trại ngoài |
+| 29 | Học trực tiếp độ lệch khỏi mốc của chính tổ (đặc trưng trừ trung bình 12 giờ đầu, mô hình học trên đó) so với mô hình đang dùng (trừ mốc ở mức logit), để riêng từng tổ trong 4 tổ SBCM, đơn vị 10 giây, tiêu chí đặt trước | Mô hình đang dùng (chạy lại): mất chúa 0,49, hồi phục 0,56. Học trực tiếp độ lệch: mất chúa 0,57, hồi phục 0,67 | Tăng 0,08 nhưng chưa đạt ngưỡng đặt trước (0,60). Hướng có tín hiệu, cần thêm tổ; số tuyệt đối khác 0,606 của nhật ký vì không dùng cùng thiết lập lồng nhau | Chưa thay mô hình; theo dõi khi có thêm tổ |
+| 30 | Chưng cất mô hình (vòng 7): thầy `self` hoặc tập hợp 5 mô hình `big`, 4 kiểu nhãn mềm, trò là công thức đang xuất; chấm như sản phẩm, 3 hạt giống, luật đặt trước | Đối chứng robust 0,605. Phương án chính big/ctx 0,548; cả 8 trò thua (0,497 đến 0,581). Đường trò 2 lớp chưa chưng cất đã 0,553. Thầy `big` dùng thẳng: 0,675 (ngoài luật, 1 hạt giống) | Thầy chấm tổ lạ ở mức đoạn ghi chỉ xếp đúng 0,58 đến 0,60 nên nhãn mềm là nhiễu; nó dạy lại bẫy mùa (hồi phục tăng, mất chúa giảm) | Không đổi mô hình. Chi tiết: [nhật ký từng vòng](chung_cat/nhat_ky_chung_cat.md) |
+| 31 | Xác nhận tập hợp 5 mô hình (motion × 3 + CNN14 × 2) dùng thẳng, luật 4 điều kiện đặt trước (vòng 8) | SBCM robust 0,677 so với 0,605 (đạt), nhưng lấy mẫu lại theo ngày chỉ hơn 83,7% (cần 90%) và trại ngoài Bulić 0,519 so với 0,660 | Mức tăng dồn vào tổ S3 và không mang sang máy ESP32; CNN14 đảo chiều ở trại ngoài (0,38 đến 0,41) | Không xác nhận, giữ mô hình. Đừng dùng CNN14; mọi thay đổi phải qua trại ngoài |
 | 32 | Độ to so với mốc của chính tổ làm điểm báo động, không huấn luyện (ý từ bài Nectar 2026: tổ mất chúa to hơn 1 đến 3 dB) | Mất chúa 0,505, hồi phục 0,647; trong tổ S1 0,51, S3 0,76, S4 0,69; dải thấp 0,451 | Chỉ S3 to lên (+1 dB); độ to trong một tổ còn đổi theo cỡ đàn và thời tiết | Không dùng. Tìm kiếm cùng ngày: không có bộ dữ liệu công khai mới dùng được; nhóm có 3.285 tổ cũng chỉ 0,63 ở trại lạ |
-| 33 | Máy ghi giả lập (vòng 10): huấn luyện công thức đang xuất trên bản sạch + 2 bản qua máy ghi ngẫu nhiên, 5 điều kiện đặt trước | Robust 0,700 so với 0,605; tổ lạ 0,815; cả ba tổ tăng; Bulić 0,652 so với 0,660; bootstrap máy lạ 82,0 % (cần 90 %) | Qua 4 trong 5. Khoảng tin cậy rộng vì ít ngày; trại ngoài không cải thiện | Không nhận, giữ mô hình. Gần nhất từ trước tới nay: chạy lại đúng luật này khi có thêm tổ, không chỉnh cho qua |
-| 34 | Học trò ồn (vòng 11): thầy là công thức đang xuất, chấm nhãn cho 3.450 đơn vị của 2 tổ NU-Hive (máy ghi khác, nhãn thật không dùng), trò học trên SBCM + nhãn đó; thiết lập norm2, đơn vị 10 giây, 3 hạt giống, luật đặt trước | Bulić: thầy 0,669, trò 1 lượt 0,681 (cần +0,03), trò 2 lượt (phương án phụ) 0,714; 4 tổ SBCM để riêng: 0,566 / 0,570 / 0,580; nhãn thầy chấm cho NU-Hive đúng 48,6 % | Thầy đoán mò trên máy ghi khác thì trò không học được gì về ong chúa từ đó; mức tăng của phương án phụ dồn vào một nhóm của Bulić | Không đạt, không đổi gì (`scripts/experiments/round11_noisy_student.py`, bảng `reports/tables/round11_noisy_student.csv`) |
-| 35 | Đo sức phân xử của hai bộ chấm (vòng 12): lấy mẫu lại 61 ngày-tổ cho SBCM; so từng cặp phiên ở Bulić; chấm các ngày NU-Hive và TBON; cùng dự đoán chấm bốn cách | SBCM tổ lạ 0,816 [0,70; 0,91], câu yếu nhất độ lệch 0,073; máy lạ 0,696 [0,56; 0,81], độ lệch 0,113. Bulić: hai phiên cùng có chúa cách nhau 20 phút nhưng đổi vị trí tách ở 0,874, cặp cùng trạng thái sạch duy nhất 0,425, cặp khác trạng thái 0,44 đến 0,75; 79 % tệp của một máy ghi là mất chúa. NU-Hive: N1 0,577 đúng chiều, N3 0,314 ngược chiều (các lát ngày của N3 xếp theo lịch, cặp cùng giờ 0,421). Cùng dự đoán: từng bản ghi 0,601, trừ mốc 0,662, gộp 24 giờ 0,816 | Với 4 tổ chỉ chứng nhận được mức tăng cỡ +0,15; Bulić không phân xử được giữa hai mô hình; ở phép thử để riêng tổ, số của sản phẩm phần lớn đến từ mốc riêng và gộp 24 giờ | Không đổi mô hình; README ghi khoảng tin cậy, bỏ 0,66 làm bằng chứng; quy tắc 35 đến 38 (`scripts/experiments/round12_referee.py`) |
-| 36 | NU-Hive chấm theo cách các bài báo chấm (vòng 13, 13b, 13c): 6 cách chia × 3 công thức (công thức đang xuất, cả 644 cột, SVM trên MFCC của bài 2019); kiểm phụ theo tệp, cả tệp 10 phút, và loại đơn vị; luật đọc ghi trước | Ngẫu nhiên hoặc theo tệp: 0,90 đến 1,00 mọi công thức. Cách chia 2019: SVM theo tệp, cả tệp 10 phút 0,688 (0,551 và 0,825), công thức đang xuất 0,48. Các lát ngày khác của N3: chiều so với sáng 0,00 đến 0,23, cùng giờ 0,42 đến 0,92. Loại đơn vị tự dịch điểm 0,94 đến 1,07 độ lệch chuẩn | Chưa tái lập được 0,91 của bài trên kho Bee Together (8 kHz, đã chuẩn hoá công suất); giờ trong ngày và loại đơn vị lấn át, nên không biết 0,91 là chúa hay ngày. Bộ đệm TBON cũ giữ đoạn "không có tiếng ong" | Không đổi mô hình; dựng lại TBON; quy tắc 42 đến 44; bảng so sánh `reports/chung_cat/moc_cong_bo.md` |
-| 37 | Được phép nói gì từ 4 tổ (vòng 14): không học mô hình nào; đọc lại dự đoán đã lưu dưới ba phép thử; kiểm tra giả thời điểm (dịch vòng chuỗi trạng thái theo giờ của chính tổ); điểm theo thứ có trong lúc học; độ trễ của 3 tổ đo được (2 ngày lấy chúa); luật ghi trước | Để riêng cả đợt: p một phía 0,121 (để riêng tổ 0,017). Thêm một tổ vào lúc học: cùng loại máy ghi +0,17, cùng đợt +0,10, không liên quan +0,02. Hai tổ cùng đợt + cùng máy ghi 0,854, hơn cả ba tổ 0,805. Giấu cả đợt: S4 báo sau 6 giờ, S3 sau 30 giờ, S1 không báo trong 4 ngày | 4 tổ là 2 ngày lấy chúa; 0,81 có tổ cùng ngày lấy chúa trong lúc học; đường "thêm tổ thì tăng" là thêm tổ giống tổ đem chấm; không phép thử dấu hay hoán vị nào trên 4 tổ phân xử được hai mô hình ở mức 0,10 | Không đổi mô hình; README đặt 0,59 cạnh 0,81, sửa bảng cảnh báo; quy tắc 39 đến 41: không vòng nhận mô hình nào cho tới khi có ít nhất 5 lần mất chúa mới, độc lập (`scripts/experiments/round14_claims.py`) |
+| 33 | Máy ghi giả lập (vòng 10): huấn luyện công thức đang xuất trên bản sạch + 2 bản qua máy ghi ngẫu nhiên, 5 điều kiện đặt trước | Robust 0,700 so với 0,605; tổ lạ 0,815; cả ba tổ tăng; Bulić 0,652 so với 0,660; bootstrap máy lạ 82,0% (cần 90%) | Qua 4 trong 5. Khoảng tin cậy rộng vì ít ngày; trại ngoài không cải thiện | Không nhận, giữ mô hình. Gần nhất từ trước tới nay: chạy lại đúng luật này khi có thêm tổ, không chỉnh cho qua |
+| 34 | Học trò ồn (vòng 11): thầy là công thức đang xuất, chấm nhãn cho 3.450 đơn vị của 2 tổ NU-Hive (máy ghi khác, nhãn thật không dùng), trò học trên SBCM + nhãn đó; thiết lập norm2, đơn vị 10 giây, 3 hạt giống, luật đặt trước | Bulić: thầy 0,669, trò 1 lượt 0,681 (cần +0,03), trò 2 lượt (phương án phụ) 0,714; 4 tổ SBCM để riêng: 0,566 / 0,570 / 0,580; nhãn thầy chấm cho NU-Hive đúng 48,6% | Thầy đoán mò trên máy ghi khác thì trò không học được gì về ong chúa từ đó; mức tăng của phương án phụ dồn vào một nhóm của Bulić | Không đạt, không đổi gì |
+| 35 | Đo sức phân xử của hai bộ chấm (vòng 12): lấy mẫu lại 61 ngày-tổ cho SBCM; so từng cặp phiên ở Bulić; chấm các ngày NU-Hive và TBON; cùng dự đoán chấm bốn cách | SBCM tổ lạ 0,816 [0,70; 0,91], câu yếu nhất độ lệch 0,073; máy lạ 0,696 [0,56; 0,81], độ lệch 0,113. Bulić: hai phiên cùng có chúa cách nhau 20 phút nhưng đổi vị trí tách ở 0,874, cặp cùng trạng thái sạch duy nhất 0,425, cặp khác trạng thái 0,44 đến 0,75; 79% tệp của một máy ghi là mất chúa. NU-Hive: N1 0,577 đúng chiều, N3 0,314 ngược chiều (các lát ngày của N3 xếp theo lịch, cặp cùng giờ 0,421). Cùng dự đoán: từng bản ghi 0,601, trừ mốc 0,662, gộp 24 giờ 0,816 | Với 4 tổ chỉ chứng nhận được mức tăng cỡ +0,15; Bulić không phân xử được giữa hai mô hình; ở phép thử để riêng tổ, số của sản phẩm phần lớn đến từ mốc riêng và gộp 24 giờ | Không đổi mô hình; README ghi khoảng tin cậy, bỏ 0,66 làm bằng chứng; quy tắc 35 đến 38 |
+| 36 | NU-Hive chấm theo cách các bài báo chấm (vòng 13, 13b, 13c): 6 cách chia × 3 công thức (công thức đang xuất, cả 644 cột, SVM trên MFCC của bài 2019); kiểm phụ theo tệp, cả tệp 10 phút, và loại đơn vị; luật đọc ghi trước | Ngẫu nhiên hoặc theo tệp: 0,90 đến 1,00 mọi công thức. Cách chia 2019: SVM theo tệp, cả tệp 10 phút 0,688 (0,551 và 0,825), công thức đang xuất 0,48. Các lát ngày khác của N3: chiều so với sáng 0,00 đến 0,23, cùng giờ 0,42 đến 0,92. Loại đơn vị tự dịch điểm 0,94 đến 1,07 độ lệch chuẩn | Chưa tái lập được 0,91 của bài trên kho Bee Together (8 kHz, đã chuẩn hoá công suất); giờ trong ngày và loại đơn vị lấn át, nên không biết 0,91 là chúa hay ngày. Bộ đệm TBON cũ giữ đoạn "không có tiếng ong" | Không đổi mô hình; dựng lại TBON; quy tắc 42 đến 44; [bảng so sánh](chung_cat/moc_cong_bo.md) |
+| 37 | Được phép nói gì từ 4 tổ (vòng 14): không học mô hình nào; đọc lại dự đoán đã lưu dưới ba phép thử; kiểm tra giả thời điểm (dịch vòng chuỗi trạng thái theo giờ của chính tổ); điểm theo thứ có trong lúc học; độ trễ của 3 tổ đo được (2 ngày lấy chúa); luật ghi trước | Để riêng cả đợt: p một phía 0,121 (để riêng tổ 0,017). Thêm một tổ vào lúc học: cùng loại máy ghi +0,17, cùng đợt +0,10, không liên quan +0,02. Hai tổ cùng đợt + cùng máy ghi 0,854, hơn cả ba tổ 0,805. Giấu cả đợt: S4 báo sau 6 giờ, S3 sau 30 giờ, S1 không báo trong 4 ngày | 4 tổ là 2 ngày lấy chúa; 0,81 có tổ cùng ngày lấy chúa trong lúc học; đường "thêm tổ thì tăng" là thêm tổ giống tổ đem chấm; không phép thử dấu hay hoán vị nào trên 4 tổ phân xử được hai mô hình ở mức 0,10 | Không đổi mô hình; README đặt 0,59 cạnh 0,81, sửa bảng cảnh báo; quy tắc 39 đến 41: không vòng nhận mô hình nào cho tới khi có ít nhất 5 lần mất chúa mới, độc lập |
+| 38 | Đem nguyên mô hình phát hành sang trại mới UrBAN 2022 ở Montréal (vòng 15): 3 tổ, 2 lần mất chúa, 1.623 bản ghi một phút, 1.394 có tiếng ong, 1.315 được chấm. Luật được đẩy lên GitHub trước khi chấm | Cả ba tổ 0,565 [0,454; 0,733]. Trong từng tổ: 3690 0,990; 3693 0,274; 6 0,144. Từng bản ghi, không mốc: 0,503 [0,447; 0,566]. Tổ 6 trong tháng 6, mất chúa so với chúa mới: 0,224, ngược chiều. Ngày có chúa của 3690 và 3693: 20% số bản ghi bị báo động, 49% bị nhắc theo dõi | Theo luật ghi trước, phép đo chưa cho biết sản phẩm có dùng được ở trại này không. Tổ 3690 đẹp, nhưng ở đó mất chúa trùng với tháng 6 và có chúa trùng với tháng 7. Bước nhận ra tiếng ong bỏ 66% bản ghi tháng 6 của tổ 3693 | Không đổi mô hình. README đặt 0,56 cạnh 0,81 |
+| 39 | Cột chỉ chứa nhiễu làm tròn trong bộ đặc trưng, `spread:mfcc_mean_0` (vòng 16, quy tắc 44): bỏ đi rồi học lại. Kèm phép thử lưu đặc trưng ở 16 bit | Tổ lạ 0,811 thành 0,821; máy ghi lạ 0,691 thành 0,698; đợt lạ 0,594 thành 0,594. Đặc trưng 16 bit: 0,814 / 0,703 / 0,589 | Ảnh hưởng nhiều nhất 0,012, dưới mức nhiễu 0,03 (quy tắc 4) | Không đổi mô hình; bỏ cột này khi có phiên bản đặc trưng sau |
+| 40 | Đọc lại cả 15 mô hình của lần 10 bằng thước đo của sản phẩm (mốc riêng, 24 giờ), trên cả ba phép thử, thêm câu kiểm mùa: đầu mùa so với cuối mùa, đều yên ổn. Không học mô hình nào | CNN14 + rừng ngẫu nhiên: 0,84 / 0,77 / 0,80 trên tổ, máy ghi, đợt lạ; câu yếu nhất 0,59. Mô hình phát hành: 0,81 / 0,69 / 0,59; câu yếu nhất 0,58. Câu kiểm mùa trên tổ lạ (lý tưởng 0,50): mô hình phát hành 0,64; CNN14 + rừng 0,55; ba mô hình cây trên màu âm 0,83 đến 0,97 | Lần 5 và 10 chấm từng bản ghi nên bỏ sót một ứng viên. Nó được tìm thấy sau khi nhìn số, giữa 15 mô hình, nên trên bốn tổ này nó chỉ là giả thuyết | Đem ra trại mới chấm đúng một lần (lần 41) |
+| 41 | Chấm ứng viên của lần 40 ở trại mới UrBAN, đúng một lần, luật ghi ở đầu tệp trước khi chấm (vòng 17). Cùng bản ghi, nhãn, mốc và cách gộp như lần 38 | Cả ba tổ 0,467 [0,360; 0,580], mô hình phát hành 0,565, hiệu −0,098 [−0,248; +0,022]. Trong từng tổ: 3690 0,566; 3693 0,375; 6 0,009. Từng bản ghi, không mốc: 0,515 | Mô hình trông đẹp nhất trên bốn tổ rơi xuống dưới mức đoán mò ở trại khác. Xếp hạng trên bốn tổ này không cho biết mô hình nào tốt hơn ở nơi mới | Đóng ứng viên theo luật ghi trước; không đổi mô hình; quy tắc 45 và 46 |
+
+## Đính chính ngày 25/12/2026
+
+> **Mục tiêu:** sửa công khai những con số cũ ghi sai hoặc ghi thiếu cách chấm, thay vì lặng lẽ viết lại.\
+> **Điểm nhấn:** không đính chính nào làm đổi mô hình, con số công bố hay quyết định đã có. Riêng đính chính của lần 5 dẫn tới lần 40 và 41.
+
+Đối chiếu lại từng dòng với bảng số trong `reports/tables/`:
+
+| Lần | Dòng trong bảng ghi | Đúng ra là | Lấy từ |
+| --- | --- | --- | --- |
+| 5 | CNN14 + LightGBM: tổ lạ 0,70, máy lạ 0,58 | Chấm như sản phẩm: tổ lạ 0,73, máy lạ 0,60 (cùng LightGBM trên độ dao động: 0,74 và 0,66). Lần đó chỉ xét LightGBM; CNN14 với rừng ngẫu nhiên được xét ở lần 40 | `final_models.csv`, `season_check.csv` |
+| 6 | Màu âm trên máy lạ 0,15–0,33; độ dao động 0,61–0,69 | Chấm như sản phẩm: màu âm 0,24–0,55 (bốn trong năm mô hình dưới 0,31), độ dao động 0,58–0,71. Kết luận giữ nguyên: màu âm đảo chiều, độ dao động thì không | `season_check.csv` |
+| 9 | Mô hình 0,86; đầu mùa so với cuối mùa 0,92; mất chúa 0,53 | Mô hình 0,86; hồi phục 0,92; đầu mùa so với cuối mùa 0,88; mất chúa 0,58. Bẫy mùa vẫn như đã ghi | `ml_nested.csv`, tính lại từ dự đoán |
+| 16 | 0,58 cho "mất chúa so với chúa mới chưa được nhận" | 0,58 là mất chúa so với *mọi* trạng thái khác. So thẳng hai trạng thái đó, từng bản ghi: 0,59 (158 so với 259 bản ghi) | `ml_final.csv`, tính lại từ dự đoán |
+| 29 | Dòng có thừa một ô, bảng hiện lệch cột | Gộp hai ô, không đổi số | |
+
+Số thứ tự của lần thử và số thứ tự của vòng là hai dãy khác nhau: vòng 14 là lần 37, vòng 15 là lần 38.
 
 ## Vòng 3 tóm gọn: mỗi lựa chọn so theo cặp
+
+> **Mục tiêu:** biết từng lựa chọn khi học làm điểm tăng hay giảm.\
+> **Điểm nhấn:** không lựa chọn nào giúp quá 0,008; hai lựa chọn làm hại rõ.
 
 Mỗi công thức được so với công thức sinh đôi chỉ khác đúng một lựa chọn; điểm là trung bình 4 tổ SBCM, để riêng từng tổ, xếp hạng theo bản ghi trong tổ (chưa mốc, chưa lấy trung bình 24 giờ, nên thấp hơn số của sản phẩm).
 
@@ -65,45 +112,76 @@ Mỗi công thức được so với công thức sinh đôi chỉ khác đúng 
 
 Công thức tốt nhất trong 24 công thức vẫn là công thức đang dùng (0,651).
 
-## Những điều đừng thử lại (với dữ liệu hiện có)
+## Những điều đừng thử lại
 
-- **Mạng sâu và biểu diễn học sẵn cỡ lớn** (lần 4, 5): 4 tổ quá ít, mạng học "tổ nào".
+> **Mục tiêu:** tránh tốn công với dữ liệu hiện có.\
+> **Điểm nhấn:** hầu hết hướng này bị chặn bởi cùng một thứ: chỉ có bốn tổ.
+
+- **Mạng sâu** (lần 4): bốn tổ quá ít, mạng học "đây là tổ nào".
+- **Biểu diễn học sẵn CNN14** (lần 5, 31, 40, 41): đẹp trên bốn tổ, rơi về 0,47 ở trại mới.
 - **Cảm biến môi trường làm đặc trưng** (lần 3): chỉ nhớ lịch.
-- **Mở rộng tìm kiếm mô hình hay siêu tham số** (lần 12, 27): chênh lệch nằm trong nhiễu, chọn nhiều thành chọn may.
+- **Mở rộng tìm kiếm mô hình hay siêu tham số** (lần 12, 27, 40): chênh lệch nằm trong nhiễu, chọn nhiều thành chọn may.
 - **Họ đặc trưng màu âm** (lần 6): đảo chiều trên máy ghi khác.
 - **Chuẩn hoá hay trừ mốc ở mức đặc trưng** (lần 8, 24): làm hỏng xếp hạng trong tổ.
 - **Lọc đặc trưng cùng chiều** (lần 26): gần như không đặc trưng nào qua.
-- **Chưng cất bằng nhãn mềm của thầy chấm tổ lạ** (lần 30): cả 8 phương án thua; xem `reports/chung_cat/quy_tac.md`.
+- **Chưng cất bằng nhãn mềm của thầy chấm tổ lạ** (lần 30): cả 8 phương án thua; xem [quy tắc](chung_cat/quy_tac.md).
 - **Đổi mục tiêu học** (lần 25) và **đổi cách gộp điểm** (lần 28): không hơn.
 - **Dữ liệu mỗi tổ chỉ một ngày mỗi trạng thái** (lần 20): nhãn trùng ngày, làm hại.
 - **Bộ dữ liệu giấy phép phi thương mại** (MSPB) cho sản phẩm bán ra.
 
-## Công thức tốt nhất hiện có (giữ nguyên mô hình đang xuất)
+## Công thức đang phát hành
 
-Đặc trưng độ dao động (motion, 522 cột), hồi quy logistic C = 0,01 và rừng ngẫu nhiên lá 15 bỏ phiếu, đơn vị đoạn 1 phút, trừ mốc 12 giờ đầu của chính tổ, lấy trung bình 24 giờ.
+> **Mục tiêu:** mô tả đủ để làm lại.\
+> **Điểm nhấn:** 522 đặc trưng dao động, hai mô hình bỏ phiếu, mốc 12 giờ, trung bình 24 giờ. Không đổi từ ngày 8/12/2026.
+
+Đặc trưng độ dao động (522 cột) của đoạn một phút; hồi quy logistic C = 0,01 và rừng ngẫu nhiên 400 cây, lá 15, cùng bỏ phiếu; trừ mốc 12 giờ đầu của chính tổ; lấy trung bình 24 giờ. Học lại ba phép thử đầu bằng `python scripts/check_training.py`.
 
 | Phép thử | AUROC |
 | --- | --- |
-| Tổ chưa nghe (SBCM) | 0,81 (cả khâu chọn: 0,77) |
-| Máy ghi chưa nghe (SBCM) | 0,69 |
-| Trại mới hoàn toàn, máy ESP32, năm 2026 (Bulić), so trong cùng tổ và máy, từng đoạn 10 giây | 0,66 (học lại theo đơn vị 10 giây: 0,70) |
-| Trại mới, gộp mọi tổ chung một thang, không mốc | 0,50 |
+| Tổ chưa nghe | 0,81 (tính cả khâu chọn mô hình: 0,77) |
+| Loại máy ghi chưa nghe | 0,69 |
+| Đợt thay chúa chưa nghe | 0,59 |
+| Trại mới UrBAN, Montréal, chấm như sản phẩm | 0,56 |
+| Trại mới UrBAN, từng bản ghi, không mốc | 0,50 |
+| Trại Bulić, Slovenia, trong cùng tổ và máy ghi, từng đoạn 10 giây | 0,66, chỉ là phép thử khói (lần 35) |
 
 ## Muốn đặt ở đâu cũng dùng được thì cần gì
 
-1. **Luôn lấy mốc tại chỗ** trong 12 giờ đầu, khi tổ đang ổn. Ở trại mới, mức tuyệt đối lệch hẳn (mọi phiên đều quanh 0,7), nhưng xếp hạng trong cùng tổ vẫn đúng 0,66–0,70. Mốc là thứ đưa con số gộp từ 0,5 lên mức dùng được.
-2. **Ghi tự động mỗi giờ** và kết luận theo 24 giờ, không theo một lần bấm.
-3. **Thêm tổ có trạng thái đổi theo thời gian** là cách duy nhất còn lại để biết điểm thật (làm trọng tài) và có thể để tăng nó: đường 1 tổ 0,63, 2 tổ 0,74, 3 tổ 0,80 phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt, tổ không liên quan chỉ +0,02 (vòng 14, quy tắc 41). Hai nguồn: UrBAN (CC BY 4.0, hơn 10 tổ ở Montréal, cần tài khoản Globus và ổ trống trên 200 GB), hoặc tự thu: mỗi trại dùng thử ghi âm theo giờ kèm sổ kiểm tra tay, vừa dùng vừa làm dữ liệu.
+> **Mục tiêu:** biết bước tiếp theo đáng làm nhất.\
+> **Điểm nhấn:** thêm lần mất chúa mới, có ghi ngày. Không phải thêm mô hình.
+
+1. **Thêm sự kiện độc lập.** Cần ít nhất 5 lần mất chúa mới ở những ngày hoặc trại khác nhau trước khi xét một mô hình mới (quy tắc 40). UrBAN góp 2 lần.
+2. **Luôn lấy mốc tại chỗ** trong 12 giờ đầu, khi tổ đang ổn. Mốc cần nhưng chưa đủ: ở UrBAN nó chỉ đưa 0,50 lên 0,56 (lần 38).
+3. **Ghi tự động mỗi giờ** và kết luận theo 24 giờ, không theo một lần bấm.
+4. **Tự thu dữ liệu.** Mỗi trại dùng thử ghi âm theo giờ kèm sổ kiểm tra tay, vừa dùng vừa làm dữ liệu. Năm 2022, sổ kiểm tra của UrBAN ghi mất chúa ở bốn tổ: ba tổ đã dùng, tổ thứ tư không có âm thanh tháng đó.
 
 ## Chạy lại
 
-Mọi số ở trên đều chạy lại được bằng `scripts/experiments/` (từ gốc kho, dữ liệu tải bằng `python scripts/download_kaggle.py --dataset beetogether` và `git clone https://github.com/bulicp/beehive_dataset data/raw/bulic`):
+> **Mục tiêu:** từ mỗi con số tìm ra tệp đã tạo ra nó.\
+> **Điểm nhấn:** mỗi vòng là một tệp trong `scripts/experiments/`, có luật và lệnh chạy ở đầu tệp.
 
-| Bước | Lệnh | Bảng |
+Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kaggle.py --dataset beetogether` và `git clone https://github.com/bulicp/beehive_dataset data/raw/bulic`. Các bước chính của bản phát hành: [chạy lại từ đầu](../docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu).
+
+| Lần thử | Tệp trong `scripts/experiments/` | Bảng trong `reports/tables/` |
 | --- | --- | --- |
-| Đặc trưng ba nguồn | `norm2_feats.py`, `piece_feats.py`, `sbcm_units.py`, `bulic_feats.py` | `data/tmp/` |
-| Mô hình đang dùng ở trại mới (lần 18) | `bulic_score.py`, `train_bulic.py` | |
-| Thêm NU-Hive (lần 20, 24) | `more_hives.py`, `more_hives_center.py` | `reports/tables/more_hives_plain.csv`, `more_hives_per_hive.csv` |
-| Vòng 3 (lần 21–25) | `round3.py`, rồi `factor_effects.py` | `reports/tables/round3_factors.csv` |
-| Vòng 4 (lần 26, 27) | `round4.py` | `reports/tables/round4_models.csv` |
-| Vòng 5 (lần 28) | `round5.py` | `reports/tables/round5_combining.csv` |
+| Đặc trưng ba nguồn | `norm2_feats.py`, `piece_feats.py`, `sbcm_units.py`, `bulic_feats.py` | |
+| 18. Trại Bulić | `bulic_score.py`, `train_bulic.py` | |
+| 20, 24. Thêm NU-Hive | `more_hives.py`, `more_hives_center.py` | `more_hives_plain.csv`, `more_hives_per_hive.csv` |
+| 21–25. Vòng 3 | `round3.py`, rồi `factor_effects.py` | `round3_factors.csv` |
+| 26, 27. Vòng 4 | `round4.py` | `round4_models.csv` |
+| 28. Vòng 5 | `round5.py` | `round5_combining.csv` |
+| 29. Vòng 6 | `round6_deviation.py` | `round6_deviation.csv` |
+| 30. Vòng 7 | `round7_distill.py` | `round7_distill*.csv` |
+| 31. Vòng 8 | `round8_big_confirm.py` | `round8_big_confirm*.csv` |
+| 32. Vòng 9 | `round9_loudness.py` | `round9_loudness.csv` |
+| 33. Vòng 10 | `round10_recorder_aug.py` | `round10_recorder_aug*.csv` |
+| 34. Vòng 11 | `round11_noisy_student.py` | `round11_noisy_student*.csv` |
+| 35. Vòng 12 | `round12_referee.py` | `round12_referee_*.csv` |
+| 36. Vòng 13 | `round13_published_protocols.py`, `round13b_controls.py`, `round13c_full_files.py` | `round13*.csv` |
+| 37. Vòng 14 | `round14_claims.py` | `round14_claims_*.csv` |
+| 38. Vòng 15 | `urban_fetch.py`, rồi `round15_urban.py` | `round15_urban_*.csv` |
+| 39. Vòng 16 | `round16_noise_column.py` | `round16_noise_column.csv` |
+| 40. Đọc lại cả vườn mô hình | `season_check.py` | `season_check.csv` |
+| 41. Vòng 17 | `round17_shelf_candidate.py` | `round17_shelf_candidate*.csv` |
+
+Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

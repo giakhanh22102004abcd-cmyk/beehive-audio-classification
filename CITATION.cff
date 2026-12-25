@@ -1,0 +1,65 @@
+cff-version: 1.2.0
+message: "Nếu dùng mã, mô hình hoặc kết quả, xin trích dẫn dự án và các bộ dữ liệu ghi ở mục references."
+type: software
+title: "Nghe Tổ: phân loại âm thanh tổ ong"
+abstract: >-
+  Nghe âm thanh tổ ong để biết tổ nào cần kiểm tra trước. Mô hình so tiếng ong trong 24 giờ gần nhất
+  với lúc chính tổ đó còn ổn. AUROC 0,81 trên tổ chưa nghe; 0,59 ở đợt thay chúa chưa nghe và 0,56 ở
+  trại chưa nghe, chưa phân biệt được với đoán mò.
+version: 2.0.0
+date-released: "2026-12-08"
+license: MIT
+repository-code: "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
+keywords:
+  - bioacoustics
+  - beehive monitoring
+  - queenless detection
+  - audio classification
+  - domain generalization
+authors:
+  - family-names: "Đặng"
+    given-names: "Gia Khánh"
+    affiliation: "Đại học FPT Đà Nẵng"
+  - family-names: "Nguyen"
+    given-names: "Thanh Truong Tuan"
+    affiliation: "Đại học FPT Đà Nẵng"
+  - family-names: "Tran"
+    given-names: "Tien Thinh"
+    affiliation: "Đại học FPT Đà Nẵng"
+references:
+  - type: data
+    title: "Smart Bee Colony Monitor: Clips of Beehive Sounds"
+    authors:
+      - family-names: "Yang"
+        given-names: "Anna"
+    url: "https://www.kaggle.com/datasets/annajyang/beehive-sounds"
+    license: CC0-1.0
+  - type: data
+    title: "To bee or not to bee: an annotated dataset for beehive sound recognition"
+    authors:
+      - family-names: "Nolasco"
+        given-names: "Inês"
+      - family-names: "Benetos"
+        given-names: "Emmanouil"
+    doi: 10.5281/zenodo.1321278
+    license: CC-BY-4.0
+  - type: article
+    title: "UrBAN: Urban Beehive Acoustics and PheNotyping Dataset"
+    authors:
+      - family-names: "Abdollahi"
+        given-names: "Mahsa"
+      - family-names: "Zhu"
+        given-names: "Yi"
+      - family-names: "Guimarães"
+        given-names: "Heitor R."
+      - family-names: "Coallier"
+        given-names: "Nico"
+      - family-names: "Maucourt"
+        given-names: "Ségolène"
+      - family-names: "Giovenazzo"
+        given-names: "Pierre"
+      - family-names: "Falk"
+        given-names: "Tiago H."
+    journal: "Scientific Data"
+    year: 2025
+    doi: 10.1038/s41597-025-04869-1

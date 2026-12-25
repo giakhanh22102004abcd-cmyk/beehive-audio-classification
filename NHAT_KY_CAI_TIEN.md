@@ -1,16 +1,78 @@
 # Sổ cải tiến Nghe Tổ
 
-Mỗi ngày làm việc ghi một mục: hôm đó thử gì, đo được gì, sản phẩm đổi gì. Lần thử thua cũng ghi, vì nó cho biết hướng nào đã đóng. Số trong ngoặc là số thứ tự trong [nhật ký 37 lần thử](reports/nhat_ky_huan_luyen.md), nơi có đủ con số và lý do.
+> **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 41 lần thử, một bản phát hành.
 
-Thước đo dùng xuyên suốt là AUROC trên tổ, loại máy ghi và (từ 14/12) cả đợt lấy chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: 2.0.0.
+Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, loại máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
+
+| Ngày | Điểm nhấn của ngày |
+| --- | --- |
+| [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Trang web tự phân tích trong trình duyệt |
+| [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
+| [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
+| [14/12/2026](#14122026) | Đo lại chính phép chấm: 0,81 có thêm con số 0,59 đứng cạnh |
+| [09/12/2026](#09122026) | Tìm dữ liệu mới, thử 10 hướng, không hướng nào hơn |
+| [08/12/2026](#08122026) | Phát hành bản 2 và trang web |
+| [07/12/2026](#07122026) | Làm lại từ đầu sau khi thấy cách chấm cũ sai |
+
+## 25/12/2026
+
+> **Mục tiêu:** để người có chuyên môn kiểm được mọi con số mà không phải tin lời nhóm.\
+> **Điểm nhấn:** ở trại mới, mô hình phát hành đạt 0,56 và mô hình trông đẹp nhất trên bốn tổ chỉ đạt 0,47. Không đổi mô hình.
+
+**Đo thêm**
+
+- **Trại mới ở Montréal (38).** Đem nguyên mô hình sang ba tổ của bộ UrBAN, luật viết trước và đẩy lên GitHub từ ngày 14/12. Kết quả 0,56, khoảng 0,45 đến 0,73: chưa phân biệt được với đoán mò.
+- **Đọc lại cả 15 mô hình bằng thước đo của sản phẩm (40).** Tìm ra một ứng viên đã bị bỏ sót từ ngày 08/12: CNN14 với rừng ngẫu nhiên, 0,84 trên tổ lạ và 0,80 ở đợt lạ.
+- **Chấm ứng viên đó ở trại mới, đúng một lần (41).** Chỉ còn 0,47. Đóng lại, và thêm [quy tắc 45](reports/chung_cat/quy_tac.md): đẹp nhất trên bốn tổ không có nghĩa là tốt nhất.
+- **Cột nhiễu trong bộ đặc trưng (39).** Ảnh hưởng nhiều nhất 0,012, không đáng kể.
+- **Làm lại từ đầu trên máy khác.** Học lại công thức phát hành trên Linux: bảy cách chia và bảng theo số tổ khớp từng ô với kết quả gốc trên Windows.
+
+**Sản phẩm**
+
+- Trang web phân tích bản ghi ngay trong trình duyệt, cùng mô hình, cùng kết luận với bản Python. Âm thanh không rời khỏi máy. Nhận thêm tệp M4A.
+- Sổ mẫu của bốn tổ thật có thanh trượt thời gian, thêm phần "Tin được tới đâu" với bốn phép thử trên cùng một thang.
+- Phông chữ nằm trong kho, trang không gọi tới trang nào khác.
+
+**Kiểm chứng và tài liệu**
+
+- Hai lệnh tự kiểm: [`check_report.py`](scripts/check_report.py) tính lại mọi con số chính bằng Python thuần, [`check_training.py`](scripts/check_training.py) học lại ba phép thử từ đặc trưng có sẵn trong kho.
+- Trang mới: [hỏi và đáp phản biện](docs/phan_bien.md), [thẻ mô hình](models/nghe_to/README.md), [mục lục báo cáo](reports/README.md), [tệp trích dẫn](CITATION.cff).
+- Mọi trang và mọi phần mở đầu bằng mục tiêu và điểm nhấn. Mọi hình được vẽ lại, tiêu đề là câu trả lời.
+- [Đính chính](reports/nhat_ky_huan_luyen.md#đính-chính-ngày-25122026) năm dòng cũ trong nhật ký. Sửa hai đường dẫn tài liệu trỏ nhầm bài.
+
+**Lỗi đã sửa**
+
+- Lệnh `03_ml.py hives` dừng giữa chừng vì trùng tên biến.
+- Ghi chú cảm biến nói "ấm hơn ngoài trời" cả khi trong tổ mát hơn, và viết số kiểu tiếng Anh (32.5 thay cho 32,5).
+- Trong nhật ký, dòng 29 thừa một ô nên bảng lệch cột; trong bộ quy tắc, một quy tắc dính vào quy tắc khác.
+
+## 21/12/2026
+
+> **Mục tiêu:** đọc được kết quả mà không cần cài thư viện học máy.\
+> **Điểm nhấn:** một lệnh in AUROC theo ba cách chia dữ liệu.
+
+- Thêm [`summarize_auroc.py`](scripts/summarize_auroc.py), chỉ cần Python, kèm kiểm thử.
+- Ghi rõ trong README cách mở trang mẫu khi không có mạng.
+
+## 15 và 16/12/2026
+
+> **Mục tiêu:** người mới mở kho hiểu ngay dự án làm gì.\
+> **Điểm nhấn:** README ngắn lại, có ảnh bìa, có mục năng lực thể hiện qua dự án.
+
+- Viết lại chữ trên trang web, thêm mục năng lực.
+- Rút gọn bảng kết quả cho màn hình nhỏ.
 
 ## 14/12/2026
 
-**Đo lại chính phép chấm, so với các bài đã công bố, sửa những gì README nói quá.**
+> **Mục tiêu:** đo lại chính phép chấm, so với các bài đã công bố, sửa những gì README nói quá.\
+> **Điểm nhấn:** bốn tổ chỉ là hai ngày bắt chúa. Giấu luôn tổ bị bắt chúa cùng ngày thì điểm còn 0,59.
 
-- Học thêm từ tổ không nhãn ("học trò ồn", 34): nhãn mô hình tự chấm cho NU-Hive chỉ đúng 48,6 %, nên không học được gì về ong chúa từ đó. Không nhận.
+**Phép chấm**
+
+- Học thêm từ tổ không nhãn ("học trò ồn", 34): nhãn mô hình tự chấm cho NU-Hive chỉ đúng 48,6%, nên không học được gì về ong chúa từ đó. Không nhận.
 - Đo sức phân xử của hai bộ chấm (35). Trên 4 tổ SBCM, khoảng tin cậy của số chính rộng khoảng ±0,1. Trại Bulić chỉ có hai cặp phiên so sạch, mỗi cặp nhiễu ±0,1, nên nó chỉ còn là phép thử khói: bắt được mô hình sụp, không xếp hạng được hai mô hình.
-- Chấm theo đúng cách các bài báo chấm (36). Chấm từng bản ghi như các bài báo, Nghe Tổ được 0,60 trên tổ chưa nghe; điểm sản phẩm 0,82 có thêm mốc của tổ và gộp 24 giờ. Trên SBCM, các bài đã công bố cùng cách chia đều quanh mức may rủi. Bảng so sánh: [moc_cong_bo.md](reports/chung_cat/moc_cong_bo.md).
+- Chấm theo đúng cách các bài báo chấm (36). Chấm từng bản ghi như các bài báo, Nghe Tổ được 0,60 trên tổ chưa nghe; điểm sản phẩm 0,82 (trung bình 3 hạt giống) có thêm mốc của tổ và gộp 24 giờ. Trên SBCM, các bài đã công bố cùng cách chia đều quanh mức may rủi. Bảng so sánh: [moc_cong_bo.md](reports/chung_cat/moc_cong_bo.md).
 - Được phép nói gì từ 4 tổ (37). Bốn tổ chỉ là hai ngày lấy chúa. Giấu luôn tổ bị lấy chúa cùng ngày thì điểm còn 0,59, chưa phân biệt được với may rủi (p = 0,12). README nay ghi con số này cạnh 0,81.
 - Sửa dữ liệu: bộ TBON đã giữ cả những đoạn mà chính kho dữ liệu đánh dấu "không có tiếng ong"; đã dựng lại, đọc bảng chú thích theo cách không chạy mã trong tệp tải về.
 - 11 quy tắc mới (34 đến 44). Luật mới quan trọng nhất: không chạy vòng nhận mô hình nào trên 4 tổ này cho tới khi có ít nhất 5 lần mất chúa mới, độc lập, có ngày.
@@ -26,12 +88,15 @@ Thước đo dùng xuyên suốt là AUROC trên tổ, loại máy ghi và (từ
 **Mô hình: năm hướng mới (bốn hướng dưới đây và học trò ồn, 34), chưa hướng nào đủ điều kiện thay mô hình.**
 
 - Chưng cất mô hình với 8 cách dạy trò (30): cách tốt nhất đạt 0,581, công thức đang dùng 0,605.
-- Ghép 5 mô hình (31): hơn trên bộ gốc (0,677) nhưng ở trại ngoài chỉ 0,519 so với 0,660. *Sửa cùng ngày:* nó đã không qua điều kiện lấy mẫu lại ngay trên bộ gốc (84 %, cần 90 %), nên không nhận vì lý do đó; trại ngoài sau này được đo là chỉ chặn được mô hình sụp hẳn, không đủ để xếp hạng hai mô hình.
+- Ghép 5 mô hình (31): hơn trên bộ gốc (0,677) nhưng ở trại ngoài chỉ 0,519 so với 0,660. *Sửa cùng ngày:* nó đã không qua điều kiện lấy mẫu lại ngay trên bộ gốc (84%, cần 90%), nên không nhận vì lý do đó; trại ngoài sau này được đo là chỉ chặn được mô hình sụp hẳn, không đủ để xếp hạng hai mô hình.
 - Độ to của tổ làm dấu hiệu mất chúa (32), ý từ một bài báo trên 3.285 tổ: không lặp lại được, 0,505.
-- Cho mô hình nghe qua máy ghi giả lập (33): kết quả gần nhất từ trước tới nay, 0,700 so với 0,605, qua 4 trong 5 điều kiện đặt trước. Dừng ở điều kiện thứ năm (82 % so với 90 % cần có), nên chưa nhận. Sẽ chạy lại đúng luật này khi có thêm tổ.
+- Cho mô hình nghe qua máy ghi giả lập (33): kết quả gần nhất từ trước tới nay, 0,700 so với 0,605, qua 4 trong 5 điều kiện đặt trước. Dừng ở điều kiện thứ năm (82% so với 90% cần có), nên chưa nhận. Sẽ chạy lại đúng luật này khi có thêm tổ.
 - Lưu lại [ghi chú tài liệu](reports/chung_cat/tai_lieu.md) (nay 23 nhóm) và [quy tắc không được làm](reports/chung_cat/quy_tac.md) rút từ các lần thua (nay 44).
 
 ## 09/12/2026
+
+> **Mục tiêu:** tìm thêm dữ liệu và thử các hướng rẻ nhất trước.\
+> **Điểm nhấn:** trong từng tổ ở trại mới đạt 0,66, nhưng không hướng nào hơn mô hình đang phát hành.
 
 - Tìm được bộ dữ liệu mới nhất có nhãn ong chúa (Bulić 2026, máy ESP32) và đem mô hình ra chấm ở trại hoàn toàn mới này (18, 19): trong từng tổ đạt 0,66. Từ đây mọi thay đổi phải qua thêm phép thử ở trại ngoài. *(Ngày 14/12 đo lại: bộ này chỉ đủ làm phép thử khói.)*
 - Thử thêm tổ từ bộ NU-Hive, đổi tiền xử lý, phổ điều biến, chuẩn hoá trong tổ, đổi mục tiêu học, đổi cách gộp điểm (20 đến 28): không cách nào hơn, giữ mô hình.
@@ -39,11 +104,17 @@ Thước đo dùng xuyên suốt là AUROC trên tổ, loại máy ghi và (từ
 
 ## 08/12/2026
 
+> **Mục tiêu:** có một bản dùng được, chấm đúng cách.\
+> **Điểm nhấn:** mốc riêng của từng tổ đưa điểm trên tổ chưa nghe từ 0,53 lên 0,78.
+
 - **Phát hành bản 2.** Bộ dữ liệu mới 118 giờ của 4 tổ, đặc trưng "độ dao động" bền với máy ghi lạ, mốc riêng của từng tổ. Điểm trên tổ chưa nghe từ 0,53 lên 0,78 khi dùng mốc của tổ (7).
 - Phát hiện đặc trưng môi trường (nhiệt độ, độ ẩm) cho điểm 1,00 khi chia ngẫu nhiên nhưng 0,38 trên tổ chưa nghe, nên loại khỏi mô hình (3).
 - **Ra mắt trang web Nghe Tổ** cho người nuôi ong: tải bản ghi, xem kết luận theo từng đoạn, sổ theo dõi hằng ngày của tổ.
 - Vòng tìm kiếm thứ hai, 41 phương án (12): điểm chung tăng nhưng câu mất chúa tụt, nên không đổi.
 
 ## 07/12/2026
+
+> **Mục tiêu:** biết bản 1 có thật sự nghe được gì không.\
+> **Điểm nhấn:** đúng 82% khi chia ngẫu nhiên, 0 trên 35 khi để riêng phiên ghi.
 
 - Làm lại đồ án từ đầu. Bản 1 đạt độ đúng 0,82 khi chia ngẫu nhiên, nhưng 0 trên 35 khi để riêng phiên ghi (1). Đổi toàn bộ cách chấm sang tổ và máy ghi chưa từng nghe.

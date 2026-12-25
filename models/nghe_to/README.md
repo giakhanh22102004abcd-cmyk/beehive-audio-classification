@@ -1,0 +1,100 @@
+# Thẻ mô hình: Nghe Tổ 2.0.0
+
+> **Mục tiêu:** cho biết mô hình làm gì, tin được tới đâu, khi nào không được dùng.\
+> **Điểm nhấn:** dùng để *xếp thứ tự tổ cần kiểm tra*. Không dùng để kết luận một tổ khỏe hay mất chúa.
+
+| Nhìn nhanh | |
+| --- | --- |
+| **Vào** | Âm thanh trong tổ, ghi đều mỗi giờ, mỗi bản ghi từ một phút; giờ ghi; 12 giờ đầu được đánh dấu là lúc tổ còn ổn |
+| **Ra** | Một trong ba mức mỗi ngày: Ổn, Theo dõi, Báo động, kèm điểm và lý do chưa chắc |
+| **Học từ** | 4 tổ, 7.100 đoạn một phút, 118 giờ, California 2022 |
+| **Tin được tới đâu** | AUROC 0,81 trên tổ lạ; 0,69 trên loại máy ghi lạ; **0,59 ở đợt thay chúa lạ; 0,56 ở trại lạ** |
+| **Phát hành** | 08/12/2026, không đổi từ đó |
+| **Giấy phép** | MIT; khi phân phối lại cần [ghi công NU-Hive](../../NOTICE.md) |
+
+## Dùng khi nào
+
+> **Mục tiêu:** dùng đúng chỗ.\
+> **Điểm nhấn:** cần mốc của chính tổ và cần ghi đều mỗi giờ. Thiếu một trong hai thì đừng dùng.
+
+| Nên dùng | Không nên dùng |
+| --- | --- |
+| Xếp thứ tự tổ cần mở khi có nhiều tổ | Kết luận tổ khỏe vì máy không nhắc |
+| Theo dõi một tổ qua nhiều ngày, có mốc | Đoán từ một bản ghi lẻ, không mốc (AUROC 0,57) |
+| Nghiên cứu, học tập, so cách chấm | So mức tuyệt đối giữa hai tổ hoặc hai máy ghi |
+| Kèm việc mở tổ kiểm tra bằng mắt | Tự động ra quyết định thay người nuôi |
+
+**Sai theo hướng nào thì hại gì.** Nhắc nhầm làm người nuôi mở tổ thừa một lần, đàn bị xáo trộn. Bỏ sót nguy hiểm hơn: đàn mất chúa lâu ngày khó cứu. Mức theo dõi bỏ sót 35% số giờ có vấn đề, nên lịch kiểm tra định kỳ vẫn phải giữ.
+
+## Tính như thế nào
+
+> **Mục tiêu:** đủ chi tiết để làm lại.\
+> **Điểm nhấn:** phần quan trọng nhất không nằm trong mô hình mà nằm ở hai bước sau nó: trừ mốc và gộp ngày.
+
+1. Đưa âm thanh về 8 kHz, cắt thành đoạn 5 giây. Đoạn không có tiếng ong bị loại bởi một mô hình riêng (LightGBM, 322 đặc trưng).
+2. Mỗi phút thành 522 đặc trưng tả *độ dao động* của phổ âm. Độ to và màu âm bị bỏ, vì chúng đi theo micro.
+3. Hồi quy logistic (C = 0,01) và rừng ngẫu nhiên (400 cây, lá 15) cho ba xác suất: có chúa, mất chúa, chúa mới chưa được nhận. Lấy trung bình hai mô hình.
+4. Điểm thô là logit của "không phải có chúa". Trừ điểm trung bình của các bản ghi làm mốc.
+5. Lấy trung bình 24 giờ gần nhất, so với hai vạch: 0,1201 là theo dõi, 0,2366 là báo động.
+
+Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ lạ không bị nhắc.
+
+## Kết quả
+
+> **Mục tiêu:** xem cùng lúc con số đẹp và con số chưa đẹp.\
+> **Điểm nhấn:** hai dòng cuối là lý do mô hình chưa được gọi là "phát hiện mất chúa".
+
+| Phép thử | AUROC | Khoảng 95% | Câu mất chúa | Câu hồi phục |
+| --- | ---: | ---: | ---: | ---: |
+| Tổ chưa nghe | 0,81 | 0,70–0,91 | 0,78 | 0,82 |
+| Loại máy ghi chưa nghe | 0,69 | 0,56–0,82 | 0,61 | 0,71 |
+| Đợt thay chúa chưa nghe | 0,59 | 0,45–0,73 | 0,58 | 0,60 |
+| Trại chưa nghe (UrBAN, Montréal) | 0,56 | 0,45–0,73 | | |
+
+Tính cả khâu chọn mô hình giữa 24 cấu hình, con số trên tổ lạ là 0,77. Tính lại bảng này: `python scripts/check_report.py`; học lại ba dòng đầu: `python scripts/check_training.py`.
+
+## Dữ liệu học
+
+> **Mục tiêu:** biết mô hình đã nghe gì, để đoán nó sẽ lạ lẫm với gì.\
+> **Điểm nhấn:** một nơi, một mùa hè, hai loại máy ghi, hai ngày bắt chúa.
+
+- **Trạng thái ong chúa:** [Smart Bee Colony Monitor](https://www.kaggle.com/datasets/annajyang/beehive-sounds) (CC0), 4 tổ ở California, tháng 6 và 7/2022. Chúa bị bắt đi ngày 8/6 và 25/6, mỗi ngày hai tổ.
+- **Có tiếng ong hay không:** thêm [NU-Hive](https://doi.org/10.5281/zenodo.1321278) (CC BY 4.0), 2 tổ. Bước này thô: AUROC 0,68, chỉ loại được 19% số đoạn vắng ong.
+- **Không dùng để học:** nhiệt độ, độ ẩm, thời tiết (chúng nhớ lịch thí nghiệm); dữ liệu Bulić (không ghi giấy phép); UrBAN (chỉ để chấm).
+
+## Dùng trong Python
+
+> **Mục tiêu:** từ bản ghi tới kết luận trong ngày.\
+> **Điểm nhấn:** gọi `monitor` để lấy kết luận; kết quả của `analyze` chỉ là một bản ghi.
+
+```python
+import sys
+sys.path.insert(0, "src")
+from pathlib import Path
+from beehive.inference import HiveAnalyzer, decode, monitor
+
+model = HiveAnalyzer.load()
+notebook = []
+for i, name in enumerate(["s4-queenright0-1", "s4-queenright0-2", "s4-queenless1-1", "s4-queenless1-2"]):
+    y, sr = decode(Path(f"web/static/samples/{name}.ogg").read_bytes())
+    verdict = model.analyze(y, sr)["verdict"]
+    notebook.append({"t": f"2026-06-{1 + 10 * (i > 1):02d}T{8 + i}:00", "score_raw": verdict["score_raw"], "mark": i < 2})
+
+day = monitor(notebook, model.card["rules"])
+print(day["title"], day["score"], day["close_call"])
+```
+
+Ví dụ này in `Cần theo dõi` kèm ba lý do chưa chắc, vì chỉ có hai bản ghi làm mốc và hai bản ghi trong ngày. Dùng thật cần ít nhất 3 bản ghi mốc và 8 bản ghi mỗi ngày.
+
+## Các tệp
+
+> **Mục tiêu:** biết mở tệp nào, và mở an toàn.\
+> **Điểm nhấn:** `gbm.joblib` là tệp pickle: chỉ mở bản tải từ kho này và kiểm mã băm trước.
+
+| Tệp | Là gì | SHA-256 |
+| --- | --- | --- |
+| `gbm.joblib` | Hai mô hình, 8 MB. Cần scikit-learn 1.5.0 và LightGBM 4.6.0 | `efb3b0a7d979bf83d70db2fc0960dd3bdc12cd65a5f6d5bbb56f7abf9296401e` |
+| `card.json` | Bộ luật, ngưỡng, độ tin đã đo | `613289f976f955738e3784d94cda7aa073aee213bc496797fc579c2562b31951` |
+| [`nghe-to.bin`](../../web/static/model/nghe-to.bin) | Cùng mô hình cho trình duyệt, 1,3 MB, không phải pickle | `3a2784e87a22ed88f9c93f07d6ce33db3edef37b1408d7dd3ebc8b450e31c79a` |
+
+Mô hình chỉ được thay khi qua [điều kiện nhận một thay đổi](../../docs/quan_ly_van_hanh.md#7-điều-kiện-nhận-một-thay-đổi).

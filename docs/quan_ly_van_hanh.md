@@ -1,125 +1,192 @@
-# Quản lý và vận hành Nghe Tổ
+# Vận hành Nghe Tổ
 
-Tài liệu này chia công việc của dự án thành các quy trình, nói rõ ai được làm gì bằng công cụ nào, lấy gì làm bằng chứng, và làm sao tìm lại một câu trả lời mà sản phẩm đã đưa ra. Viết ngày 14/12/2026, cho mô hình 2.0.0.
+> **Mục tiêu:** chạy được, theo dõi được, sửa được và làm lại được từ đầu, chỉ với tài liệu này.\
+> **Điểm nhấn:** trang web tự phân tích trong trình duyệt nên không cần máy chủ; máy chủ chỉ cần khi muốn có API và mã truy vết.
 
-## 1. Sáu quy trình
+| Bạn muốn | Xem |
+| --- | --- |
+| Mở trang và phân tích một bản ghi | [1. Chạy sản phẩm](#1-chạy-sản-phẩm) |
+| Biết tệp nào nhận, tệp nào không | [2. Giới hạn đầu vào](#2-giới-hạn-đầu-vào) |
+| Gọi từ chương trình khác | [3. API](#3-api) |
+| Tìm lại một câu trả lời đã đưa ra | [4. Theo dõi từng lần phân tích](#4-theo-dõi-từng-lần-phân-tích) |
+| Sửa khi có người báo sai | [5. Gỡ lỗi](#5-gỡ-lỗi-từ-lời-báo-tới-chỗ-sửa) |
+| Làm lại mọi con số từ âm thanh gốc | [6. Chạy lại từ đầu](#6-chạy-lại-từ-đầu) |
+| Đổi mô hình mà không tự lừa mình | [7. Điều kiện nhận một thay đổi](#7-điều-kiện-nhận-một-thay-đổi) |
+| Biết ai được làm gì, để lại dấu vết gì | [8. Quy trình và phân quyền](#8-quy-trình-và-phân-quyền) |
 
-| # | Quy trình | Đầu vào | Việc làm | Cửa phải qua | Dấu vết để lại |
-| --- | --- | --- | --- | --- | --- |
-| 1 | Dữ liệu | Bộ dữ liệu ngoài | Kiểm giấy phép, mã tổ, ngày ghi; tải; dựng kho âm thanh | Quy tắc 7, 8, 9, 30 | `NOTICE.md`, `data/*.log` |
-| 2 | Thí nghiệm | Một ý tưởng, có nguồn | Viết script, ghi luật nhận hay bỏ ở đầu tệp, rồi mới chạy | Luật ghi trước (quy tắc 5); có đối chứng chạy lại ra đúng số cũ | `scripts/experiments/roundN_*.py`, `reports/tables/roundN_*.csv`, `data/tmp/roundN.log` |
-| 3 | Đánh giá và duyệt | Bảng số của vòng | So với luật đã ghi; ghi kết quả kể cả khi thua | Mục 3 dưới đây | Một dòng trong `reports/nhat_ky_huan_luyen.md`; quy tắc mới trong `reports/chung_cat/quy_tac.md` |
-| 4 | Phát hành mô hình | Phương án đã qua duyệt | `scripts/06_export.py` ghi `models/nghe_to/` | Chủ dự án đồng ý bằng lời; kiểm thử qua | `card.json` (phiên bản, luật), mã băm tệp mô hình, commit |
-| 5 | Suy luận | Bản ghi của người nuôi ong | Máy chủ web phân tích, trả kết quả kèm mã truy vết | Tệp hợp lệ, có tiếng ong | Một dòng truy vết mỗi lần (mục 4) |
-| 6 | Sự cố và gỡ lỗi | Mã truy vết hoặc lời báo lỗi | Tìm dòng truy vết, dựng lại, sửa, thêm kiểm thử | Kiểm thử mới bắt được lỗi cũ | Commit sửa lỗi; quy tắc mới nếu là lỗi cách làm |
+Cập nhật 25/12/2026, cho mô hình 2.0.0.
 
-Quy trình 1 đến 4 làm ra mô hình; 5 và 6 là lúc mô hình phục vụ người dùng. Không quy trình nào được nhảy cóc: một ý tưởng không đi thẳng từ 2 sang 4.
+## 1. Chạy sản phẩm
 
-## 2. Giới hạn công cụ của agent
+> **Mục tiêu:** chọn đúng cách chạy.\
+> **Điểm nhấn:** hai cách cho cùng kết luận; khác nhau ở chỗ âm thanh được xử lý ở đâu.
 
-Agent là phiên Claude làm việc trong kho này. Ba mức:
-
-| Mức | Việc | Lý do |
+| | Trang tĩnh | Có máy chủ |
 | --- | --- | --- |
-| Tự làm | Đọc mã và dữ liệu; viết script thí nghiệm; chạy thí nghiệm trong giới hạn máy; chạy kiểm thử; ghi nhật ký, quy tắc, tài liệu; tìm bài báo trên mạng; **commit và push lên GitHub khi thay đổi làm kho tốt hơn** (kiểm thử qua, README đã cập nhật) | Không đổi sản phẩm, làm lại được |
-| Phải hỏi trước | Đổi tệp trong `models/nghe_to/`; đổi luật trong `card.json`; tải bộ dữ liệu mới; cài thư viện mới; sửa README hay trang web; xoá tệp không phải do phiên đó tạo | Đổi thứ người khác nhìn thấy hoặc khó quay lại |
-| Không bao giờ | Huấn luyện trên Bulić (quy tắc 8); đổi luật sau khi thấy số (quy tắc 5); dừng tiến trình của phiên khác; đưa mật khẩu hay khoá vào tệp; ghi âm thanh hay tên tệp của người dùng vào log | Phá bằng chứng hoặc dữ liệu của người khác |
+| Lệnh | `python -m http.server 8000 --bind 127.0.0.1 --directory web/static` | `python web/server.py` |
+| Cần cài | Chỉ Python 3.8 trở lên | Python 3.11 và `requirements.txt` |
+| Âm thanh đi đâu | Ở lại trong trình duyệt | Tới máy chủ trên cùng máy, không được lưu |
+| Mã truy vết | Không | Có, mỗi lần phân tích một mã |
+| API cho chương trình khác | Không | Có |
+| Đưa lên mạng | GitHub Pages hoặc bất kỳ nơi nào chứa tệp tĩnh | Phải chặn `/api/stats` và `/api/trace` trước |
 
-Giới hạn máy (máy dùng chung, RAM là thứ hết trước): tối đa 3 việc CPU và 1 việc GPU cùng lúc; tệp tạm để ở `D:` qua biến `TMP`, `TEMP`, `JOBLIB_TEMP_FOLDER`; số luồng đặt bằng `BEEHIVE_JOBS`. Việc dài hơn 2 phút chạy nền, ghi log vào `data/tmp/`.
+Sổ tổ mà người dùng tự lập nằm trong bộ nhớ của trình duyệt. Đổi trình duyệt hoặc xoá dữ liệu duyệt web thì sổ mất.
 
-## 3. Đánh giá: khi nào một thay đổi được nhận
+Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp mà trình duyệt đọc được, không học lại gì. [Kiểm thử](../tests/test_browser_engine.py) so hai bên trên cùng bản ghi.
 
-Mọi thay đổi mô hình phải qua đủ các điều sau, ghi trong đầu script trước khi chạy:
+## 2. Giới hạn đầu vào
 
-1. Đối chứng là công thức đang xuất, chạy lại trong cùng script và ra đúng số cũ (tổ lạ 0,781; máy ghi lạ 0,605).
-2. Chấm như sản phẩm: mốc 12 giờ đầu của chính tổ, trung bình 24 giờ, số yếu hơn của hai câu hỏi (mất chúa, hồi phục), ở cả hai tình huống (tổ lạ, máy ghi lạ).
-3. Hơn đối chứng ít nhất 0,03 (dưới mức đó là nhiễu, quy tắc 4), trung bình 3 hạt giống.
-4. Không tình huống nào tụt quá 0,01.
-5. Trại ngoài Bulić không tụt quá 0,01 (quy tắc 27).
-6. Mức tăng không dồn vào một tổ; lấy mẫu lại theo ngày hơn trong ít nhất 90 % số lần (quy tắc 28).
-7. Chỉ phương án chính đã khai báo mới được nhận (quy tắc 18).
+> **Mục tiêu:** biết trước tệp nào sẽ bị từ chối.\
+> **Điểm nhấn:** ghi ít nhất một phút, đều mỗi giờ, cùng một chỗ đặt máy.
 
-Qua hết thì kết luận là "đáng đề xuất", chủ dự án quyết định có phát hành không. Thua thì ghi một dòng vào nhật ký và một quy tắc "không làm thế nữa".
+| Giới hạn | Trang tĩnh | Có máy chủ |
+| --- | --- | --- |
+| Định dạng | WAV luôn được; FLAC, OGG, MP3, M4A tuỳ trình duyệt | WAV, FLAC, OGG, MP3 |
+| Dung lượng | Tuỳ bộ nhớ của máy | 200 MB |
+| Độ dài | 1 giây tới 30 phút | 1 giây tới 30 phút |
+| Tần số lấy mẫu | Bất kỳ, tự đổi về 8 kHz | Như bên trái |
+| Số bản ghi trong một sổ | Tuỳ bộ nhớ của trình duyệt | 5.000 |
 
-## 4. Quan sát: mỗi lần suy luận để lại gì
+Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng Việt, nói rõ phải làm gì.
 
-Mỗi lần gọi `/api/analyze` hay `/api/monitor`, máy chủ ghi một dòng JSON và trả mã truy vết cho người gọi (trường `trace_id` và đầu trang `X-Trace-Id`). Mã nguồn: `src/beehive/trace.py`.
+## 3. API
+
+> **Mục tiêu:** dùng Nghe Tổ từ chương trình khác.\
+> **Điểm nhấn:** hai lời gọi là đủ: phân tích từng bản ghi, rồi gộp thành kết luận trong ngày.
+
+| Lời gọi | Gửi gì | Nhận gì |
+| --- | --- | --- |
+| `POST /api/analyze` | Tệp âm thanh; có thể kèm mốc của tổ và số đo cảm biến | Điểm thô, từng đoạn 5 giây, ghi chú, mã truy vết |
+| `POST /api/monitor` | Danh sách bản ghi của một tổ: giờ, điểm thô, có phải mốc không | Mức Ổn, Theo dõi hoặc Báo động, và vì sao |
+| `GET /api/model` | | Thẻ mô hình: luật, ngưỡng, độ tin đã đo |
+| `GET /api/stats?days=7` | | Các con số theo dõi ở mục 4 |
+| `GET /api/trace/<mã>` | | Dòng truy vết của một lần phân tích |
+
+Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên trang.
+
+Đừng dùng kết quả của một lần gọi `/api/analyze` làm kết luận. Kết luận của tổ là kết quả của `/api/monitor` trên các bản ghi trong 24 giờ, có mốc.
+
+## 4. Theo dõi từng lần phân tích
+
+> **Mục tiêu:** trả lời được "vì sao hôm đó máy nói vậy".\
+> **Điểm nhấn:** mỗi lần phân tích trên máy chủ để lại một dòng, không chứa âm thanh hay tên tệp.
 
 | Nhóm | Ghi gì | Để làm gì |
 | --- | --- | --- |
-| Ai trả lời | Tên, phiên bản, mã băm tệp mô hình, mã băm bộ luật | Biết câu trả lời đến từ mô hình nào |
-| Nhận gì | Mã băm âm thanh, số byte, định dạng, độ dài, tần số mẫu, số đoạn 5 giây | Tìm lại đúng tệp nếu người dùng còn giữ; phát hiện gửi trùng |
-| Từng bước | Thời gian giải mã, nạp mô hình, phân tích (mili giây) | Biết chậm ở đâu |
-| Trả gì | Kết luận, xác suất, điểm thô, mốc, ngưỡng, lý do chưa chắc, số đoạn theo nhãn | Giải thích vì sao ra kết luận đó |
-| Lỗi | Bước hỏng, loại lỗi, lời báo, mã HTTP | Gỡ lỗi |
+| Ai trả lời | Tên, phiên bản, mã băm của mô hình và bộ luật | Biết câu trả lời đến từ mô hình nào |
+| Nhận gì | Mã băm âm thanh, số byte, định dạng, độ dài, tần số mẫu | Xác nhận đúng tệp khi người dùng gửi lại |
+| Từng bước | Thời gian giải mã, nạp mô hình, phân tích | Biết chậm ở đâu |
+| Trả gì | Kết luận, xác suất, điểm thô, mốc, ngưỡng, lý do chưa chắc | Giải thích kết luận |
+| Lỗi | Bước hỏng, loại lỗi, lời báo | Gỡ lỗi |
 
-Không ghi: âm thanh, tên tệp, giá trị cảm biến. Tệp nằm ở `data/traces/suy_luan-NGÀY.jsonl`, mỗi ngày một tệp, giữ 90 ngày, không vào git. Đổi thư mục bằng `BEEHIVE_TRACE_DIR`; tắt bằng `BEEHIVE_TRACE=0`. Ghi truy vết hỏng thì chỉ đếm, không làm hỏng lần phân tích.
+Tệp nằm ở `data/traces/suy_luan-NGÀY.jsonl`, giữ 90 ngày, không vào Git. Đổi thư mục bằng `BEEHIVE_TRACE_DIR`, tắt bằng `BEEHIVE_TRACE=0`. Ghi truy vết hỏng thì chỉ đếm, không làm hỏng lần phân tích.
 
-Xem số:
-
-```powershell
-python scripts/trace_report.py --days 7
+```bash
+python scripts/trace_report.py --days 7     # các con số trong tuần
+python scripts/trace_report.py --failed     # các lần hỏng
+python scripts/trace_report.py --id <mã>    # một lần cụ thể
 ```
 
-```powershell
-python scripts/trace_report.py --failed
-```
-
-Hoặc gọi `/api/stats?days=7` khi máy chủ đang chạy.
-
-Các số nên nhìn mỗi tuần. Mức báo động dưới đây là điểm bắt đầu, chưa đo trên người dùng thật; chỉnh lại sau một tháng có số.
+Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đầu do nhóm chọn, chưa đo trên người dùng thật.
 
 | Số | Ý nghĩa | Nên xem lại khi |
 | --- | --- | --- |
-| `failed` / `requests` | Tỉ lệ yêu cầu hỏng | Trên 10 %, hoặc có lỗi ở bước `analyze` hay `load_model` (lỗi của mình, không phải của tệp) |
-| `ms_p95` | 5 % lần chậm nhất | Gấp đôi tuần trước |
-| `share_no_mark` | Người dùng chưa đặt mốc cho tổ | Trên một nửa: giao diện chưa dẫn người dùng đặt mốc |
+| `failed` / `requests` | Phần yêu cầu bị hỏng | Trên 10%, hoặc hỏng ở bước `analyze` hay `load_model` |
+| `ms_p95` | 5% lần chậm nhất | Gấp đôi tuần trước |
+| `share_no_mark` | Người dùng chưa đặt mốc cho tổ | Trên một nửa |
 | `share_not_confident` | Kết luận sát ngưỡng | Tăng dần qua các tuần |
-| `share_nobee` | Bản ghi không có tiếng ong | Trên 20 %: cách ghi âm của người dùng có vấn đề |
-| `score_raw_mean` | Điểm thô trung bình | Lệch hẳn so với tuần trước: đổi máy ghi hoặc đổi mùa, không phải đàn ong đổi |
+| `share_nobee` | Bản ghi không có tiếng ong | Trên 20% |
+| `score_raw_mean` | Điểm thô trung bình | Lệch hẳn so với tuần trước: thường do đổi máy ghi hoặc đổi mùa |
 | `models` | Mô hình nào đã trả lời | Có hai mã băm trong một ngày mà không có lần phát hành nào |
 
-## 5. Gỡ lỗi: từ một lời báo đến chỗ sửa
+## 5. Gỡ lỗi: từ lời báo tới chỗ sửa
 
-1. Lấy mã truy vết (trang web trả về cùng kết quả).
-2. `python scripts/trace_report.py --id <mã>`.
-3. `ok` là sai: xem `error.stage`. `validate` và `decode` là lỗi của tệp gửi lên; `load_model`, `analyze`, `monitor` là lỗi của mình.
-4. `ok` là đúng nhưng người dùng nói kết luận sai: xem `output.close_call`. Có `no_mark` thì kết luận chưa dùng mốc của tổ; có `alarm_threshold` thì điểm sát ngưỡng; `counts.nobee` lớn thì bản ghi ít tiếng ong.
-5. So `model` trong truy vết với `models/nghe_to/card.json` hiện tại để biết mô hình đã đổi chưa.
-6. Dựng lại: xin người dùng tệp (mã băm trong truy vết xác nhận đúng tệp), chạy lại qua `/api/analyze`, so `output`.
-7. Sửa, rồi thêm một kiểm thử trong `tests/` bắt đúng trường hợp đó.
+> **Mục tiêu:** đi từ "máy báo sai" tới một kiểm thử bắt được lỗi đó.\
+> **Điểm nhấn:** phân biệt hai việc khác nhau: máy *hỏng* và máy *đoán sai*.
 
-## 6. Quản lý log
+1. Lấy mã truy vết hiện cạnh kết quả, rồi chạy `python scripts/trace_report.py --id <mã>`.
+2. `ok` là sai: máy hỏng. Xem `error.stage`. `validate` và `decode` là lỗi của tệp gửi lên; `load_model`, `analyze`, `monitor` là lỗi của chương trình.
+3. `ok` là đúng: máy đoán sai. Xem `output.close_call`: `no_mark` là chưa dùng mốc, `alarm_threshold` là điểm sát ngưỡng, `counts.nobee` lớn là bản ghi ít tiếng ong.
+4. So `model` trong dòng truy vết với `models/nghe_to/card.json` để biết mô hình đã đổi chưa.
+5. Dựng lại: xin người dùng tệp, mã băm trong dòng truy vết xác nhận đúng tệp, chạy lại rồi so `output`.
+6. Sửa, và thêm một kiểm thử trong `tests/` bắt đúng trường hợp đó.
 
-| Log | Ở đâu | Ai ghi | Giữ bao lâu | Vào git |
-| --- | --- | --- | --- | --- |
-| Truy vết suy luận | `data/traces/` | Máy chủ web | 90 ngày, tự xoá | Không |
-| Log chạy thí nghiệm | `data/tmp/roundN.log` | Script thí nghiệm | Đến khi dọn tay | Không |
-| Log tải và dựng dữ liệu | `data/*.log` | Script 01 đến 08 | Đến khi dọn tay | Không |
-| Bảng kết quả | `reports/tables/` | Script thí nghiệm | Mãi | Có |
-| Nhật ký huấn luyện | `reports/nhat_ky_huan_luyen.md` | Agent, sau mỗi vòng | Mãi | Có |
-| Quy tắc không được làm | `reports/chung_cat/quy_tac.md` | Agent, sau mỗi lần thua | Mãi | Có |
-| Tiến độ | `TIEN_DO.md` | Agent, sau mỗi mốc | Mãi | Không |
-| Lịch sử thay đổi | git | Commit | Mãi | Có |
+## 6. Chạy lại từ đầu
 
-## 7. Giám sát agent
+> **Mục tiêu:** đi từ âm thanh gốc tới từng con số và từng hình trong báo cáo.\
+> **Điểm nhấn:** không cần làm hết. Đặc trưng và điểm từng giờ đã có trong kho, nên có thể bắt đầu từ giữa.
 
-Một phiên agent được coi là làm đúng khi người đọc sau trả lời được bốn câu chỉ bằng tệp trong kho:
+| Bắt đầu từ | Lệnh | Cần gì |
+| --- | --- | --- |
+| Điểm từng giờ | `python scripts/check_report.py` | Chỉ Python 3.8 trở lên, khoảng 5 giây |
+| Đặc trưng | `python scripts/check_training.py` | `requirements.txt`, khoảng 3 phút |
+| Âm thanh gốc | Bảng dưới đây | Khoảng 40 GB ổ trống; GPU cho bước 02 và 04 |
 
-| Câu hỏi | Tìm ở đâu |
+| Bước | Lệnh | Ra gì |
+| --- | --- | --- |
+| Tải dữ liệu chính (20,7 GB) | `python scripts/download_kaggle.py` | `data/raw/sbcm/` |
+| Tải NU-Hive (3,2 GB) | `python scripts/download_nuhive.py` | `data/raw/nuhive/`, có kiểm mã băm |
+| 01. Kho âm thanh 8 kHz | `python scripts/01_build_store.py` | `data/processed/` |
+| 02. Đặc trưng | `python scripts/02_features.py` | 322 cột mỗi 5 giây, hai loại biểu diễn học sẵn |
+| 03. Mô hình cổ điển | `python scripts/03_ml.py <việc>` với `ladder`, `zoo`, `env`, `nested`, `final`, `hives`, `recorder`, `window`, `bee` | `reports/tables/ml_*.csv` |
+| 04. Mạng sâu | `python scripts/04_deep.py hive` | `reports/tables/deep.csv` |
+| 05. Từ dự đoán ra con số công bố | `python scripts/05_analysis.py --models <tên> --final ml_final` | `reports/final.json`, `reports/tables/final_*.csv` |
+| 06. Đóng gói mô hình | `python scripts/06_export.py` | `models/nghe_to/` |
+| 07. Dữ liệu cho trang web | `python scripts/07_web_data.py` | `web/static/data/`, `web/static/samples/` |
+| 08. Hình | `python scripts/08_figures.py` | `reports/figures/` |
+| 09. Mô hình cho trình duyệt | `python scripts/09_web_model.py` | `web/static/model/` |
+| Trang web | `python web/build_page.py` | `web/static/index.html` |
+
+Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
+
+`06_export.py` ghi đè mô hình đang phát hành. Chỉ chạy sau khi qua mục 7.
+
+## 7. Điều kiện nhận một thay đổi
+
+> **Mục tiêu:** không thay mô hình vì một con số may mắn.\
+> **Điểm nhấn:** hiện tại câu trả lời luôn là *chưa*: cần thêm 5 lần mất chúa mới, có ghi ngày, trước khi xét bất cứ mô hình nào. Mô hình đẹp nhất trên bốn tổ đã rơi về 0,47 ở trại mới.
+
+Khi đã đủ sự kiện, một thay đổi phải qua hết các điều sau, ghi ở đầu tệp trước khi chạy:
+
+1. Công thức đang phát hành được chạy lại trong cùng tệp và ra đúng số cũ.
+2. Chấm như sản phẩm: mốc của chính tổ, trung bình 24 giờ, lấy số *yếu hơn* giữa câu mất chúa và câu hồi phục, trên cả tổ lạ lẫn máy ghi lạ.
+3. Hơn công thức cũ ít nhất 0,03, trung bình trên 3 hạt giống ngẫu nhiên.
+4. Không tình huống nào tụt quá 0,01, kể cả ở trại ngoài.
+5. Mức tăng không dồn vào một tổ, và còn đúng trong ít nhất 90% số lần lấy mẫu lại theo ngày.
+6. Chỉ phương án chính đã khai báo trước mới được nhận.
+
+Tệp luật phải được đẩy lên GitHub *trước* khi chấm, như vòng 15 đã làm, để người ngoài kiểm được thứ tự. Lý do của từng điều: [bộ quy tắc](../reports/chung_cat/quy_tac.md).
+
+## 8. Quy trình và phân quyền
+
+> **Mục tiêu:** ai cũng biết việc của mình bắt đầu từ đâu, qua cửa nào, để lại gì.\
+> **Điểm nhấn:** không quy trình nào được nhảy cóc; một ý tưởng không đi thẳng tới bản phát hành.
+
+| Quy trình | Việc làm | Cửa phải qua | Dấu vết để lại |
+| --- | --- | --- | --- |
+| 1. Dữ liệu | Kiểm giấy phép, mã tổ, ngày ghi; tải; dựng kho | Quy tắc 7, 8, 9, 30 | [`NOTICE.md`](../NOTICE.md) |
+| 2. Thí nghiệm | Viết mã, ghi luật nhận hay bỏ, rồi mới chạy | Quy tắc 5 | `scripts/experiments/`, `reports/tables/` |
+| 3. Đánh giá | So với luật đã ghi, ghi cả khi thua | Mục 7 | Một dòng trong [nhật ký](../reports/nhat_ky_huan_luyen.md) |
+| 4. Phát hành | Xuất mô hình và bộ luật | Chủ dự án đồng ý, kiểm thử qua | `card.json`, mã băm, commit |
+| 5. Suy luận | Phân tích bản ghi của người nuôi | Tệp hợp lệ, có tiếng ong | Một dòng truy vết |
+| 6. Sự cố | Tìm, dựng lại, sửa | Kiểm thử mới bắt được lỗi cũ | Commit và quy tắc mới |
+
+Nhóm có dùng trợ lý lập trình AI. Phạm vi của nó được đặt sẵn:
+
+| Mức | Việc |
 | --- | --- |
-| Phiên đó đã thử gì? | Dòng mới trong `reports/nhat_ky_huan_luyen.md`, script `roundN_*.py` |
-| Luật nhận hay bỏ có ghi trước không? | Đầu tệp script, có ngày |
-| Số có chạy lại được không? | `reports/tables/roundN_*.csv` và lệnh chạy trong nhật ký |
-| Sản phẩm có bị đổi không? | `git log -- models/nghe_to web src`; mã băm mô hình trong truy vết |
+| Tự làm | Đọc mã và dữ liệu, viết và chạy thí nghiệm, chạy kiểm thử, ghi nhật ký, tìm tài liệu, đẩy thay đổi làm kho tốt hơn |
+| Phải hỏi trước | Đổi `models/nghe_to/`, đổi luật trong `card.json`, tải bộ dữ liệu mới, cài thư viện mới, sửa README hay trang web, xoá tệp của người khác |
+| Không bao giờ | Học trên dữ liệu không có giấy phép, đổi luật sau khi thấy số, đưa mật khẩu vào tệp, ghi âm thanh hay tên tệp của người dùng vào log |
 
-Nguyên tắc: **có thay đổi thì README phải được cập nhật trong cùng lần đó.** Thay đổi ở đây là kết quả mới, lần thử mới (kể cả thua), tính năng mới của sản phẩm, số kiểm thử, nguồn dữ liệu. Cụ thể là sửa con số hay đoạn liên quan trong `README.md`, thêm mục của ngày vào `NHAT_KY_CAI_TIEN.md`, và sửa bảng "Cải tiến mỗi ngày". Một commit đổi mã hay kết quả mà README còn số cũ là chưa xong.
+Một phiên làm việc được coi là xong khi người đọc sau trả lời được bốn câu, chỉ bằng tệp trong kho: đã thử gì, luật có ghi trước không, số có chạy lại được không, sản phẩm có bị đổi không. Đổi kết quả hay tính năng thì README phải được sửa trong cùng lần đó.
 
-Việc cuối mỗi phiên: ghi nhật ký, thêm quy tắc nếu có bài học, cập nhật README theo nguyên tắc trên, cập nhật `TIEN_DO.md`, nói rõ cái gì chưa commit. Agent tự commit và push những thay đổi làm kho tốt hơn (nguyên tắc của chủ dự án, 14/12/2026), nhưng không tự phát hành mô hình: đổi `models/nghe_to/` vẫn cần qua mục 3 và chủ dự án đồng ý.
+## 9. Chưa có
 
-## 8. Chưa có
+> **Mục tiêu:** nói trước những chỗ phải làm thêm nếu muốn đưa vào dùng thật.\
+> **Điểm nhấn:** chưa có đăng nhập, chưa có cảnh báo tự động.
 
-- Chưa có cảnh báo tự động: các số ở mục 4 phải có người mở ra xem.
-- Máy chủ chạy trên một máy, không có đăng nhập; `/api/stats` và `/api/trace/<mã>` mở cho bất kỳ ai truy cập được máy chủ. Trước khi đưa ra mạng công cộng phải chặn hai đường này.
-- Truy vết không gắn với tổ nào (sản phẩm không có tài khoản hay mã tổ), nên chưa theo dõi được một tổ qua nhiều ngày ở phía máy chủ.
-- Hành động của agent được ghi qua tệp và git, chưa có log từng lệnh.
+- Các con số ở mục 4 phải có người mở ra xem.
+- Máy chủ không có đăng nhập, và chỉ mở trên chính máy đang chạy (`127.0.0.1`).
+- Sổ tổ nằm ở trình duyệt, chưa đồng bộ giữa các máy.
+- Chưa có thiết bị ghi âm đi kèm; người nuôi tự đặt máy ghi và đưa tệp vào.

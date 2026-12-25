@@ -1,21 +1,54 @@
-# Chưng cất mô hình: người ta làm thế nào, áp dụng vào Nghe Tổ ra sao
+# Ghi chú tài liệu
 
-Ghi ngày 14/12/2026. Tệp này lưu cách làm của các bài đã công bố để lần sau không phải tìm lại.
-Nội dung ghi theo phần tóm tắt và các đoạn tìm được của từng bài, chưa đọc toàn văn; số liệu của người khác chỉ để tham khảo, không dùng làm mốc cho Nghe Tổ.
+> **Mục tiêu:** giữ lại cách người khác đã làm, để không phải tìm lại và không lặp lại lỗi của họ.\
+> **Điểm nhấn:** ở trại chưa nghe, con số tốt nhất tìm được là **0,63**. Gần như mọi con số trên 0,95 đến từ cách chia dữ liệu.
 
-Ba tệp đi cùng nhau:
+Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
-- `tai_lieu.md` (tệp này): người ta làm thế nào.
-- [nhat_ky_chung_cat.md](nhat_ky_chung_cat.md): mình đã thử gì, ra số bao nhiêu, còn ý nào chờ.
-- [quy_tac.md](quy_tac.md): những việc không được làm, kèm lý do.
+## Đọc nhanh: 23 mục, mỗi mục một câu
+
+> **Mục tiêu:** tìm đúng mục cần đọc.\
+> **Điểm nhấn:** đọc mục 12, 19 và 21 trước.
+
+| Mục | Về gì | Điểm nhấn cho Nghe Tổ |
+| --- | --- | --- |
+| [1](#1-hinton-vinyals-dean-2015-nhãn-mềm-và-nhiệt-độ) | Nhãn mềm và nhiệt độ | Trộn nửa nhãn mềm, nửa nhãn cứng |
+| [2](#2-bucilă-caruana-niculescu-mizil-2006-nén-một-tập-hợp-mô-hình) | Nén một tập hợp mô hình | Ý "ghép năm mô hình" thử ở vòng 8, không xác nhận |
+| [3](#3-lopez-paz-bottou-schölkopf-vapnik-2016-thầy-có-thông-tin-ưu-tiên) | Thầy có thông tin ưu tiên | Thầy của Nghe Tổ biết cả ngày, trò chỉ nghe một phút |
+| [4](#4-furlanello-và-cộng-sự-2018-tự-chưng-cất) | Tự chưng cất | Thầy là chính công thức đang phát hành |
+| [5](#5-yuan-và-cộng-sự-2020-chưng-cất-gần-với-làm-mềm-nhãn) | Chưng cất gần với làm mềm nhãn | Lợi ích có thể chỉ là điều chuẩn |
+| [6](#6-stanton-và-cộng-sự-2021-trò-giống-thầy-chưa-chắc-trò-giỏi) | Trò giống thầy chưa chắc trò giỏi | Phải đo cả hai thứ |
+| [7](#7-dcase-task-1-nhóm-cp-jku-và-các-đội-khác-2022-đến-2025-chưng-cất-để-chịu-được-máy-ghi-lạ) | DCASE: chịu máy ghi lạ | Máy ghi giả lập, kết quả gần nhất (vòng 10) |
+| [8](#8-birdclef-2025-và-2026-học-trò-ồn-noisy-student-trên-bản-ghi-không-nhãn) | BirdCLEF: học trò ồn | Không đạt ở vòng 11 |
+| [9](#9-notela-google-2023-thích-nghi-không-cần-dữ-liệu-nguồn-trên-âm-thanh-sinh-vật) | NOTELA | Tự học trên nơi mới dễ tự khẳng định cái sai |
+| [10](#10-pocket-foundation-models-2026-chưng-cất-vào-mô-hình-cây-trên-dữ-liệu-bảng) | Chưng cất vào mô hình cây | Nhãn của thầy phải lấy ngoài phần thầy đã học |
+| [11](#11-các-bài-về-tổ-ong) | Các bài về tổ ong | Số 99% bằng cảm biến sụp trên tổ lạ |
+| [12](#12-abdollahi-và-cộng-sự-2026-nectar-3285-tổ-chấm-trên-tổ-và-trại-chưa-nghe-tìm-thêm-ngày-1412) | Abdollahi 2026: 3.285 tổ | **Mốc quan trọng nhất: 0,63 ở trại chưa nghe** |
+| [13](#13-kho-acousticpinn-mikhaylov-ba-cách-chia-trên-nu-hive-và-osbh) | Kho Mikhaylov | Chia ngẫu nhiên 0,9999, để riêng phiên 0,054 |
+| [14](#14-beeve-2026-tìm-trạng-thái-âm-thanh-không-cần-nhãn) | BeeVe | Không chấm trên tổ lạ, không dựa vào |
+| [15](#15-dữ-liệu-đã-kiểm-thêm-ngày-1412) | Dữ liệu đã kiểm | Không bộ nào dùng được |
+| [16](#16-các-hệ-thống-dcase-2025-cho-thiết-bị-chưa-nghe-tìm-thêm-chiều-1412) | DCASE 2025 | Khuôn chung không đổi |
+| [17](#17-urban-10-tổ-ở-montréal-hơn-2000-giờ) | UrBAN | Nguồn duy nhất đủ điều kiện làm trọng tài |
+| [18](#18-tự-học-khi-nguồn-mới-khác-nguồn-cũ-chỉ-có-ích-khi-thầy-đã-đúng-trên-nguồn-mới-tìm-thêm-tối-1412) | Tự học khi nguồn mới khác nguồn cũ | Chỉ có ích khi thầy đã đúng trên nguồn mới |
+| [19](#19-bricout-và-cộng-sự-2024-bee-together-cùng-4-tổ-sbcm-ba-cách-chia) | Bricout 2024: cùng bốn tổ | Để riêng tổ 34 đến 80%, chia ngẫu nhiên 99% |
+| [20](#20-nolasco-và-cộng-sự-2019-biome-2026-con-số-tổ-chưa-nghe-cao-nhất-là-trên-2-tổ-nu-hive) | Nolasco 2019, BioME 2026 | 0,91 đến 0,94 nhưng trên 2 tổ, 4 ngày |
+| [21](#21-tổng-quát-hoá-khi-chỉ-có-vài-miền-các-bộ-chuẩn-lớn-nói-gì) | Tổng quát hoá khi ít miền | Không phương pháp nào hơn cách học thông thường quá 1 đến 2 điểm |
+| [22](#22-các-kết-quả-2024-đến-2026-khác-xếp-theo-cách-chia) | Các kết quả 2024 đến 2026 khác | Không có AUROC nào ở trại lạ cao hơn 0,63 |
+| [23](#23-urban-kiểm-lại-ngày-1412-sau-bản-2-11122026) | UrBAN, kiểm lại | Đã chấm: 0,56 |
 
 ## Chưng cất là gì, nói gọn
+
+> **Mục tiêu:** hiểu khái niệm trước khi đọc các bài.\
+> **Điểm nhấn:** chưng cất không tạo ra thông tin mới, chỉ chuyển thứ thầy biết sang trò.
 
 Một mô hình "thầy" chấm cho mỗi mẫu huấn luyện một xác suất (nhãn mềm, ví dụ 0,7) thay cho nhãn cứng 0 hoặc 1. Mô hình "trò" học theo nhãn mềm đó, thường trộn với nhãn cứng. Trò có thể nhỏ hơn thầy (nén mô hình), bằng thầy (tự chưng cất), hoặc nghe ít thông tin hơn thầy (thầy có thông tin ưu tiên).
 
 Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy biết sang trò. Muốn trò giỏi hơn mô hình đang dùng thì thầy phải biết điều mà nhãn cứng không nói được.
 
 ## Các bài và cách họ làm
+
+> **Mục tiêu:** với mỗi bài: họ làm gì, ra số nào, dùng được gì.\
+> **Điểm nhấn:** dòng "Với Nghe Tổ" ở cuối mỗi mục là phần áp dụng.
 
 ### 1. Hinton, Vinyals, Dean (2015): nhãn mềm và nhiệt độ
 
@@ -27,11 +60,11 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 
 ### 2. Bucilă, Caruana, Niculescu-Mizil (2006): nén một tập hợp mô hình
 
-[Bài gốc KDD 2006](https://cs.cornell.edu/~caruana/compression.kdd06.pdf)
+[Bài gốc KDD 2006](https://doi.org/10.1145/1150402.1150464)
 
 - Cách làm: cho một tập hợp lớn nhiều mô hình chấm nhãn cho dữ liệu không nhãn, rồi huấn luyện một mô hình nhỏ trên nhãn đó. Khi không có dữ liệu không nhãn, họ tự sinh mẫu giả cho dữ liệu dạng bảng bằng cách trộn và làm nhiễu mẫu thật (MUNGE).
 - Điều kiện: mẫu dùng để chưng cất phải phủ vùng mà mô hình sẽ gặp khi dùng thật.
-- Với Nghe Tổ: thầy `big` là tập hợp năm mô hình. Ý "chấm nhãn cho dữ liệu không nhãn của tổ khác" nằm ở hàng chờ (xem nhật ký).
+- Với Nghe Tổ: thầy `big` là tập hợp năm mô hình. Ý "chấm nhãn cho dữ liệu không nhãn của tổ khác" đã thử ở vòng 11, không đạt.
 
 ### 3. Lopez-Paz, Bottou, Schölkopf, Vapnik (2016): thầy có thông tin ưu tiên
 
@@ -68,15 +101,15 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 
 - Bài toán của họ giống điểm yếu nhất của Nghe Tổ: phân loại âm thanh trên thiết bị ghi chưa từng nghe.
 - Cách làm: (a) nhân chập âm thanh huấn luyện với đáp ứng xung của nhiều micro khác nhau (DIR, 66 micro cũ) để giả lập máy ghi lạ; (b) Freq-MixStyle: trộn thống kê theo dải tần giữa các mẫu; (c) huấn luyện vài thầy lớn với các phép tăng cường đó rồi chưng cất cả nhóm vào một trò nhỏ. Bài 2023 báo hai phép (a) và (b) bổ sung cho nhau.
-- Với Nghe Tổ: chưa thử. Họ đặc trưng `motion` đã được thiết kế để không đổi khi đáp tuyến micro đổi, nên trước khi làm phải kiểm xem điểm thấp trên máy lạ có phải do micro không. Nằm ở hàng chờ.
+- Với Nghe Tổ: đặc trưng độ dao động không đổi khi đáp tuyến micro đổi, nên ý này chỉ có ích với phần còn lại: nhiễu nền và cắt đỉnh. Đã thử ở vòng 10: tín hiệu tốt nhất từ trước tới nay, qua 4 trong 5 điều kiện.
 
 ### 8. BirdCLEF 2025 và 2026: học trò ồn (noisy student) trên bản ghi không nhãn
 
-[Xie và cộng sự 2020, arXiv 1911.04252](https://arxiv.org/abs/1911.04252), [BirdCLEF 2026 bài 340](https://ceur-ws.org/Vol-4283/paper340.pdf), [bài 330](https://ceur-ws.org/Vol-4283/paper330.pdf), [BirdCLEF+ 2025](https://ceur-ws.org/Vol-4038/paper_256.pdf)
+[Xie và cộng sự 2020, arXiv 1911.04252](https://arxiv.org/abs/1911.04252), [BirdCLEF 2026 bài 340](https://ceur-ws.org/Vol-4283/paper340.pdf), [bài 330](https://ceur-ws.org/Vol-4283/paper330.pdf), [BirdCLEF+ 2025](https://ceur-ws.org/Vol-4038/paper_256.pdf) (chưa mở được toàn văn, không dựa vào)
 
 - Cách làm: thầy chấm nhãn mềm cho bản ghi không nhãn của miền đích, làm sắc nhãn, trộn với dữ liệu có nhãn để dạy trò, trò thành thầy mới và lặp lại.
 - Điều họ ghi lại: lặp nhiều vòng trong cùng một họ mô hình thì hết tác dụng, phải đổi sang thầy khác họ; nhãn giả bị nhị phân hoá làm mô hình quá tự tin.
-- Với Nghe Tổ: miền đích là tổ của người dùng. Chưa thử; nằm ở hàng chờ cùng ý số 9.
+- Với Nghe Tổ: miền đích là tổ của người dùng. Đã thử ở vòng 11, không đạt.
 
 ### 9. NOTELA, Google (2023): thích nghi không cần dữ liệu nguồn trên âm thanh sinh vật
 
@@ -96,20 +129,20 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 ### 11. Các bài về tổ ong
 
 - [Tối ưu CNN cho âm thanh tổ ong, arXiv 2509.17800](https://arxiv.org/pdf/2509.17800): cắt tỉa, lượng tử hoá và chưng cất để mô hình nhỏ và nhanh hơn. Mục tiêu là kích thước, không phải độ đúng.
-- [BioME, arXiv 2602.09970](https://arxiv.org/pdf/2602.09970): bộ mã hoá âm thanh sinh vật được chưng cất từng lớp từ thầy lớn, giảm 75 % tham số; có bài kiểm "có ong chúa hay không". Ứng viên làm thầy khác họ cho lần sau.
-- [Phát hiện ong chúa bằng cảm biến môi trường, arXiv 2509.14061](https://arxiv.org/pdf/2509.14061): báo trên 99 % chỉ bằng nhiệt độ, độ ẩm. Nhật ký lần 3 của mình cho thấy con số kiểu này sụp về 0,38 đến 0,46 khi chấm trên tổ và đợt chưa nghe, vì cảm biến đi theo lịch thí nghiệm. Không lấy làm căn cứ.
+- [BioME, arXiv 2602.09970](https://arxiv.org/pdf/2602.09970): bộ mã hoá âm thanh sinh vật được chưng cất từng lớp từ thầy lớn, giảm 75% tham số; có bài kiểm "có ong chúa hay không". Ứng viên làm thầy khác họ cho lần sau.
+- [Phát hiện ong chúa bằng cảm biến môi trường, arXiv 2509.14061](https://arxiv.org/pdf/2509.14061): báo trên 99% chỉ bằng nhiệt độ, độ ẩm. Nhật ký lần 3 của mình cho thấy con số kiểu này sụp về 0,38 đến 0,46 khi chấm trên tổ và đợt chưa nghe, vì cảm biến đi theo lịch thí nghiệm. Không lấy làm căn cứ.
 - Không tìm thấy bài nào chưng cất riêng cho việc phát hiện mất chúa bằng âm thanh và chấm trên tổ chưa nghe.
 
 ### 12. Abdollahi và cộng sự (2026), Nectar: 3.285 tổ, chấm trên tổ và trại chưa nghe (tìm thêm ngày 14/12)
 
 [arXiv 2609.37845](https://arxiv.org/html/2609.37845v1)
 
-- Dữ liệu: 5.129 bản ghi 15 giây từ 3.285 tổ, 47 trại, máy cầm tay, 10/2024 đến 8/2026; 10,9 % mất chúa. Dữ liệu là kho riêng của công ty, không công khai.
+- Dữ liệu: 5.129 bản ghi 15 giây từ 3.285 tổ, 47 trại, máy cầm tay, 10/2024 đến 8/2026; 10,9% mất chúa. Dữ liệu là kho riêng của công ty, không công khai.
 - Cách làm tốt nhất: phổ điều biến trên 128 dải mel (đến 4 kHz), chuẩn hoá bằng thống kê của tập huấn luyện, mạng MobileNetV1 rút gọn. Mỗi bản ghi được chấm riêng, không có mốc của tổ, không gộp theo thời gian.
 - Số của họ (AUROC): tổ chưa nghe 0,81; **trại chưa nghe 0,63**. MFCC 0,70 và 0,56. Mô hình học sẵn (AST 0,67 và 0,52; MSM-MAE 0,79 và 0,57) không có lợi thế.
 - Quan sát vật lý: trong 160 cặp ghép theo ngày, giờ và cỡ đàn, tổ mất chúa to hơn ở mọi dải mel, khoảng 3 dB dưới 150 Hz và 1 dB ở đỉnh vỗ cánh.
-- Với Nghe Tổ: (a) có hơn ba nghìn tổ mà sang trại lạ vẫn chỉ 0,63, nên 0,66 của mình ở Bulić với 4 tổ không phải là kém; (b) họ cũng thấy biểu diễn học sẵn không giúp, khớp vòng 8; (c) ý "to hơn" đã thử ở vòng 9 và không lặp lại được trên 4 tổ SBCM.
-- *Sửa ngày 14/12, sau vòng 12 và khi kiểm lại bài:* ý (a) không đứng được. 0,66 ở Bulić là phép thử khói, không đo được độ chính xác (quy tắc 35), và 0,63 của họ chấm từng đoạn 15 giây, không có mốc riêng. Bài cũng cho mô hình thêm thời gian và toạ độ GPS (không có phép bỏ đi để so), và khi chia theo tổ thì tổ cùng trại có thể nằm cả hai phía. Chấm cùng kiểu từng bản ghi, Nghe Tổ được 0,60 (để riêng tổ) và 0,48 (để riêng cả đợt).
+- Với Nghe Tổ: (a) đây là mốc có ý nghĩa nhất cho "trại chưa nghe". Chấm cùng kiểu từng bản ghi, không mốc, Nghe Tổ được 0,60 khi giữ riêng tổ, 0,48 khi giữ riêng cả đợt và 0,50 ở trại UrBAN (vòng 15); (b) họ cũng thấy biểu diễn học sẵn không giúp, khớp vòng 8 và 17; (c) ý "to hơn" đã thử ở vòng 9 và không lặp lại được trên bốn tổ SBCM.
+- Cần nhớ khi so: bài cho mô hình thêm thời gian và toạ độ GPS (không có phép bỏ đi để so), và khi chia theo tổ thì tổ cùng trại có thể nằm cả hai phía.
 
 ### 13. Kho acousticpinn (Mikhaylov): ba cách chia trên NU-Hive và OSBH
 
@@ -141,29 +174,28 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 
 ### 17. UrBAN: 10 tổ ở Montréal, hơn 2.000 giờ
 
-[Bài báo](https://arxiv.org/html/2406.03657v2) · [Kho FRDR](https://www.frdr-dfdr.ca/repo/dataset/487f5583-250a-464b-bb71-f2da85410b13) · [GitHub](https://github.com/MuSAELab/UrBAN)
+[Bài báo, Scientific Data 2025](https://doi.org/10.1038/s41597-025-04869-1) · [bản arXiv](https://arxiv.org/html/2406.03657v2) · [Kho FRDR](https://www.frdr-dfdr.ca/repo/dataset/487f5583-250a-464b-bb71-f2da85410b13) · [GitHub](https://github.com/MuSAELab/UrBAN)
 
 - Giấy phép CC BY 4.0, dùng được cho sản phẩm. Ghi âm liên tục hai năm 2021 và 2022, kèm biên bản kiểm tra (quần thể, tình trạng liên quan ong chúa, sức khoẻ).
-- Tải bằng Globus, hơn 200 GB; ổ D hiện còn khoảng 70 GB. Chưa rõ biên bản có ghi ngày mất chúa đủ để làm nhãn hay không.
-- Đây là nguồn thêm tổ hợp lệ duy nhất mình biết. Việc cần làm trước khi tải: đọc tệp biên bản kiểm tra (nhỏ) để đếm số tổ có đổi trạng thái ong chúa (quy tắc 30).
+- Đây là nguồn thêm tổ hợp lệ duy nhất nhóm biết. Biên bản kiểm tra, cách tải từng gói và kết quả chấm: [mục 23](#23-urban-kiểm-lại-ngày-1412-sau-bản-2-11122026).
 
 ### 18. Tự học khi nguồn mới khác nguồn cũ: chỉ có ích khi thầy đã đúng trên nguồn mới (tìm thêm tối 14/12)
 
-[Kumar và cộng sự 2020](https://arxiv.org/abs/2002.11361) · [Chen và cộng sự 2020](https://arxiv.org/abs/2010.03622) · [NOTELA](https://arxiv.org/abs/2302.06658) · [lọc theo đồng thuận](https://arxiv.org/abs/2211.04717) · [BirdCLEF 2025, hạng nhất](https://www.kaggle.com/competitions/birdclef-2025/discussion/583577)
+[Kumar và cộng sự 2020](https://arxiv.org/abs/2002.11361) · [Chen và cộng sự 2020](https://arxiv.org/abs/2006.10032) · [NOTELA](https://arxiv.org/abs/2302.06658) · [lọc theo đồng thuận](https://arxiv.org/abs/2211.04717) · [BirdCLEF 2025, hạng nhất](https://www.kaggle.com/competitions/birdclef-2025/discussion/583577)
 
-- Lý thuyết và thực nghiệm nói cùng một điều: tự học chỉ kéo trò lên khi nhãn giả của thầy đã đúng rõ hơn may rủi trên nguồn mới. Bắt đầu ở 72 % đúng, cùng quy trình còn tụt xuống 67 % (Chen). Với hồi quy logistic có điều chuẩn, nhảy thẳng sang nguồn mới chỉ thêm 1 đến 2 điểm (31,9 lên 33,0); phải đi qua nhiều nguồn trung gian mới được nhiều (87,9).
+- Lý thuyết và thực nghiệm nói cùng một điều: tự học chỉ kéo trò lên khi nhãn giả của thầy đã đúng rõ hơn may rủi trên nguồn mới. Bắt đầu ở 72% đúng, cùng quy trình còn tụt xuống 67% (Chen). Với hồi quy logistic có điều chuẩn, nhảy thẳng sang nguồn mới chỉ thêm 1 đến 2 điểm (31,9 lên 33,0); phải đi qua nhiều nguồn trung gian mới được nhiều (87,9).
 - Khi khoảng một nửa nhãn giả sai, dùng hết chúng làm mô hình kém đi; chỉ giữ những mẫu mà hai mô hình khác nhau cùng đồng ý thì mới tăng, và tăng chậm.
 - Các đội thắng BirdCLEF được nhiều nhất nhờ nhãn giả lặp lại vài vòng, nhưng thầy của họ đã đạt khoảng 0,87 trên chính nơi ghi mới trước khi tự học; vòng thứ năm không thêm gì.
-- Với Nghe Tổ: vòng 11 rơi đúng vào trường hợp xấu (thầy đúng 48,6 % trên NU-Hive), và mức tăng +0,012 bằng cỡ mà Kumar dự báo cho một bước nhảy thẳng. Thành quy tắc 34. Điều kiện để mở lại: có nguồn không nhãn mà thầy đã xếp đúng rõ ràng, đo trước bằng phép thử ngược (huấn luyện trên nhãn giả, chấm lại trên 4 tổ có nhãn).
+- Với Nghe Tổ: vòng 11 rơi đúng vào trường hợp xấu (thầy đúng 48,6% trên NU-Hive), và mức tăng +0,012 bằng cỡ mà Kumar dự báo cho một bước nhảy thẳng. Thành quy tắc 34. Điều kiện để mở lại: có nguồn không nhãn mà thầy đã xếp đúng rõ ràng, đo trước bằng phép thử ngược (huấn luyện trên nhãn giả, chấm lại trên 4 tổ có nhãn).
 
 ### 19. Bricout và cộng sự (2024), "Bee Together": cùng 4 tổ SBCM, ba cách chia
 
 [Sensors 24(18):6067](https://www.mdpi.com/1424-8220/24/18/6067)
 
-- Ghép SBCM (4 tổ), NU-Hive (2 tổ) và TBON (4 tổ OSBH) thành 395.836 đoạn 2 giây ở 8 kHz; đây chính là kho BeeTogether mình đang dùng. Câu hỏi: có chúa hay không, từng đoạn 2 giây (bảng 7: không chúa chỉ là trạng thái 1, 13,3 % số đoạn SBCM; đoạn có chúa mới bị từ chối vẫn tính là có chúa, dù lời văn của bài ghi ngược lại).
-- Chia ngẫu nhiên 80/20: độ đúng 99,2 %. Để riêng từng tổ: 34 đến 84 % trên 6 tổ NU-Hive và SBCM (bảng 14 cho cả 10 tổ là 0 đến 84,3 %; 4 tổ TBON chỉ có một nhãn); trên 4 tổ SBCM là 80,2 / 67,6 / 34,1 / 75,4 %, và ma trận nhầm lẫn cho thấy mô hình gần như trả lời một đáp án cho cả tổ. Thêm tăng cường dữ liệu không cứu được.
-- Mô hình so cặp (hai đoạn của cùng một tổ có cùng trạng thái không) đạt 99 đến 100 % trên tổ để riêng, nhưng cần một đoạn đã biết nhãn của chính tổ đó, và bài không nói hai đoạn của một cặp cách nhau bao lâu.
-- Với Nghe Tổ: đây là bằng chứng độc lập cho quy tắc 1 trên đúng 4 tổ của mình. Mình chấm lại gần cùng dạng ở vòng 12 (từng đoạn 1 phút, ngưỡng 0,5, để riêng từng tổ), nhưng tỷ lệ báo động của mình khác hẳn tỷ lệ "không chúa" của bài (đoán một nhãn: 74 / 65 / 77 / 72 % so với khoảng 89 / 86 / 88 / 74 %), nên hai bộ độ đúng không đặt cạnh nhau được (quy tắc 37): 56,2 / 63,2 / 29,4 / 56,3 % cho S1 / S3 / S4 / S5, trong khi trả lời một đáp án cho cả tổ đã được 73,6 / 65,2 / 76,7 / 72,1 %. Độ đúng theo tổ không nói được gì khi tỷ lệ hai trạng thái lệch; AUROC trong tổ của cùng các dự đoán là 0,56 đến 0,67. Ý "so với một đoạn đã biết của chính tổ" chính là mốc 12 giờ mà sản phẩm đã dùng.
+- Ghép SBCM (4 tổ), NU-Hive (2 tổ) và TBON (4 tổ OSBH) thành 395.836 đoạn 2 giây ở 8 kHz; đây chính là kho Bee Together nhóm đang dùng. Câu hỏi: có chúa hay không, từng đoạn 2 giây (bảng 7: không chúa chỉ là trạng thái 1, 13,3% số đoạn SBCM; đoạn có chúa mới bị từ chối vẫn tính là có chúa, dù lời văn của bài ghi ngược lại).
+- Chia ngẫu nhiên 80/20: độ đúng 99,2%. Để riêng từng tổ: 34 đến 84% trên 6 tổ NU-Hive và SBCM (bảng 14 cho cả 10 tổ là 0 đến 84,3%; 4 tổ TBON chỉ có một nhãn); trên 4 tổ SBCM là 80,2 / 67,6 / 34,1 / 75,4%, và ma trận nhầm lẫn cho thấy mô hình gần như trả lời một đáp án cho cả tổ. Thêm tăng cường dữ liệu không cứu được.
+- Mô hình so cặp (hai đoạn của cùng một tổ có cùng trạng thái không) đạt 99 đến 100% trên tổ để riêng, nhưng cần một đoạn đã biết nhãn của chính tổ đó, và bài không nói hai đoạn của một cặp cách nhau bao lâu.
+- Với Nghe Tổ: đây là bằng chứng độc lập cho quy tắc 1 trên đúng 4 tổ của mình. Mình chấm lại gần cùng dạng ở vòng 12 (từng đoạn 1 phút, ngưỡng 0,5, để riêng từng tổ), nhưng tỉ lệ báo động của mình khác hẳn tỉ lệ "không chúa" của bài (đoán một nhãn: 74 / 65 / 77 / 72% so với khoảng 89 / 86 / 88 / 74%), nên hai bộ độ đúng không đặt cạnh nhau được (quy tắc 37): 56,2 / 63,2 / 29,4 / 56,3% cho S1 / S3 / S4 / S5, trong khi trả lời một đáp án cho cả tổ đã được 73,6 / 65,2 / 76,7 / 72,1%. Độ đúng theo tổ không nói được gì khi tỉ lệ hai trạng thái lệch; AUROC trong tổ của cùng các dự đoán là 0,56 đến 0,67. Ý "so với một đoạn đã biết của chính tổ" chính là mốc 12 giờ mà sản phẩm đã dùng.
 
 ### 20. Nolasco và cộng sự (2019), BioME (2026): con số "tổ chưa nghe" cao nhất là trên 2 tổ NU-Hive
 
@@ -175,21 +207,21 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 
 ### 21. Tổng quát hoá khi chỉ có vài miền: các bộ chuẩn lớn nói gì
 
-[DomainBed](https://arxiv.org/abs/2007.01434) · [SKADA-Bench](https://arxiv.org/html/2407.11676v4) · [chuẩn hoá theo từng người](https://arxiv.org/html/2210.01081v3) · [CMMN](https://arxiv.org/abs/2105.11856)
+[DomainBed](https://arxiv.org/abs/2007.01434) · [SKADA-Bench](https://arxiv.org/html/2407.11676v4) · [chuẩn hoá theo từng người](https://arxiv.org/html/2210.01081v3) · [Kośmider 2021](https://arxiv.org/abs/2105.11856) · [CMMN](https://arxiv.org/abs/2305.18831)
 
 - Không phương pháp tổng quát hoá miền nào hơn huấn luyện gộp thông thường quá 1 đến 2 điểm khi chọn mô hình mà không nhìn miền thử. Các phạt bất biến (IRM, V-REx) cần nhiều miền hơn số đặc trưng phụ thuộc miền; 4 tổ không đủ. Khớp với lần 26 (lọc đặc trưng cùng chiều) và quy tắc 13.
-- Chuẩn hoá mỗi đơn vị mới bằng thống kê không nhãn của chính nó cho mức tăng lớn nhất (EEG, cơ điện: +3 đến +36 điểm), nhưng phá tín hiệu khi tỷ lệ lớp của đơn vị mới khác lúc học (một ví dụ R² từ 0,21 xuống −0,35). Đây đúng là điều lần 8 và 24 gặp (quy tắc 11), và là lý do sản phẩm chỉ trừ mốc ở mức điểm, lấy từ 12 giờ đầu khi tổ được coi là ổn.
-- Bù đáp ứng tần số theo từng máy ghi (CMMN, trừ phổ trung bình dài hạn): +7 đến +12 điểm khi máy ghi lệch. Đặc trưng motion là độ dao động tính trên dB, nên một độ lợi cố định theo dải đã tự triệt tiêu; phần máy lạ còn lại là nhiễu nền và cắt đỉnh (vòng 10, quy tắc 33), thứ CMMN không sửa.
+- Chuẩn hoá mỗi đơn vị mới bằng thống kê không nhãn của chính nó cho mức tăng lớn nhất (EEG, cơ điện: +3 đến +36 điểm), nhưng phá tín hiệu khi tỉ lệ lớp của đơn vị mới khác lúc học (một ví dụ R² từ 0,21 xuống −0,35). Đây đúng là điều lần 8 và 24 gặp (quy tắc 11), và là lý do sản phẩm chỉ trừ mốc ở mức điểm, lấy từ 12 giờ đầu khi tổ được coi là ổn.
+- Bù đáp ứng tần số theo từng máy ghi: Kośmider báo khoảng +6 đến +11 điểm khi máy ghi lệch; CMMN là cách cùng họ, làm trên tín hiệu não. Đặc trưng motion là độ dao động tính trên dB, nên một độ lợi cố định theo dải đã tự triệt tiêu; phần máy lạ còn lại là nhiễu nền và cắt đỉnh (vòng 10, quy tắc 33), thứ mà cách bù này không sửa.
 - Phát hiện thay đổi tuần tự (CUSUM) trên điểm đã trừ mốc của từng đơn vị có cơ sở lý thuyết và có số ở chăn nuôi (báo trước 1 đến 5 ngày, ngưỡng chỉnh trên chính dữ liệu thử). Chưa thấy bài nào trên ong. Không thử: với 4 tổ, mỗi tổ một lần mất chúa, không chỉnh được ngưỡng mà không chọn theo may.
 
 ### 22. Các kết quả 2024 đến 2026 khác, xếp theo cách chia
 
-- Chia ngẫu nhiên hoặc không nói cách chia, nên không so được: Dai và cộng sự 2026 ([Insects 17(6):612](https://www.mdpi.com/2075-4450/17/6/612)), AUC 0,977 trên SBCM sau tinh chỉnh; cùng bài, mô hình học ở bộ khác đem sang SBCM không bắt được mẫu mất chúa nào. De Luca và Donati 2025 ([arXiv 2509.14061](https://arxiv.org/html/2509.14061v1)), 99,4 % trên SBCM chỉ bằng cảm biến môi trường, tác giả tự ghi là một tổ có thể nằm cả hai phía; đúng cái bẫy của quy tắc 6. Harshit và cộng sự 2025 ([arXiv 2509.17800](https://arxiv.org/html/2509.17800)), tỉa rồi chưng cất CNN trên SBCM, 98,31 % xuống 97,00 % sau khi tỉa và 97,09 % sau chưng cất, cách chia không định nghĩa.
+- Chia ngẫu nhiên hoặc không nói cách chia, nên không so được: Dai và cộng sự 2026 ([Insects 17(6):612](https://www.mdpi.com/2075-4450/17/6/612)), AUC 0,977 trên SBCM; con số "sang trại khác" 92,79% cũng là sau khi tinh chỉnh trên chính SBCM. Đem nguyên mô hình học ở bộ khác sang thì không bắt được mẫu mất chúa nào. De Luca và Donati 2025 ([arXiv 2509.14061](https://arxiv.org/html/2509.14061v1)), 99,4% trên SBCM chỉ bằng cảm biến môi trường, tác giả tự ghi là một tổ có thể nằm cả hai phía; đúng cái bẫy của quy tắc 6. Harshit và cộng sự 2025 ([arXiv 2509.17800](https://arxiv.org/html/2509.17800)), tỉa rồi chưng cất CNN trên SBCM, 98,31% xuống 97,00% sau khi tỉa và 97,09% sau chưng cất, chia 85:15, không nói có tách theo tổ hay không.
 - Để riêng bản ghi, cùng tổ hai phía: một luận văn thạc sĩ ở Ljubljana, F1 0,971.
 - Sang trại khác thật: Ormeño-Arriagada và cộng sự 2026 ([Insects 17(6):547](https://www.mdpi.com/2075-4450/17/6/547)), học ở Berlin và NU-Hive, thử ở hai tổ tại Chile: tốt nhất 0,732 độ đúng, nhiều cấu hình dưới mức đoán mò; mô tả cách chia không nhất quán.
 - Không tìm thấy AUROC công bố nào trên trại chưa nghe cao hơn 0,63 của Abdollahi 2026 (mục 12).
-- Để riêng tổ trên đúng SBCM, ngoài Bricout (mục 19): hai kho GitHub chưa bình duyệt, một cho ROC-AUC theo bản ghi 0,23 đến 0,46 (rừng ngẫu nhiên và SVM trên MFCC), một cho 27 % độ đúng 4 trạng thái. Cùng cách chia đó, mọi số đã công bố đều quanh hoặc dưới mức may rủi.
-- Ruvinga 2023 (98,61 %) chấm trên 30 bản ghi chỉ có tổ có chúa: không phải phép phát hiện. Bảng đầy đủ, xếp theo cách chia: [moc_cong_bo.md](moc_cong_bo.md).
+- Để riêng tổ trên đúng SBCM, ngoài Bricout (mục 19): hai kho GitHub chưa bình duyệt, một cho ROC-AUC theo bản ghi 0,23 đến 0,46 (rừng ngẫu nhiên và SVM trên MFCC), một cho 27% độ đúng 4 trạng thái. Cùng cách chia đó, mọi số đã công bố đều quanh hoặc dưới mức may rủi.
+- Ruvinga 2023 (98,61%) chấm trên 30 bản ghi chỉ có tổ có chúa: không phải phép phát hiện. Bảng đầy đủ, xếp theo cách chia: [moc_cong_bo.md](moc_cong_bo.md).
 
 ### 23. UrBAN, kiểm lại ngày 14/12 sau bản 2 (11/12/2026)
 
@@ -198,11 +230,16 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 - Bản 2 đóng gói âm thanh theo từng tổ và từng tháng, mỗi gói tối đa khoảng 10 GB, tải được từng gói qua HTTPS, không cần Globus (đã hỏi máy chủ kích thước hai gói: 7,48 GB và 8,47 GB, có hỗ trợ tải nối). Toàn bộ 1,61 TB. Giấy phép CC BY 4.0.
 - Biên bản 2022 ghi "mất chúa" ở 4 trong 10 tổ, đều ngắn và tự hồi: tổ 6, 3690, 3693 được thấy mất chúa ở lần kiểm tra đầu tiên ngày 2/6 (đã chia đàn từ chính các tổ này, ngày chia không ghi), thấy mũ chúa ngày 7/6, thấy chúa lại ngày 14/6; tổ 6 mất chúa lần nữa ngày 11/7 và có chúa ngày 19/7; tổ 3692 mất chúa 11 đến 19/7 (nghi chia đàn tự nhiên). Không có nhãn "chúa mới chưa nhận".
 - Danh sách gói cho biết có âm thanh ở đâu: tổ 6 có gói 1 đến 20/6 (từ lúc đã mất chúa đến khi có chúa lại; có lẽ không có ngày có chúa nào trước lần mất đầu, vì ngày 2/6 đã không còn trứng) và 4 đến 12/7 (bao lần thứ hai); 3690 và 3693 có gói 2 đến 7/6 (chỉ phần mất chúa) và 20 đến 25/5 (hai tuần trước, chưa biết chắc còn chúa); 3692 không có âm thanh tháng 7.
-- Với Nghe Tổ: đây là nguồn duy nhất đủ quy tắc 30 (mã tổ, ngày, cùng một tổ ở hai trạng thái qua nhiều ngày), ở một trại khác, máy ghi khác, giấy phép dùng được cho sản phẩm. Nhãn chỉ là biên bản kiểm tra cách nhau khoảng một tuần, Lần tháng 6 không biết ngày: 2/6 là lần kiểm tra đầu tiên trong biên bản, ngày chia đàn không ghi, và hôm đó tổ 6 và 3693 đã không còn trứng, nên chúa nhiều khả năng đã đi ít nhất vài ngày trước. Lần tháng 7 của tổ 6 nằm trong khoảng 4 đến 11/7. MSPB thì không dùng được: không lưu âm thanh gốc, giấy phép phi thương mại.
+- Đã tải ngày 14/12, được chủ dự án cho phép: hai tệp biên bản (34 KB) và giây 30 đến 90 của mỗi bản ghi trong 8 gói (tổ 6: 1 đến 20/6 và 4 đến 12/7; 3690 và 3693: 2 đến 7/6 và 4 đến 12/7): 1.623 bản ghi, khoảng 3 GB. Gói của tổ 6 thưa: tháng 6 chỉ có ngày 1 đến 4 và 16 đến 20, tháng 7 chỉ có 7 bản ghi ngày 4/7 rồi ngày 11 và 12/7. Mỗi bản ghi dài khoảng 15 phút, bắt đầu mỗi 30 phút, 16 kHz, 16 bit, một kênh. Không tải cả gói: đọc từng đầu mục của tệp tar bằng yêu cầu tải từng đoạn (`scripts/experiments/urban_fetch.py`). Gói 20 đến 25/5 không tải, vì chưa biết tổ còn chúa hay không.
+- **Kết quả chấm (vòng 15 và 17):** mô hình phát hành 0,56 [0,45; 0,73], từng bản ghi không mốc 0,50; ứng viên CNN14 với rừng ngẫu nhiên 0,47. Chi tiết: [nhật ký từng vòng](nhat_ky_chung_cat.md).
+- Với Nghe Tổ: đây là nguồn duy nhất đủ quy tắc 30 (mã tổ, ngày, cùng một tổ ở hai trạng thái qua nhiều ngày), ở một trại khác, máy ghi khác, giấy phép dùng được cho sản phẩm. Nhãn chỉ là biên bản kiểm tra cách nhau khoảng một tuần. Lần tháng 6 không biết ngày: 2/6 là lần kiểm tra đầu tiên trong biên bản, ngày chia đàn không ghi, và hôm đó tổ 6 và 3693 đã không còn trứng, nên chúa nhiều khả năng đã đi ít nhất vài ngày trước. Lần tháng 7 của tổ 6 nằm trong khoảng 4 đến 11/7. MSPB thì không dùng được: không lưu âm thanh gốc, giấy phép phi thương mại.
 
 ## Rút ra cho Nghe Tổ
 
-| Điều rút ra | Từ bài | Đã đưa vào vòng 7 |
+> **Mục tiêu:** từ tài liệu tới việc đã làm.\
+> **Điểm nhấn:** mọi ý đều đã thử hoặc đã đóng, trừ một ý: thêm tổ thật.
+
+| Điều rút ra | Từ mục | Đã làm |
 | --- | --- | --- |
 | Thầy và trò đều không được nghe tổ đem chấm | 10, và nhật ký lần 1, 2 | Có, ở mọi lượt |
 | Nhãn mềm phải do thầy chấm trên tổ thầy chưa nghe | 10 | Có: `oof`, `own`, `ctx`; `in` để đối chứng |
@@ -213,4 +250,4 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 | Giả lập máy ghi lạ cho thầy | 7 | Vòng 10: qua 4 trong 5 điều kiện, chưa nhận |
 | Dùng bản ghi không nhãn của nơi khác | 2, 8, 9 | Vòng 11: không đạt, thầy đoán mò trên nguồn mới (mục 18) |
 | Chỉ so số cùng cách chia, cùng cách chấm | 19, 20, 22 | Vòng 12, 13 và [moc_cong_bo.md](moc_cong_bo.md) |
-| Thêm tổ thật, có ngày mất chúa | 17, 23 | Chờ người dùng cho tải UrBAN |
+| Thêm tổ thật, có ngày mất chúa | 17, 23 | Đã chấm ở vòng 15 và 17: 0,56 và 0,47 |
