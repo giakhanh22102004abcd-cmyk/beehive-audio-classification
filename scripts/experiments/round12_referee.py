@@ -75,7 +75,7 @@ from sklearn.metrics import accuracy_score, balanced_accuracy_score, roc_auc_sco
 
 from beehive.experiment import CONTRASTS, add_scores, per_recording, ranking
 from beehive.features import clip_columns
-from more_hives import TMP, part
+from more_hives import part
 from round7_distill import QR, SEEDS, TABLES, Lab, bulic_data, say, to3
 from round11_noisy_student import fit
 

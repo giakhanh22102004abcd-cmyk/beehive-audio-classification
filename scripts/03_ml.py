@@ -333,8 +333,8 @@ def hives(data) -> None:
     rows = []
     for n in (1, 2, 3):
         for train in itertools.combinations(names, n):
-            rows = np.isin(hive, train)
-            pipe = fit_model(make_pipeline(model, params), X[rows], y[rows], hive[rows])
+            tr = np.isin(hive, train)
+            pipe = fit_model(make_pipeline(model, params), X[tr], y[tr], hive[tr])
             for held in (h for h in names if h not in train):
                 te = np.flatnonzero(hive == held)
                 m = monitor(table.iloc[te].reset_index(drop=True), proba_full(pipe, X[te], len(STATE_KEYS)))

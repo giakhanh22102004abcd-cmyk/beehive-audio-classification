@@ -21,7 +21,6 @@ stopped and slices already on disk are not fetched again.
 from __future__ import annotations
 
 import csv
-import io
 import struct
 import sys
 import time

@@ -28,7 +28,7 @@ Nothing is adopted. One CPU process.
 ROOT = str(__import__("pathlib").Path(__file__).resolve().parents[2]).replace("\\", "/")
 import sys
 sys.path.insert(0, ROOT + "/src"); sys.path.insert(0, ROOT + "/scripts/experiments")
-import numpy as np, pandas as pd
+import pandas as pd
 from sklearn.metrics import roc_auc_score
 
 from round13_published_protocols import Model, load

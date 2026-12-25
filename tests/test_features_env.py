@@ -94,7 +94,9 @@ def test_sensor_notes_speak_only_about_what_was_measured():
     levels = {n["key"]: n["level"] for n in sensor_notes(hive_temp=34.5, hive_humidity=55, weather_temp=22, weather_humidity=60)}
     assert levels == {"hive_temp": "ok", "hive_humidity": "ok", "temp_gap": "ok"}
     hot = sensor_notes(hive_temp=41.0)
-    assert [n["level"] for n in hot] == ["warn"] and "41.0" in hot[0]["text"]
+    assert [n["level"] for n in hot] == ["warn"] and "41,0 °C" in hot[0]["text"]  # decimals as Vietnamese writes them
+    cool = sensor_notes(hive_temp=30.0, weather_temp=33.5)[-1]  # a hive cooler than the air is said to be cooler
+    assert cool["key"] == "temp_gap" and "mát hơn ngoài trời 3,5 °C" in cool["text"]
     assert sensor_notes(hive_humidity=float("nan")) == []
     damp = {n["key"]: n["level"] for n in sensor_notes(hive_temp=21.0, hive_humidity=92, weather_temp=20.5)}
     assert damp == {"hive_temp": "warn", "hive_humidity": "warn", "temp_gap": "watch"}

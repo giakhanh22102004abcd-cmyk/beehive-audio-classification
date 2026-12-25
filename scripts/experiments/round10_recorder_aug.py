@@ -32,7 +32,7 @@ sys.path.insert(0, ROOT + "/src"); sys.path.insert(0, ROOT + "/scripts/experimen
 import numpy as np, pandas as pd
 
 from beehive.audio import int16_to_float
-from beehive.config import PROCESSED_DIR, SAMPLE_RATE, WINDOW_SAMPLES
+from beehive.config import PROCESSED_DIR, SAMPLE_RATE
 from beehive.evaluation import auroc
 from beehive.experiment import CONTRASTS, _clip_stats, add_scores, load_data, per_recording, ranking, unit_table
 from beehive.features import Acoustic, clip_columns

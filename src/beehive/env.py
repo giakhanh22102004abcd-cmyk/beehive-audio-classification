@@ -115,37 +115,49 @@ def environment_table(recordings: pd.DataFrame) -> pd.DataFrame:
     return rolling_features(instant_features(recordings))
 
 
+def vn(x: float, digits: int) -> str:
+    """A number as Vietnamese writes it: a comma for the decimals, a real minus sign."""
+    return f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
+
+
 def sensor_notes(hive_temp=None, hive_humidity=None, weather_temp=None, weather_humidity=None) -> list[dict]:
-    """Plain-language reading of the sensors for the app. ``level`` is ok / watch / warn."""
+    """Plain-language reading of the sensors for the app. ``level`` is ok / watch / warn.
+    ``sensorNotes`` in web/static/engine.js says the same words; a test compares the two."""
     notes: list[dict] = []
 
     def num(v):
         return v is not None and np.isfinite(v)
 
+    def add(key: str, level: str, text: str) -> None:
+        notes.append({"key": key, "level": level, "text": text})
+
     if num(hive_temp):
+        t = f"Nhiệt độ trong tổ {vn(hive_temp, 1)} °C"
         if hive_temp < 25:
-            notes.append({"key": "hive_temp", "level": "warn", "text": f"Nhiệt độ trong tổ {hive_temp:.1f} °C, thấp hơn nhiều so với vùng nuôi ấu trùng (32-36 °C). Cảm biến có thể nằm xa cụm ong, hoặc đàn yếu, ít ấu trùng."})
+            add("hive_temp", "warn", f"{t}, thấp hơn nhiều so với vùng nuôi ấu trùng (32–36 °C). Cảm biến có thể nằm xa cụm ong, hoặc đàn yếu, ít ấu trùng.")
         elif hive_temp < BROOD_TEMP[0]:
-            notes.append({"key": "hive_temp", "level": "watch", "text": f"Nhiệt độ trong tổ {hive_temp:.1f} °C, hơi thấp so với vùng nuôi ấu trùng (32-36 °C)."})
+            add("hive_temp", "watch", f"{t}, hơi thấp so với vùng nuôi ấu trùng (32–36 °C).")
         elif hive_temp <= BROOD_TEMP[1]:
-            notes.append({"key": "hive_temp", "level": "ok", "text": f"Nhiệt độ trong tổ {hive_temp:.1f} °C, đúng khoảng đàn giữ cho ấu trùng (32-36 °C)."})
+            add("hive_temp", "ok", f"{t}, đúng khoảng đàn giữ cho ấu trùng (32–36 °C).")
         elif hive_temp <= 38:
-            notes.append({"key": "hive_temp", "level": "watch", "text": f"Nhiệt độ trong tổ {hive_temp:.1f} °C, hơi cao. Ong sẽ quạt gió nhiều hơn, tiếng tổ to hơn bình thường."})
+            add("hive_temp", "watch", f"{t}, hơi cao. Ong sẽ quạt gió nhiều hơn, tiếng tổ to hơn bình thường.")
         else:
-            notes.append({"key": "hive_temp", "level": "warn", "text": f"Nhiệt độ trong tổ {hive_temp:.1f} °C, quá nóng. Che nắng, mở thêm lối thông gió và cấp nước gần tổ."})
+            add("hive_temp", "warn", f"{t}, quá nóng. Che nắng, mở thêm lối thông gió và cấp nước gần tổ.")
     if num(hive_humidity):
+        t = f"Độ ẩm trong tổ {vn(hive_humidity, 0)}%"
         if hive_humidity < HIVE_HUMIDITY[0]:
-            notes.append({"key": "hive_humidity", "level": "watch", "text": f"Độ ẩm trong tổ {hive_humidity:.0f} %, khô. Trứng dễ khô nếu kéo dài; đặt nguồn nước gần tổ."})
+            add("hive_humidity", "watch", f"{t}, khô. Trứng dễ khô nếu kéo dài; đặt nguồn nước gần tổ.")
         elif hive_humidity <= HIVE_HUMIDITY[1]:
-            notes.append({"key": "hive_humidity", "level": "ok", "text": f"Độ ẩm trong tổ {hive_humidity:.0f} %, trong khoảng thường gặp (40-80 %)."})
+            add("hive_humidity", "ok", f"{t}, trong khoảng thường gặp (40–80%).")
         else:
-            notes.append({"key": "hive_humidity", "level": "warn", "text": f"Độ ẩm trong tổ {hive_humidity:.0f} %, quá ẩm. Dễ nấm mốc và bệnh ấu trùng; kiểm tra thông gió và nước đọng."})
+            add("hive_humidity", "warn", f"{t}, quá ẩm. Dễ nấm mốc và bệnh ấu trùng; kiểm tra thông gió và nước đọng.")
     if num(hive_temp) and num(weather_temp):
         gap = hive_temp - weather_temp
         if gap < 1.0 and weather_temp < 30:
-            notes.append({"key": "temp_gap", "level": "watch", "text": f"Trong tổ chỉ ấm hơn ngoài trời {gap:.1f} °C. Đàn đang ít giữ nhiệt; nếu kéo dài nhiều ngày, hãy kiểm tra số ấu trùng."})
+            seen = f"Trong tổ chỉ ấm hơn ngoài trời {vn(gap, 1)} °C" if gap >= 0 else f"Trong tổ mát hơn ngoài trời {vn(-gap, 1)} °C"
+            add("temp_gap", "watch", f"{seen}. Đàn đang ít giữ nhiệt; nếu kéo dài nhiều ngày, hãy kiểm tra số ấu trùng.")
         else:
-            notes.append({"key": "temp_gap", "level": "ok", "text": f"Trong tổ ấm hơn ngoài trời {gap:.1f} °C."})
+            add("temp_gap", "ok", f"Trong tổ {'ấm' if gap >= 0 else 'mát'} hơn ngoài trời {vn(abs(gap), 1)} °C.")
     if num(weather_temp) and (weather_temp < 12 or weather_temp > 38):
-        notes.append({"key": "weather_temp", "level": "watch", "text": f"Ngoài trời {weather_temp:.1f} °C, ong ít bay; tiếng tổ lúc này khác lúc thời tiết ôn hoà."})
+        add("weather_temp", "watch", f"Ngoài trời {vn(weather_temp, 1)} °C, ong ít bay; tiếng tổ lúc này khác lúc thời tiết ôn hoà.")
     return notes
