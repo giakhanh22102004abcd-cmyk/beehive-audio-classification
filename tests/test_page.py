@@ -1,0 +1,130 @@
+"""The keeper's part of the page (web/static/field.js), its offline copy and the files it stands on."""
+
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+from beehive.inference import monitor
+
+ROOT = Path(__file__).resolve().parents[1]
+STATIC = ROOT / "web" / "static"
+NODE = shutil.which("node")
+sys.path.insert(0, str(ROOT / "web"))
+
+import build_page  # noqa: E402
+
+PAGE = (STATIC / "index.html").read_text(encoding="utf-8")
+DATA = json.loads(re.search(r'<script type="application/json" id="hv-data">(.*?)</script>', PAGE, re.S).group(1))
+
+
+def kept_files() -> list[str]:
+    return json.loads(re.search(r"const FILES = (\[.*?\]);", (STATIC / "sw.js").read_text(encoding="utf-8"), re.S).group(1))
+
+
+def test_everything_kept_for_no_network_is_really_there():
+    for name in kept_files():
+        path = STATIC / name.split("?")[0]
+        assert path.exists(), name
+
+
+def test_everything_the_page_opens_with_is_kept():
+    """A phone without a signal must find each file the page asks for, under the very address the page uses."""
+    kept = set(kept_files())
+    asked = {u for u in re.findall(r'(?:src|href)="([^"#:]+\.(?:css|js|webp|png|svg|woff2|webmanifest)(?:\?v=\w+)?)"', PAGE)}
+    asked |= {v for k, v in DATA["files"].items() if k != "hive"}
+    fonts = (STATIC / "assets" / "fonts" / "fonts.css").read_text(encoding="utf-8")
+    asked |= {f"assets/fonts/{n}" for n in re.findall(r"url\(['\"]?([\w.-]+\.woff2)", fonts)}
+    asked |= {f"hive/{n}{DATA['files']['hive']}" for n in ("hive.glb", "bees.glb", "hive.json", "wood.webp", "wood_n.webp", "end.webp", "comb.webp", "comb_n.webp", "wing.webp", "light.webp")}
+    assert asked <= kept, sorted(asked - kept)
+
+
+def test_the_installed_page_has_its_icons():
+    m = json.loads((STATIC / "manifest.webmanifest").read_text(encoding="utf-8"))
+    for icon in m["icons"]:
+        data = (STATIC / icon["src"]).read_bytes()
+        w, h = int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+        assert f"{w}x{h}" == icon["sizes"]
+    assert m["start_url"].startswith("./") and m["scope"] == "./"  # it also lives under a folder on GitHub Pages
+    ids = set(re.findall(r'id="([\w-]+)"', PAGE))
+    assert all(s["url"].split("#")[1] in ids for s in m["shortcuts"])
+
+
+def test_links_inside_the_page_have_a_place_to_go():
+    ids = set(re.findall(r'\bid="([\w-]+)"', PAGE))
+    assert {a for a in re.findall(r'href="#([\w-]+)"', PAGE)} <= ids
+
+
+def test_the_first_day_and_the_second_day_of_the_four_hives():
+    """The page says how many of the four queenless hives are flagged after one day and after two: ask the shipped rule."""
+    found = {}
+    for later in (24, 48):
+        n = 0
+        for h in DATA["hives"]:
+            lost = datetime.fromisoformat(next(e["t"] for e in h["events"] if e["kind"] == "queen_removed")) + timedelta(hours=later)
+            v = monitor([{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"]) if datetime.fromisoformat(t) <= lost], DATA["rules"])
+            n += v["recordings"] >= DATA["rules"]["monitor_min_recordings"] and v["status"] in ("watch", "alarm")
+        found[later] = n
+    assert f"sau một ngày máy nhắc {found[24]} tổ, sau hai ngày nhắc {found[48]} tổ" in PAGE
+
+
+def test_hours_saved_say_a_range_and_keep_the_monthly_round():
+    out = build_page.labour(0.19, 0.49, hives=40, minutes=12, rounds=4)
+    assert out["LAB_KEY"] == "Trại 40 tổ, mở 4 lượt mỗi tháng: đỡ khoảng 12 đến 19 giờ mỗi tháng."
+    full, with_low, with_high = 32, 8 * (1 + 3 * 0.19), 8 * (1 + 3 * 0.49)
+    assert (round(full - with_high), round(full - with_low)) == (12, 19)
+    text = re.sub(r"<[^>]+>", " ", PAGE)
+    assert "lượt mở cả trại mỗi tháng vẫn phải giữ" in text and "để sót" in text
+
+
+@pytest.mark.skipif(NODE is None, reason="Node is not installed")
+def test_the_sliders_count_like_the_page_was_built(tmp_path):
+    """The same answer twice: written into the page by Python, and drawn again in the browser by field.js."""
+    shutil.copy(STATIC / "field.js", tmp_path / "field.mjs")
+    low = 1 - json.loads((STATIC / "data" / "index.json").read_text(encoding="utf-8"))["model"]["measured"]["monitor"]["levels"]["watch"]["specificity"]
+    high = build_page.flagged_at_new_farm()
+    lo, hi = round(low * 100) / 100, round(high * 100) / 100  # the page hands whole per cents to the script
+    cases = [(40, 12, 4), (5, 4, 2), (290, 25, 8), (120, 10, 3)]
+    (tmp_path / "go.mjs").write_text(
+        "globalThis.matchMedia = () => ({ matches: false });\n"
+        "const { saved } = await import('./field.mjs');\n"
+        "const h = (x) => (x >= 10 ? String(Math.round(x)).replace(/\\B(?=(\\d{3})+$)/g, '.') : String(Math.round(x * 2) / 2).replace('.', ','));\n"
+        "const span = (a, b) => (h(a) === h(b) ? h(a) : `${h(a)} đến ${h(b)}`);\n"
+        f"const [lo, hi] = [{lo}, {hi}];\n"
+        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r]) => {{ const some = (f) => (n * m * (1 + (r - 1) * f)) / 60; return saved({{ n, r, full: (n * m * r) / 60, best: some(lo), worst: some(hi), h, span }}); }})));\n",
+        encoding="utf-8")
+    drawn = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    for (n, m, r), html in zip(cases, drawn):
+        built = build_page.labour(lo, hi, hives=n, minutes=m, rounds=r)["LAB_OUT"]
+        widths = [[float(w) for w in re.findall(r"--w:([\d.]+)%", side)] for side in (html, built)]
+        assert widths[0] == pytest.approx(widths[1], abs=0.11), (n, m, r)  # the last digit of a bar may round either way
+        assert re.sub(r"--w:[\d.]+%|\s+", " ", html) == re.sub(r"--w:[\d.]+%|\s+", " ", built), (n, m, r)
+
+
+def test_words_a_keeper_reads_have_no_jargon():
+    """The first five sections speak of hives and lamps; measures and models come after them."""
+    start, end = PAGE.index('data-hero'), PAGE.index('id="so-to"')
+    text = re.sub(r"<[^>]+>", " ", PAGE[start:end]).lower()
+    for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p ="):
+        assert word not in text, word
+
+
+def test_the_3d_hive_owns_up_to_being_a_drawing():
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PAGE))
+    assert "thùng, ong và máy ghi là mô hình minh họa" in text and "Nhóm chưa có máy ghi riêng" in text
+
+
+def test_the_scene_can_be_rebuilt_from_the_repo():
+    scene = ROOT / "web" / "scene"
+    for name in ("build.py", "README.md", "package.json", "model/hive.py", "model/bee.py", "model/textures.py", "model/export.py", "src/index.js"):
+        assert (scene / name).is_file(), name
+    code = (STATIC / "hive" / "hive3d.js").read_text(encoding="utf-8")
+    assert "Three.js Authors" in code and "SPDX-License-Identifier: MIT" in code
+    assert (STATIC / "hive" / "hive.glb").read_bytes()[:4] == b"glTF"

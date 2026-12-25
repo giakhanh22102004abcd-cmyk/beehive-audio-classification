@@ -3,7 +3,7 @@
     python web/build_page.py
 
 Reads web/static/data/index.json, hives.json, new_farm.json and the sample analyses in
-web/static/data/samples/ (all written by scripts/07_web_data.py), three tables of reports/tables/,
+web/static/data/samples/ (all written by scripts/07_web_data.py), four tables of reports/tables/,
 and counts the trials and the rules in the two logs under reports/. Nothing on the page is typed by hand: every number, every
 chart and every drawn window in the template is a token filled from those files, so rerunning the
 pipeline and this script keeps the page honest. A token the script does not fill stops the build.
@@ -32,10 +32,15 @@ OUT = STATIC / "index.html"
 REPO = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
 SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification/"  # where .github/workflows/pages.yml puts it
 
-HERO_HIVE = "S4"  # the hive whose notebook the hero window shows
-LEVEL = {0: ("ok", "Ổn"), 1: ("watch", "Theo dõi"), 2: ("alarm", "Báo động")}
+HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
+LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"GOALS", "HERO_ROWS", "HERO_CHART", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "DATA", "APP_V"}
+RAW = {"GOALS", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "APP_V", "FIELD_CSS", "HIVE_V"}
+VERSIONED = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
+# what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
+OFFLINE = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "data/samples/*.json",
+           "assets/system.*", "assets/ui/*.css", "assets/ui/window/*.css", "assets/motion/*", "assets/layout/*", "assets/icons/*.css", "assets/fonts/*", "assets/moments/*.js",
+           "assets/moments/pinned-chapters/*", "assets/moments/counter-rolls/*")
 
 
 def vn(x: float, digits: int = 2) -> str:
@@ -57,90 +62,88 @@ def when(iso: str) -> str:
     return f"{t.day:02d}/{t.month:02d} {t.hour:02d}:{t.minute:02d}"
 
 
-def runs(values: list, wanted) -> list[tuple[int, int]]:
-    """Index ranges [a, b] over which ``values`` equals ``wanted``."""
-    out, a = [], None
-    for i, v in enumerate(values):
-        if v == wanted and a is None:
-            a = i
-        if v != wanted and a is not None:
-            out.append((a, i - 1))
-            a = None
-    if a is not None:
-        out.append((a, len(values) - 1))
-    return out
-
-
-def day_chart(hive: dict, at: int, width: int = 1000, height: int = 260) -> str:
-    """The hero's chart: the hive's daily score hour by hour, its two lines, the hours spent in
-    watch and alarm, the mark hours and the events. Drawn to a 1000-wide box that the page stretches;
-    strokes keep their width (vector-effect)."""
-    t = [datetime.fromisoformat(x) for x in hive["t"]]
-    t0, span = t[0], (t[-1] - t[0]).total_seconds()
-    score, thr = hive["score"], hive["thresholds"]
-    lo, hi = min(min(score), thr["watch"]), max(max(score), thr["alarm"])
-    pad = (hi - lo) * 0.1
-    lo, hi = lo - pad, hi + pad
-    band = 8  # the strip of watch, alarm and mark hours along the top (the hero fades the frame's foot)
-    top = band + 8
-    plot = height - top - 4
-
-    def x(when_: datetime) -> float:
-        return round((when_ - t0).total_seconds() / span * width, 1)
-
-    def y(v: float) -> float:
-        return round(top + (hi - v) / (hi - lo) * plot, 1)
-
-    parts = [f'<svg class="hv-spark" viewBox="0 0 {width} {height}" preserveAspectRatio="none" aria-hidden="true">']
-    for key in ("watch", "alarm"):
-        parts.append(f'<line class="hv-ln hv-ln--{key}" x1="0" x2="{width}" y1="{y(thr[key])}" y2="{y(thr[key])}"/>')
-    for e in hive["events"]:
-        ex = x(datetime.fromisoformat(e["t"]))
-        parts.append(f'<line class="hv-ln hv-ln--event" x1="{ex}" x2="{ex}" y1="{top}" y2="{height}"/>')
-    hour = timedelta(hours=1)
-    for cls, values, wanted in (("mark", hive["baseline"], 1), ("watch", hive["level"], 1), ("alarm", hive["level"], 2)):
-        for a, b in runs(values, wanted):
-            xa, xb = x(t[a]), x(min(t[b] + hour, t[-1]))
-            parts.append(f'<rect class="hv-band hv-band--{cls}" x="{xa}" y="0" width="{max(round(xb - xa, 1), 1.5)}" height="{band}"/>')
-    d, pen = [], False
-    for i, v in enumerate(score):
-        gap = i > 0 and (t[i] - t[i - 1]) > timedelta(hours=2.5)  # a hole in the recordings breaks the line
-        d.append(f'{"L" if pen and not gap else "M"}{x(t[i])} {y(v)}')
-        pen = True
-    parts.append(f'<path class="hv-ln hv-ln--day" d="{" ".join(d)}"/>')
-    parts.append("</svg>")
-    now_x, now_y = x(t[at]) / width * 100, y(score[at]) / height * 100
-    parts.append(f'<i class="hv-now" style="left:{now_x:.2f}%;top:{now_y:.2f}%"></i>')
-    return "".join(parts)
-
-
-def hero(hive: dict, monitor: dict) -> dict:
-    """The hero window: the notebook of one real hive, a day after its queen was taken out."""
+def hero(hive: dict) -> dict:
+    """What the first screen says before any script runs: one real hive, a day after its queen was taken out."""
     t = [datetime.fromisoformat(x) for x in hive["t"]]
     removed = datetime.fromisoformat(next(e["t"] for e in hive["events"] if e["kind"] == "queen_removed"))
     in_alarm = [i for i, lv in enumerate(hive["level"]) if lv == 2]
     at = min(in_alarm, key=lambda i: abs((t[i] - (removed + timedelta(hours=24))).total_seconds()))
-    rows = []
-    for i in range(at, max(at - 6, -1), -1):
-        key, label = LEVEL[hive["level"][i]]
-        rows.append(
-            f'<li class="hv-hrow"><span class="hv-hrow__t">{when(hive["t"][i])}</span>'
-            f'<span class="hv-hrow__v">{vn(hive["hourly"][i])}</span>'
-            f'<span class="hv-chip" data-st="{key}">{label}</span></li>'
-        )
     key, label = LEVEL[hive["level"][at]]
-    status = {"ok": "queenright", "watch": "watch", "alarm": "alarm"}[key]
     return {
-        "HERO_ROWS": "".join(rows),
-        "HERO_CHART": day_chart(hive, at),
         "HERO_HIVE": hive["id"],
         "HERO_WHEN": when(hive["t"][at]),
         "HERO_ST": key,
         "HERO_ST_VI": label,
-        "HERO_TITLE": monitor[status]["title"],
-        "HERO_SCORE": vn(hive["score"][at]),
         "HERO_AFTER": str(round((t[at] - removed).total_seconds() / 3600)),
     }
+
+
+def hours(x: float) -> str:
+    """Hours as the page rounds them: whole from ten up, halves below."""
+    return thousands(round(x)) if x >= 10 else f"{round(x * 2) / 2:g}".replace(".", ",")
+
+
+def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: int = 4) -> dict:
+    """The hours a month at the values the page opens with. One round a month still opens every hive; the other
+    rounds open only the hives that were flagged. ``low`` and ``high``: how often a calm hive is flagged for
+    nothing, at the four hives and at the new farm. web/static/field.js counts the same way as the sliders move."""
+    full = hives * minutes * rounds / 60
+    best, worst = (hives * minutes * (1 + (rounds - 1) * f) / 60 for f in (low, high))
+
+    def span(a: float, b: float) -> str:
+        return hours(a) if hours(a) == hours(b) else f"{hours(a)} đến {hours(b)}"
+
+    left = span(full - worst, full - best)
+    out = (
+        f'<p class="fd-save"><b>{left} giờ</b><span>đỡ được mỗi tháng cho trại {hives} tổ</span></p><ul class="fd-bars">'
+        f'<li><p><span>Mở cả trại mọi lượt</span><b>{hours(full)} giờ</b></p><div class="fd-bar"><i style="--w:100%"></i></div></li>'
+        f'<li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc</span><b>{span(best, worst)} giờ</b></p>'
+        f'<div class="fd-bar fd-bar--with"><u style="--w:{worst / full * 100:.1f}%"></u><i style="--w:{best / full * 100:.1f}%"></i></div></li></ul>'
+    )
+    return {"LAB_KEY": f"Trại {hives} tổ, mở {rounds} lượt mỗi tháng: đỡ khoảng {left} giờ mỗi tháng.", "LAB_OUT": out, "LAB_LO": str(round(low * 100)), "LAB_HI": str(round(high * 100))}
+
+
+def flagged_after(hives: list[dict], rules: dict, later: int) -> int:
+    """How many of the four hives the notebook flags so many hours after their queen was taken out, by its own rule:
+    the mean of the last day against the hive's mark, on at least the recordings the rule asks for."""
+    n = 0
+    for h in hives:
+        t = [datetime.fromisoformat(x) for x in h["t"]]
+        now = datetime.fromisoformat(next(e["t"] for e in h["events"] if e["kind"] == "queen_removed")) + timedelta(hours=later)
+        mark = [v for v, m in zip(h["hourly"], h["baseline"]) if m]
+        last = max(x for x, m in zip(t, h["baseline"]) if not m and x <= now)
+        day = [v for x, v, m in zip(t, h["hourly"], h["baseline"]) if not m and last - timedelta(hours=rules["monitor_hours"]) < x <= last]
+        n += len(day) >= rules["monitor_min_recordings"] and sum(day) / len(day) - sum(mark) / len(mark) >= rules["monitor_watch"]
+    return n
+
+
+def flagged_at_new_farm() -> float:
+    """At the new farm, the share of recordings on queenright days whose daily score stood at or above the watch line."""
+    with (ROOT / "reports" / "tables" / "round15_urban_days.csv").open(encoding="utf-8", newline="") as f:
+        days = [r for r in csv.DictReader(f) if r["label"] == "QR" and r["hive"] in ("HIVE-3690", "HIVE-3693")]
+    n = [int(r["recordings"]) for r in days]
+    return sum(k * float(r["watch_share"]) for k, r in zip(n, days)) / sum(n)
+
+
+def hive_tag() -> str:
+    """One version for all the files of the 3D hive, so that a page never mixes an old model with new code."""
+    sums = hashlib.sha1()
+    for p in sorted((STATIC / "hive").glob("*")):
+        sums.update(p.name.encode() + p.read_bytes())
+    return f"?v={sums.hexdigest()[:10]}"
+
+
+def offline_worker() -> str:
+    """web/static/sw.js: the files a phone keeps so that the page opens without a network, and a name that changes with them."""
+    keep = [p for g in OFFLINE for p in sorted(STATIC.glob(g)) if p.is_file()]
+    sums = hashlib.sha1()
+    for p in keep:
+        sums.update(p.relative_to(STATIC).as_posix().encode() + p.read_bytes())
+    sums.update((OUT.parent.parent / "page" / "index.template.html").read_bytes())
+    own = {p: version(STATIC / p) for p in VERSIONED}
+    names = ["./", *(own.get(n) or (n + hive_tag() if n.startswith("hive/") else n) for n in (p.relative_to(STATIC).as_posix() for p in keep))]
+    text = (TEMPLATE.parent / "sw.template.js").read_text(encoding="utf-8")
+    return text.replace("@@NAME@@", sums.hexdigest()[:12]).replace("@@FILES@@", json.dumps(names, ensure_ascii=False))
 
 
 def marks_card(hives: list[dict], marks: dict[str, float]) -> str:
@@ -277,7 +280,7 @@ def main(check: bool = False) -> int:
         "status": hives_file["status"],
         "hives": [{k: h[k] for k in keep} for h in hives],
         "demo": HERO_HIVE,
-        "files": {"engine": version(STATIC / "engine.js"), "worker": version(STATIC / "engine-worker.js"), "model": version(STATIC / "model" / "nghe-to.bin")},
+        "files": {**{k: version(STATIC / p) for k, p in (("engine", "engine.js"), ("worker", "engine-worker.js"), ("model", "model/nghe-to.bin"), ("field", "field.js"))}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
     }
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -305,7 +308,7 @@ def main(check: bool = False) -> int:
         ("yes", "Biết cảm biến có giúp không",
          f"Không giúp. Học từ nhiệt độ và độ ẩm chỉ xếp đúng {per100(sensors)} trên 100 ở tổ lạ, nên sổ không dùng chúng để kết luận."),
         ("part", "Người nuôi dùng được mà không phải cài gì",
-         "Bản ghi được phân tích ngay trong trình duyệt, cả trên điện thoại. Chưa thử với người nuôi thật."),
+         "Bản ghi được phân tích ngay trong trình duyệt, cả trên điện thoại và khi mất mạng. Chưa thử với người nuôi thật."),
         ("yes", "Ai cũng kiểm lại được từng con số",
          "Một lệnh, khoảng 5 giây, tính lại mọi con số chính. Học lại trên máy khác cho ra đúng các số đó."),
     ])
@@ -362,8 +365,13 @@ def main(check: bool = False) -> int:
         "PC_METER": meter(rules),
         "DATA": data_json,
         "APP_V": version(STATIC / "app.js").split("?v=")[1],
+        "FIELD_CSS": version(STATIC / "field.css"),
+        "HIVE_V": hive_tag(),
+        "MARK_HOURS": str(mark_hours),
+        "BOARD_KEY": f"Tổ cần mở nằm trên cùng. Ở bốn tổ thật mất chúa này, sau một ngày máy nhắc {flagged_after(hives, rules, 24)} tổ, sau hai ngày nhắc {flagged_after(hives, rules, 48)} tổ.",
+        **labour(1 - levels["watch"]["specificity"], flagged_at_new_farm()),
     }
-    tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE), index["monitor"]))
+    tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE)))
 
     page = TEMPLATE.read_text(encoding="utf-8")
     unused = sorted(k for k in tokens if f"@@{k}@@" not in page)
@@ -377,12 +385,12 @@ def main(check: bool = False) -> int:
         print(f"unfilled tokens: {left}", file=sys.stderr)
         return 1
     if check:
-        same = OUT.is_file() and OUT.read_text(encoding="utf-8") == page
-        print("web/static/index.html is up to date" if same else "web/static/index.html is stale: run python web/build_page.py", file=sys.stdout if same else sys.stderr)
-        return 0 if same else 1
+        stale = [p.name for p, text in ((OUT, page), (STATIC / "sw.js", offline_worker())) if not p.is_file() or p.read_text(encoding="utf-8") != text]
+        print(f"stale: {', '.join(stale)}; run python web/build_page.py" if stale else "web/static/index.html and sw.js are up to date", file=sys.stderr if stale else sys.stdout)
+        return 1 if stale else 0
     OUT.write_text(page, encoding="utf-8", newline="\n")
-    print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1e3:.0f} kB); hero {tokens['HERO_HIVE']} at {tokens['HERO_WHEN']}, "
-          f"first analysis {first_meta['id']}")
+    (STATIC / "sw.js").write_text(offline_worker(), encoding="utf-8", newline="\n")
+    print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1e3:.0f} kB) and sw.js; first screen: {tokens['HERO_HIVE']} at {tokens['HERO_WHEN']}, first analysis {first_meta['id']}")
     return 0
 
 

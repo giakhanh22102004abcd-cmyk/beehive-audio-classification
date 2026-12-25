@@ -26,12 +26,11 @@
 <link rel="stylesheet" href="assets/system.css">
 <link rel="stylesheet" href="assets/ui/cards.css">
 <link rel="stylesheet" href="assets/motion/motion.css">
-<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
 <link rel="stylesheet" href="assets/layout/layout.css">
 <link rel="stylesheet" href="assets/icons/icon.css">
 <style>
 :root {
-  --p-bg: #111111; --p-surface: #1c1c1c; --p-ink: #f2f2f2; --p-muted: #8f8f8f;
+  --p-bg: #111111; --p-surface: #1c1c1c; --p-ink: #f2f2f2; --p-muted: #b3b0ac;
   --p-accent: #a08672; --p-accent-ink: #111111; --p-action: #a08672; --p-action-ink: #111111;
   --p-inv-bg: #f2f2f2; --p-inv-surface: #e0e0e0; --p-inv-ink: #111111; --p-inv-muted: #5c5c5c;
   --p-inv-accent: #a08672; --p-inv-accent-ink: #111111; --p-inv-action: #a08672; --p-inv-action-ink: #111111;
@@ -46,8 +45,11 @@
 </style>
 <link rel="stylesheet" href="assets/ui/base.css">
 <link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="@@FIELD_CSS@@">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>try{if(localStorage.getItem('nghe-to:nang')==='on')document.documentElement.dataset.sun='on'}catch{}</script>
 <script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
-<script src="assets/backgrounds/backgrounds.js"></script>
 <script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
 <link rel="modulepreload" href="assets/moments/moments.js">
 <link rel="modulepreload" href="assets/moments/lib.js">
@@ -57,7 +59,7 @@
 /* status and series colours. A status colour says a status and nothing else (a level, a line, a zone);
    the series are drawn in the ink and the bronze, chart text in the text colours */
 :root, .hv-dark {
-  --st-ok: #62b893; --st-watch: #e0a93e; --st-alarm: #ea6a4c; --st-none: #8f8f8f;
+  --st-ok: #3ccb8c; --st-watch: #ffb42b; --st-alarm: #ff5038; --st-none: #a0a0a0;
   --se-a: #f2f2f2; --se-b: #a08672;
   --ch-grid: rgb(255 255 255 / .09); --ch-text: #a8a8a8; --ch-ink: #f2f2f2; --ch-dot: rgb(255 255 255 / .34); --ch-mark: rgb(255 255 255 / .42); --ch-bg: #1c1c1c;
   --tip-bg: #f2f2f2; --tip-ink: #111111;
@@ -70,19 +72,19 @@
 }
 [data-st="ok"] { --st: var(--st-ok); } [data-st="watch"] { --st: var(--st-watch); } [data-st="alarm"] { --st: var(--st-alarm); } [data-st="none"] { --st: var(--st-none); }
 /* the product's own surface: every window of the notebook is dark, on any ground */
-.hv-dark { --fx-bg: #1c1c1c; --fx-surface: #262626; --fx-ink: #f2f2f2; --fx-muted: #9a9a9a; --fx-accent: #a08672; --fx-accent-ink: #111111; color-scheme: dark; }
+.hv-dark { --fx-bg: #1c1c1c; --fx-surface: #262626; --fx-ink: #f2f2f2; --fx-muted: #b3b0ac; --fx-accent: #a08672; --fx-accent-ink: #111111; color-scheme: dark; }
 .hv-dark [hidden], .hv-diary [hidden] { display: none !important; }
-.hv-dark .ui-avatar { background: var(--u-fill-3); color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); font: 500 11px/1 var(--font-mono); letter-spacing: 0; }
+.hv-dark .ui-avatar { background: var(--u-fill-3); color: var(--u-ink); box-shadow: inset 0 0 0 1px var(--u-line-2); font: 500 12px/1 var(--font-mono); letter-spacing: 0; }
 
 /* ---- shared parts */
-.hv-chip { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 6px; background: var(--u-fill-2); color: var(--u-ink); font: 500 12px/1 var(--font-text); white-space: nowrap; }
+.hv-chip { display: inline-flex; align-items: center; gap: 7px; height: 27px; padding: 0 10px; border-radius: 6px; background: var(--u-fill-2); color: var(--u-ink); font: 500 14px/1 var(--font-text); white-space: nowrap; }
 .hv-chip::before { content: ""; flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--st, var(--u-muted)); }
 .hv-chip--plain::before { display: none; }
-.hv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 36px; padding: 0 12px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-ink); font: 500 13px/1 var(--font-text); white-space: nowrap; cursor: pointer; }
+.hv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 15px; border-radius: 9px; box-shadow: inset 0 0 0 1px var(--u-line-2); color: var(--u-ink); font: 500 15px/1 var(--font-text); white-space: nowrap; cursor: pointer; }
 .ui .hv-btn { cursor: pointer; }
 .hv-btn[aria-pressed="true"] { background: var(--u-ink); color: var(--u-bg); box-shadow: none; }
 .hv-btn--go { background: var(--u-accent); color: var(--u-accent-ink); box-shadow: none; }
-.hv-btn--sm { height: 28px; padding: 0 9px; border-radius: 7px; }
+.hv-btn--sm { height: 36px; padding: 0 12px; border-radius: 8px; }
 .hv-btn:disabled { opacity: .45; cursor: not-allowed; }
 /* hover for a mouse only (a finger would leave it stuck), and never over the pressed button's own colours */
 @media (hover: hover) and (pointer: fine) {
@@ -91,7 +93,7 @@
 }
 .hv-btn:focus-visible, .hv-row:focus-visible, .hv-in:focus-visible, .hv-check input:focus-visible, .hv-more summary:focus-visible, .hv-diary .tab:focus-visible { outline: 2px solid var(--u-accent, var(--accent)); outline-offset: 2px; }
 .hv-row:focus-visible { outline-offset: -2px; }
-.hv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--u-text-2); font-size: 12px; line-height: 18px; }
+.hv-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 0; list-style: none; color: var(--u-text-2); font-size: 14px; line-height: 21px; }
 .hv-legend li { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .hv-legend b { font-weight: 600; color: var(--u-ink); }
 .hv-key { flex: none; display: inline-block; width: 14px; height: 0; }
@@ -102,35 +104,35 @@
 .hv-key--band-mark, .hv-key--band-watch, .hv-key--band-alarm { height: 6px; border-radius: 1px; }
 .hv-key--band-mark { background: var(--ch-mark); } .hv-key--band-watch { background: var(--st-watch); } .hv-key--band-alarm { background: var(--st-alarm); }
 .hv-key--st { width: 10px; height: 10px; border-radius: 3px; background: var(--st); }
-.hv-key--event { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ch-text); color: var(--ch-ink); font: 500 10px/1 var(--font-mono); font-style: normal; }
+.hv-key--event { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ch-text); color: var(--ch-ink); font: 500 11px/1 var(--font-mono); font-style: normal; }
 
 /* a score on its scale: the zones are the levels, the pin is the score */
 .hv-meter { display: grid; gap: 4px; }
-.hv-meter__track { position: relative; margin-top: 22px; }
+.hv-meter__track { position: relative; margin-top: 26px; }
 .hv-zones { height: 10px; border-radius: 3px; background: linear-gradient(to right,
   var(--st-ok) 0 calc(var(--w) - 1px), transparent calc(var(--w) - 1px) calc(var(--w) + 1px),
   var(--st-watch) calc(var(--w) + 1px) calc(var(--a) - 1px), transparent calc(var(--a) - 1px) calc(var(--a) + 1px),
   var(--st-alarm) calc(var(--a) + 1px) 100%); }
 .hv-pin { position: absolute; top: -5px; bottom: -5px; width: 2px; margin-left: -1px; border-radius: 1px; background: var(--u-ink); }
 /* the score's label stands over the pin on the track itself, never inside the 2px pin */
-.hv-pin__label { position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); color: var(--u-ink); font: 500 12px/1.2 var(--font-mono); white-space: nowrap; }
+.hv-pin__label { position: absolute; bottom: calc(100% + 8px); transform: translateX(-50%); color: var(--u-ink); font: 500 14px/1.2 var(--font-mono); white-space: nowrap; }
 .hv-pin__label[data-edge="l"] { transform: translateX(-1px); }
 .hv-pin__label[data-edge="r"] { transform: translateX(calc(1px - 100%)); }
-.hv-ticks { position: relative; height: 18px; color: var(--u-muted); font: 400 12px/18px var(--font-mono); }
+.hv-ticks { position: relative; height: 21px; color: var(--u-muted); font: 400 14px/21px var(--font-mono); }
 .hv-ticks span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
 .hv-ticks span[data-edge="l"] { transform: none; }
 .hv-ticks span[data-edge="r"] { transform: translateX(-100%); }
 .hv-ticks[data-n="2"] span:first-child { transform: translateX(-100%); padding-right: 6px; }
 .hv-ticks[data-n="2"] span:last-child { transform: none; padding-left: 6px; }
-.hv-ticks[data-n="2"]:has(span:first-child[data-edge="l"]) { height: 36px; }
+.hv-ticks[data-n="2"]:has(span:first-child[data-edge="l"]) { height: 42px; }
 .hv-ticks[data-n="2"] span:first-child[data-edge="l"] { transform: none; padding: 0; }
-.hv-ticks[data-n="2"]:has(span:first-child[data-edge="l"]) span:last-child { top: 18px; padding: 0; }
+.hv-ticks[data-n="2"]:has(span:first-child[data-edge="l"]) span:last-child { top: 21px; padding: 0; }
 
 /* charts: thin marks, one y axis a panel, text in the text colours */
 .hv-chart { position: relative; flex: 1 1 0; min-height: 150px; }
 .hv-chart svg { position: absolute; inset: 0; display: block; overflow: visible; }
-.hv-chart text { fill: var(--ch-text); font: 400 12px/1 var(--font-mono); }
-.hv-chart .hv-pt { fill: var(--ch-ink); font: 500 12px/1 var(--font-text); }
+.hv-chart text { fill: var(--ch-text); font: 400 14px/1 var(--font-mono); }
+.hv-chart .hv-pt { fill: var(--ch-ink); font: 500 14px/1 var(--font-text); }
 .hv-g { stroke: var(--ch-grid); stroke-width: 1; }
 .hv-ln { fill: none; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; }
 .hv-se--a { stroke: var(--se-a); } .hv-se--b { stroke: var(--se-b); } .hv-se--ahead { stroke: var(--ch-dot); }
@@ -141,11 +143,11 @@
 .hv-dots circle { fill: var(--ch-dot); }
 .hv-band--mark { fill: var(--ch-mark); } .hv-band--watch { fill: var(--st-watch); } .hv-band--alarm { fill: var(--st-alarm); }
 .hv-evc { fill: var(--ch-bg); stroke: var(--ch-text); stroke-width: 1; }
-.hv-chart .hv-evt { fill: var(--ch-ink); font: 500 11px/1 var(--font-mono); }
+.hv-chart .hv-evt { fill: var(--ch-ink); font: 500 12px/1 var(--font-mono); }
 .hv-cross { stroke: var(--ch-text); stroke-width: 1; }
 .hv-chart__empty { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; pointer-events: none; }
 .hv-chart__empty span { padding: 6px 10px; border-radius: 6px; background: var(--ch-bg); box-shadow: inset 0 0 0 1px var(--u-line); color: var(--u-text-2); }
-.hv-tip { position: absolute; z-index: 2; display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--tip-bg); color: var(--tip-ink); font: 400 12px/1.4 var(--font-text); white-space: nowrap; pointer-events: none; }
+.hv-tip { position: absolute; z-index: 2; display: grid; gap: 2px; padding: 8px 10px; border-radius: 8px; background: var(--tip-bg); color: var(--tip-ink); font: 400 14px/1.4 var(--font-text); white-space: nowrap; pointer-events: none; }
 .hv-tip b { font-weight: 600; }
 
 /* ---- every section opens with what it is for and the one thing to take away */
@@ -157,43 +159,6 @@
 .hv-brief dd { margin: 0; line-height: 1.5; text-wrap: pretty; }
 .hv-brief > div:last-child dd { font-weight: 500; }
 @media (max-width: 639px) { .hv-brief > div { grid-template-columns: 76px minmax(0, 1fr); column-gap: var(--s-3); } }
-
-/* ---- hero: the notebook of one real hive in the lit frame */
-.hero__window { background: var(--ground-bg); }
-/* the lead is running text: the ink, a step softer than the headline, 7:1 or more on the page */
-.hero--centred .hero__lead { color: color-mix(in oklab, var(--ink) 84%, var(--bg)); }
-/* a phone: the fact over the heading runs the container's width */
-@media (max-width: 639px) { .hero__c > .pill { width: 100%; justify-content: center; } }
-/* the ground's pause disc takes the lit ground's colours, so its focus ring shows on the sand */
-.hero__window > .loop-pause { --ink: var(--ground-ink); --bg: var(--ground-surface); }
-/* the nav marks the section on screen (app.js sets aria-current), as the kit marks the current page */
-.nav__link[aria-current="location"]::after { content: ""; position: absolute; left: var(--s-3); right: var(--s-3); bottom: -2px; height: 2px; border-radius: 2px; background: currentColor; }
-@media (min-width: 1024px) and (max-width: 1279px) { .nav__link[aria-current="location"]::after { left: var(--s-2); right: var(--s-2); } }
-.nav.is-open .nav__link[aria-current="location"]::after { left: 0; right: auto; width: 24px; bottom: 10px; }
-.hv-hero { height: 100%; display: grid; grid-template-rows: auto minmax(0, 1fr); overflow: hidden; }
-.hv-hero__body { display: grid; grid-template-columns: 292px minmax(0, 1fr); min-height: 0; }
-.hv-hero__list { padding: 8px 0; border-right: 1px solid var(--u-line); }
-.hv-hero__cols, .hv-hrow { display: grid; grid-template-columns: minmax(0, 1fr) 60px 92px; column-gap: 10px; align-items: center; padding: 0 14px; }
-.hv-hero__cols { height: 26px; color: var(--u-muted); font-size: 12px; white-space: nowrap; }
-.hv-hero__cols span:nth-child(2) { text-align: right; }
-.hv-hrow { height: 32px; border-top: 1px solid var(--u-line); }
-.hv-hrow__t, .hv-hrow__v { font: 400 12px/1 var(--font-mono); white-space: nowrap; }
-.hv-hrow__v { text-align: right; color: var(--u-text-2); }
-.hv-hrow .hv-chip { justify-self: start; }
-.hv-hero__day { display: flex; flex-direction: column; gap: 8px; min-width: 0; padding: 12px 16px 0; }
-.hv-hero__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.hv-hero__top b { font: 600 15px/1.3 var(--font-text); letter-spacing: -0.01em; }
-.hv-hero__line { margin: 0; color: var(--u-muted); }
-.hv-hero__chart { position: relative; flex: 1 1 0; min-height: 44px; margin-bottom: 30px; }
-.hv-spark { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.hv-spark line, .hv-spark path { vector-effect: non-scaling-stroke; }
-.hv-ln--day { stroke: var(--se-a); }
-.hv-now { position: absolute; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--se-a); box-shadow: 0 0 0 3px color-mix(in oklab, var(--se-a) 26%, transparent); }
-@media (max-width: 639px) {
-  .hv-hero__body { grid-template-columns: minmax(0, 1fr); }
-  .hv-hero__list, .hv-hero__day .hv-legend { display: none; }
-  .hv-hero__chart { margin-bottom: 40px; }
-}
 
 /* ---- the app frame (sections-library.md, app-frame): the live notebook, its panes scroll in the frame */
 .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); grid-template-rows: auto minmax(0, 1fr); min-height: 0; overflow: hidden; }
@@ -212,14 +177,14 @@
 .hv-body--form { gap: 14px; align-content: start; padding: 16px; }
 .hv-form, .hv-hivebox { display: grid; gap: 12px; }
 .hv-field { display: grid; gap: 5px; }
-.hv-lab { color: var(--u-ink); font: 500 13px/18px var(--font-text); }
-.hv-in { width: 100%; height: 36px; padding: 0 10px; border: 1px solid var(--u-line-2); border-radius: 8px; background: var(--u-bg); color: var(--u-ink); font: 400 13px/1 var(--font-text); }
+.hv-lab { color: var(--u-ink); font: 500 15px/21px var(--font-text); }
+.hv-in { width: 100%; height: 42px; padding: 0 12px; border: 1px solid var(--u-line-2); border-radius: 8px; background: var(--u-bg); color: var(--u-ink); font: 400 15px/1 var(--font-text); }
 .hv-in:disabled { opacity: .5; }
 .hv-inrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
 .hv-btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .hv-hint { margin: 0; color: var(--u-muted); }
 .hv-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
-.hv-check input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: var(--u-accent); }
+.hv-check input { flex: none; width: 22px; height: 22px; margin: 0; accent-color: var(--u-accent); }
 .hv-more summary { cursor: pointer; font-weight: 500; }
 .hv-more__grid { display: grid; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 10px; padding-top: 10px; }
 .hv-msg { margin: 0; padding: 8px 10px; border-radius: 8px; background: var(--u-fill-2); color: var(--u-ink); }
@@ -233,14 +198,14 @@
 .hv-time { display: grid; gap: 4px; margin-top: -8px; }
 .hv-time input { width: calc(100% - 40px); height: 24px; margin: 0 0 0 38px; accent-color: var(--u-accent); cursor: pointer; }
 .hv-time__log { margin: 0; color: var(--u-muted); }
-.hv-time__log span b { font: 500 12px/1 var(--font-mono); color: var(--u-ink); }
+.hv-time__log span b { font: 500 14px/1 var(--font-mono); color: var(--u-ink); }
 .hv-time__log > b { font-weight: 600; color: var(--u-ink); }
 .hv-time input:focus-visible { outline: 2px solid var(--u-accent); outline-offset: 2px; border-radius: 6px; }
 .hv-open { display: grid; gap: 12px 24px; align-content: start; padding: 16px 18px 18px; }
 .hv-open__a, .hv-open__b { display: grid; gap: 12px; align-content: start; min-width: 0; }
 @container pane (min-width: 640px) { .hv-open { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
 .hv-head { display: grid; gap: 2px; }
-.hv-title { margin: 0; font: 600 15px/1.35 var(--font-text); letter-spacing: -0.01em; }
+.hv-title { margin: 0; font: 600 17px/1.35 var(--font-text); letter-spacing: -0.01em; }
 .hv-meta, .hv-ref, .hv-wait { margin: 0; color: var(--u-muted); }
 .hv-audio { width: 100%; height: 36px; }
 .hv-log { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 0; }
@@ -249,7 +214,7 @@
 .hv-verdict { display: grid; gap: 6px; padding: 12px 14px; border-radius: 10px; background: var(--u-fill); }
 .hv-verdict__top { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .hv-verdict__for { margin-left: auto; color: var(--u-muted); }
-.hv-verdict__title { margin: 0; font: 600 18px/1.25 var(--font-text); letter-spacing: -0.015em; }
+.hv-verdict__title { margin: 0; font: 600 20px/1.25 var(--font-text); letter-spacing: -0.015em; }
 .hv-verdict__why, .hv-verdict__act { margin: 0; color: var(--u-text-2); }
 .hv-verdict__note { margin: 0; font-weight: 500; }
 @media (max-width: 359px) { .hv-verdict__for { flex: 1 0 100%; text-align: left; } }
@@ -260,9 +225,9 @@
 .hv-block__t { margin: 0; font-weight: 500; }
 .hv-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
 .hv-facts > div { display: grid; gap: 2px; align-content: start; padding-top: 8px; border-top: 1px solid var(--u-line); }
-.hv-facts dt { color: var(--u-muted); font-size: 12px; line-height: 16px; }
-.hv-facts dd { margin: 0; font: 500 15px/1.35 var(--font-mono); }
-.hv-facts dd span { color: var(--u-muted); font: 400 12px/1.35 var(--font-text); }
+.hv-facts dt { color: var(--u-muted); font-size: 14px; line-height: 19px; }
+.hv-facts dd { margin: 0; font: 500 17px/1.35 var(--font-mono); }
+.hv-facts dd span { color: var(--u-muted); font: 400 14px/1.35 var(--font-text); }
 .hv-flags { display: grid; gap: 4px; padding: 8px 12px; border-radius: 8px; background: var(--u-fill); color: var(--u-text-2); }
 .hv-flags li { position: relative; padding-left: 14px; }
 .hv-flags li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: var(--u-muted); }
@@ -272,7 +237,7 @@
 .hv-strip i[data-unsure] { opacity: .45; }
 .hv-spec { border-radius: 4px; overflow: hidden; background: #000; }
 .hv-spec img { display: block; width: 100%; height: 96px; object-fit: fill; }
-.hv-axis { display: flex; justify-content: space-between; color: var(--u-muted); font: 400 12px/16px var(--font-mono); }
+.hv-axis { display: flex; justify-content: space-between; color: var(--u-muted); font: 400 14px/19px var(--font-mono); }
 .hv-detail { margin: 0; min-height: 20px; color: var(--u-text-2); }
 .hv-detail b { font-weight: 600; color: var(--u-ink); }
 .hv-notes { display: grid; gap: 6px; }
@@ -286,7 +251,7 @@
 .hv-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "av a chip" "av b b"; column-gap: 12px; row-gap: 1px; align-items: center; width: 100%; padding: 9px 14px; text-align: left; }
 .ui .hv-row { cursor: pointer; }
 .hv-row .ui-avatar { grid-area: av; }
-.hv-row__a { grid-area: a; font: 500 12px/18px var(--font-mono); white-space: nowrap; }
+.hv-row__a { grid-area: a; font: 500 14px/21px var(--font-mono); white-space: nowrap; }
 .hv-row__b { grid-area: b; color: var(--u-muted); white-space: nowrap; overflow: hidden; }
 .hv-row .hv-chip { grid-area: chip; }
 @media (hover: hover) and (pointer: fine) { .hv-row:hover, .hv-entry:hover { background: var(--u-fill); } }
@@ -307,12 +272,12 @@
   .app[data-view="list"] > .app__pane--open, .app[data-view="open"] > .app__pane--list { display: none; }
   .hv-btn { height: 44px; }
   .hv-btn--sm { height: 36px; min-width: 44px; }
-  .hv-in { height: 44px; font-size: 16px; }
+  .hv-in { height: 44px; font-size: 18px; }
   .hv-check { min-height: 44px; }
-  .hv-more summary { padding-block: 12px; line-height: 20px; }   /* 44px to a finger, and it keeps its arrow */
+  .hv-more summary { padding-block: 12px; line-height: 23px; }   /* 44px to a finger, and it keeps its arrow */
   .hv-audio { height: 44px; }
   .hv-body--form, .hv-day, .hv-open { padding: 14px; }
-  #so-to .group > .grid p { font-size: 15px; }
+  #so-to .group > .grid p { font-size: 17px; }
 }
 
 /* ---- how the machine decides: pinned chapters, each step a drawn fragment on the lit ground */
@@ -327,12 +292,12 @@
 .hv-frag__rows > li + li { border-top: 1px solid var(--u-line); }
 .hv-frag__rows--marks > li { grid-template-columns: 24px minmax(0, 1fr) auto; }
 .hv-frag__rows--cost > li { grid-template-columns: 92px minmax(0, 1fr) auto; }
-.hv-frag__rows b { font: 500 12px/1 var(--font-mono); }
+.hv-frag__rows b { font: 500 14px/1 var(--font-mono); }
 .hv-frag__rows .hv-chip { justify-self: start; }
 .hv-frag__meter { padding: 14px 14px 10px; border-bottom: 1px solid var(--u-line); }
-#tieu-chi.is-live .hv-frag { --row: clamp(34px, 3.4vw, 46px); font-size: 15px; line-height: 22px; }
-#tieu-chi.is-live .hv-frag .hv-chip { height: 24px; font-size: 13px; }
-#tieu-chi.is-live .hv-frag__rows b, #tieu-chi.is-live .hv-frag .hv-ticks { font-size: 13px; }
+#tieu-chi.is-live .hv-frag { --row: clamp(34px, 3.4vw, 46px); font-size: 17px; line-height: 25px; }
+#tieu-chi.is-live .hv-frag .hv-chip { height: 24px; font-size: 15px; }
+#tieu-chi.is-live .hv-frag__rows b, #tieu-chi.is-live .hv-frag .hv-ticks { font-size: 15px; }
 /* at rest (tablets, phones, reduced motion) the steps share the screens and each visual is as tall as its row */
 #tieu-chi:not(.is-live) .mo-pc__text { grid-template-rows: auto minmax(0, 1fr); }
 #tieu-chi:not(.is-live) .mo-pc__steps { grid-auto-rows: minmax(0, 1fr); }
@@ -372,15 +337,15 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 .hv-sum tbody th { font-weight: 400; }
 .hv-sum td { font-family: var(--font-mono); white-space: nowrap; }
 .hv-events { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: var(--t-small); line-height: 1.35; }
-.hv-events li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; line-height: 20px; }
-.hv-events b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ch-text); font: 500 11px/1 var(--font-mono); }
-.hv-events time { color: var(--muted); font-family: var(--font-mono); font-size: 13px; line-height: 20px; white-space: nowrap; }
-.hv-diary .hv-legend { font-size: 13px; line-height: 20px; color: var(--ink); }
+.hv-events li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; gap: 10px; align-items: center; line-height: 23px; }
+.hv-events b { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--ch-text); font: 500 12px/1 var(--font-mono); }
+.hv-events time { color: var(--muted); font-family: var(--font-mono); font-size: 15px; line-height: 23px; white-space: nowrap; }
+.hv-diary .hv-legend { font-size: 15px; line-height: 23px; color: var(--ink); }
 .hv-diary .hv-chart { min-height: 260px; }
-.hv-diary .hv-chart text { font-size: 13px; }
-.hv-diary .hv-chart .hv-pt { font-size: 13px; }
-.hv-diary .hv-chart .hv-evt { font-size: 11px; }
-.hv-diary .hv-tip { font-size: 13px; }
+.hv-diary .hv-chart text { font-size: 15px; }
+.hv-diary .hv-chart .hv-pt { font-size: 15px; }
+.hv-diary .hv-chart .hv-evt { font-size: 12px; }
+.hv-diary .hv-tip { font-size: 15px; }
 /* below the desktop the sections grow with what they hold: the diary never shrinks under its content */
 @media (max-width: 1279px) { #nhat-ky .hv-diary, #nhat-ky .hv-diary__grid { flex: 1 0 auto; min-height: auto; } }
 @media (max-width: 1023px) {
@@ -425,8 +390,8 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 /* only one of its two tests holds: half a mark */
 [data-clear="part"] .hv-range b { background: linear-gradient(90deg, var(--ink) 50%, var(--bg) 50%); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--bg); }
 .hv-res__read { margin: 0; font-weight: 500; line-height: 1.35; }
-.hv-res__read span { display: block; margin-top: 2px; color: var(--muted); font: 400 13px/1.4 var(--font-mono); }
-.hv-res__axis { color: var(--muted); font: 400 13px/18px var(--font-mono); padding-top: 8px; border-top: 1px solid var(--line); }
+.hv-res__read span { display: block; margin-top: 2px; color: var(--muted); font: 400 15px/1.4 var(--font-mono); }
+.hv-res__axis { color: var(--muted); font: 400 15px/21px var(--font-mono); padding-top: 8px; border-top: 1px solid var(--line); }
 .hv-res__axis > span:nth-child(3) { position: relative; height: 18px; }
 .hv-res__axis i { position: absolute; top: 0; transform: translateX(-50%); font-style: normal; white-space: nowrap; }
 .hv-res__axis i:last-child { transform: translateX(-100%); }
@@ -459,14 +424,14 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 .hv-dotplot li > span { color: var(--u-muted); white-space: nowrap; }
 .hv-dotplot li > i { position: relative; height: 1px; background: var(--u-line-2); }
 .hv-dotplot li > i::after { content: ""; position: absolute; left: var(--v); top: 50%; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--u-ink); }
-.hv-dotplot li > b { font: 500 12px/1 var(--font-mono); text-align: right; }
+.hv-dotplot li > b { font: 500 14px/1 var(--font-mono); text-align: right; }
 .hv-dotplot li[data-rule] > span { color: var(--u-ink); font-weight: 500; }
 .hv-dotplot li[data-rule] > i::after { background: var(--u-accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--u-accent) 30%, transparent); }
-.hv-plot__axis { color: var(--u-muted); font: 400 12px/16px var(--font-mono); }
+.hv-plot__axis { color: var(--u-muted); font: 400 14px/19px var(--font-mono); }
 .hv-plot__axis > span:nth-child(2) { display: flex; justify-content: space-between; }
-.hv-plot__key { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/16px var(--font-text); white-space: nowrap; }
+.hv-plot__key { display: inline-flex; align-items: center; gap: 6px; font: 400 14px/19px var(--font-text); white-space: nowrap; }
 .hv-plot__key i { width: 8px; height: 8px; border-radius: 50%; background: var(--u-accent); }
-@media (min-width: 1024px) and (max-width: 1279px) { .hv-limits p { font-size: 15px; } }
+@media (min-width: 1024px) and (max-width: 1279px) { .hv-limits p { font-size: 17px; } }
 @media (max-width: 1279px) { #gioi-han .hv-limitgrid { flex: 1 0 auto; } }
 @media (max-width: 1023px) {
   .hv-limitgrid { display: flex; flex-direction: column; gap: var(--s-6); }
@@ -525,18 +490,6 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
   .hv-proofs { grid-auto-rows: auto; }
   .hv-proofs > li { grid-template-columns: minmax(0, 1fr); row-gap: 6px; padding: 16px 0; }
 }
-/* a short screen (a small laptop): these sections keep at least their screens and grow with what they
-   hold, as the kit does under 1280px, so nothing is squeezed, cut or laid over its neighbour */
-@media (min-width: 1280px) and (max-height: 839px) {
-  main > :is(#muc-tieu, #so-to, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) { height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; }
-  main > :is(#muc-tieu, #so-to, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) > .wrap { flex: 1 0 auto; height: auto; }
-  main > :is(#muc-tieu, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) > .wrap > .fill { flex: 1 0 auto; }
-  #so-to .app.ui { min-height: 580px; }
-  #nhat-ky .hv-diary__grid { min-height: 500px; }
-  #gioi-han .hv-proof { min-height: 560px; }
-}
-/* a tablet on its side, or a laptop zoomed in: the notebook keeps the height its form and chart need */
-@media (min-width: 640px) and (max-width: 1279px) { #so-to .app.ui { min-height: 580px; } }
 /* a phone: a pane is as tall as what it holds, so nothing (the slider above all) waits inside an inner scroll;
    only the long list of recordings keeps a frame of its own */
 @media (max-width: 639px) {
@@ -565,31 +518,33 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
     <a class="skip-link" href="#top">Đến nội dung</a>
     <a class="nav__logo" href="#top">Nghe Tổ</a>
     <nav class="nav__links" aria-label="Chính">
-      <div class="nav__item"><a class="nav__link" href="#muc-tieu">Mục tiêu</a></div>
+      <div class="nav__item"><a class="nav__link" href="#hom-nay">Việc hôm nay</a></div>
+      <div class="nav__item"><a class="nav__link" href="#dat-may">Đặt máy</a></div>
+      <div class="nav__item"><a class="nav__link" href="#thong-bao">Thông báo</a></div>
+      <div class="nav__item"><a class="nav__link" href="#so-to">Sổ tổ</a></div>
+      <div class="nav__item"><a class="nav__link" href="#do-cong">Đỡ công</a></div>
       <div class="nav__item">
-        <a class="nav__link" href="#so-to">Sổ tổ <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="nav__link" href="#ket-qua">Đúng tới đâu <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
             <div class="menu-col span-3">
-              <p class="t-label">Trong sổ</p>
-              <a href="#so-to">Thêm bản ghi<span>Chọn tệp hoặc thu âm</span></a>
-              <a href="#so-to">Kết luận trong ngày<span>Điểm ngày so với hai vạch</span></a>
+              <p class="t-label">Tin được tới đâu</p>
+              <a href="#ket-qua">Kết quả đo<span>Trên 100 lần, đúng mấy lần</span></a>
+              <a href="#gioi-han">Điều chưa làm được<span>Để dùng đúng chỗ</span></a>
+              <a href="#nhat-ky">Nhật ký @@N_HIVES@@ tổ thật<span>Từng giờ, kèm sự kiện</span></a>
             </div>
             <div class="menu-col span-3">
-              <p class="t-label">Xem trước</p>
-              <a href="#vi-du">@@N_SAMPLES@@ bản ghi mẫu<span>Nghe và mở kết quả</span></a>
-              <a href="#nhat-ky">Nhật ký @@N_HIVES@@ tổ thật<span>Từng giờ, kèm sự kiện</span></a>
+              <p class="t-label">Dành cho người kiểm lại</p>
+              <a href="#tieu-chi">Ba nguyên tắc<span>Vì sao máy kết luận như vậy</span></a>
+              <a href="#muc-tieu">Bảy mục tiêu<span>Việc nào đạt, việc nào chưa</span></a>
+              <a href="#nang-luc">Năm năng lực<span>Kèm bằng chứng</span></a>
             </div>
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#tieu-chi">Nguyên tắc</a></div>
-      <div class="nav__item"><a class="nav__link" href="#nhat-ky">Nhật ký</a></div>
-      <div class="nav__item"><a class="nav__link" href="#ket-qua">Kết quả</a></div>
-      <div class="nav__item"><a class="nav__link" href="#gioi-han">Giới hạn</a></div>
-      <div class="nav__item"><a class="nav__link" href="#nang-luc">Năng lực</a></div>
     </nav>
     <div class="nav__actions">
+      <button class="fd-sun" type="button" data-sun aria-pressed="false" title="Nền sáng, chữ đậm: dễ đọc khi đứng ngoài nắng"><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="3.6" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M10 1.8v2.2M10 16v2.2M1.8 10H4M16 10h2.2M4.2 4.2l1.6 1.6M14.2 14.2l1.6 1.6M4.2 15.8l1.6-1.6M14.2 5.8l1.6-1.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Ngoài nắng</span></button>
       <a class="btn btn--primary" href="#so-to">Mở sổ tổ</a>
     </div>
     <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Mở menu"><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button>
@@ -597,56 +552,169 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
 </header>
 
 <main id="top">
-  <section class="hero hero--centred" data-enter aria-labelledby="hero-h">
-    <div class="wrap"><div class="hero-text">
-      <div class="hero__c">
+  <section class="fd-hero" aria-labelledby="hero-h" data-hero>
+    <div class="fd-hero__scene" data-hive3d tabindex="0" role="group" aria-label="Mô hình 3D của một thùng ong mười cầu, xoay được. Máy ghi nằm giữa khung cầu ở giữa thùng; hộp có đèn nằm ngoài vách thùng.">
+      <img class="fd-hero__poster" src="hive/poster.webp@@HIVE_V@@" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, máy ghi nằm giữa bánh tổ, hộp đèn gắn ngoài vách thùng" fetchpriority="high">
+      <button type="button" class="fd-mark" data-mark3d="recorder" data-go3d="recorder" hidden><i></i><span>Máy ghi<em>, giữa khung cầu</em></span></button>
+      <button type="button" class="fd-mark" data-mark3d="lamp" data-go3d="closed" hidden><i></i><span>Đèn báo</span></button>
+      <button type="button" class="fd-mark" data-mark3d="queen" data-go3d="queen" hidden><i></i><span>Ong chúa</span></button>
+    </div>
+    <div class="wrap fd-hero__in">
+      <div class="fd-hero__text">
         <a class="pill" href="#ket-qua"><span>Đo trên @@N_HIVES@@ tổ ong thật</span><span class="muted">Xem kết quả</span></a>
         <h1 id="hero-h">Tổ ong nào cần kiểm tra trước?</h1>
-        <p class="hero__lead">Nghe Tổ so tiếng ong @@DAY_HOURS@@ giờ gần nhất với lúc chính tổ đó còn ổn, rồi nhắc bạn mở đúng tổ khi nghi ong chúa có vấn đề.</p>
-        <div class="btn-row"><a class="btn btn--primary" href="#so-to">Mở sổ tổ</a><a class="btn btn--secondary" href="#vi-du">Nghe bản ghi mẫu</a></div>
+        <p class="fd-hero__lead">Đặt máy ghi vào giữa thùng. Máy so tiếng ong mỗi ngày với lúc chính tổ đó khỏe, rồi báo bằng ba màu đèn:</p>
+        <ul class="fd-lights" aria-label="Ba màu đèn">
+          <li data-st="ok"><i class="fd-lamp"></i><b>Xanh</b><span>chưa cần mở</span></li>
+          <li data-st="watch"><i class="fd-lamp"></i><b>Vàng</b><span>ghi âm thêm 1-2 ngày</span></li>
+          <li data-st="alarm"><i class="fd-lamp"></i><b>Đỏ</b><span>mở ra xem ong chúa</span></li>
+        </ul>
+        <div class="btn-row"><a class="btn btn--primary" href="#hom-nay">Xem việc hôm nay</a><a class="btn btn--secondary" href="#dat-may">Cách đặt máy</a></div>
       </div>
-      <div class="hero__window" data-fx="painterly-landscape" data-fx-seed="7" role="img" aria-label="Sổ của tổ @@HERO_HIVE@@ trong Nghe Tổ: điểm từng giờ, kết luận trong ngày và đường điểm ngày so với vạch theo dõi và vạch báo động">
-        <div class="ly-piece ui ui-panel hv-dark hv-hero" aria-hidden="true">
-          <div class="ui-win__bar">
-            <span class="ui-dots"><i></i><i></i><i></i></span>
-            <span class="ui-win__crumb">Nghe Tổ <i>/</i> Sổ tổ <i>/</i> <b>Tổ @@HERO_HIVE@@</b></span>
-          </div>
-          <div class="hv-hero__body">
-            <div class="hv-hero__list">
-              <div class="hv-hero__cols"><span>Giờ ghi</span><span>Điểm giờ</span><span>Mức ngày</span></div>
-              <ul>@@HERO_ROWS@@</ul>
-            </div>
-            <div class="hv-hero__day">
-              <div class="hv-hero__top"><span class="hv-chip" data-st="@@HERO_ST@@">@@HERO_ST_VI@@</span><b>@@HERO_TITLE@@</b></div>
-              <p class="hv-hero__line">Điểm ngày @@HERO_SCORE@@ lúc @@HERO_WHEN@@, @@HERO_AFTER@@ giờ sau khi bắt chúa ra</p>
-              <ul class="hv-legend"><li><i class="hv-key hv-key--a"></i>Điểm ngày</li><li><i class="hv-key hv-key--watch"></i>Vạch theo dõi</li><li><i class="hv-key hv-key--alarm"></i>Vạch báo động</li></ul>
-              <div class="hv-hero__chart">@@HERO_CHART@@</div>
-            </div>
-          </div>
+      <div class="fd-play ui ui-panel hv-dark" data-play>
+        <div class="fd-play__now">
+          <p class="fd-play__who">Tổ @@HERO_HIVE@@, số liệu thật <b data-play-at>@@HERO_WHEN@@</b></p>
+          <p class="fd-play__say" data-play-say data-st="@@HERO_ST@@"><i class="fd-lamp"></i><b>@@HERO_ST_VI@@</b><span>@@HERO_AFTER@@ giờ sau khi bắt chúa ra</span></p>
         </div>
-      </div>
-    </div></div>
-  </section>
-
-  <section class="section" id="muc-tieu" aria-labelledby="muc-tieu-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 id="muc-tieu-h" class="span-5">Bảy việc phải làm được, và đã tới đâu</h2>
-        <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Làm ra một bộ theo dõi dùng được cho người nuôi ong, và nói đúng độ tin của nó.</dd></div><div><dt>Điểm nhấn</dt><dd>@@GOALS_COUNT@@. Việc chưa đạt cũng là việc khó nhất: đúng ở ngày khác, trại khác.</dd></div></dl>
+        <div class="fd-play__line">
+          <div class="fd-track" data-play-track aria-hidden="true"></div>
+          <input type="range" min="0" max="100" value="50" data-play-range aria-label="Thời điểm của tổ @@HERO_HIVE@@">
+          <div class="fd-play__days" data-play-days aria-hidden="true"></div>
         </div>
+        <div class="fd-play__btns">
+          <button type="button" class="hv-btn" data-play-run aria-pressed="false">Chạy</button>
+          <button type="button" class="hv-btn" data-play-sound aria-pressed="false">Nghe tiếng tổ</button>
+        </div>
+        <div class="fd-views" role="group" aria-label="Góc nhìn">
+          <button type="button" class="hv-btn" data-go3d="open" aria-pressed="true">Cả thùng</button>
+          <button type="button" class="hv-btn" data-go3d="recorder" aria-pressed="false">Máy ghi</button>
+          <button type="button" class="hv-btn" data-go3d="queen" aria-pressed="false">Ong chúa</button>
+          <button type="button" class="hv-btn" data-go3d="door" aria-pressed="false">Cửa tổ</button>
+        </div>
+        <p class="fd-play__note">Kéo thanh để xem đèn đổi màu. Màu đèn theo số đo thật; thùng, ong và máy ghi là mô hình minh họa.</p>
       </div>
-      <ol class="hv-goals fill">@@GOALS@@</ol>
     </div>
   </section>
 
-  <section class="section g2 g2m" id="so-to" aria-labelledby="so-to-h">
+  <section class="section fd-sec" id="hom-nay" aria-labelledby="hom-nay-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="hom-nay-h" class="span-5">Việc hôm nay: mở tổ nào trước</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Nhìn một màn hình là biết hôm nay phải mở tổ nào.</dd></div><div><dt>Điểm nhấn</dt><dd>@@BOARD_KEY@@</dd></div></dl>
+        </div>
+      </div>
+      <div class="fd-today fill" data-today>
+        <div class="fd-yard" data-yard3d tabindex="0" role="group" aria-label="Mô hình 3D của trại: mỗi thùng một đèn, đèn nổi trên thùng là tổ cần chú ý">
+          <img class="fd-yard__poster" src="hive/step-3.webp@@HIVE_V@@" width="1200" height="900" alt="Ba thùng ong trên cỏ: một thùng đèn đỏ, một thùng đèn vàng, một thùng đèn xanh" loading="lazy">
+          <div class="fd-tags" data-yard-tags aria-hidden="true"></div>
+        </div>
+        <div class="fd-board ui ui-panel hv-dark">
+          <div class="fd-board__top">
+            <div class="fd-switch" role="group" aria-label="Chọn trại">
+              <button type="button" class="hv-btn" data-farm="sample" aria-pressed="true">Trại mẫu, 4 tổ thật</button>
+              <button type="button" class="hv-btn" data-farm="own" aria-pressed="false">Trại của tôi</button>
+            </div>
+            <p class="fd-board__sum" data-today-sum aria-live="polite"></p>
+          </div>
+          <ol class="fd-rows" data-today-rows></ol>
+          <div class="fd-when" data-today-when>
+            <label class="fd-when__lab" for="fd-hour"><span>Kéo để xem ngày khác</span><b data-today-at></b></label>
+            <input type="range" id="fd-hour" min="-24" max="168" step="1" value="24" data-today-hour>
+            <p class="hv-hint">Bốn tổ này bị bắt chúa vào hai ngày khác nhau; ở đây xếp chung theo số giờ kể từ lúc bắt.</p>
+          </div>
+          <div class="fd-board__foot">
+            <button type="button" class="hv-btn hv-btn--go" data-today-send>Gửi danh sách</button>
+            <button type="button" class="hv-btn" data-today-say hidden>Đọc to</button>
+            <button type="button" class="hv-btn" data-today-print>In ra giấy</button>
+            <p class="fd-board__msg" data-today-msg role="status"></p>
+          </div>
+        </div>
+      </div>
+      <p class="fd-score" data-score></p>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="dat-may" aria-labelledby="dat-may-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="dat-may-h" class="span-5">Đặt vào tổ: ba bước</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Tổ nào cũng đặt được, cùng một cách.</dd></div><div><dt>Điểm nhấn</dt><dd>Bước quan trọng nhất là bước 2: ghi tiếng lúc tổ khỏe. Có nó, máy xếp đúng @@AUROC_ALL@@ trên 100 lần so; không có, @@MARK_NONE@@.</dd></div></dl>
+        </div>
+      </div>
+      <ol class="fd-steps fill">
+        <li>
+          <img src="hive/step-1.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Máy ghi màu trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
+          <h3><span>1</span>Đặt máy ghi vào giữa thùng</h3>
+          <p>Treo máy ở giữa khung cầu nằm giữa thùng, gần chỗ ong nuôi con. Đậy nắp lại như cũ. Đã đặt chỗ nào thì giữ nguyên chỗ đó.</p>
+        </li>
+        <li>
+          <img src="hive/step-2.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
+          <h3><span>2</span>Ghi tiếng lúc tổ khỏe</h3>
+          <p>Vừa mở tổ, thấy chúa và trứng mới: ghi ngay ít nhất @@MIN_MARK@@ bản, tốt nhất là đủ @@MARK_HOURS@@ giờ, và đánh dấu “Tổ đang khỏe”. Máy sẽ so mọi ngày sau với tiếng này.</p>
+        </li>
+        <li>
+          <img src="hive/step-3.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
+          <h3><span>3</span>Ghi đều mỗi ngày, xem màu đèn</h3>
+          <p>Mỗi giờ một bản dài một phút; ít nhất @@MIN_REC@@ bản mỗi ngày. Đèn đỏ thì mở tổ trong 1-2 ngày, tìm ong chúa và trứng mới.</p>
+        </li>
+      </ol>
+      <p class="fd-note">Nhóm chưa có máy ghi riêng: máy trong hình là minh họa. Máy ghi âm bỏ túi, điện thoại cũ hay bo mạch có micro đều đưa tệp vào được, nhưng số đo của trang này đến từ hai loại máy trong bộ dữ liệu; loại khác chưa được đo.</p>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="thong-bao" aria-labelledby="thong-bao-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="thong-bao-h" class="span-5">Điện thoại báo khi cần mở tổ</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Người ở trại nhận được lời nhắc, không phải ngồi canh màn hình.</dd></div><div><dt>Điểm nhấn</dt><dd>Lời nhắc nói rõ ba điều: tổ nào, làm gì, trong bao lâu.</dd></div></dl>
+        </div>
+      </div>
+      <div class="fd-alert fill">
+        <div class="fd-phone" aria-hidden="true">
+          <div class="fd-phone__in"><img src="hive/lock.webp@@HIVE_V@@" width="560" height="1180" alt="" loading="lazy">
+            <p class="fd-phone__clock">06:30</p><p class="fd-phone__date">Thứ Bảy, 26 tháng 12</p>
+            <div class="fd-phone__card" data-st="alarm"><i class="fd-lamp"></i><div><p><b>Tổ 4: mở ra xem</b><span>bây giờ</span></p><p>Trong 1-2 ngày tới. Tìm ong chúa, trứng mới, mũ chúa.</p></div></div>
+            <div class="fd-phone__card" data-st="watch"><i class="fd-lamp"></i><div><p><b>Tổ 7: ghi âm thêm</b><span>06:29</span></p><p>Tiếng đã lệch so với lúc khỏe. Ghi thêm 1-2 ngày.</p></div></div>
+          </div>
+        </div>
+        <ul class="fd-ways">
+          <li>
+            <h3>Báo ngay trên máy này</h3>
+            <p>Tổ nào chuyển sang vàng hay đỏ sau khi ghi, máy hiện thông báo kèm việc phải làm.</p>
+            <div class="fd-ways__do"><button type="button" class="hv-btn hv-btn--go" data-note-on>Bật thông báo</button><button type="button" class="hv-btn" data-note-test hidden>Gửi thử một thông báo</button></div>
+            <p class="fd-ways__msg" data-note-msg role="status"></p>
+          </li>
+          <li>
+            <h3>Gửi cho người ở trại</h3>
+            <p>Gửi qua Zalo, tin nhắn hay ứng dụng nào có sẵn trong điện thoại.</p>
+            <div class="fd-ways__do"><button type="button" class="hv-btn" data-note-share>Gửi thử lời nhắc</button><a class="hv-btn" data-note-sms href="sms:">Nhắn tin SMS</a></div>
+            <p class="fd-ways__msg" data-share-msg role="status"></p>
+          </li>
+          <li>
+            <h3>Nhắc giờ ra trại mỗi ngày</h3>
+            <p>Thêm một lịch lặp lại vào điện thoại. Lịch vẫn nhắc khi mất mạng và khi không mở trang này.</p>
+            <div class="fd-ways__do"><label class="fd-time"><span>Giờ nhắc</span><input class="hv-in" type="time" value="06:30" data-cal-time></label><button type="button" class="hv-btn" data-cal-file>Tải lịch</button><a class="hv-btn" data-cal-google target="_blank" rel="noopener" href="https://calendar.google.com/">Mở Google Lịch</a></div>
+          </li>
+          <li>
+            <h3>Máy ghi tự gửi, trạm tự nhắn</h3>
+            <p>Một máy tính nhỏ ở trại nhận bản ghi của mọi tổ, chấm điểm rồi tự gửi thông báo về điện thoại, không ai phải bấm gì.</p>
+            <div class="fd-ways__do"><a class="hv-btn" href="@@REPO@@/blob/main/docs/tram_o_trai.md">Cách lắp trạm</a></div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="so-to" aria-labelledby="so-to-h">
     <div class="wrap">
       <div class="group">
         <div class="grid">
-          <h2 id="so-to-h" class="span-5">Thêm bản ghi, nhận kết luận trong ngày</h2>
+          <h2 id="so-to-h" class="span-5">Sổ tổ: thêm bản ghi, xem đèn đổi màu</h2>
           <div class="span-6 start-7">
-            <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Biết hôm nay tổ nào cần mở kiểm tra.</dd></div><div><dt>Điểm nhấn</dt><dd>Kéo thanh trượt trong sổ mẫu để thấy tổ @@HERO_HIVE@@ đi từ Ổn tới Báo động sau khi mất chúa.</dd></div></dl>
+            <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Mỗi tổ một cuốn sổ: đưa bản ghi vào, nhận kết luận của cả ngày.</dd></div><div><dt>Điểm nhấn</dt><dd>Mở tổ xong, bấm “Thấy chúa” hay “Không thấy chúa”. Đó là cách biết máy có đúng ở trại của bạn không.</dd></div></dl>
           </div>
         </div>
         <div class="ui ui-panel app fill hv-dark" data-visual data-book data-view="open" role="region" aria-label="Sổ tổ: thêm bản ghi và kết luận trong ngày">
@@ -690,7 +758,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
                   <label class="hv-lab" for="hv-time">Ngày giờ ghi</label>
                   <input class="hv-in" id="hv-time" type="datetime-local" data-time>
                 </div>
-                <label class="hv-check"><input type="checkbox" data-mark><span>Đánh dấu là mốc: tổ đang ổn</span></label>
+                <label class="hv-check"><input type="checkbox" data-mark><span>Tổ đang khỏe: dùng bản này làm mốc để so</span></label>
                 <details class="hv-more">
                   <summary>Số đo cảm biến, nếu có</summary>
                   <div class="hv-more__grid">
@@ -706,6 +774,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
                 <button type="submit" class="hv-btn hv-btn--go" data-submit>Phân tích và ghi vào sổ</button>
                 <p class="hv-engine" data-engine></p>
               </form>
+              <div class="fd-check" data-check></div>
             </div></div>
           </div>
           <div class="app__pane app__pane--open">
@@ -744,6 +813,127 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         </div>
         <div class="app__pane app__pane--open">
           <div class="hv-scroll"><div class="ui ui-panel hv-body" data-open></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="do-cong" aria-labelledby="do-cong-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="do-cong-h" class="span-5">Đỡ được bao nhiêu công</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Tính trước cho chính trại của bạn: đỡ mấy giờ, còn phải mở mấy tổ.</dd></div><div><dt>Điểm nhấn</dt><dd data-lab-key>@@LAB_KEY@@</dd></div></dl>
+        </div>
+      </div>
+      <div class="fd-labour fill">
+        <div class="fd-lab ui ui-panel hv-dark" data-lab data-lo="@@LAB_LO@@" data-hi="@@LAB_HI@@" data-red="@@ALARM_FALSE@@">
+          <div class="fd-lab__in">
+            <label class="fd-dial"><span>Số tổ của trại</span><output data-lab-n-out>40</output><input type="range" min="5" max="300" step="5" value="40" data-lab-n></label>
+            <label class="fd-dial"><span>Phút cho một tổ mỗi lần mở</span><output data-lab-m-out>12</output><input type="range" min="4" max="30" step="1" value="12" data-lab-m></label>
+            <label class="fd-dial"><span>Số lượt mở cả trại mỗi tháng</span><output data-lab-r-out>4</output><input type="range" min="1" max="8" step="1" value="4" data-lab-r></label>
+          </div>
+          <div class="fd-lab__out" data-lab-out aria-live="polite">@@LAB_OUT@@</div>
+          <p class="hv-hint">Cách tính: vẫn mở cả trại một lượt mỗi tháng; các lượt còn lại chỉ mở tổ được nhắc. Tổ yên ổn bị nhắc nhầm @@LAB_LO@@% số giờ ở bốn tổ lạ, @@LAB_HI@@% ở trại lạ, nên kết quả là một khoảng. Mười hai phút một tổ và một lượt mỗi 7-10 ngày lấy theo <a href="https://entnemdept.ifas.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/Time-Commitment-Associated-with-Keeping-Bees---American-Bee-Journal.pdf">Đại học Florida</a>. Chưa tính tiền máy ghi và công lắp.</p>
+        </div>
+        <div class="fd-yard fd-yard--many" data-lab3d tabindex="0" role="group" aria-label="Mô hình 3D của cả trại: mỗi thùng một máy ghi, thùng có đèn nổi là thùng được nhắc mở trong một lượt">
+          <img class="fd-yard__poster" src="hive/yard.webp@@HIVE_V@@" width="1200" height="900" alt="Một trại bốn mươi thùng ong nhìn từ trên cao, vài thùng có đèn đỏ hay đèn vàng nổi lên trên" loading="lazy">
+          <p class="fd-yard__cap" data-lab-cap></p>
+        </div>
+      </div>
+      <p class="fd-note">Đỡ công không có nghĩa là bỏ mở tổ. Cứ 100 giờ tổ có vấn đề, máy nhắc được @@WATCH_SENS@@ giờ và để sót @@WATCH_MISS@@ giờ, nên lượt mở cả trại mỗi tháng vẫn phải giữ.</p>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="ket-qua" data-moment="counter-rolls" aria-labelledby="ket-qua-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="ket-qua-h" class="span-5">Máy đúng tới đâu, ở điều kiện nào</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Biết máy còn đúng bao nhiêu khi gặp thứ nó chưa từng nghe.</dd></div><div><dt>Điểm nhấn</dt><dd>Nhận ra được ở tổ lạ: xếp đúng @@AUROC_ALL@@ trên 100 lần so. Chưa chắc ở loại máy ghi lạ; chưa hơn đoán mò ở đợt khác và trại khác.</dd></div></dl>
+        </div>
+      </div>
+      <div class="hv-res fill">
+        <ol class="hv-res__list">@@RESULTS@@</ol>
+        <p class="hv-res__axis" aria-hidden="true"><span></span><span></span><span>@@RESULTS_AXIS@@</span><span></span></p>
+        <p class="hv-res__note">Số lớn là số lần máy xếp đúng trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Chấm đặc: cả khoảng đó nằm trên 50 và điểm bám đúng ngày bắt chúa thật; nửa đặc: chỉ một trong hai; rỗng: không điều nào. Dữ liệu: @@N_HIVES@@ tổ, @@N_REC@@ bản ghi theo giờ, @@N_HOURS@@ giờ âm thanh ở California; trại mới có @@FARM_HIVES@@ tổ, @@FARM_REC@@ bản ghi một phút ở Montréal.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="gioi-han" aria-labelledby="gioi-han-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="gioi-han-h" class="span-5">Những điều máy chưa làm được</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Dùng đúng chỗ: đây là lời nhắc mở tổ, không thay việc mở tổ.</dd></div><div><dt>Điểm nhấn</dt><dd>Máy không báo chưa có nghĩa là tổ khỏe: vạch theo dõi vẫn bỏ sót @@WATCH_MISS@@% số giờ có vấn đề.</dd></div></dl>
+        </div>
+      </div>
+      <div class="grid fill hv-limitgrid">
+        <ul class="span-6 hv-limits">
+          <li>
+            <h3>Chưa chứng minh được ở trại mới</h3>
+            <p>Ở trại Montréal máy xếp đúng @@FARM@@ trên 100 lần so, có thể chỉ từ @@FARM_LO@@ đến @@FARM_HI@@. Cần thêm nhiều lần mất chúa có ghi ngày mới kết luận được.</p>
+          </li>
+          <li>
+            <h3>Còn sót @@WATCH_MISS@@ đến @@ALARM_MISS@@% số giờ có vấn đề</h3>
+            <p>Vạch theo dõi bắt @@WATCH_SENS@@% và nhắc nhầm @@WATCH_FALSE@@% số giờ yên ổn. Vạch báo động bắt @@ALARM_SENS@@%, nhầm @@ALARM_FALSE@@%.</p>
+          </li>
+          <li>
+            <h3>Một bản ghi lẻ không đủ để kết luận</h3>
+            <p>Có mốc, máy xếp đúng @@ONE_MARK@@ trên 100 lần so; không có mốc, @@ONE_ABS@@. Vì vậy sổ kết luận theo điểm ngày.</p>
+          </li>
+          <li>
+            <h3>Chưa tách được mất chúa với chúa mới chưa được nhận</h3>
+            <p>Hai trường hợp nghe gần giống nhau, nên máy chỉ nhắc chung. Phải mở tổ mới biết là trường hợp nào.</p>
+          </li>
+          <li>
+            <h3>Nhận ra “không có tiếng ong” còn thô</h3>
+            <p>Bước này chỉ loại được khoảng @@NOBEE_SPEC@@ trên 100 đoạn không có ong. Hãy nghe lại bản ghi khi kết luận trông lạ.</p>
+          </li>
+        </ul>
+        <div class="span-6 ui ui-panel hv-dark hv-proof" data-visual>
+          <div class="hv-frag__head"><b>Trong 100 lần so, số lần máy xếp đúng</b><span>50 là đoán mò</span></div>
+          <div class="hv-proof__body">
+            <div class="hv-plot">
+              <p class="hv-plot__t"><b>Học thêm tổ</b><span>tăng chủ yếu nhờ tổ cùng máy ghi, cùng đợt</span></p>
+              <ul class="hv-dotplot">@@LIMIT_HIVES@@</ul>
+            </div>
+            <div class="hv-plot">
+              <p class="hv-plot__t"><b>Ghi đều trong ngày</b><span>theo số bản ghi mỗi ngày</span></p>
+              <ul class="hv-dotplot">@@LIMIT_DAY@@</ul>
+            </div>
+            <div class="hv-plot">
+              <p class="hv-plot__t"><b>Có mốc của chính tổ</b><span>theo số giờ làm mốc</span></p>
+              <ul class="hv-dotplot">@@LIMIT_MARK@@</ul>
+            </div>
+            <div class="hv-plot__axis"><span class="hv-plot__key"><i></i>mức sổ dùng</span><span><span>50</span><span>75</span><span>100</span></span><span></span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fd-sec ground-inverse" id="nhat-ky" aria-labelledby="nhat-ky-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="nhat-ky-h" class="span-5">Nhật ký từng giờ của @@N_HIVES@@ tổ thật</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Xem máy nhắc lúc nào so với ngày bắt chúa ghi trong sổ nuôi.</dd></div><div><dt>Điểm nhấn</dt><dd>@@DIARY_KEY@@</dd></div></dl>
+        </div>
+      </div>
+      <div class="fill hv-diary" data-diary="@@HERO_HIVE@@">
+        <div class="grid hv-diary__grid">
+          <div class="span-5 hv-diary__side">
+            <div class="tabs" data-diary-tabs role="group" aria-label="Chọn tổ"></div>
+            <p class="hv-diary__facts" data-diary-facts></p>
+            <div data-diary-sum></div>
+            <div data-diary-events></div>
+          </div>
+          <div class="span-6 start-7 hv-diary__main">
+            <div data-diary-legend></div>
+            <div class="hv-chart" data-diary-chart></div>
+          </div>
         </div>
       </div>
     </div>
@@ -802,101 +992,19 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
     </div>
   </section>
 
-  <section class="section ground-inverse" id="nhat-ky" aria-labelledby="nhat-ky-h">
+  <section class="section fd-sec" id="muc-tieu" aria-labelledby="muc-tieu-h">
     <div class="wrap">
       <div class="grid">
-        <h2 id="nhat-ky-h" class="span-5">Nhật ký từng giờ của @@N_HIVES@@ tổ thật</h2>
+        <h2 id="muc-tieu-h" class="span-5">Bảy việc phải làm được, và đã tới đâu</h2>
         <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Xem máy nhắc lúc nào so với ngày bắt chúa ghi trong sổ nuôi.</dd></div><div><dt>Điểm nhấn</dt><dd>@@DIARY_KEY@@</dd></div></dl>
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Làm ra một bộ theo dõi dùng được cho người nuôi ong, và nói đúng độ tin của nó.</dd></div><div><dt>Điểm nhấn</dt><dd>@@GOALS_COUNT@@. Việc chưa đạt cũng là việc khó nhất: đúng ở ngày khác, trại khác.</dd></div></dl>
         </div>
       </div>
-      <div class="fill hv-diary" data-diary="@@HERO_HIVE@@">
-        <div class="grid hv-diary__grid">
-          <div class="span-5 hv-diary__side">
-            <div class="tabs" data-diary-tabs role="group" aria-label="Chọn tổ"></div>
-            <p class="hv-diary__facts" data-diary-facts></p>
-            <div data-diary-sum></div>
-            <div data-diary-events></div>
-          </div>
-          <div class="span-6 start-7 hv-diary__main">
-            <div data-diary-legend></div>
-            <div class="hv-chart" data-diary-chart></div>
-          </div>
-        </div>
-      </div>
+      <ol class="hv-goals fill">@@GOALS@@</ol>
     </div>
   </section>
 
-  <section class="section" id="ket-qua" data-moment="counter-rolls" aria-labelledby="ket-qua-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 id="ket-qua-h" class="span-5">Kết quả: tin được tới đâu, ở điều kiện nào</h2>
-        <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Biết máy còn đúng bao nhiêu khi gặp thứ nó chưa từng nghe.</dd></div><div><dt>Điểm nhấn</dt><dd>Nhận ra được ở tổ lạ: xếp đúng @@AUROC_ALL@@ trên 100 lần so. Chưa chắc ở loại máy ghi lạ; chưa hơn đoán mò ở đợt khác và trại khác.</dd></div></dl>
-        </div>
-      </div>
-      <div class="hv-res fill">
-        <ol class="hv-res__list">@@RESULTS@@</ol>
-        <p class="hv-res__axis" aria-hidden="true"><span></span><span></span><span>@@RESULTS_AXIS@@</span><span></span></p>
-        <p class="hv-res__note">Số lớn là số lần máy xếp đúng trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Chấm đặc: cả khoảng đó nằm trên 50 và điểm bám đúng ngày bắt chúa thật; nửa đặc: chỉ một trong hai; rỗng: không điều nào. Dữ liệu: @@N_HIVES@@ tổ, @@N_REC@@ bản ghi theo giờ, @@N_HOURS@@ giờ âm thanh ở California; trại mới có @@FARM_HIVES@@ tổ, @@FARM_REC@@ bản ghi một phút ở Montréal.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="section" id="gioi-han" aria-labelledby="gioi-han-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 id="gioi-han-h" class="span-5">Những điều máy chưa làm được</h2>
-        <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Dùng đúng chỗ: đây là lời nhắc mở tổ, không thay việc mở tổ.</dd></div><div><dt>Điểm nhấn</dt><dd>Máy không báo chưa có nghĩa là tổ khỏe: vạch theo dõi vẫn bỏ sót @@WATCH_MISS@@% số giờ có vấn đề.</dd></div></dl>
-        </div>
-      </div>
-      <div class="grid fill hv-limitgrid">
-        <ul class="span-6 hv-limits">
-          <li>
-            <h3>Chưa chứng minh được ở trại mới</h3>
-            <p>Ở trại Montréal máy xếp đúng @@FARM@@ trên 100 lần so, có thể chỉ từ @@FARM_LO@@ đến @@FARM_HI@@. Cần thêm nhiều lần mất chúa có ghi ngày mới kết luận được.</p>
-          </li>
-          <li>
-            <h3>Còn sót @@WATCH_MISS@@ đến @@ALARM_MISS@@% số giờ có vấn đề</h3>
-            <p>Vạch theo dõi bắt @@WATCH_SENS@@% và nhắc nhầm @@WATCH_FALSE@@% số giờ yên ổn. Vạch báo động bắt @@ALARM_SENS@@%, nhầm @@ALARM_FALSE@@%.</p>
-          </li>
-          <li>
-            <h3>Một bản ghi lẻ không đủ để kết luận</h3>
-            <p>Có mốc, máy xếp đúng @@ONE_MARK@@ trên 100 lần so; không có mốc, @@ONE_ABS@@. Vì vậy sổ kết luận theo điểm ngày.</p>
-          </li>
-          <li>
-            <h3>Chưa tách được mất chúa với chúa mới chưa được nhận</h3>
-            <p>Hai trường hợp nghe gần giống nhau, nên máy chỉ nhắc chung. Phải mở tổ mới biết là trường hợp nào.</p>
-          </li>
-          <li>
-            <h3>Nhận ra “không có tiếng ong” còn thô</h3>
-            <p>Bước này chỉ loại được khoảng @@NOBEE_SPEC@@ trên 100 đoạn không có ong. Hãy nghe lại bản ghi khi kết luận trông lạ.</p>
-          </li>
-        </ul>
-        <div class="span-6 ui ui-panel hv-dark hv-proof" data-visual>
-          <div class="hv-frag__head"><b>Trong 100 lần so, số lần máy xếp đúng</b><span>50 là đoán mò</span></div>
-          <div class="hv-proof__body">
-            <div class="hv-plot">
-              <p class="hv-plot__t"><b>Học thêm tổ</b><span>tăng chủ yếu nhờ tổ cùng máy ghi, cùng đợt</span></p>
-              <ul class="hv-dotplot">@@LIMIT_HIVES@@</ul>
-            </div>
-            <div class="hv-plot">
-              <p class="hv-plot__t"><b>Ghi đều trong ngày</b><span>theo số bản ghi mỗi ngày</span></p>
-              <ul class="hv-dotplot">@@LIMIT_DAY@@</ul>
-            </div>
-            <div class="hv-plot">
-              <p class="hv-plot__t"><b>Có mốc của chính tổ</b><span>theo số giờ làm mốc</span></p>
-              <ul class="hv-dotplot">@@LIMIT_MARK@@</ul>
-            </div>
-            <div class="hv-plot__axis"><span class="hv-plot__key"><i></i>mức sổ dùng</span><span><span>50</span><span>75</span><span>100</span></span><span></span></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="section ground-inverse" id="nang-luc" aria-labelledby="nang-luc-h">
+  <section class="section fd-sec ground-inverse" id="nang-luc" aria-labelledby="nang-luc-h">
     <div class="wrap">
       <div class="grid">
         <h2 id="nang-luc-h" class="span-5">Năm năng lực, kèm bằng chứng</h2>

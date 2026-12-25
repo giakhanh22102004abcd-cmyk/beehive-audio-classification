@@ -14,12 +14,15 @@ mean against the hive's own mark, the threshold and the criteria it was judged b
 The page itself (web/static) also works without this server: it then analyses a recording in the
 browser (web/static/engine.js), with the same model and the same rules. Served from here, the page
 is marked with ``data-server="on"`` and sends recordings to this server, which keeps a trace of
-every analysis.
+every analysis. With ``NGHE_TO_TRAI`` set to the folder of a yard's station (scripts/tram.py), the
+page also shows the hives that the station hears (``/api/yard``).
 """
 
 from __future__ import annotations
 
 import json
+import mimetypes
+import os
 import sys
 import threading
 from pathlib import Path
@@ -32,11 +35,14 @@ from fastapi.responses import HTMLResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
+from beehive.station import for_page  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_BYTES = 200 * 1024 * 1024
 ALLOWED = (".wav", ".flac", ".ogg", ".mp3")
+mimetypes.add_type("application/manifest+json", ".webmanifest")
+mimetypes.add_type("model/gltf-binary", ".glb")
 MAX_ENTRIES = 5000  # a notebook of one hive: a recording every hour for half a year
 
 
@@ -164,6 +170,12 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
                  output={k: out.get(k) for k in ("status", "score", "mark", "confident", "close_call", "threshold", "recordings")})
         out["trace_id"] = traced(span, "monitor")
         return out
+
+    @app.get("/api/yard")
+    def yard():
+        """The hives heard by the station of this yard (scripts/tram.py), for the page to show; empty without one."""
+        folder = os.environ.get("NGHE_TO_TRAI")
+        return {"hives": for_page(Path(folder)) if folder else []}
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

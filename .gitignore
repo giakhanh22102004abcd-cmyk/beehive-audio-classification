@@ -38,3 +38,8 @@ TIEN_DO.md
 
 # Nhật ký truy vết từng lần suy luận của máy chủ web (src/beehive/trace.py)
 data/traces/
+
+# web/scene: Blender and Node working files
+web/scene/work/
+web/scene/node_modules/
+web/scene/package-lock.json

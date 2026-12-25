@@ -1,0 +1,13 @@
+{
+  "name": "nghe-to-scene",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The 3D hive and yard of the Nghe Tổ page. Built by build.py; the page itself needs no Node.",
+  "type": "module",
+  "license": "MIT",
+  "devDependencies": {
+    "@gltf-transform/cli": "4.5.1",
+    "esbuild": "0.28.2",
+    "three": "0.188.0"
+  }
+}

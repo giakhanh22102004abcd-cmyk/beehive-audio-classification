@@ -1,0 +1,70 @@
+"""Trạm ở trại: nghe thư mục bản ghi của mọi tổ và tự gửi lời nhắc về điện thoại.
+
+    python scripts/tram.py D:/trai                 cứ 5 phút xem một lần
+    python scripts/tram.py D:/trai --mot-lan       xem một lần rồi thôi
+    python scripts/tram.py D:/trai --web 8000      mở thêm trang Nghe Tổ cho điện thoại cùng mạng Wi-Fi
+
+Nơi nhận tin đặt trong biến môi trường: NGHE_TO_NTFY, hoặc NGHE_TO_TELEGRAM_TOKEN và NGHE_TO_TELEGRAM_CHAT,
+hoặc NGHE_TO_WEBHOOK. Không đặt gì thì tin chỉ hiện trên màn hình. Cách lắp từng bước: docs/tram_o_trai.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import os
+import sys
+import threading
+import time
+from pathlib import Path
+
+import _bootstrap  # noqa: F401
+
+from beehive.inference import HiveAnalyzer
+from beehive.station import Station, screen, senders
+
+
+def web(yard: Path, port: int) -> None:
+    import socket
+
+    import uvicorn
+
+    os.environ["NGHE_TO_TRAI"] = str(yard)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
+    from server import create_app
+
+    threading.Thread(target=uvicorn.run, args=(create_app(),), kwargs={"host": "0.0.0.0", "port": port, "log_level": "warning"}, daemon=True).start()
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+        try:
+            s.connect(("192.0.2.1", 9))   # nothing is sent: this only asks which address the yard's network gave us
+            address = s.getsockname()[0]
+        except OSError:
+            address = "127.0.0.1"
+    print(f"Trang của trại: http://{address}:{port}  (ai cùng mạng Wi-Fi đều mở được)", flush=True)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("trai", type=Path, help="thư mục của trại, mỗi tổ một thư mục con")
+    ap.add_argument("--mot-lan", action="store_true", help="xem một lần rồi thôi")
+    ap.add_argument("--phut", type=float, default=5, help="số phút giữa hai lần xem (mặc định 5)")
+    ap.add_argument("--gio-sang", type=int, default=6, help="giờ gửi danh sách cả trại mỗi sáng (mặc định 6; -1 là không gửi)")
+    ap.add_argument("--web", type=int, metavar="CỔNG", help="mở trang Nghe Tổ ở cổng này")
+    a = ap.parse_args()
+    if not a.trai.is_dir():
+        print(f"Không thấy thư mục {a.trai}. Tạo thư mục này, mỗi tổ một thư mục con.", file=sys.stderr)
+        return 1
+    ways = senders()
+    station = Station(a.trai, HiveAnalyzer.load(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang)
+    print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
+    if a.web:
+        web(a.trai, a.web)
+    while True:
+        station.scan()
+        if a.mot_lan:
+            print(station.letter())
+            return 0
+        time.sleep(max(a.phut, 0.2) * 60)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

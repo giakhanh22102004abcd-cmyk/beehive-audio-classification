@@ -134,6 +134,7 @@ const EVENT_WORD = { queen_removed: 'Bắt chúa', queen_introduced: 'Thả chú
 let demo = book.hives.length ? null : demos.find((d) => d.demo.id === D.demo) || demos[0];
 const shown = () => demo || hive();
 function save() {
+  queueMicrotask(() => document.dispatchEvent(new Event('nghe-to:book')));   // today's list reads the notebook again
   for (let pass = 0; pass < 2; pass++) {
     try { localStorage.setItem(STORE, JSON.stringify(book)); return true; } catch {
       // out of room: older recordings give up their strip of windows, their scores stay
@@ -416,6 +417,7 @@ async function renderDay() {
       <p class="hv-verdict__act${d ? ' hv-still' : ''}">${words('action')}</p>
     </div>`;
   dayTime.hidden = !d;
+  document.dispatchEvent(new CustomEvent('nghe-to:day', { detail: { hive: d ? null : h, monitor: mon } }));
   if (d) {
     if (dayTime.dataset.for !== d.id) {   // the slider stays in place while it is dragged; only the words around it change
       dayTime.dataset.for = d.id;
@@ -516,6 +518,7 @@ function openEntry(id) {
   if (!e) return;
   openKey = `e:${id}`;
   $$('.hv-entry', listEl).forEach((li) => li.classList.toggle('is-sel', $('[data-entry]', li).dataset.entry === id));
+  if (!e.v) { openEl.innerHTML = `<div class="hv-open"><p class="hv-title">${esc(h.name)} · ${stamp(e.t)}</p><p class="hv-wait">Bản ghi này do trạm ở trại chấm${Number.isFinite(e.score_raw) ? `, điểm ${num(e.score_raw)}` : ''}. Trạm chỉ giữ điểm, không giữ ảnh phổ.</p></div>`; return; }
   const a = fromEntry(e);
   openEl.innerHTML = analysisHTML(a, { title: `${h.name} · ${stamp(e.t)}`, sub: `${e.file || 'bản ghi'} · ${mmss(a.duration_s || 0)} · ${a.n_windows} đoạn ${Math.round(a.window_seconds)} giây${e.mark ? ' · đang là mốc' : ''}` });
   wireStrip(openEl, a);
@@ -714,6 +717,7 @@ form.addEventListener('submit', async (ev) => {
     if (j.picture) pictures.set(e.id, j.picture);
     h.entries.push(e);
     const kept = save();
+    if (!e.mark) document.dispatchEvent(new CustomEvent('nghe-to:entry', { detail: { hive: h } }));   // a lamp that turns worse is said aloud
     picked = null; fileIn.value = ''; fileName.textContent = fileHint; markIn.checked = false;
     say(kept ? '' : 'Trình duyệt hết chỗ lưu. Bản ghi này chỉ còn tới khi đóng trang; xuất CSV để giữ lại.');
     source = 'hive';
@@ -806,3 +810,34 @@ renderHives();
 source = hive() && hive().entries.length ? 'hive' : 'samples';
 renderDay();
 openDefault();
+
+// ---------------------------------------------------------------- the keeper's part: 3D, today's list, reminders, hours saved
+function openHive(id) {
+  demo = demos.find((d) => d.id === id) || null;
+  if (!demo) { book.current = id; save(); }
+  askDelete(false);
+  renderHives();
+  if (demo) renderDay(); else setSource(hive()?.entries.length ? 'hive' : source);
+  setView(bookEl, 'open');
+  $('#so-to').scrollIntoView({ block: 'start' });
+}
+function newHive() {
+  setView(bookEl, 'list');
+  hiveNew.hidden = false;
+  $('#so-to').scrollIntoView({ block: 'start' });
+  hiveName.focus({ preventScroll: true });
+}
+/** Hives heard by the yard's station (web/server.py, /api/yard) join the notebook; what the keeper wrote about them stays. */
+function fromStation(list) {
+  let news = false;
+  const first = !book.hives.length;
+  for (const s of list) {
+    const h = book.hives.find((x) => x.id === s.id);
+    if (!h) { book.hives.push({ ...s, checks: [] }); news = true; } else if (h.entries.length !== s.entries.length || h.entries.at(-1)?.t !== s.entries.at(-1)?.t) { h.entries = s.entries; news = true; }
+  }
+  if (!news) return;
+  if (first) demo = null;
+  if (!hive() || !book.current) book.current = book.hives[0].id;
+  save(); renderHives(); renderDay();
+}
+(await import(at(D.files.field))).start({ D, R, $, $$, esc, num, stamp, wall, pad2, KEY, demos, monitorLocal, at, server, save, openHive, newHive, redraw: renderDay, fromStation, hives: () => book.hives });
