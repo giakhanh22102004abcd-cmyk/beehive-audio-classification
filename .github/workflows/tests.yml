@@ -5,16 +5,44 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
-  pytest:
+  published:
+    name: Số công bố, tài liệu, trang web
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Tính lại mọi con số công bố, chỉ bằng Python thuần
+        run: python -I -S scripts/check_report.py
+      - name: Trang web khớp với dữ liệu trong kho
+        run: python web/build_page.py --check
+      - name: Đường dẫn, bảng và con số trong tài liệu
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest==8.2.0 ruff==0.16.9
+          python -m pytest --noconftest tests/test_docs.py tests/test_report_summary.py
+      - name: Kiểm cú pháp
+        run: ruff check .
+
+  pytest:
+    name: Kiểm thử và học lại
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.11"
           cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
       - name: Cài thư viện (torch bản CPU)
         run: |
           python -m pip install --upgrade pip
@@ -26,3 +54,5 @@ jobs:
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
         run: python -m pytest -q
+      - name: Học lại ba phép thử từ đặc trưng trong kho, so với báo cáo
+        run: python scripts/check_training.py

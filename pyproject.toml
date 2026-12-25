@@ -4,11 +4,37 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "beehive-audio-classification"
-version = "1.0.0"
-description = "Nghe âm thanh tổ ong để biết tổ bình thường, mất ong chúa hay không có ong (viết lại đồ án DPL302)"
+version = "2.0.0"
+description = "Nghe Tổ: nghe âm thanh tổ ong để biết tổ nào cần người nuôi kiểm tra trước"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "MIT" }
+authors = [{ name = "Đặng Gia Khánh" }, { name = "Nguyen Thanh Truong Tuan" }, { name = "Tran Tien Thinh" }]
+keywords = ["bioacoustics", "beehive", "queenless detection", "audio classification"]
+# Mô hình phát hành được lưu bằng scikit-learn 1.5.0 và LightGBM 4.6.0, nên hai thư viện này phải đúng phiên bản.
+# Phiên bản đã dùng để ra mọi con số trong reports/ nằm ở requirements.txt.
+dependencies = [
+  "numpy>=2.0",
+  "scipy>=1.13",
+  "pandas>=2.2",
+  "scikit-learn==1.5.0",
+  "lightgbm==4.6.0",
+  "joblib>=1.4",
+  "soundfile>=0.12",
+  "torch>=2.5",
+  "torchaudio>=2.5",
+]
+
+[project.optional-dependencies]
+web = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.12"]
+figures = ["matplotlib>=3.9", "pillow>=10.4"]
+experiments = ["timm>=1.0", "xgboost>=3.0", "requests>=2.31", "h5py>=3.11"]
+dev = ["pytest>=8.2", "httpx>=0.28", "ruff==0.16.9"]
+
+[project.urls]
+Repository = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
+Issues = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues"
+Changelog = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/main/NHAT_KY_CAI_TIEN.md"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -26,5 +52,12 @@ filterwarnings = [
 ]
 
 [tool.ruff]
-line-length = 120
-target-version = "py310"
+line-length = 170
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W"]
+ignore = ["E731"]
+
+[tool.ruff.lint.per-file-ignores]
+"scripts/experiments/*" = ["E401", "E402", "E701", "E702"] # mỗi tệp là một lần thử đã chạy, giữ nguyên như lúc chạy
