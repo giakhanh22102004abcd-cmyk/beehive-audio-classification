@@ -232,7 +232,8 @@ def client(bundle, tmp_path_factory):
     import server
 
     static = tmp_path_factory.mktemp("static")
-    (static / "index.html").write_text("<h1>Nghe Tổ</h1>", encoding="utf-8")
+    (static / "index.html").write_text('<!doctype html><html lang="vi"><h1>Nghe Tổ</h1></html>', encoding="utf-8")
+    (static / "app.js").write_text("// page code", encoding="utf-8")
     from beehive.trace import Tracer
 
     tracer = Tracer(tmp_path_factory.mktemp("traces"), enabled=True)
@@ -244,7 +245,9 @@ def client(bundle, tmp_path_factory):
 def test_api_analyses_an_upload_with_and_without_sensors(client):
     assert client.get("/api/health").json() == {"ok": True}
     assert client.get("/api/model").json() == {"name": "test"}
-    assert "Nghe Tổ" in client.get("/").text
+    page = client.get("/").text
+    assert "Nghe Tổ" in page and '<html data-server="on" lang="vi">' in page  # so the page sends recordings here instead of reading them itself
+    assert client.get("/index.html").text == page and client.get("/app.js").text == "// page code"
     r = client.post("/api/analyze", files={"file": ("to3.wav", wav(), "audio/wav")})
     body = r.json()
     assert r.status_code == 200 and body["file"] == "to3.wav" and body["n_windows"] == 1 and not body["sensors"]["used"]
@@ -281,7 +284,7 @@ def test_api_gives_the_daily_verdict_of_a_hive_notebook(client):
 
 
 def test_every_inference_leaves_a_trace_that_can_be_found_again(client):
-    r = client.post("/api/analyze", files={"file": ("to3.wav", wav(), "audio/wav")}, data={"hive_temp": "35.2"})
+    r = client.post("/api/analyze", files={"file": ("to3.wav", wav(), "audio/wav")}, data={"hive_temp": "35.24681"})
     tid = r.json()["trace_id"]
     assert r.headers["X-Trace-Id"] == tid
     t = client.get(f"/api/trace/{tid}").json()
@@ -292,7 +295,7 @@ def test_every_inference_leaves_a_trace_that_can_be_found_again(client):
     again = client.post("/api/analyze", files={"file": ("khac.wav", wav(), "audio/wav")}).json()["trace_id"]
     assert client.get(f"/api/trace/{again}").json()["input"]["audio"] == t["input"]["audio"]
     text = "".join(f.read_text(encoding="utf-8") for f in client.tracer.dir.glob("*.jsonl"))
-    assert "to3.wav" not in text and "35.2" not in text
+    assert "to3.wav" not in text and "35.24" not in text  # digits no duration can end in
     # a refused upload is traced with the step that refused it
     bad = client.post("/api/analyze", files={"file": ("broken.wav", b"not audio", "audio/wav")})
     t = client.get(f"/api/trace/{bad.headers['X-Trace-Id']}").json()

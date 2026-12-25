@@ -1,13 +1,19 @@
 // Nghe Tổ: the hive notebook, the recordings and the diary of the four sample hives.
 // Rules, texts and sample data come from the page's data block (web/build_page.py fills it from
 // web/static/data/); nothing here carries a measured number of its own.
+//
+// A new recording is analysed by engine.js in this browser. When web/server.py serves the page
+// (it marks the page with data-server="on") the recording goes to that server instead.
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
+const at = (path) => new URL(path, document.baseURI).href;
+const { AudioError, analyze, iso, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } = await import(at(D.files.engine));
 const WS = Math.round(D.first.analysis.window_seconds || 5);   // seconds in one window of a recording
 const root = document.documentElement;
+const server = root.dataset.server === 'on';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const num = (x, d = 2) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(d).replace('.', ',').replace('-', '−') : '–');
@@ -20,18 +26,7 @@ const SHORT = { queenright: 'Ổn', watch: 'Theo dõi', alarm: 'Báo động', n
 const LEVELS = ['queenright', 'watch', 'alarm'];
 const STATE_VI = { queenright: 'Có chúa', queenless: 'Mất chúa', rejecting: 'Chúa mới chưa nhận' };
 
-// ---------------------------------------------------------------- time: wall time, no zone
-// A notebook time is what the keeper's clock said. It is kept as "YYYY-MM-DDTHH:MM" and compared as
-// such, the way monitor() in src/beehive/inference.py drops the zone without converting.
-const T_RE = /^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2})(\.\d+)?)?)?/;
-function wall(iso) {
-  const m = T_RE.exec(String(iso ?? ''));
-  if (!m) return NaN;
-  const ms = Date.UTC(+m[1], m[2] - 1, +m[3], +(m[4] || 0), +(m[5] || 0), +(m[6] || 0)) + (m[7] ? Math.round(+m[7] * 1000) : 0);
-  const d = new Date(ms);
-  return d.getUTCMonth() === m[2] - 1 && d.getUTCDate() === +m[3] && d.getUTCHours() === +(m[4] || 0) ? ms : NaN;
-}
-function iso(ms) { const d = new Date(ms); return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())}T${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }
+// ---------------------------------------------------------------- times as the keeper reads them
 function dayMonth(ms) { const d = new Date(ms); return `${pad2(d.getUTCDate())}/${pad2(d.getUTCMonth() + 1)}`; }
 function clock(ms) { const d = new Date(ms); return `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}`; }
 const stamp = (t) => { const ms = typeof t === 'number' ? t : wall(t); return Number.isNaN(ms) ? '–' : `${dayMonth(ms)} ${clock(ms)}`; };
@@ -39,84 +34,7 @@ function nowLocal() { const d = new Date(); return `${d.getFullYear()}-${pad2(d.
 const mmss = (s) => `${Math.floor(s / 60)}:${pad2(Math.floor(s % 60))}`;
 
 // ---------------------------------------------------------------- the day's verdict, in the browser
-// A mirror of monitor() in src/beehive/inference.py, used when the page runs without its server.
-// Same order of operations, same sums, same rounding.
-
-// numpy's pairwise sum (np.mean of a float array), so a daily mean has the same last bit
-function npSum(a, lo = 0, n = a.length) {
-  if (n < 8) { let s = 0; for (let i = lo; i < lo + n; i++) s += a[i]; return s; }
-  if (n <= 128) {
-    const r = [a[lo], a[lo + 1], a[lo + 2], a[lo + 3], a[lo + 4], a[lo + 5], a[lo + 6], a[lo + 7]];
-    let i = 8;
-    for (; i < n - (n % 8); i += 8) for (let j = 0; j < 8; j++) r[j] += a[lo + i + j];
-    let s = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
-    for (; i < n; i++) s += a[lo + i];
-    return s;
-  }
-  let n2 = Math.floor(n / 2);
-  n2 -= n2 % 8;
-  return npSum(a, lo, n2) + npSum(a, lo + n2, n - n2);
-}
-const npMean = (a) => npSum(a) / a.length;
-
-// Python's round(x, 4): to the nearest, an exact tie to the even digit
-function round4(x) {
-  const s = Math.abs(x).toFixed(20);
-  const dot = s.indexOf('.');
-  if (s[dot + 5] === '5' && /^0*$/.test(s.slice(dot + 6))) {
-    const down = Number(s.slice(0, dot + 5));
-    const even = Number(s[dot + 4]) % 2 === 0;
-    return Math.sign(x) * Number((even ? down : down + 1e-4).toFixed(4));
-  }
-  return Number(x.toFixed(4));
-}
-
-function monitorLocal(entries, rules = R) {
-  const rows = [];
-  for (const e of entries || []) {
-    if (!e || e.t == null || e.score_raw == null) continue;
-    const t = wall(e.t);
-    const z = typeof e.score_raw === 'number' ? e.score_raw : typeof e.score_raw === 'string' && e.score_raw.trim() ? Number(e.score_raw) : NaN;
-    if (Number.isNaN(t) || !Number.isFinite(z)) continue;
-    rows.push([t, z, !!e.mark]);
-  }
-  rows.sort((a, b) => a[0] - b[0]);   // stable, like Python's sort on the time alone
-  const marks = rows.filter((r) => r[2]).map((r) => r[1]);
-  const later = rows.filter((r) => !r[2]);
-  const hours = Number(rules.monitor_hours) * 3600e3;
-  const alarmLine = Number(rules.monitor_threshold);
-  const watchLine = rules.monitor_watch != null ? Math.min(Number(rules.monitor_watch), alarmLine) : alarmLine;
-  const level = (mean) => (mean >= alarmLine ? 'alarm' : mean >= watchLine ? 'watch' : 'queenright');
-  const out = { status: 'need_mark', alarm: false, mark: null, mark_recordings: marks.length, score: null,
-    threshold: round4(alarmLine), watch_threshold: round4(watchLine), hours: Number(rules.monitor_hours), recordings: 0,
-    from: null, to: null, confident: false, close_call: [], series: [] };
-  if (marks.length) {
-    const mark = npMean(marks);
-    out.mark = round4(mark);
-    out.status = 'need_recordings';
-    later.forEach(([t, z], i) => {
-      const day = [];
-      for (let k = 0; k <= i; k++) if (later[k][0] > t - hours) day.push(later[k][1] - mark);
-      const mean = npMean(day);
-      out.series.push({ t: iso(t), score: round4(z - mark), day: round4(mean), recordings: day.length, level: level(mean) });
-    });
-    if (later.length) {
-      const last = out.series[out.series.length - 1];
-      const lastT = later[later.length - 1][0];
-      const dayTimes = later.filter((r) => r[0] > lastT - hours).map((r) => r[0]);
-      const close = [];
-      if (marks.length < rules.mark_min_recordings) close.push('few_marks');
-      if (last.recordings < rules.monitor_min_recordings) close.push('few_recordings');
-      if (Math.min(Math.abs(last.day - alarmLine), Math.abs(last.day - watchLine)) < rules.monitor_margin) close.push('alarm_threshold');
-      Object.assign(out, { status: last.level, alarm: last.level === 'alarm', score: last.day, recordings: last.recordings,
-        from: iso(dayTimes[0]), to: iso(dayTimes[dayTimes.length - 1]), confident: !close.length, close_call: close });
-    }
-  }
-  out.title = D.monitor[out.status].title;
-  out.action = D.monitor[out.status].action;
-  return out;
-}
-window.NgheTo = { monitorLocal };   // so the mirror can be checked against /api/monitor
+const monitorLocal = (entries, rules = R) => monitor(entries, rules, D.monitor);
 
 // every close-call flag in plain words
 const dayFlag = (k, mon) => ({
@@ -131,6 +49,66 @@ const oneFlag = (k, a) => ({
   no_mark: 'Tổ chưa có mốc, nên chưa so được với lúc tổ còn ổn.',
 }[k] || k);
 
+// ---------------------------------------------------------------- the analysis of a new recording
+const files = { engineUrl: at(D.files.engine), modelUrl: at(D.files.model) };
+const jobs = new Map();         // what the worker is busy with
+let worker, jobN = 0, own = null;
+function startWorker() {
+  if (worker !== undefined) return worker;
+  try {
+    worker = new Worker(at(D.files.worker), { type: 'module' });
+    worker.onmessage = ({ data }) => {
+      const job = jobs.get(data.id);
+      if (!job) return;
+      if (data.done) { job.onStep?.(data.done, data.all); return; }
+      jobs.delete(data.id);
+      if (data.error) job.reject(data.plain ? new AudioError(data.error) : new Error(data.error)); else job.resolve(data.result);
+    };
+    worker.onerror = () => { worker = null; for (const j of jobs.values()) j.reject(new Error('worker')); jobs.clear(); };
+  } catch { worker = null; }
+  return worker;
+}
+/** One recording through the engine: in the worker, or on this thread where a browser has none. */
+async function engineRun(samples, rate, options, onStep) {
+  const w = startWorker();
+  if (w) {
+    try {
+      return await new Promise((resolve, reject) => { const id = ++jobN; jobs.set(id, { resolve, reject, onStep }); w.postMessage({ id, ...files, samples, rate, options }); });
+    } catch (e) { if (e.message !== 'worker') throw e; }
+  }
+  own ??= fetch(files.modelUrl).then((r) => { if (!r.ok) throw new Error(`model: ${r.status}`); return r.arrayBuffer(); }).then(readModel);
+  const model = await own;
+  return samples ? analyze(model, samples, rate, options) : null;
+}
+/** The engine and its model (1.3 MB) are fetched once the keeper turns to the form, not with the page. */
+let warmed = false;
+function warmUp() { if (server || warmed) return; warmed = true; engineRun(null).catch(() => { warmed = false; own = null; }); }
+
+const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+/** Samples of a sound file, mono, at the file's own rate. */
+async function decodeBlob(blob) {
+  const buffer = await blob.arrayBuffer();
+  if (!buffer.byteLength) throw new AudioError('Tệp rỗng.');
+  const wav = parseWav(buffer);
+  if (wav) return wav;
+  const own = sniffRate(buffer), rate = own >= 8000 && own <= 96000 ? own : 48000;
+  try {
+    const a = await new Offline(1, 1, rate).decodeAudioData(buffer);
+    const mono = new Float32Array(a.length), n = a.numberOfChannels;
+    for (let c = 0; c < n; c++) { const x = a.getChannelData(c); for (let i = 0; i < x.length; i++) mono[i] += x[i] / n; }
+    return { samples: mono, rate: a.sampleRate };
+  } catch { throw new AudioError('Không đọc được tệp âm thanh. Hãy dùng WAV, FLAC, OGG, MP3 hoặc M4A.'); }
+}
+/** The engine's spectrogram rows as an image address. */
+function imageOf({ width, height, rgba }) {
+  const small = Object.assign(document.createElement('canvas'), { width, height }), big = Object.assign(document.createElement('canvas'), { width: 1200, height: 96 });
+  small.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba), width, height), 0, 0);
+  const g = big.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(small, 0, 0, 1200, 96);
+  return big.toDataURL('image/png');
+}
+
 // ---------------------------------------------------------------- the notebook, in this browser
 const STORE = 'nghe-to:so-to:v2';
 let book = (() => {
@@ -138,11 +116,23 @@ let book = (() => {
   return { hives: [], current: null };
 })();
 const pictures = new Map();     // spectrograms of the recordings analysed in this visit (too heavy to store)
-let server = false;
 let source = 'samples';         // what the recordings window lists: 'hive' or 'samples'
 let openKey = null;             // 'e:<entry id>' or 's:<sample id>'
 
 const hive = () => book.hives.find((h) => h.id === book.current) || book.hives[0] || null;
+
+// The day's window is never empty: until the keeper has a hive, it shows the notebook of a hive of the
+// data set, read by the version that never heard it. ``at`` is the recording it has been read up to.
+const DEMO = 'mau:';
+const demos = D.hives.map((h) => {
+  const removed = h.events.find((e) => e.kind === 'queen_removed'), first = h.baseline.lastIndexOf(1) + 1;
+  const day = removed ? h.t.findIndex((t) => wall(t) >= wall(removed.t) + 24 * 3600e3) : -1;
+  const entries = h.t.map((t, i) => ({ id: `${h.id}-${i}`, t, score_raw: h.hourly[i], mark: !!h.baseline[i] }));
+  return { id: DEMO + h.id, name: `Tổ mẫu ${h.id}`, demo: h, first, at: Math.max(day, first), entries, whole: null };
+});
+const EVENT_WORD = { queen_removed: 'Bắt chúa', queen_introduced: 'Thả chúa mới', queen_accepted: 'Đàn nhận chúa' };
+let demo = book.hives.length ? null : demos.find((d) => d.demo.id === D.demo) || demos[0];
+const shown = () => demo || hive();
 function save() {
   for (let pass = 0; pass < 2; pass++) {
     try { localStorage.setItem(STORE, JSON.stringify(book)); return true; } catch {
@@ -164,7 +154,7 @@ function toEntry(a, { t, mark, file }) {
 function fromEntry(e) {
   const ws = e.ws || WS;
   return { duration_s: e.dur, n_windows: e.n, window_seconds: ws, verdict: e.v, mark: e.m, sensors: e.s || { used: false, values: {}, notes: [] },
-    windows: (e.w || []).map((w, i) => ({ start: i * ws, end: Math.min((i + 1) * ws, e.dur || (i + 1) * ws), label: w[0], p: { queenright: w[1], queenless: w[2], rejecting: w[3] }, p_bee: w[4], sure: !!w[5], silent: !!w[6] })),
+    windows: (e.w || []).map((w, i, all) => ({ start: i && i === all.length - 1 ? Math.min(i * ws, e.dur - ws) : i * ws, end: Math.min((i + 1) * ws, e.dur || (i + 1) * ws), label: w[0], p: { queenright: w[1], queenless: w[2], rejecting: w[3] }, p_bee: w[4], sure: !!w[5], silent: !!w[6] })),
     picture: pictures.get(e.id) || null, file: e.file };
 }
 
@@ -207,30 +197,34 @@ function timeTicks(t0, t1, max) {
   return out;
 }
 
+// A panel's title stands on a line of its own above the panel, and the event lines stop short of it.
 function drawChart(el, { t, panels, events = [], strips = [], tip, label, breakAt = Infinity, empty = '' }) {
   const W = Math.max(el.clientWidth, 200), H = Math.max(el.clientHeight, 110);
-  const L = 46, RIGHT = 10, TOP = events.length ? 22 : 8, BOT = 24, GAP = 16, STRIP = strips.length ? 12 : 0;
+  const L = 46, RIGHT = 10, HEAD = panels.some((p) => p.title) ? 20 : 0, TOP = events.length ? 22 : 8, BOT = 24, GAP = 14, STRIP = strips.length ? 12 : 0;
   let t0 = t.length ? t[0] : Date.UTC(2000, 0, 1), t1 = t.length ? t[t.length - 1] : t0;
   if (t1 - t0 < 3600e3) { t0 -= 3600e3; t1 += 3600e3; }
   const sx = (v) => L + ((v - t0) / (t1 - t0)) * (W - L - RIGHT);
-  const room = H - TOP - BOT - STRIP - GAP * (panels.length - 1);
+  const room = H - TOP - BOT - STRIP - GAP * (panels.length - 1) - HEAD * panels.length;
   const weights = panels.reduce((a, p) => a + (p.weight || 1), 0);
   const f = (v) => Math.round(v * 10) / 10;
+  const plots = [];             // top and bottom of every panel
   let y = TOP, g = '';
   panels.forEach((p, k) => {
     const h = Math.max(room * (p.weight || 1) / weights, 24);
+    if (p.title) g += `<text class="hv-pt" x="${W - RIGHT}" y="${f(y + 13)}" text-anchor="end">${esc(p.title)}</text>`;
+    y += HEAD;
+    plots.push([y, y + h + (k === 0 ? STRIP : 0)]);
     let lo = Infinity, hi = -Infinity;
-    for (const s of p.series) for (const v of s.values) if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    if (!p.clip) for (const s of p.series) for (const v of s.values) if (v != null) { if (v < lo) lo = v; if (v > hi) hi = v; }
     for (const l of p.lines || []) { lo = Math.min(lo, l.v); hi = Math.max(hi, l.v); }
     if (p.domain) { lo = Math.min(lo, p.domain[0]); hi = Math.max(hi, p.domain[1]); }
     if (!(hi > lo)) { lo = Number.isFinite(lo) ? lo - 0.5 : 0; hi = lo + 1; }
     const m = (hi - lo) * 0.08;
     lo -= m; hi += m;
-    const sy = (v) => y + ((hi - v) / (hi - lo)) * h;
+    const sy = (v) => y + ((hi - Math.min(Math.max(v, lo), hi)) / (hi - lo)) * h;
     for (const tv of ticks(lo, hi, h > 130 ? 4 : 2)) {
       g += `<line class="hv-g" x1="${L}" x2="${W - RIGHT}" y1="${f(sy(tv))}" y2="${f(sy(tv))}"/><text x="${L - 8}" y="${f(sy(tv))}" dy=".32em" text-anchor="end">${p.fmt ? p.fmt(tv) : num(tv, 1)}</text>`;
     }
-    if (p.title) g += `<text class="hv-pt" x="${L + 6}" y="${f(y + 12)}">${esc(p.title)}</text>`;
     for (const l of p.lines || []) g += `<line class="hv-ln hv-ln--${l.cls}" x1="${L}" x2="${W - RIGHT}" y1="${f(sy(l.v))}" y2="${f(sy(l.v))}"/>`;
     for (const s of p.series) {
       if (s.type === 'dots') {
@@ -246,6 +240,8 @@ function drawChart(el, { t, panels, events = [], strips = [], tip, label, breakA
           pen = true;
         });
         g += `<path class="hv-ln hv-se--${s.cls}" d="${d}"/>`;
+        const end = s.end ? s.values.findLastIndex((v) => v != null) : -1;
+        if (end >= 0) g += `<circle class="hv-one hv-se--${s.cls}" cx="${f(sx(t[end]))}" cy="${f(sy(s.values[end]))}" r="4"/>`;
         if (t.length === 1 && s.values[0] != null) g += `<circle class="hv-one hv-se--${s.cls}" cx="${f(sx(t[0]))}" cy="${f(sy(s.values[0]))}" r="3"/>`;
       }
     }
@@ -267,8 +263,9 @@ function drawChart(el, { t, panels, events = [], strips = [], tip, label, breakA
   });
   const foot = H - BOT;
   events.forEach((e, i) => {
+    if (e.t < t0 || e.t > t1) return;
     const ex = f(sx(e.t));
-    g += `<line class="hv-ln hv-ln--event" x1="${ex}" x2="${ex}" y1="${TOP - 4}" y2="${foot}"/><circle class="hv-evc" cx="${ex}" cy="9" r="8"/><text class="hv-evt" x="${ex}" y="9" dy=".34em" text-anchor="middle">${i + 1}</text>`;
+    g += `<path class="hv-ln hv-ln--event" d="${plots.map(([a, b], k) => `M${ex} ${f(k ? a : TOP - 4)}V${f(k === plots.length - 1 ? foot : b)}`).join('')}"/><circle class="hv-evc" cx="${ex}" cy="9" r="8"/><text class="hv-evt" x="${ex}" y="9" dy=".34em" text-anchor="middle">${i + 1}</text>`;
   });
   for (const [v, text] of timeTicks(t0, t1, Math.max(Math.floor((W - L) / 76), 2))) g += `<text x="${f(sx(v))}" y="${H - 6}" text-anchor="middle">${text}</text>`;
   g += `<line class="hv-cross" x1="0" x2="0" y1="${TOP - 4}" y2="${foot}" visibility="hidden"/>`;
@@ -292,7 +289,7 @@ function drawChart(el, { t, panels, events = [], strips = [], tip, label, breakA
   };
 }
 
-const legend = (items) => `<ul class="hv-legend">${items.map(([cls, text]) => `<li><i class="hv-key hv-key--${cls}"></i>${text}</li>`).join('')}</ul>`;
+const legend = (items) => `<ul class="hv-legend">${items.map(([cls, text, mark = '']) => `<li><i class="hv-key hv-key--${cls}">${mark}</i>${text}</li>`).join('')}</ul>`;
 
 // a score on its scale with the lines it is read against
 function meter(score, lines, lo, hi, scoreLabel) {
@@ -343,6 +340,7 @@ function analysisHTML(a, meta) {
       <p class="hv-detail" data-detail>Rê chuột lên dải màu để xem từng đoạn.</p>
     </div>` : ''}
     ${notes ? `<div class="hv-block"><p class="hv-block__t">Ghi chú từ cảm biến</p><ul class="hv-notes">${notes}</ul></div>` : ''}
+    ${a.trace_id ? `<p class="hv-ref">Mã truy vết: <code>${esc(a.trace_id)}</code></p>` : ''}
   </div></div>`;
 }
 function wireStrip(host, a) {
@@ -378,15 +376,14 @@ function setView(app, view) { app.dataset.view = view; $$('[data-view-btn]', app
 for (const app of [bookEl, recsEl]) app.addEventListener('click', (ev) => { const b = ev.target.closest('[data-view-btn]'); if (b) setView(app, b.dataset.viewBtn); });
 
 function renderHives() {
-  const h = hive();
-  hiveSel.innerHTML = book.hives.map((x) => `<option value="${esc(x.id)}"${h && x.id === h.id ? ' selected' : ''}>${esc(x.name)}</option>`).join('');
-  hiveRow.hidden = !book.hives.length;
-  if (!book.hives.length) hiveNew.hidden = false;
+  const h = shown(), option = (x) => `<option value="${esc(x.id)}"${h && x.id === h.id ? ' selected' : ''}>${esc(x.name)}</option>`;
+  hiveSel.innerHTML = `${book.hives.length ? `<optgroup label="Tổ của bạn">${book.hives.map(option).join('')}</optgroup>` : ''}<optgroup label="Sổ mẫu, dữ liệu thật">${demos.map(option).join('')}</optgroup>`;
 }
 function addHive(name) {
   const h = { id: `h${Date.now().toString(36)}`, name: name.slice(0, 40), entries: [] };
   book.hives.push(h);
   book.current = h.id;
+  demo = null;
   hiveName.value = '';
   hiveNew.hidden = true;
   save();
@@ -394,42 +391,68 @@ function addHive(name) {
   return h;
 }
 
+dayEl.innerHTML = `<div class="hv-day"><div data-day-verdict aria-live="polite"></div><div data-day-legend></div><div class="hv-chart" data-series></div>
+  <div class="hv-time" data-day-time hidden></div><div class="hv-day__part" data-day-facts></div></div>`;
+const dayVerdict = $('[data-day-verdict]', dayEl), dayLegend = $('[data-day-legend]', dayEl), dayChart = $('[data-series]', dayEl);
+const dayTime = $('[data-day-time]', dayEl), dayFacts = $('[data-day-facts]', dayEl);
+
 async function renderDay() {
   const run = ++dayRun;
-  const h = hive();
-  const mon = await monitorOf(h);
+  const h = shown(), d = demo;
+  const mon = d ? monitorLocal(d.entries.slice(0, d.at + 1)) : await monitorOf(h);
   if (run !== dayRun) return;
   const st = KEY[mon.status] || 'none';
   const judged = LEVELS.includes(mon.status);
   const flags = mon.close_call.map((k) => `<li>${esc(dayFlag(k, mon))}</li>`).join('');
-  unmount($('[data-series]', dayEl));
-  dayEl.innerHTML = `<div class="hv-day">
-    <div class="hv-verdict" data-st="${st}">
+  dayVerdict.innerHTML = `<div class="hv-verdict" data-st="${st}">
       <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${SHORT[mon.status]}</span>${judged && !mon.confident ? '<span class="hv-chip hv-chip--plain">Chưa chắc</span>' : ''}<span class="hv-verdict__for">${h ? esc(h.name) : 'Chưa có tổ nào'}</span></div>
       <p class="hv-verdict__title">${esc(mon.title)}</p>
       <p class="hv-verdict__act">${esc(mon.action)}</p>
-    </div>
-    <div class="hv-block"><p class="hv-block__t">Điểm ngày so với hai vạch</p>${meter(mon.score, [{ v: mon.watch_threshold, name: 'theo dõi' }, { v: mon.threshold, name: 'báo động' }], -0.2, 0.5, 'điểm ngày')}</div>
+    </div>`;
+  dayTime.hidden = !d;
+  if (d) {
+    if (dayTime.dataset.for !== d.id) {   // the slider stays in place while it is dragged; only the words around it change
+      dayTime.dataset.for = d.id;
+      dayTime.innerHTML = `<input type="range" data-demo-at min="${wall(d.entries[d.first].t)}" max="${wall(d.demo.to)}" step="${3600e3}" value="${wall(d.entries[d.at].t)}" aria-label="Thời điểm xem sổ">
+        <p class="hv-time__log"><span>Kéo để đổi thời điểm. Sổ nuôi lúc <b data-time-at></b>:</span> <b data-time-log></b></p>`;
+    }
+    $('[data-time-at]', dayTime).textContent = stamp(d.demo.t[d.at]);
+    $('[data-time-log]', dayTime).textContent = D.status[String(d.demo.status[d.at])].label;
+    $('[data-demo-at]', dayTime).setAttribute('aria-valuetext', `${stamp(d.demo.t[d.at])}, ${SHORT[mon.status]}`);
+  }
+  dayLegend.innerHTML = legend([['dots', 'Điểm từng bản ghi'], ['a', 'Điểm ngày'], ['watch', `Theo dõi ${num(mon.watch_threshold)}`], ['alarm', `Báo động ${num(mon.threshold)}`],
+    ...(d ? d.demo.events.map((e, i) => ['event', EVENT_WORD[e.kind], i + 1]) : [])]);
+  dayFacts.innerHTML = `<div class="hv-block"><p class="hv-block__t">Điểm ngày so với hai vạch</p>${meter(mon.score, [{ v: mon.watch_threshold, name: 'theo dõi' }, { v: mon.threshold, name: 'báo động' }], -0.2, 0.5, 'điểm ngày')}</div>
     <dl class="hv-facts">
       <div><dt>Bản ghi trong ${Math.round(mon.hours)} giờ gần nhất</dt><dd>${mon.recordings}<span> cần ${R.monitor_min_recordings}</span></dd></div>
       <div><dt>Mốc của tổ</dt><dd>${num(mon.mark)}<span> từ ${mon.mark_recordings} bản ghi, cần ${R.mark_min_recordings}</span></dd></div>
       <div><dt>Khoảng đang tính</dt><dd>${mon.from ? `${stamp(mon.from)}<span> đến ${stamp(mon.to)}</span>` : '–'}</dd></div>
     </dl>
     ${flags ? `<ul class="hv-flags">${flags}</ul>` : ''}
-    ${legend([['dots', 'Điểm từng bản ghi'], ['a', 'Điểm ngày'], ['watch', `Vạch theo dõi ${num(mon.watch_threshold)}`], ['alarm', `Vạch báo động ${num(mon.threshold)}`]])}
-    <div class="hv-chart" data-series></div>
-  </div>`;
-  const t = mon.series.map((s) => wall(s.t));
-  const el = $('[data-series]', dayEl);
-  mount(el, () => drawChart(el, {
+    ${d ? `<p class="hv-hint">Số liệu thật của tổ ${esc(d.demo.id)} trong bộ Smart Bee Colony Monitor. Bản chấm điểm này chưa từng nghe tổ ${esc(d.demo.id)}.</p>` : ''}`;
+  // a sample notebook is drawn whole: read up to the slider, the rest of its days faint ahead of it
+  const all = d ? (d.whole ??= monitorLocal(d.entries).series) : mon.series, read = mon.series.length;
+  const t = all.map((s) => wall(s.t));
+  mount(dayChart, () => drawChart(dayChart, {
     t, label: `Điểm từng bản ghi và điểm ngày của ${h ? h.name : 'tổ'}, so với vạch theo dõi và vạch báo động`,
-    empty: mon.series.length ? '' : 'Chưa có bản ghi nào sau mốc.',
-    panels: [{ fmt: (v) => num(v, 1), domain: [-0.2, 0.5], lines: [{ v: mon.watch_threshold, cls: 'watch' }, { v: mon.threshold, cls: 'alarm' }],
-      series: [{ type: 'dots', r: 2.2, values: mon.series.map((s) => s.score) }, { type: 'line', cls: 'a', values: mon.series.map((s) => s.day) }] }],
-    tip: (i) => { const s = mon.series[i]; return `<b>${stamp(s.t)}</b><span>Điểm bản ghi ${num(s.score)}</span><span>Điểm ngày ${num(s.day)}</span><span>${s.recordings} bản ghi trong ${Math.round(mon.hours)} giờ</span><span>${SHORT[s.level]}</span>`; },
+    ...(d ? { breakAt: 2.5 * 3600e3, events: d.demo.events.map((e) => ({ t: wall(e.t) })) } : {}),
+    empty: all.length ? '' : 'Chưa có bản ghi nào sau mốc.',
+    panels: [{ fmt: (v) => num(v, 1), domain: d ? [-0.7, 0.9] : [-0.2, 0.5], clip: !!d, lines: [{ v: mon.watch_threshold, cls: 'watch' }, { v: mon.threshold, cls: 'alarm' }],
+      series: [{ type: 'dots', r: d ? 1.6 : 2.2, values: all.map((s, i) => (i < read ? s.score : null)) },
+        ...(d ? [{ type: 'line', cls: 'ahead', values: all.map((s, i) => (i >= read - 1 ? s.day : null)) }] : []),
+        { type: 'line', cls: 'a', values: all.map((s, i) => (i < read ? s.day : null)), end: !!d }] }],
+    tip: (i) => { const s = all[i]; return `<b>${stamp(s.t)}</b><span>Điểm bản ghi ${num(s.score)}</span><span>Điểm ngày ${num(s.day)}</span><span>${s.recordings} bản ghi trong ${Math.round(mon.hours)} giờ</span><span>${SHORT[s.level]}</span>`; },
   }));
   renderList(mon);
 }
+dayTime.addEventListener('input', (ev) => {   // the slider holds a time, so its knob stands under the chart's own hour
+  if (!demo) return;
+  const ms = Number(ev.target.value);
+  let i = demo.entries.length - 1;
+  while (i > demo.first && wall(demo.entries[i].t) > ms) i--;
+  demo.at = i;
+  renderDay();
+});
 
 // ---------------------------------------------------------------- window B: the recordings and the open analysis
 function renderList(mon) {
@@ -548,6 +571,7 @@ recsEl.addEventListener('click', async (ev) => {
     h.entries.forEach((e) => pictures.delete(e.id));
     book.hives = book.hives.filter((x) => x.id !== h.id);
     book.current = book.hives[0]?.id || null;
+    if (!book.hives.length) demo = demos.find((d) => d.demo.id === D.demo) || demos[0];
     save();
     askDelete(false);
     renderHives();
@@ -556,7 +580,14 @@ recsEl.addEventListener('click', async (ev) => {
 });
 
 // ---------------------------------------------------------------- the form
-hiveSel.addEventListener('change', () => { book.current = hiveSel.value; save(); askDelete(false); setSource(hive().entries.length ? 'hive' : source); });
+hiveSel.addEventListener('change', () => {
+  demo = demos.find((d) => d.id === hiveSel.value) || null;
+  askDelete(false);
+  if (demo) { renderDay(); return; }
+  book.current = hiveSel.value;
+  save();
+  setSource(hive().entries.length ? 'hive' : source);
+});
 $('[data-hive-add]').addEventListener('click', () => { hiveNew.hidden = !hiveNew.hidden; if (!hiveNew.hidden) hiveName.focus(); });
 $('[data-hive-save]').addEventListener('click', () => {
   const name = hiveName.value.trim();
@@ -569,7 +600,7 @@ $('[data-pick]').addEventListener('click', () => fileIn.click());
 fileIn.addEventListener('change', () => {
   const f = fileIn.files[0];
   if (!f) return;
-  if (!/\.(wav|flac|ogg|mp3)$/i.test(f.name)) { say('Chỉ nhận tệp WAV, FLAC, OGG hoặc MP3.'); fileIn.value = ''; return; }
+  if (!/\.(wav|flac|ogg|oga|opus|mp3|m4a|aac|mp4|webm)$/i.test(f.name)) { say('Chỉ nhận tệp âm thanh: WAV, FLAC, OGG, MP3 hoặc M4A.'); fileIn.value = ''; return; }
   if (f.size > 200 * 1024 * 1024) { say('Tệp lớn hơn 200 MB. Hãy cắt bản ghi ngắn hơn 30 phút.'); fileIn.value = ''; return; }
   picked = { blob: f, name: f.name };
   fileName.textContent = `${f.name} · ${(f.size / 1e6).toFixed(1).replace('.', ',')} MB`;
@@ -627,36 +658,52 @@ recBtn.addEventListener('click', async () => {
   say('');
 });
 
+/** The server's answer for one recording. A file that only the browser can read goes there as WAV. */
+async function askServer(blob, name, sensors, hour, mark) {
+  let file = blob, as = name;
+  if (!/\.(wav|flac|ogg|mp3)$/i.test(name)) { const { samples, rate } = await decodeBlob(blob); file = wavOf([samples], rate); as = `${name}.wav`; }
+  const fd = new FormData();
+  fd.append('file', file, as);
+  for (const [k, v] of Object.entries({ ...sensors, hour })) fd.append(k, String(v));
+  if (mark != null && Math.abs(mark) <= 20) fd.append('mark', String(mark));
+  let r;
+  try { r = await fetch('api/analyze', { method: 'POST', body: fd }); } catch { throw new AudioError('Mất kết nối tới máy phân tích. Kiểm tra rồi thử lại.'); }
+  const j = await r.json().catch(() => null);
+  if (!r.ok || !j || !j.verdict) throw new AudioError(typeof j?.detail === 'string' ? j.detail : 'Máy phân tích chưa trả lời được. Thử lại sau ít phút.');
+  return j;
+}
+/** The same answer, worked out in this browser. */
+async function askEngine(blob, sensors, mark) {
+  const { samples, rate } = await decodeBlob(blob);
+  const a = await engineRun(samples, rate, { sensors, mark }, (done, all) => say(`Đang phân tích: ${done} trên ${all} đoạn.`, 'wait'));
+  a.picture = imageOf(a.picture);
+  return a;
+}
+
 form.addEventListener('submit', async (ev) => {
   ev.preventDefault();
-  if (busy || !server) return;
-  let h = hive();
+  if (busy) return;
   const typed = hiveName.value.trim();
-  if (!hiveNew.hidden && typed) h = addHive(typed);
-  if (!h) { say('Đặt tên cho tổ trước, ví dụ: Tổ số 3.'); hiveName.focus(); return; }
+  if (!hiveNew.hidden && typed) addHive(typed);
+  const h = demo ? null : hive();
+  if (!h) { hiveNew.hidden = false; say('Đây là sổ mẫu. Đặt tên cho tổ của bạn trước, ví dụ: Tổ số 3.'); hiveName.focus(); return; }
   if (!picked) { say('Chọn một tệp ghi âm, hoặc bấm Thu âm.'); return; }
   const t = timeIn.value;
   if (!t || Number.isNaN(wall(t))) { say('Ghi ngày và giờ của bản ghi.'); timeIn.focus(); return; }
-  const fd = new FormData();
-  fd.append('file', picked.blob, picked.name);
+  const sensors = {};
   for (const [k, name, lo, hi] of SENSORS) {
     const raw = $(`[data-sensor="${k}"]`).value.trim().replace(',', '.');
     if (!raw) continue;
     const v = Number(raw);
     if (!Number.isFinite(v) || v < lo || v > hi) { say(`${name} phải nằm trong khoảng ${lo} đến ${hi}.`); $('.hv-more').open = true; return; }
-    fd.append(k, String(v));
+    sensors[k] = v;
   }
-  const ms = wall(t);
-  fd.append('hour', String(new Date(ms).getUTCHours() + new Date(ms).getUTCMinutes() / 60));
-  const mark = markOf(h);
-  if (mark != null && Math.abs(mark) <= 20) fd.append('mark', String(mark));
+  const when = new Date(wall(t)), hour = when.getUTCHours() + when.getUTCMinutes() / 60, mark = markOf(h);
   busy = true;
   submitBtn.disabled = true;
   say('Đang phân tích. Bản ghi đầu tiên mất vài giây.', 'wait');
   try {
-    const r = await fetch('api/analyze', { method: 'POST', body: fd });
-    const j = await r.json().catch(() => null);
-    if (!r.ok || !j || !j.verdict) { say(typeof j?.detail === 'string' ? j.detail : 'Máy phân tích chưa trả lời được. Thử lại sau ít phút.'); return; }
+    const j = server ? await askServer(picked.blob, picked.name, sensors, hour, mark) : await askEngine(picked.blob, sensors, mark);
     const e = toEntry(j, { t, mark: markIn.checked, file: picked.name });
     if (j.picture) pictures.set(e.id, j.picture);
     h.entries.push(e);
@@ -667,8 +714,8 @@ form.addEventListener('submit', async (ev) => {
     await renderDay();
     openEntry(e.id);
     setView(bookEl, 'open');
-  } catch {
-    say('Mất kết nối tới máy phân tích. Kiểm tra rồi thử lại.');
+  } catch (e) {
+    say(e instanceof AudioError ? e.message : 'Chưa tải được bộ phân tích. Kiểm tra kết nối rồi thử lại.');
   } finally {
     busy = false;
     submitBtn.disabled = false;
@@ -681,8 +728,9 @@ function renderDiary(id) {
   const h = D.hives.find((x) => x.id === id) || D.hives[0];
   const t = h.t.map(wall);
   $$('[data-diary-tab]', diary).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.diaryTab === h.id)));
-  $('[data-diary-facts]', diary).textContent = `${h.recorder}: ${h.hours} giờ có bản ghi, từ ${stamp(h.from)} đến ${stamp(h.to)}. Theo sổ nuôi, ${h.trouble_hours} giờ trong đó tổ có vấn đề.`;
-  const cell = (s, k) => (k === 'delay' ? (s.delay_hours == null ? 'không báo' : `${Math.round(s.delay_hours)} giờ`) : pct(s[k]));
+  $('[data-diary-facts]', diary).textContent = `${h.recorder}: ${h.hours} giờ có bản ghi, từ ${stamp(h.from)} đến ${stamp(h.to)}. Theo sổ nuôi, ${h.trouble_hours} giờ trong đó tổ có vấn đề. Hai vạch của tổ này được đặt từ ba tổ còn lại.`;
+  const late = [1, 2].includes(h.status[h.baseline.indexOf(0)]);   // the queen was already out when the scores begin: no delay to measure
+  const cell = (s, k) => (k === 'delay' ? (late ? 'không đo được' : s.delay_hours == null ? 'không báo' : `${Math.round(s.delay_hours)} giờ`) : pct(s[k]));
   $('[data-diary-sum]', diary).innerHTML = `<table class="hv-sum"><thead><tr><th scope="col">Tổ ${esc(h.id)}</th><th scope="col">Vạch theo dõi ${num(h.thresholds.watch)}</th><th scope="col">Vạch báo động ${num(h.thresholds.alarm)}</th></tr></thead><tbody>
     <tr><th scope="row">Báo lần đầu sau khi bắt chúa</th><td>${cell(h.summary.watch, 'delay')}</td><td>${cell(h.summary.alarm, 'delay')}</td></tr>
     <tr><th scope="row">Giờ có vấn đề bắt được</th><td>${cell(h.summary.watch, 'caught_share')}</td><td>${cell(h.summary.alarm, 'caught_share')}</td></tr>
@@ -693,7 +741,7 @@ function renderDiary(id) {
   const el = $('[data-diary-chart]', diary);
   mount(el, () => drawChart(el, {
     t, breakAt: 2.5 * 3600e3, label: `Nhật ký từng giờ của tổ ${h.id}: điểm ngày so với hai vạch, nhiệt độ và độ ẩm`,
-    events: h.events.map((e) => ({ t: wall(e.t), label: e.label })),
+    events: h.events.map((e) => ({ t: wall(e.t) })),
     strips: [{ cls: 'mark', values: h.baseline }, { cls: 'watch', values: h.level.map((l) => l === 1) }, { cls: 'alarm', values: h.level.map((l) => l === 2) }],
     panels: [
       { weight: 5, title: 'Điểm so với mốc', fmt: (v) => num(v, 1), lines: [{ v: h.thresholds.watch, cls: 'watch' }, { v: h.thresholds.alarm, cls: 'alarm' }],
@@ -743,25 +791,11 @@ if ('IntersectionObserver' in window) {
 }
 
 // ---------------------------------------------------------------- start
-async function probe() {
-  if (location.protocol === 'file:') return false;
-  try {
-    const c = new AbortController();
-    const timer = setTimeout(() => c.abort(), 1500);
-    const r = await fetch('api/health', { signal: c.signal, cache: 'no-store' });
-    clearTimeout(timer);
-    return r.ok && (await r.json()).ok === true;
-  } catch { return false; }
-}
 timeIn.value = nowLocal();
+$('[data-engine]').textContent = server ? 'Bản ghi được gửi tới máy chủ đang chạy trang này để phân tích.' : 'Bản ghi được phân tích ngay trong trình duyệt này, không gửi đi đâu.';
+form.addEventListener('pointerdown', warmUp, { once: true });
+form.addEventListener('focusin', warmUp, { once: true });
 renderHives();
 source = hive() && hive().entries.length ? 'hive' : 'samples';
 renderDay();
 openDefault();
-probe().then((on) => {
-  server = on;
-  root.dataset.server = on ? 'on' : 'off';
-  $('[data-off]').hidden = on;
-  $$('input, button, textarea', form).forEach((c) => { c.disabled = !on; });
-  if (on) renderDay();   // the server's own count replaces the browser's
-});

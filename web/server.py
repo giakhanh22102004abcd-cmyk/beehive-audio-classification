@@ -11,8 +11,10 @@ mean against the hive's own mark, the threshold and the criteria it was judged b
 
     python web/server.py            # http://127.0.0.1:8000
 
-The page itself (web/static) also works without this server: it then shows the analyses of
-the bundled recordings, read from web/static/data/.
+The page itself (web/static) also works without this server: it then analyses a recording in the
+browser (web/static/engine.js), with the same model and the same rules. Served from here, the page
+is marked with ``data-server="on"`` and sends recordings to this server, which keeps a trace of
+every analysis.
 """
 
 from __future__ import annotations
@@ -26,7 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import JSONResponse  # noqa: E402
+from fastapi.responses import HTMLResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
@@ -162,6 +164,16 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
                  output={k: out.get(k) for k in ("status", "score", "mark", "confident", "close_call", "threshold", "recordings")})
         out["trace_id"] = traced(span, "monitor")
         return out
+
+    @app.get("/", include_in_schema=False)
+    @app.get("/index.html", include_in_schema=False)
+    def page():
+        """The page as it is on disk, told that a server is behind it."""
+        try:
+            text = (static_dir / "index.html").read_text(encoding="utf-8")
+        except FileNotFoundError:
+            raise HTTPException(404, "Chưa có trang. Chạy: python web/build_page.py") from None
+        return HTMLResponse(text.replace("<html ", '<html data-server="on" ', 1), headers={"Cache-Control": "no-cache"})
 
     if static_dir.is_dir():
         app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")

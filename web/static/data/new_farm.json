@@ -1,0 +1,20 @@
+{
+ "place": "Montréal, Canada",
+ "dataset": "UrBAN (CC BY 4.0)",
+ "year": 2022,
+ "hives": 3,
+ "recordings": 1623,
+ "scored": 1315,
+ "alarm": 449,
+ "loss_events": 2,
+ "auroc": 0.5648,
+ "ci": [
+  0.4537,
+  0.7329
+ ],
+ "inside_hive": {
+  "3690": 0.9897,
+  "3693": 0.2744,
+  "6": 0.1444
+ }
+}

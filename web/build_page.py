@@ -2,16 +2,19 @@
 
     python web/build_page.py
 
-Reads web/static/data/index.json, web/static/data/hives.json and the sample analyses in
-web/static/data/samples/ (all written by scripts/07_web_data.py). Nothing on the page is typed by
-hand: every number, every chart and every drawn window in the template is a token filled from
-those files, so rerunning the pipeline and this script keeps the page honest. A token the script
-does not fill stops the build.
+Reads web/static/data/index.json, hives.json, new_farm.json and the sample analyses in
+web/static/data/samples/ (all written by scripts/07_web_data.py), and counts the trials and the
+rules in the two logs under reports/. Nothing on the page is typed by hand: every number, every
+chart and every drawn window in the template is a token filled from those files, so rerunning the
+pipeline and this script keeps the page honest. A token the script does not fill stops the build.
+
+    python web/build_page.py --check      say whether the committed page is the one this would write
 """
 
 from __future__ import annotations
 
 import base64
+import csv
 import hashlib
 import html
 import json
@@ -26,10 +29,13 @@ STATIC = ROOT / "web" / "static"
 DATA = STATIC / "data"
 OUT = STATIC / "index.html"
 
+REPO = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
+SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification/"  # where .github/workflows/pages.yml puts it
+
 HERO_HIVE = "S4"  # the hive whose notebook the hero window shows
 LEVEL = {0: ("ok", "Ổn"), 1: ("watch", "Theo dõi"), 2: ("alarm", "Báo động")}
 # tokens that are markup, not text
-RAW = {"HERO_ROWS", "HERO_CHART", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "DATA", "APP_V"}
+RAW = {"HERO_ROWS", "HERO_CHART", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "DATA", "APP_V"}
 
 
 def vn(x: float, digits: int = 2) -> str:
@@ -133,8 +139,6 @@ def hero(hive: dict, monitor: dict) -> dict:
         "HERO_ST_VI": label,
         "HERO_TITLE": monitor[status]["title"],
         "HERO_SCORE": vn(hive["score"][at]),
-        "HERO_WATCH": vn(hive["thresholds"]["watch"]),
-        "HERO_ALARM": vn(hive["thresholds"]["alarm"]),
         "HERO_AFTER": str(round((t[at] - removed).total_seconds() / 3600)),
     }
 
@@ -170,9 +174,53 @@ def dot_rows(rows: list[tuple[str, float]], marked: str | None = None) -> str:
     )
 
 
-def main() -> int:
+SCALE = (40, 100)  # the results' scale, in rankings right out of 100; 50 is a guess
+
+
+def results(trials: list[tuple[str, str, float, float, float]]) -> tuple[str, str]:
+    """The four trials on one scale. A trial whose interval holds 50 is not called a finding."""
+    def at(v: float) -> str:
+        return f"{(v - SCALE[0]) / (SCALE[1] - SCALE[0]) * 100:.1f}%"
+
+    rows = []
+    for name, how, auroc, lo, hi in trials:
+        clear = lo > 0.5
+        read = "Chưa chắc hơn đoán mò" if not clear else "Nhận ra được" if auroc >= 0.75 else "Nhận ra được, yếu hơn"
+        rows.append(
+            f'<li data-clear="{"yes" if clear else "no"}"><p class="t-stat">{per100(auroc)}</p>'
+            f'<div class="hv-res__what"><h3>{html.escape(name)}</h3><p>{html.escape(how)}</p></div>'
+            f'<div class="hv-range" style="--lo:{at(lo * 100)};--hi:{at(hi * 100)};--v:{at(auroc * 100)};--guess:{at(50)}" role="img" '
+            f'aria-label="AUROC {vn(auroc)}, khoảng 95% từ {vn(lo)} đến {vn(hi)}"><i></i><b></b></div>'
+            f'<p class="hv-res__read">{read}<span>AUROC {vn(auroc)} ({vn(lo)}–{vn(hi)})</span></p></li>'
+        )
+    axis = "".join(f'<i style="left:{at(v)}">{label}</i>' for v, label in ((50, "50 đoán mò"), (75, "75"), (100, "100")))
+    return "".join(rows), axis
+
+
+def diary_key(hives: list[dict]) -> str:
+    """What the four diaries say at a glance: how long after the queen was taken out the watch line
+    was first crossed, for the hives that were scored before that, and what it cost."""
+    measurable = [h for h in hives if h["status"][h["baseline"].index(0)] == 0]  # scored while the first queen was still there
+    after = sorted((round(h["summary"]["watch"]["delay_hours"]), h["id"]) for h in measurable if h["summary"]["watch"]["delay_hours"] is not None)
+    worst = max(measurable, key=lambda h: h["summary"]["watch"]["false_alarm_share"])
+    parts = ", ".join(f"{name} sau {hours} giờ" for hours, name in after)
+    return f"Tổ {parts} được nhắc theo dõi. Đổi lại, {worst['id']} bị nhắc nhầm {per100(worst['summary']['watch']['false_alarm_share'])}% số giờ yên ổn."
+
+
+def last_number(path: Path, pattern: str) -> int:
+    """The highest number a log has given to one of its entries."""
+    return max(int(n) for n in re.findall(pattern, path.read_text(encoding="utf-8"), re.M))
+
+
+def version(path: Path) -> str:
+    """A file's address with its content's fingerprint: a browser never pairs an old copy with a new page."""
+    return f"{path.relative_to(STATIC).as_posix()}?v={hashlib.sha1(path.read_bytes()).hexdigest()[:10]}"
+
+
+def main(check: bool = False) -> int:
     index = json.loads((DATA / "index.json").read_text(encoding="utf-8"))
     hives_file = json.loads((DATA / "hives.json").read_text(encoding="utf-8"))
+    farm = json.loads((DATA / "new_farm.json").read_text(encoding="utf-8"))
     hives = hives_file["hives"]
     samples = index["samples"]
     rules, measured, trained = index["rules"], index["model"]["measured"], index["model"]["trained_on"]
@@ -181,7 +229,6 @@ def main() -> int:
 
     # the analysis open when the page loads ships inline; its spectrogram becomes a file of its own
     trouble = [s for s in samples if s["notes"]["state"] != "queenright"]
-    calm = [s for s in samples if s["notes"]["state"] == "queenright"]
     first_meta = next((s for s in trouble if s["alarm"] and s["confident"]), samples[0])
     first = json.loads((DATA / "samples" / f"{first_meta['id']}.json").read_text(encoding="utf-8"))
     picture = first["analysis"].get("picture") or ""
@@ -206,34 +253,44 @@ def main() -> int:
         "first": first,
         "status": hives_file["status"],
         "hives": [{k: h[k] for k in keep} for h in hives],
+        "demo": HERO_HIVE,
+        "files": {"engine": version(STATIC / "engine.js"), "worker": version(STATIC / "engine-worker.js"), "model": version(STATIC / "model" / "nghe-to.bin")},
     }
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     one = measured["one_recording"]
     one_mark = next(m for m in one["marks"] if m["mark_recordings"] == rules["mark_min_recordings"])
-    needed = {h["hives"]: h["all"] for h in measured["hives_needed"]}
-    per_day = {p["recordings"]: p["auroc"] for p in measured["per_day"]}
-    other = measured["other_recorder"]["contrasts"]["loss"]
-    other_all = measured["other_recorder"]["contrasts"]["all"]
+    trials = [(name, how, m["auroc"], *m["ci"]) for name, how, m in (
+        ("Tổ chưa từng nghe", f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại", contrasts["all"]),
+        ("Loại máy ghi chưa từng nghe", "Học trên loại máy này, chấm trên loại kia", measured["other_recorder"]["contrasts"]["all"]),
+        ("Đợt thay chúa chưa từng nghe", "Giấu cả hai tổ bị bắt chúa cùng ngày", measured["other_cohort"]["contrasts"]["all"]),
+        ("Trại mới ở Montréal, Canada", "Trại khác, máy ghi khác, mô hình giữ nguyên", farm))]
+    result_rows, result_axis = results(trials)
     mark_hours = round(rules["mark_hours"])
     mark_label = {k: "Không có mốc" if k == "none" else f"Mốc {k[:-1]} giờ" for k in measured["mark"]}
-    recorders = sorted({h["recorder"] for h in hives})
 
     tokens = {
         "N_SAMPLES": str(len(samples)),
-        "N_TROUBLE": str(len(trouble)),
-        "N_TROUBLE_HIT": str(sum(s["alarm"] for s in trouble)),
-        "N_CALM": str(len(calm)),
-        "N_CALM_OK": str(sum(not s["alarm"] for s in calm)),
         "N_HIVES": str(trained["hives"]),
         "N_REC": thousands(trained["recordings"]),
-        # the rolling figure: a whole number, so every column of it is a digit
-        "N_REC_FIG": str(trained["recordings"]),
         "N_HOURS": str(round(trained["hours"])),
-        "N_RECORDERS": str(len(recorders)),
-        "DATASET": trained["dataset"],
+        "N_TRIALS": str(last_number(ROOT / "reports" / "nhat_ky_huan_luyen.md", r"^\| (\d+) \|")),
+        "N_RULES": str(last_number(ROOT / "reports" / "chung_cat" / "quy_tac.md", r"^- \*\*(\d+)\. ")),
+        "SITE": SITE,
+        "REPO": REPO,
         "AUROC_ALL": per100(contrasts["all"]["auroc"]),
         "AUROC_RAW": per100(measured["monitor"]["raw_auroc"]),
+        "RESULTS": result_rows,
+        "RESULTS_AXIS": result_axis,
+        "DIARY_KEY": diary_key(hives),
+        "FARM": per100(farm["auroc"]),
+        "FARM_LO": per100(farm["ci"][0]),
+        "FARM_HI": per100(farm["ci"][1]),
+        "FARM_HIVES": str(farm["hives"]),
+        "FARM_REC": thousands(farm["recordings"]),
+        "SHELF_FARM": per100(float(next(r for r in csv.DictReader((ROOT / "reports" / "tables" / "round17_shelf_candidate.csv").open(encoding="utf-8"))
+                                         if r["measure"].startswith("primary"))["candidate"])),
+        "NOBEE_SPEC": per100(measured["bee"]["nobee_specificity"]),
         "DAY_HOURS": str(round(rules["monitor_hours"])),
         "MIN_REC": str(rules["monitor_min_recordings"]),
         "MIN_MARK": str(rules["mark_min_recordings"]),
@@ -249,50 +306,41 @@ def main() -> int:
         # the trouble hours each line lets through, so a limit's heading can carry its own number
         "WATCH_MISS": str(100 - round(levels["watch"]["sensitivity"] * 100)),
         "ALARM_MISS": str(100 - round(levels["alarm"]["sensitivity"] * 100)),
-        "OTHER_LOSS": per100(other["auroc"]),
-        "OTHER_LOSS_LO": per100(other["ci"][0]),
-        "OTHER_LOSS_HI": per100(other["ci"][1]),
-        "NEED_1": per100(needed[1]),
-        "NEED_2": per100(needed[2]),
-        "NEED_3": per100(needed[3]),
-        "DAY_1": per100(per_day[1]),
-        "DAY_MIN": per100(per_day[rules["monitor_min_recordings"]]),
-        "DAY_24": per100(per_day[24]),
         "MIN_LEN": str(round(rules["min_windows"] * index["model"]["window_seconds"])),
-        "OTHER_ALL": per100(other_all["auroc"]),
-        "OTHER_ALL_LO": per100(other_all["ci"][0]),
-        "OTHER_ALL_HI": per100(other_all["ci"][1]),
         "MARK_NONE": per100(measured["mark"]["none"]),
-        "MARK_RULE": per100(measured["mark"][f"{mark_hours}h"]),
-        "MARK_HOURS": str(mark_hours),
         "LIMIT_HIVES": dot_rows([(f"{h['hives']} tổ", h["all"]) for h in measured["hives_needed"]]),
         "LIMIT_DAY": dot_rows([(f"{p['recordings']} bản ghi", p["auroc"]) for p in measured["per_day"]],
                               marked=f"{rules['monitor_min_recordings']} bản ghi"),
         "LIMIT_MARK": dot_rows([(mark_label[k], v) for k, v in measured["mark"].items()], marked=mark_label[f"{mark_hours}h"]),
         "ONE_MARK": per100(one_mark["auroc"]),
         "ONE_ABS": per100(one["absolute"]["auroc"]),
-        "MARKS_N": str(index["marks"]["recordings"]),
         "PC_MARKS": marks_card(hives, marks),
         "PC_METER": meter(rules),
-        "FIRST_ID": first_meta["id"],
         "DATA": data_json,
-        # a new app.js gets a new address, so a browser never runs an old copy against a new page
-        "APP_V": hashlib.sha1((STATIC / "app.js").read_bytes()).hexdigest()[:10],
+        "APP_V": version(STATIC / "app.js").split("?v=")[1],
     }
     tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE), index["monitor"]))
 
     page = TEMPLATE.read_text(encoding="utf-8")
+    unused = sorted(k for k in tokens if f"@@{k}@@" not in page)
+    if unused:
+        print(f"tokens the page does not use: {unused}", file=sys.stderr)
+        return 1
     for k, v in tokens.items():
         page = page.replace(f"@@{k}@@", v if k in RAW else html.escape(v, quote=False))
     left = sorted(set(re.findall(r"@@([A-Z0-9_]+)@@", page)))
     if left:
         print(f"unfilled tokens: {left}", file=sys.stderr)
         return 1
-    OUT.write_text(page, encoding="utf-8")
+    if check:
+        same = OUT.is_file() and OUT.read_text(encoding="utf-8") == page
+        print("web/static/index.html is up to date" if same else "web/static/index.html is stale: run python web/build_page.py", file=sys.stdout if same else sys.stderr)
+        return 0 if same else 1
+    OUT.write_text(page, encoding="utf-8", newline="\n")
     print(f"wrote {OUT.relative_to(ROOT)} ({OUT.stat().st_size / 1e3:.0f} kB); hero {tokens['HERO_HIVE']} at {tokens['HERO_WHEN']}, "
           f"first analysis {first_meta['id']}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(check="--check" in sys.argv[1:]))
