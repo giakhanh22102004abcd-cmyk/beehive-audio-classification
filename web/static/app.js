@@ -267,12 +267,14 @@ function drawChart(el, { t, panels, events = [], strips = [], tip, label, breakA
     const ex = f(sx(e.t));
     g += `<path class="hv-ln hv-ln--event" d="${plots.map(([a, b], k) => `M${ex} ${f(k ? a : TOP - 4)}V${f(k === plots.length - 1 ? foot : b)}`).join('')}"/><circle class="hv-evc" cx="${ex}" cy="9" r="8"/><text class="hv-evt" x="${ex}" y="9" dy=".34em" text-anchor="middle">${i + 1}</text>`;
   });
-  for (const [v, text] of timeTicks(t0, t1, Math.max(Math.floor((W - L) / 76), 2))) g += `<text x="${f(sx(v))}" y="${H - 6}" text-anchor="middle">${text}</text>`;
+  for (const [v, text] of timeTicks(t0, t1, Math.max(Math.floor((W - L) / 76), 2))) { const end = sx(v) + text.length * 3.8 > W; g += `<text x="${f(end ? W : sx(v))}" y="${H - 6}" text-anchor="${end ? 'end' : 'middle'}">${text}</text>`; }
   g += `<line class="hv-cross" x1="0" x2="0" y1="${TOP - 4}" y2="${foot}" visibility="hidden"/>`;
   el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label || '')}">${g}</svg>${empty ? `<p class="hv-chart__empty"><span>${esc(empty)}</span></p>` : ''}<div class="hv-tip" hidden></div>`;
   const cross = $('.hv-cross', el), tipEl = $('.hv-tip', el);
-  el.onpointerleave = () => { cross.setAttribute('visibility', 'hidden'); tipEl.hidden = true; };
-  el.onpointermove = (ev) => {
+  const hide = () => { cross.setAttribute('visibility', 'hidden'); tipEl.hidden = true; };
+  el.onpointercancel = hide;      // a finger that turns out to scroll the page
+  el.onpointerleave = (ev) => { if (ev.pointerType === 'mouse') hide(); };   // a tap ends at once: what it read stays
+  el.onpointerdown = el.onpointermove = (ev) => {
     if (!t.length || !tip) return;
     const box = el.getBoundingClientRect();
     const tv = t0 + ((ev.clientX - box.left - L) / (W - L - RIGHT)) * (t1 - t0);
@@ -337,7 +339,7 @@ function analysisHTML(a, meta) {
       ${a.picture ? `<div class="hv-spec"><img src="${esc(a.picture)}" alt="Ảnh phổ của bản ghi: tần số theo thời gian" decoding="async"></div>` : ''}
       <div class="hv-strip" data-strip${a.windows.length > 120 ? ' data-many' : ''}>${cells}</div>
       <div class="hv-axis"><span>0:00</span><span>${mmss((a.duration_s || 0) / 2)}</span><span>${mmss(a.duration_s || 0)}</span></div>
-      <p class="hv-detail" data-detail>Rê chuột lên dải màu để xem từng đoạn.</p>
+      <p class="hv-detail" data-detail>Rê chuột hoặc chạm vào dải màu để xem từng đoạn.</p>
     </div>` : ''}
     ${notes ? `<div class="hv-block"><p class="hv-block__t">Ghi chú từ cảm biến</p><ul class="hv-notes">${notes}</ul></div>` : ''}
     ${a.trace_id ? `<p class="hv-ref">Mã truy vết: <code>${esc(a.trace_id)}</code></p>` : ''}
@@ -373,6 +375,8 @@ let dayRun = 0;
 
 function say(text, kind = 'warn') { msgEl.textContent = text; msgEl.dataset.kind = kind; msgEl.hidden = !text; }
 function setView(app, view) { app.dataset.view = view; $$('[data-view-btn]', app).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.viewBtn === view))); }
+/** One pane at a time (a phone): what was just opened starts at its top, not where the last pane was left. */
+function showTop(app) { if (getComputedStyle($('.hv-seg', app)).display !== 'none' && app.getBoundingClientRect().top < 0) app.scrollIntoView({ block: 'start' }); }
 for (const app of [bookEl, recsEl]) app.addEventListener('click', (ev) => { const b = ev.target.closest('[data-view-btn]'); if (b) setView(app, b.dataset.viewBtn); });
 
 function renderHives() {
@@ -541,8 +545,8 @@ recsEl.addEventListener('click', async (ev) => {
   const h = hive();
   let b;
   if ((b = el('[data-src]'))) { askDelete(false); setSource(b.dataset.src); return; }
-  if ((b = el('[data-sample]'))) { setView(recsEl, 'open'); openSample(b.dataset.sample); return; }
-  if ((b = el('[data-entry]'))) { setView(recsEl, 'open'); openEntry(b.dataset.entry); return; }
+  if ((b = el('[data-sample]'))) { setView(recsEl, 'open'); openSample(b.dataset.sample); showTop(recsEl); return; }
+  if ((b = el('[data-entry]'))) { setView(recsEl, 'open'); openEntry(b.dataset.entry); showTop(recsEl); return; }
   if ((b = el('[data-mark-toggle]')) && h) {
     const e = h.entries.find((x) => x.id === b.dataset.markToggle);
     if (e) { e.mark = !e.mark; save(); await renderDay(); if (openKey === `e:${e.id}`) openEntry(e.id); }
@@ -714,6 +718,7 @@ form.addEventListener('submit', async (ev) => {
     await renderDay();
     openEntry(e.id);
     setView(bookEl, 'open');
+    showTop(bookEl);
   } catch (e) {
     say(e instanceof AudioError ? e.message : 'Chưa tải được bộ phân tích. Kiểm tra kết nối rồi thử lại.');
   } finally {

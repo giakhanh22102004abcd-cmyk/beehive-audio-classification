@@ -46,6 +46,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - Lệnh `03_ml.py hives` dừng giữa chừng vì trùng tên biến.
 - Ghi chú cảm biến nói "ấm hơn ngoài trời" cả khi trong tổ mát hơn, và viết số kiểu tiếng Anh (32.5 thay cho 32,5).
 - Trong nhật ký, dòng 29 thừa một ô nên bảng lệch cột; trong bộ quy tắc, một quy tắc dính vào quy tắc khác.
+- Trên điện thoại và máy tính bảng nằm ngang, khung sổ tổ quá thấp nên biểu đồ và thanh trượt bị khuất. Nút đang chọn có chữ trùng màu nền khi vừa chạm hay rê chuột vào.
+- Chạm vào biểu đồ giờ đọc được số của từng giờ; trước đó chỉ rê chuột mới được.
 
 ## 21/12/2026
 
