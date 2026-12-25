@@ -7,6 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
+| [26/12/2026](#26122026) | Trang làm lại cho người nuôi: thùng ong 3D, việc hôm nay, lời nhắc, trạm tự nhắn. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -14,6 +15,35 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 | [09/12/2026](#09122026) | Tìm dữ liệu mới, thử 10 hướng, không hướng nào hơn |
 | [08/12/2026](#08122026) | Phát hành bản 2 và trang web |
 | [07/12/2026](#07122026) | Làm lại từ đầu sau khi thấy cách chấm cũ sai |
+
+## 26/12/2026
+
+> **Mục tiêu:** người nuôi ong nhìn là biết hôm nay mở tổ nào, được nhắc đúng lúc, và tự biết máy có đúng ở trại mình không.\
+> **Điểm nhấn:** chạy lại luật nhắn tin trên bốn tổ thật: cả bốn tổ mất chúa đều được nhắn, chậm nhất sau 45 giờ; đổi lại, 6 trong 16 lời nhắc là nhầm. Không đổi mô hình.
+
+**Trang web**
+
+- Ba màu đèn đi cùng ba việc: xanh chưa cần mở, vàng ghi thêm, đỏ mở ra xem. Mọi phần người nuôi đọc đều bỏ hết thuật ngữ, có kiểm thử giữ điều đó.
+- Thùng ong 3D dựng bằng mã theo kích thước thật, mở nắp, xoay, nhìn gần được; đèn chạy theo điểm từng giờ của tổ S4. Máy không có 3D hoặc đường truyền chậm thì thấy ảnh tĩnh, đèn vẫn đổi màu.
+- "Việc hôm nay": mỗi tổ một dòng, tổ cần mở đứng đầu. Gửi danh sách, hẹn giờ mở từng tổ vào lịch, in ra giấy, đọc to, nền sáng để xem ngoài nắng.
+- Mở tổ xong bấm một nút: sổ đếm máy nhắc đúng mấy lần ở chính trại đó, và cho lấy tiếng 24 giờ qua làm mốc mới khi thấy chúa.
+- Trang cài được lên màn hình chính và mở được khi mất mạng.
+- Phần tính công: trại 40 tổ đỡ khoảng 12 đến 19 giờ mỗi tháng, kèm cách tính và nguồn của từng con số.
+
+- Sửa chỗ chữ đè lên chữ: số trên trục độ ẩm ở màn hình hẹp, nhãn "chưa chắc" trong danh sách bản ghi trên máy tính bảng.
+
+**Trạm ở trại**
+
+- [`tram.py`](scripts/tram.py) nghe thư mục của mọi tổ, chấm bằng đúng mô hình phát hành rồi nhắn qua ntfy, Telegram hoặc một địa chỉ tự chọn. Đèn phải giữ màu ba bản ghi liền mới nhắn; máy ghi im quá 36 giờ cũng nhắn.
+
+**Chưa kiểm được**
+
+- Chưa có người nuôi thật nào dùng, chưa chạy dài ngày ở trại, chưa đo trên ong nội (*Apis cerana*).
+- Nhóm chưa có máy ghi riêng: máy và hộp đèn trong hình 3D là minh họa.
+
+**Tài liệu**
+
+- Trang mới: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md), [trạm ở trại](docs/tram_o_trai.md), [cách dựng mô hình 3D](web/scene/README.md). Đoạn phim thùng ong 3D trong README thay cho ảnh động cũ.
 
 ## 25/12/2026
 

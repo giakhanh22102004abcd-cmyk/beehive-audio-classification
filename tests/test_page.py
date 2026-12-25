@@ -108,6 +108,55 @@ def test_the_sliders_count_like_the_page_was_built(tmp_path):
         assert re.sub(r"--w:[\d.]+%|\s+", " ", html) == re.sub(r"--w:[\d.]+%|\s+", " ", built), (n, m, r)
 
 
+@pytest.mark.skipif(NODE is None, reason="Node is not installed")
+def test_a_phone_can_read_the_calendar_file(tmp_path):
+    """RFC 5545: 75 bytes a line at most, commas escaped, an alarm inside; an appointment comes once, the daily round every day."""
+    shutil.copy(STATIC / "field.js", tmp_path / "field.mjs")
+    (tmp_path / "go.mjs").write_text(
+        "globalThis.matchMedia = () => ({ matches: false });\n"
+        "const { invite } = await import('./field.mjs');\n"
+        "const at = [new Date(2026, 11, 26, 6, 30), new Date(2026, 11, 26, 6, 45)];\n"
+        "const title = 'Mở Tổ 4: tìm ong chúa, trứng mới, mũ chúa', note = 'Trong 1-2 ngày tới; mở xong, bấm “Đã mở tổ” để sổ đếm máy đúng hay sai ở chính trại này.';\n"
+        "console.log(JSON.stringify([invite({ title, note, at }), invite({ title, note, at, daily: true })]));\n",
+        encoding="utf-8")
+    once, daily = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    for text in (once, daily):
+        assert text.endswith("END:VCALENDAR\r\n") and max(len(x.encode("utf-8")) for x in text.split("\r\n")) <= 75
+        whole = text.replace("\r\n ", "").split("\r\n")
+        assert "SUMMARY:Mở Tổ 4: tìm ong chúa\\, trứng mới\\, mũ chúa" in whole
+        assert "DTSTART:20261226T063000" in whole and whole.index("BEGIN:VALARM") < whole.index("END:VEVENT")
+    assert "RRULE" not in once and "RRULE:FREQ=DAILY" in daily
+
+
+def test_the_readme_quotes_the_page_and_the_station():
+    readme, station = (ROOT / "README.md").read_text(encoding="utf-8"), (ROOT / "docs" / "tram_o_trai.md").read_text(encoding="utf-8")
+    least, most = re.search(r"đỡ khoảng (\d+) đến (\d+) giờ mỗi tháng", re.sub(r"<[^>]+>", " ", PAGE)).groups()
+    assert f"4 lượt mỗi tháng là {40 * 12 * 4 // 60} giờ" in readme and f"**{least} đến {most} giờ mỗi tháng**" in readme
+    replay = [[c.strip() for c in line.strip("| ").split("|")] for line in station.split("\n") if re.match(r"\| S\d \|", line)]  # tests/test_station.py runs it again
+    reminders, wrong = sum(int(r[4]) for r in replay), sum(int(r[5]) for r in replay)
+    slowest = max(int(re.match(r"(\d+) giờ", r[6]).group(1)) for r in replay)
+    assert len(replay) == 4 and f"**{wrong} trong {reminders}** lời nhắc là nhầm" in readme and f"chậm nhất sau **{slowest} giờ**" in readme
+
+
+def test_only_its_own_button_changes_the_ground():
+    """<html> carries data-sun as well: a search for the bare attribute would make every press anywhere a switch."""
+    code = (STATIC / "field.js").read_text(encoding="utf-8")
+    assert "$('button[data-sun]')" in code and "$('[data-sun]')" not in code
+
+
+def test_the_still_wears_the_lamp_of_the_moment():
+    """Before the 3D model is there, or without it, the picture's lights follow the same state as the words beside it."""
+    said = re.search(r'data-play-say data-st="(\w+)"', PAGE).group(1)
+    assert re.search(r'data-hive3d data-lamp="(\w+)"', PAGE).group(1) == said
+    style = (STATIC / "field.css").read_text(encoding="utf-8")
+    assert all(f'[data-lamp="{k}"] {{ --glow:' in style for k in ("ok", "watch", "alarm")) and "box.dataset.lamp = r.state" in (STATIC / "field.js").read_text(encoding="utf-8")
+
+
+def test_the_page_says_when_a_reminder_can_not_come():
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PAGE))
+    assert "Khi trang này đang mở" in text and "cả khi đã đóng trang" in text
+
+
 def test_words_a_keeper_reads_have_no_jargon():
     """The first five sections speak of hives and lamps; measures and models come after them."""
     start, end = PAGE.index('data-hero'), PAGE.index('id="so-to"')

@@ -33,7 +33,7 @@ flowchart LR
 ```text
 trai/
   To 1/
-    khoe/                       ghi lúc vừa mở tổ, thấy chúa và trứng mới (ít nhất 3 bản, tốt nhất 12 giờ)
+    khoe/                       mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (ít nhất 3 bản, tốt nhất 12 giờ)
       20261216_090000.wav
     20261226_060000.wav         mọi bản ghi sau đó
   To 2/

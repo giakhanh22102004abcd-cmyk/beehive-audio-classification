@@ -38,7 +38,7 @@ LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm
 RAW = {"GOALS", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "APP_V", "FIELD_CSS", "HIVE_V"}
 VERSIONED = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
-OFFLINE = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "data/samples/*.json",
+OFFLINE = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*",
            "assets/system.*", "assets/ui/*.css", "assets/ui/window/*.css", "assets/motion/*", "assets/layout/*", "assets/icons/*.css", "assets/fonts/*", "assets/moments/*.js",
            "assets/moments/pinned-chapters/*", "assets/moments/counter-rolls/*")
 
@@ -135,7 +135,7 @@ def hive_tag() -> str:
 
 def offline_worker() -> str:
     """web/static/sw.js: the files a phone keeps so that the page opens without a network, and a name that changes with them."""
-    keep = [p for g in OFFLINE for p in sorted(STATIC.glob(g)) if p.is_file()]
+    keep = [p for g in OFFLINE for p in sorted(STATIC.glob(g)) if p.is_file() and p.suffix != ".txt"]
     sums = hashlib.sha1()
     for p in keep:
         sums.update(p.relative_to(STATIC).as_posix().encode() + p.read_bytes())
@@ -308,7 +308,7 @@ def main(check: bool = False) -> int:
         ("yes", "Biết cảm biến có giúp không",
          f"Không giúp. Học từ nhiệt độ và độ ẩm chỉ xếp đúng {per100(sensors)} trên 100 ở tổ lạ, nên sổ không dùng chúng để kết luận."),
         ("part", "Người nuôi dùng được mà không phải cài gì",
-         "Bản ghi được phân tích ngay trong trình duyệt, cả trên điện thoại và khi mất mạng. Chưa thử với người nuôi thật."),
+         "Mở trang thấy ngay việc hôm nay, điện thoại nhắc khi đèn đổi, mất mạng vẫn mở được. Chưa thử với người nuôi thật."),
         ("yes", "Ai cũng kiểm lại được từng con số",
          "Một lệnh, khoảng 5 giây, tính lại mọi con số chính. Học lại trên máy khác cho ra đúng các số đó."),
     ])

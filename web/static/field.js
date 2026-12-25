@@ -19,6 +19,50 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches;
 const thin = !!navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
 
+const two = (n) => String(n).padStart(2, '0');
+const clock = (x) => `${x.getFullYear()}${two(x.getMonth() + 1)}${two(x.getDate())}T${two(x.getHours())}${two(x.getMinutes())}00`;
+/** A calendar file: the phone rings by itself, without a network and with the page closed. */
+export function invite({ title, note, at: [from, to], daily }) {
+  const enc = new TextEncoder(),
+    clean = (s) => s.replace(/([,;\\])/g, '\\$1');
+  const fold = (l) => {
+    // the format allows 75 bytes in a line, and a Vietnamese letter takes up to three
+    let out = '',
+      n = 0;
+    for (const c of l) {
+      const k = enc.encode(c).length;
+      if (n + k > 74) {
+        out += '\r\n ';
+        n = 1;
+      }
+      out += c;
+      n += k;
+    }
+    return out;
+  };
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//Nghe To//Lich ra trai//VI',
+    'BEGIN:VEVENT',
+    `UID:nghe-to-${Date.now()}@nghe-to`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART:${clock(from)}`,
+    `DTEND:${clock(to)}`,
+    ...(daily ? ['RRULE:FREQ=DAILY'] : []),
+    `SUMMARY:${clean(title)}`,
+    `DESCRIPTION:${clean(note)}`,
+    'BEGIN:VALARM',
+    'ACTION:DISPLAY',
+    'TRIGGER:PT0M',
+    `DESCRIPTION:${clean(title)}`,
+    'END:VALARM',
+    'END:VEVENT',
+    'END:VCALENDAR',
+  ];
+  return lines.map(fold).join('\r\n') + '\r\n';
+}
+
 export function start(app) {
   const { D, R, $, $$, esc, num, stamp, wall, pad2, KEY, demos, monitorLocal, at } = app;
   const html = (el, s) => {
@@ -107,7 +151,7 @@ export function start(app) {
       const b = Object.assign(document.createElement('button'), {
         type: 'button',
         className: 'hv-btn fd-load',
-        textContent: 'Xem mô hình 3D (khoảng 1,5 MB)',
+        textContent: 'Xem mô hình 3D (1,7 MB)',
       });
       host.append(b);
       b.addEventListener('click', () => {
@@ -202,11 +246,14 @@ export function start(app) {
       const where =
         after < 0
           ? `Trước khi bắt chúa ${-after} giờ`
-          : after < 48
-            ? `${after} giờ sau khi bắt chúa`
-            : `${Math.floor(after / 24)} ngày sau khi bắt chúa`;
+          : after < 1
+            ? 'Vừa bắt chúa ra'
+            : after < 48
+              ? `${after} giờ sau khi bắt chúa`
+              : `${Math.floor(after / 24)} ngày sau khi bắt chúa`;
       html(say, `<i class="fd-lamp"></i><b>${LAMP[r.state]}: ${word.toLowerCase()}</b><span>${where}; ${r.fact == null ? '' : FACT[r.fact]}</span>`);
       range.setAttribute('aria-valuetext', `${stamp(ms)}, đèn ${LAMP[r.state].toLowerCase()}, ${where}`);
+      box.dataset.lamp = r.state;
       if (live) {
         live.lamp(r.state);
         live.queen(r.fact !== 1);
@@ -317,21 +364,24 @@ export function start(app) {
         : [10, 6, b.width - 10, b.height * 0.93];
     };
     const pressed = (v) => {
+      box.dataset.view = v;
       for (const b of views) b.setAttribute('aria-pressed', String(b.dataset.go3d === v));
-      for (const [k, el] of Object.entries(marks))
-        el.hidden = !(k === 'queen'
-          ? v === 'queen' && live && readAt(d, t0 + at_ * HOUR).fact !== 1
-          : k === 'lamp'
-            ? v === 'open' || v === 'closed'
-            : v === 'open');
+      const fact = readAt(d, t0 + at_ * HOUR).fact;
+      marks.queen.lastElementChild.textContent = fact === 1 ? 'Mất chúa' : fact === 2 ? 'Chúa mới' : 'Ong chúa';
+      marks.queen.hidden = v !== 'queen';
+      marks.lamp.hidden = v !== 'open' && v !== 'closed';
+      marks.recorder.hidden = v !== 'open';
     };
     mark = () => pressed(live ? live.view : 'open');
     marks.recorder.dataset.side = 'left';
-    const flat = { open: 'poster', closed: 'step-2', recorder: 'step-1', queen: 'queen', door: 'step-2' },
-      poster = $('.fd-hero__poster', box);
-    const scene = lazy3d(box, (S) => S.mountHive(box, { base, tag, view: 'open', state: readAt(d, t0).state, safe, marks }), {});
+    let wish = 'open'; // the view asked for before the model was there
+    play.toggleAttribute('data-flat', thin);
+    const scene = lazy3d(box, (S) => S.mountHive(box, { base, tag, view: wish, state: readAt(d, t0).state, safe, marks }), {
+      fallback: () => play.setAttribute('data-flat', ''),
+    });
     scene.with((s) => {
       live = s;
+      play.removeAttribute('data-flat');
       s.on('view', pressed);
       show(at_);
       pressed(s.view);
@@ -352,11 +402,9 @@ export function start(app) {
       const b = ev.target.closest('[data-go3d]');
       if (!b) return;
       const v = b.dataset.go3d;
+      wish = v;
       if (live) live.go(v);
-      else {
-        poster.src = `hive/${flat[v]}.webp${tag}`;
-        pressed(v);
-      }
+      else pressed(v);
     });
     new IntersectionObserver((e) => {
       if (!e.at(-1).isIntersecting) {
@@ -465,7 +513,10 @@ export function start(app) {
       return {
         state: 'none',
         mon,
-        words: ['Ghi tiếng lúc khỏe', `Vừa mở tổ, thấy chúa và trứng mới: ghi ít nhất ${R.mark_min_recordings} bản, đánh dấu “Tổ đang khỏe”.`],
+        words: [
+          'Ghi tiếng lúc khỏe',
+          `Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
+        ],
       };
     if (mon.status === 'need_recordings')
       return { state: 'none', mon, words: ['Ghi tiếng hôm nay', `Đã có tiếng lúc khỏe. Cần ít nhất ${R.monitor_min_recordings} bản trong 24 giờ.`] };
@@ -486,6 +537,11 @@ export function start(app) {
       ],
     };
   }
+  // an appointment with a hive: what its button says, and what the calendar will say
+  const BOOK = {
+    alarm: ['Hẹn giờ mở', (n) => `Mở ${n}: tìm ong chúa, trứng mới, mũ chúa`],
+    watch: ['Hẹn giờ ghi', (n) => `Ghi âm thêm ${n}`],
+  };
   function today() {
     const box = $('[data-today]');
     if (!box) return;
@@ -576,7 +632,7 @@ export function start(app) {
                 (
                   r,
                 ) => `<li class="fd-row" data-st="${r.state}" data-id="${esc(r.id)}"><i class="fd-lamp" role="img" aria-label="Đèn ${LAMP[r.state].toLowerCase()}"></i><div><p class="fd-row__name"><b>${esc(r.name)}</b></p><p class="fd-row__do">${esc(r.words[0])}</p><p class="fd-row__how">${esc(r.words[1])}</p>${r.truth ? `<p class="fd-row__truth">${r.truth}</p>` : ''}${r.checked ? `<p class="fd-row__truth">Mở lần cuối ${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.</p>` : ''}</div>
-        <div class="fd-row__act">${r.own ? `<button type="button" class="hv-btn" data-opened="${esc(r.id)}" aria-expanded="${asking === r.id}">Đã mở tổ</button>` : ''}<button type="button" class="hv-btn" data-open-book="${esc(r.id)}">Mở sổ</button></div>${asking === r.id ? `<div class="fd-ask">${askHTML(r.id)}</div>` : ''}</li>`,
+        <div class="fd-row__act">${r.own ? `<button type="button" class="hv-btn" data-opened="${esc(r.id)}" aria-expanded="${asking === r.id}">Đã mở tổ</button>` : ''}${r.own && BOOK[r.state] ? `<button type="button" class="hv-btn" data-plan="${esc(r.id)}">${BOOK[r.state][0]}</button>` : ''}<button type="button" class="hv-btn" data-open-book="${esc(r.id)}">Mở sổ</button></div>${asking === r.id ? `<div class="fd-ask">${askHTML(r.id)}</div>` : ''}</li>`,
               )
               .join('')
           : `<li class="fd-none"><p>Thêm tổ đầu tiên, ghi ${R.mark_min_recordings} bản lúc tổ khỏe là máy bắt đầu theo dõi. Sổ nằm ngay trong máy này, không cần tài khoản.</p><button type="button" class="hv-btn hv-btn--go" data-first-hive>Thêm tổ đầu tiên</button></li>`,
@@ -614,6 +670,18 @@ export function start(app) {
         asking = asking === b.dataset.opened ? null : b.dataset.opened;
         remark = null;
         draw();
+      } else if (b.dataset.plan) {
+        const r = rows.find((x) => x.id === b.dataset.plan),
+          when = next($('[data-cal-time]')?.value);
+        calendar(
+          {
+            title: BOOK[r.state][1](r.name),
+            note: `${r.words[1]} Mở xong, vào Nghe Tổ bấm “Đã mở tổ” để sổ đếm máy đúng hay sai.`,
+            at: when,
+          },
+          'nghe-to-hen',
+        );
+        msg.textContent = `Đã hẹn ${pad2(when[0].getHours())}:${pad2(when[0].getMinutes())} ngày ${pad2(when[0].getDate())}/${pad2(when[0].getMonth() + 1)}: ${BOOK[r.state][1](r.name)}. Mở tệp vừa tải để thêm vào lịch của điện thoại.`;
       } else if (b.dataset.found) {
         const h = app.hives().find((x) => x.id === asking);
         if (!h) return;
@@ -623,7 +691,8 @@ export function start(app) {
         draw();
       } else if (b.dataset.remark) {
         const h = app.hives().find((x) => x.id === asking);
-        if (h && b.dataset.remark === 'yes') msg.textContent = `Đã đặt ${renew(h)} bản ghi trong 24 giờ qua làm mốc mới của ${h.name}.`;
+        if (h && b.dataset.remark === 'yes')
+          msg.textContent = `Đã đặt ${renew(h)} bản ghi trong 24 giờ qua làm mốc mới của ${h.name}. Đèn sáng lại khi có ${R.monitor_min_recordings} bản ghi mới.`;
         asking = remark = null;
         app.redraw();
         draw();
@@ -753,6 +822,22 @@ export function start(app) {
       return false;
     }
   }
+  /** The next time the clock shows this hour, and a quarter of an hour later. */
+  function next(time) {
+    const [h, m] = (time || '06:30').split(':').map(Number),
+      d = new Date();
+    d.setHours(h, m, 0, 0);
+    if (d < new Date()) d.setDate(d.getDate() + 1);
+    return [d, new Date(+d + 15 * 60e3)];
+  }
+  function calendar(event, name) {
+    const l = Object.assign(document.createElement('a'), {
+      href: URL.createObjectURL(new Blob([invite(event)], { type: 'text/calendar;charset=utf-8' })),
+      download: `${name}.ics`,
+    });
+    l.click();
+    setTimeout(() => URL.revokeObjectURL(l.href), 3000);
+  }
   function alerts() {
     const on = $('[data-note-on]'),
       test = $('[data-note-test]'),
@@ -768,7 +853,7 @@ export function start(app) {
       test.hidden = p !== 'granted';
       msg.textContent =
         p === 'granted'
-          ? 'Đã bật. Sau mỗi lần thêm bản ghi, tổ nào chuyển vàng hay đỏ là máy báo.'
+          ? 'Đã bật. Khi trang đang mở, tổ nào chuyển vàng hay đỏ là máy báo.'
           : p === 'denied'
             ? 'Trình duyệt đang chặn thông báo của trang này. Mở phần cài đặt của trang và cho phép lại.'
             : p === 'none'
@@ -797,76 +882,21 @@ export function start(app) {
     sms.addEventListener('click', () => {
       sms.href = `sms:?&body=${encodeURIComponent(text())}`;
     });
-    // a calendar the phone keeps by itself
-    const plan = () => {
-      const [h, m] = (time.value || '06:30').split(':').map(Number),
-        d = new Date();
-      d.setHours(h, m, 0, 0);
-      if (d < new Date()) d.setDate(d.getDate() + 1);
-      const f = (x) => `${x.getFullYear()}${pad2(x.getMonth() + 1)}${pad2(x.getDate())}T${pad2(x.getHours())}${pad2(x.getMinutes())}00`;
-      return [f(d), f(new Date(+d + 15 * 60e3))];
-    };
     const TITLE = 'Ra trại: ghi tiếng ong, xem đèn',
       NOTE = `Mỗi tổ ít nhất ${R.monitor_min_recordings} bản trong 24 giờ. Đỏ: mở ra xem. Vàng: ghi thêm. Xanh: chưa cần mở.`;
-    $('[data-cal-file]').addEventListener('click', () => {
-      const [a, b] = plan(),
-        enc = new TextEncoder(),
-        fold = (l) => {
-          let out = '',
-            n = 0;
-          for (const c of l) {
-            const k = enc.encode(c).length;
-            if (n + k > 74) {
-              out += '\r\n ';
-              n = 1;
-            }
-            out += c;
-            n += k;
-          }
-          return out;
-        },
-        clean = (s) => s.replace(/([,;\\])/g, '\\$1');
-      const ics =
-        [
-          'BEGIN:VCALENDAR',
-          'VERSION:2.0',
-          'PRODID:-//Nghe To//Lich ra trai//VI',
-          'BEGIN:VEVENT',
-          `UID:nghe-to-${Date.now()}@nghe-to`,
-          `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
-          `DTSTART:${a}`,
-          `DTEND:${b}`,
-          'RRULE:FREQ=DAILY',
-          `SUMMARY:${clean(TITLE)}`,
-          `DESCRIPTION:${clean(NOTE)}`,
-          'BEGIN:VALARM',
-          'ACTION:DISPLAY',
-          'TRIGGER:PT0M',
-          `DESCRIPTION:${clean(TITLE)}`,
-          'END:VALARM',
-          'END:VEVENT',
-          'END:VCALENDAR',
-        ]
-          .map(fold)
-          .join('\r\n') + '\r\n';
-      const l = Object.assign(document.createElement('a'), {
-        href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' })),
-        download: 'nghe-to-ra-trai.ics',
-      });
-      l.click();
-      setTimeout(() => URL.revokeObjectURL(l.href), 3000);
-    });
+    $('[data-cal-file]').addEventListener('click', () =>
+      calendar({ title: TITLE, note: NOTE, at: next(time.value), daily: true }, 'nghe-to-ra-trai'),
+    );
     const google = $('[data-cal-google]'),
       link = () => {
-        const [a, b] = plan(),
-          q = new URLSearchParams({
-            action: 'TEMPLATE',
-            text: TITLE,
-            details: NOTE,
-            dates: `${a}/${b}`,
-            recur: 'RRULE:FREQ=DAILY',
-            ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
-          });
+        const q = new URLSearchParams({
+          action: 'TEMPLATE',
+          text: TITLE,
+          details: NOTE,
+          dates: next(time.value).map(clock).join('/'),
+          recur: 'RRULE:FREQ=DAILY',
+          ctz: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Ho_Chi_Minh',
+        });
         google.href = `https://calendar.google.com/calendar/render?${q}`;
       };
     link();
@@ -963,7 +993,7 @@ export function start(app) {
 
   // ================================================================ out in the sun, and out of reach of a network
   function light() {
-    const b = $('[data-sun]'),
+    const b = $('button[data-sun]'),
       root = document.documentElement;
     if (!b) return;
     const set = (on) => {
@@ -995,7 +1025,9 @@ export function start(app) {
       navigator.serviceWorker.register('sw.js').catch(() => {
         /* the page works without it, only not offline */
       });
-    if (document.readyState === 'complete') go();
+    // on a metered line the copy waits until someone really keeps a notebook here
+    if (thin && !app.hives().length) document.addEventListener('nghe-to:entry', go, { once: true });
+    else if (document.readyState === 'complete') go();
     else addEventListener('load', go, { once: true });
   }
 

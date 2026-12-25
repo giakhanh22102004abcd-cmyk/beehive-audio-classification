@@ -138,7 +138,7 @@ export async function mountHive(
     closed: () => ({ at: B.set(0, z.boxZ + 0.052, 0.015).clone(), az: 0.7, el: 0.27, fov: 24, w: 0.88, h: 0.8, light: 0.62, open: 0 }),
     open: () => ({ at: B.set(-0.005, 0.432, 0).clone(), az: 0.665, el: 0.27, fov: 27, w: 0.84, h: 1.15, light: 0.7, open: 1 }),
     recorder: () => ({ at: atComb(face, z.recZ - 0.01, -0.004), az: yaw + 0.3, el: 0.16, fov: 24, w: 0.185, h: 0.128, light: 0.15, open: 1 }),
-    queen: () => ({ at: atComb(face, REST.v, REST.u), az: yaw - 0.12, el: 0.24, fov: 24, w: 0.108, h: 0.074, light: 0.075, open: 1 }),
+    queen: () => ({ at: atComb(face, REST.v, REST.u), az: yaw - 0.12, el: 0.24, fov: 24, w: 0.088, h: 0.06, light: 0.075, open: 1 }),
     door: () => ({ at: B.set(0.01, z.boxZ + 0.012, z.L / 2).clone(), az: 0.46, el: 0.2, fov: 25, w: 0.5, h: 0.3, light: 0.36, open: 0 }),
   };
 
@@ -269,7 +269,7 @@ export async function mountHive(
     for (const [d, b] of row) {
       const m = stand(b, b.f, b.size),
         l = px(d);
-      if (l > 42 && full.worker?.put(m, b.phase, b.pace)) continue;
+      if (l > 42 && !(stage.lean > 2 && full.worker?.n >= court) && full.worker?.put(m, b.phase, b.pace)) continue;
       (l > 13 ? many : small).put(m, b.phase, b.pace);
     }
     if (queen.here > 0.01) {
@@ -460,9 +460,10 @@ export async function mountHive(
         [x, y, front] = stage.where(q);
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       const room = (el.lastElementChild?.offsetWidth || 90) + 50,
-        left = k === 'recorder' ? x > room : x + room > stage.size[0];
-      if (el.dataset.side !== (left ? 'left' : 'right')) el.dataset.side = left ? 'left' : 'right';
-      el.toggleAttribute('data-out', !front || x < 0 || y < 0 || x > stage.size[0] || y > stage.size[1]);
+        left = k === 'recorder' ? x > room : x + room > stage.size[0] && x > stage.size[0] / 2,
+        side = k === 'queen' && y > 130 ? 'top' : left ? 'left' : 'right';
+      if (el.dataset.side !== side) el.dataset.side = side;
+      el.toggleAttribute('data-out', stage.moving || !front || x < 0 || y < 0 || x > stage.size[0] || y > stage.size[1]);
     }
   });
   for (let i = 0; i < 90; i++) step(0.05);

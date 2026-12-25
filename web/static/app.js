@@ -22,6 +22,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 
 // status of a day or a recording -> the page's status colours and a short word
 const KEY = { queenright: 'ok', watch: 'watch', alarm: 'alarm', nobee: 'none', need_mark: 'none', need_recordings: 'none' };
+const LAMP = { queenright: 'Xanh · Ổn', watch: 'Vàng · Theo dõi', alarm: 'Đỏ · Báo động' }; // the two sets of names a keeper meets, side by side
 const SHORT = { queenright: 'Ổn', watch: 'Theo dõi', alarm: 'Báo động', nobee: 'Không nghe ong', need_mark: 'Chưa có mốc', need_recordings: 'Chờ bản ghi' };
 const LEVELS = ['queenright', 'watch', 'alarm'];
 const STATE_VI = { queenright: 'Có chúa', queenless: 'Mất chúa', rejecting: 'Chúa mới chưa nhận' };
@@ -178,10 +179,11 @@ const ro = 'ResizeObserver' in window ? new ResizeObserver((list) => { for (cons
 function mount(el, draw) { charts.set(el, draw); if (ro) ro.observe(el); draw(); }
 function unmount(el) { if (!el) return; charts.delete(el); if (ro) ro.unobserve(el); }
 
-function ticks(lo, hi, n) {
+function ticks(lo, hi, n, least = 0) {   // least: the smallest step whose labels do not touch
   const raw = (hi - lo) / Math.max(n, 1);
   const mag = 10 ** Math.floor(Math.log10(raw));
-  const step = (raw / mag >= 5 ? 5 : raw / mag >= 2 ? 2 : 1) * mag;
+  let step = (raw / mag >= 5 ? 5 : raw / mag >= 2 ? 2 : 1) * mag;
+  step *= Math.max(1, Math.ceil(least / step - 1e-9));
   const out = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step) out.push(Math.abs(v) < step * 1e-6 ? 0 : v);
   return out;
@@ -223,7 +225,7 @@ function drawChart(el, { t, panels, events = [], strips = [], tip, label, breakA
     const m = (hi - lo) * 0.08;
     lo -= m; hi += m;
     const sy = (v) => y + ((hi - Math.min(Math.max(v, lo), hi)) / (hi - lo)) * h;
-    for (const tv of ticks(lo, hi, h > 130 ? 4 : 2)) {
+    for (const tv of ticks(lo, hi, h > 130 ? 4 : 2, (17 / h) * (hi - lo))) {
       g += `<line class="hv-g" x1="${L}" x2="${W - RIGHT}" y1="${f(sy(tv))}" y2="${f(sy(tv))}"/><text x="${L - 8}" y="${f(sy(tv))}" dy=".32em" text-anchor="end">${p.fmt ? p.fmt(tv) : num(tv, 1)}</text>`;
     }
     for (const l of p.lines || []) g += `<line class="hv-ln hv-ln--${l.cls}" x1="${L}" x2="${W - RIGHT}" y1="${f(sy(l.v))}" y2="${f(sy(l.v))}"/>`;
@@ -325,7 +327,7 @@ function analysisHTML(a, meta) {
     ${meta.audio ? `<audio class="hv-audio" controls preload="none" src="${esc(meta.audio)}"></audio>` : ''}
     ${meta.log ? `<p class="hv-log"><span>Sổ nuôi ghi</span><b>${esc(meta.log)}</b></p><p class="hv-ref">Kết luận dưới đây do bản Nghe Tổ chưa từng nghe tổ ${esc(meta.hive)} đưa ra. Một bản ghi riêng lẻ chỉ để tham khảo; kết luận đáng dựa vào là của cả ngày.</p>` : ''}
     <div class="hv-verdict" data-st="${st}">
-      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${SHORT[v.status] || esc(v.status)}</span>${v.confident ? '' : '<span class="hv-chip hv-chip--plain">Chưa chắc</span>'}</div>
+      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[v.status] || SHORT[v.status] || esc(v.status)}</span>${v.confident ? '' : '<span class="hv-chip hv-chip--plain">Chưa chắc</span>'}</div>
       <p class="hv-verdict__title">${esc(v.title)}</p>
       <p class="hv-verdict__why">${esc(v.meaning)}</p>
       <p class="hv-verdict__act">${esc(v.action)}</p>
@@ -412,7 +414,7 @@ async function renderDay() {
   // under a sample's slider every wording lies in the same place, unseen but for one: nothing below moves as it is dragged
   const words = (key) => d ? `<span>${esc(mon[key])}</span>${LEVELS.map((k) => `<span aria-hidden="true">${esc(D.monitor[k][key])}</span>`).join('')}` : esc(mon[key]);
   dayVerdict.innerHTML = `<div class="hv-verdict" data-st="${st}">
-      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${SHORT[mon.status]}</span>${judged && !mon.confident ? '<span class="hv-chip hv-chip--plain">Chưa chắc</span>' : ''}<span class="hv-verdict__for">${h ? esc(h.name) : 'Chưa có tổ nào'}</span></div>
+      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[mon.status] || SHORT[mon.status]}</span>${judged && !mon.confident ? '<span class="hv-chip hv-chip--plain">Chưa chắc</span>' : ''}<span class="hv-verdict__for">${h ? esc(h.name) : 'Chưa có tổ nào'}</span></div>
       <p class="hv-verdict__title${d ? ' hv-still' : ''}">${words('title')}</p>
       <p class="hv-verdict__act${d ? ' hv-still' : ''}">${words('action')}</p>
     </div>`;

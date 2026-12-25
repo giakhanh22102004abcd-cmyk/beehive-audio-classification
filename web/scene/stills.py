@@ -2,6 +2,7 @@
 
     python web/scene/stills.py            all of them
     python web/scene/stills.py step-3     only the ones named
+    python web/scene/stills.py lights     where the two lights are in "poster", for .fd-hero__still in field.css
 """
 
 import io
@@ -12,18 +13,17 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageChops, ImageFilter
 from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 STATIC, SITE, WORK = HERE.parent / "static", HERE.parent / "static" / "hive", HERE / "work"
 FARM = "Array.from({length:40},(_,i)=>({state:[3,11,22,36].includes(i)?'alarm':[7,16,29,34].includes(i)?'watch':'ok'}))"
 SHOTS = {  # name: (size, see-through, the scene)
-    "poster": ((1500, 1500), True, "mountHive(h,{view:'open',state:'ok'})"),
+    "poster": ((1500, 1500), True, "mountHive(h,{view:'open',state:'off'})"),  # its two lights are drawn by the page, in the colour of the moment
     "step-1": ((1200, 900), False, "mountHive(h,{view:'recorder',state:'ok'})"),
     "step-2": ((1200, 900), False, "mountHive(h,{view:'closed',state:'ok'})"),
     "step-3": ((1200, 900), False, "mountYard(h,{hives:[{state:'alarm'},{state:'ok'},{state:'watch'}],el:.36,az:.36})"),
-    "queen": ((1200, 900), False, "mountHive(h,{view:'queen',state:'ok'})"),
     "yard": ((1200, 900), False, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), False, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
     "icon": ((1024, 1024), True, "mountHive(h,{view:'closed',state:'ok',safe:()=>[90,90,934,934]})"),
@@ -48,25 +48,48 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
+def shoot(browser, port: int, size: tuple[int, int], clear: bool, scene: str) -> Image.Image:
+    w, h = size
+    page = browser.new_context(viewport={"width": w, "height": h}).new_page()
+    page.goto(f"http://127.0.0.1:{port}/__still")
+    page.wait_for_function("window.ready")
+    page.evaluate(f"document.documentElement.style.background = '{'transparent' if clear else '#141312'}'")
+    page.evaluate(f"(async () => {{ const h = document.getElementById('h'); const x = await S.{scene}; if (x.ready) await x.ready; window.up = true; }})()")
+    page.wait_for_function("window.up", timeout=90_000)
+    time.sleep(4)  # the bees settle
+    picture = Image.open(io.BytesIO(page.screenshot(omit_background=clear, timeout=120_000))).convert("RGBA" if clear else "RGB")
+    page.close()
+    return picture
+
+
+def lights(browser, port: int) -> None:
+    """The brightest green left when the unlit picture is taken from the lit one, in per cent of the side."""
+    size, clear, scene = SHOTS["poster"]
+    off = shoot(browser, port, size, clear, scene).convert("RGB")
+    lit = shoot(browser, port, size, clear, scene.replace("'off'", "'ok'")).convert("RGB")
+    more = ImageChops.subtract(lit.getchannel("G"), off.getchannel("G")).filter(ImageFilter.GaussianBlur(4))
+    side = size[0]
+    for _ in range(2):
+        top = more.getextrema()[1]
+        spot = more.point([255 if v >= top * 0.9 else 0 for v in range(256)]).getbbox()
+        x, y = (spot[0] + spot[2]) / 2, (spot[1] + spot[3]) / 2
+        print(f"left: {100 * x / side:.2f}%; top: {100 * y / side:.2f}%   (strength {top})")
+        more.paste(0, (int(x - 90), int(y - 90), int(x + 90), int(y + 90)))
+
+
 def main(names: list[str]) -> None:
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(STATIC)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"])
-        for name in names or SHOTS:
-            (w, h), clear, scene = SHOTS[name]
-            page = browser.new_context(viewport={"width": w, "height": h}).new_page()
-            page.goto(f"http://127.0.0.1:{server.server_port}/__still")
-            page.wait_for_function("window.ready")
-            page.evaluate(f"document.documentElement.style.background = '{'transparent' if clear else '#141312'}'")
-            page.evaluate(f"(async () => {{ const h = document.getElementById('h'); const x = await S.{scene}; if (x.ready) await x.ready; window.up = true; }})()")
-            page.wait_for_function("window.up", timeout=90_000)
-            time.sleep(4)  # the bees settle
-            picture = Image.open(io.BytesIO(page.screenshot(omit_background=clear, timeout=120_000))).convert("RGBA" if clear else "RGB")
+        if names == ["lights"]:
+            lights(browser, server.server_port)
+        for name in [] if names == ["lights"] else names or SHOTS:
+            size, clear, scene = SHOTS[name]
+            picture = shoot(browser, server.server_port, size, clear, scene)
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"
             picture.save(target, quality=84, method=6)
             print(target.name, target.stat().st_size)
-            page.close()
         browser.close()
 
 

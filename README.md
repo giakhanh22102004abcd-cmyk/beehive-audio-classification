@@ -4,11 +4,12 @@
 
 [Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) · [Nhật ký dự án](https://app.notion.com/p/Ph-n-lo-i-m-thanh-t-ong-71f9a2d45069831b8726812e0b46d84c) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf)
 
-**Tổ ong nào cần người nuôi kiểm tra trước?** Nghe Tổ so tiếng ong trong 24 giờ gần nhất với lúc chính tổ đó còn ổn. Tiếng ong đổi kéo dài thì sổ nhắc mở tổ, vì đó có thể là dấu hiệu ong chúa có vấn đề.
+**Tổ ong nào cần người nuôi kiểm tra trước?** Nghe Tổ so tiếng ong trong 24 giờ gần nhất với lúc chính tổ đó còn khỏe, rồi báo bằng ba màu đèn. Tiếng ong đổi kéo dài có thể là dấu hiệu ong chúa có vấn đề.
 
 | Nhìn nhanh | Trong một câu |
 | --- | --- |
 | **Mục tiêu** | Giúp người nuôi mở đúng tổ cần mở, thay vì mở lần lượt mọi tổ. |
+| **Dùng thế nào** | Đèn xanh để yên, đèn vàng ghi thêm, đèn đỏ mở ra xem: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md). |
 | **Điểm nhấn** | Trên tổ chưa từng nghe, máy xếp đúng **81** trên 100 lần so. Ở đợt thay chúa khác và ở trại khác, kết quả **chưa phân biệt được với đoán mò**. |
 | **Dùng thử** | [Trang web](#dùng-thử-trên-máy-của-bạn) phân tích bản ghi ngay trong trình duyệt, không gửi âm thanh đi đâu. |
 | **Tự kiểm chứng** | [Một lệnh, 5 giây](#tự-kiểm-chứng), không cần cài gì: tính lại mọi con số chính từ điểm từng giờ. |
@@ -18,9 +19,46 @@
 
 [![Kiểm thử tự động](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml/badge.svg)](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml)
 
-![Kéo thời gian trong sổ của tổ S4: Ổn, rồi Theo dõi và Báo động sau khi mất chúa, rồi trở lại Ổn khi đàn đã quen chúa mới](assets/screenshots/keo-thoi-gian.gif)
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/screenshots/trang-chu.jpg">
+  <img src="assets/screenshots/thung-ong-3d.webp" alt="Thùng ong 3D mở nắp cho thấy máy ghi và ong chúa. Ong chúa bị bắt ra, đèn chuyển từ xanh sang vàng rồi đỏ, thanh thời gian chạy theo số đo thật của tổ S4">
+</picture>
 
-*Dữ liệu thật của tổ S4, 25/6 đến 15/7/2022. Chiều 25/6 ong chúa bị bắt ra; tối đó sổ nhắc theo dõi, trưa hôm sau thì báo động. S4 là tổ máy nghe rõ nhất: ở tổ S1, khoảng hai ngày sau khi mất chúa sổ mới nhắc.*
+*Đèn và thời gian là số đo thật của tổ S4, 25 và 26/6/2022: chiều 25/6 ong chúa bị bắt ra, tối đó đèn vàng, trưa hôm sau đèn đỏ. Thùng, ong và máy ghi là mô hình minh họa. S4 là tổ máy nghe rõ nhất: ở tổ S1, khoảng hai ngày sau khi mất chúa sổ mới nhắc.*
+
+## Dùng ở trại: ba màu đèn, ba việc
+
+> **Mục tiêu:** sáng ra mở điện thoại là biết hôm nay cần mở tổ nào.\
+> **Điểm nhấn:** máy chỉ nhắc, mở tổ mới biết chắc. Mở xong bấm một nút, sổ đếm giúp máy đúng mấy lần ở chính trại đó.
+
+| Đèn | Nghĩa là | Việc cần làm |
+| :---: | --- | --- |
+| ✅ Xanh, *ổn* | Tiếng vẫn giống lúc tổ khỏe | Chưa cần mở; vẫn giữ lịch mở định kỳ |
+| 🟡 Vàng, *theo dõi* | Tiếng đã lệch | Ghi âm thêm 1-2 ngày |
+| 🔴 Đỏ, *báo động* | Nghi ong chúa có vấn đề | Mở tổ trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa |
+
+![Mục Việc hôm nay: mỗi tổ một dòng, tổ cần mở nằm trên cùng, bên cạnh là các thùng ong 3D sáng đèn theo từng tổ](assets/screenshots/viec-hom-nay.jpg)
+
+| Người nuôi cần | Trang làm gì |
+| --- | --- |
+| **Đặt máy đúng chỗ** | Ba hình chỉ chỗ đặt máy ghi, cách ghi tiếng lúc tổ khỏe, cách ghi đều mỗi ngày |
+| **Biết hôm nay làm gì** | Mỗi tổ một dòng, chữ to, tổ cần mở đứng đầu. Có nền sáng để đọc ngoài nắng, in ra giấy được |
+| **Được nhắc** | Điện thoại báo khi đèn chuyển vàng hay đỏ; hẹn giờ mở từng tổ vào lịch; gửi danh sách qua Zalo hoặc tin nhắn |
+| **Đặt ở mọi tổ** | [Trạm ở trại](docs/tram_o_trai.md): một máy tính nhỏ nghe mọi tổ rồi tự nhắn qua ntfy hoặc Telegram |
+| **Biết máy có đúng không** | Mở tổ xong bấm *Thấy chúa* hoặc *Không thấy chúa*; sổ đếm số lần máy nhắc đúng |
+| **Dùng khi không có sóng** | Đã mở trang một lần thì lần sau mở được cả khi mất mạng |
+
+- **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc thì đỡ khoảng **12 đến 19 giờ mỗi tháng**. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa phải đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng vì máy còn để sót.
+- **Lời nhắc có đúng không?** Chạy lại luật của trạm trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
+
+<details>
+<summary>Trên điện thoại, và phần tính công</summary>
+
+![Trên điện thoại: thùng ong 3D với đèn đỏ, danh sách việc hôm nay, và nền sáng để đọc ngoài nắng](assets/screenshots/dien-thoai.jpg)
+
+![Phần tính công: chỉnh số tổ, số phút mỗi lần mở, số lượt mỗi tháng rồi đọc số giờ đỡ được](assets/screenshots/do-cong.jpg)
+
+</details>
 
 ## Mục tiêu, và đã tới đâu
 
@@ -34,7 +72,7 @@
 | 3. Vẫn đúng ở **ngày khác, trại khác** | Giấu cả đợt thay chúa; đem nguyên mô hình sang Montréal | **0,59** (0,45–0,73) và **0,56** (0,45–0,73) | ○ Chưa đạt |
 | 4. **Chọn mô hình** mà không nhìn trộm tổ đem chấm | So 24 cấu hình bằng kiểm định lồng nhau, thử cả mạng sâu | 0,77 khi tính cả bước chọn | ● Đạt |
 | 5. Biết **cảm biến** có giúp không | Học từ nhiệt độ, độ ẩm, chấm trên tổ lạ | Không giúp: chỉ được 0,46, nên không đưa vào mô hình | ● Đạt |
-| 6. **Người nuôi dùng được** mà không phải cài gì | Phân tích bản ghi ngay trong trình duyệt, cả trên điện thoại | Chạy được; chưa đưa lên mạng cho mọi người, chưa thử với người nuôi thật | ◐ Một phần |
+| 6. **Người nuôi dùng được** mà không phải cài gì | Mở trang thấy ngay việc hôm nay; điện thoại nhắc; mở được khi mất mạng | Chạy được; chưa đưa lên mạng cho mọi người, chưa thử với người nuôi thật | ◐ Một phần |
 | 7. **Ai cũng kiểm lại được** từng con số | Một lệnh tính lại; học lại trên máy khác | Khớp từng con số; riêng bước từ âm thanh gốc mới chạy trên máy của nhóm | ● Đạt |
 
 *Ở dòng 1 đến 3, "đạt" nghĩa là khoảng 95% nằm trên 0,50 và điểm bám đúng ngày bắt chúa thật hơn là các ngày dịch đi ([câu 3](docs/phan_bien.md#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).*
@@ -99,7 +137,7 @@ Luật đọc kết quả được đẩy lên GitHub trước khi chấm. Theo 
 ## Hai mức nhắc: bắt được bao nhiêu, nhầm bao nhiêu
 
 > **Mục tiêu:** chọn giữa bắt được nhiều hơn và bị làm phiền ít hơn.\
-> **Điểm nhấn:** trong 100 giờ có vấn đề, mức theo dõi nhắc được **65**; đổi lại, trong 100 giờ yên ổn nó nhắc nhầm **19**.
+> **Điểm nhấn:** trong 100 giờ có vấn đề, mức theo dõi (đèn vàng hoặc đỏ) nhắc được **65**; đổi lại, trong 100 giờ yên ổn nó nhắc nhầm **19**.
 
 ![Trong 100 giờ có vấn đề và 100 giờ yên ổn, hai mức nhắc đúng, bỏ sót và nhắc nhầm bao nhiêu](reports/figures/per_hundred.png)
 
@@ -129,14 +167,14 @@ cd beehive-audio-classification
 python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 ```
 
-Mở [127.0.0.1:8000](http://127.0.0.1:8000/). Trang có sẵn sổ mẫu của bốn tổ thật và 29 bản ghi để nghe. Bạn cũng có thể thêm bản ghi của mình (WAV, FLAC, OGG, MP3, M4A): mô hình chạy ngay trong trình duyệt và cho cùng kết luận với bản Python.
+Mở [127.0.0.1:8000](http://127.0.0.1:8000/). Trang có sẵn sổ mẫu của bốn tổ thật và 29 bản ghi để nghe. Bạn cũng có thể thêm bản ghi của mình (WAV, FLAC, OGG, MP3, M4A): mô hình chạy ngay trong trình duyệt và cho cùng kết luận với bản Python. Trên điện thoại, thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`.
 
 ![Sổ tổ trên trang web: kết luận trong ngày, điểm từng giờ và thanh trượt thời gian](assets/screenshots/so-to.jpg)
 
 <details>
 <summary>Xem thêm: trang chủ, một bản ghi mẫu, nhật ký từng giờ, trang kết quả</summary>
 
-![Trang chủ của Nghe Tổ: sổ của tổ S4 một ngày sau khi mất chúa](assets/screenshots/trang-chu.jpg)
+![Trang chủ của Nghe Tổ: thùng ong 3D mở nắp, đèn đỏ một ngày sau khi tổ S4 mất chúa](assets/screenshots/trang-chu.jpg)
 
 ![Một bản ghi mẫu: điểm so với mốc, từng đoạn 5 giây, phổ âm và ghi chú cảm biến](assets/screenshots/ban-ghi.jpg)
 
@@ -153,7 +191,7 @@ pip install -r requirements.txt
 python web/server.py
 ```
 
-[Tài liệu vận hành](docs/quan_ly_van_hanh.md) nói rõ từng giao diện, giới hạn đầu vào, nhật ký và cách gỡ lỗi.
+Có máy ghi tự động ở nhiều tổ thì chạy trạm: `python scripts/tram.py D:/trai`, xem [Trạm ở trại](docs/tram_o_trai.md). [Tài liệu vận hành](docs/quan_ly_van_hanh.md) nói rõ từng giao diện, giới hạn đầu vào, nhật ký và cách gỡ lỗi.
 
 ## Tự kiểm chứng
 
@@ -180,6 +218,7 @@ Có câu hỏi khó? [21 câu phản biện](docs/phan_bien.md) đã được tr
 - **Không dựa vào một bản ghi.** Một phút ghi lẻ, có mốc, chỉ đạt AUROC 0,64.
 - **Cần ghi đều.** Từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66.
 - **Nhận ra "không có tiếng ong" còn thô.** Bước này chỉ loại được khoảng 19% số đoạn không có ong.
+- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng trang, chưa đo trên ong nội (*Apis cerana*). Nhóm chưa có máy ghi riêng: thùng, ong và máy ghi 3D trên trang là hình minh họa.
 
 <details>
 <summary>Hình cho từng giới hạn</summary>
@@ -203,7 +242,7 @@ Có câu hỏi khó? [21 câu phản biện](docs/phan_bien.md) đã được tr
 
 | Năng lực | Thể hiện ở đâu |
 | --- | --- |
-| **Giao tiếp dữ liệu** | Điểm số thành ba mức Ổn, Theo dõi, Báo động, mỗi mức kèm việc cần làm: [ảnh sổ tổ](assets/screenshots/so-to.jpg) |
+| **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn, mỗi màu một việc cần làm: [ảnh việc hôm nay](assets/screenshots/viec-hom-nay.jpg) |
 | **Phối hợp nhóm** | Một sổ chung, mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
 | **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [hỏi và đáp phản biện](docs/phan_bien.md) |
 | **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 46 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
@@ -212,16 +251,19 @@ Có câu hỏi khó? [21 câu phản biện](docs/phan_bien.md) đã được tr
 ## Tài liệu
 
 > **Mục tiêu:** mỗi câu hỏi có đúng một trang trả lời.\
-> **Điểm nhấn:** nếu bạn có chuyên môn, mở *Hỏi và đáp phản biện* trước.
+> **Điểm nhấn:** người nuôi ong mở dòng đầu tiên; người có chuyên môn mở *Hỏi và đáp phản biện* trước.
 
 | Muốn biết | Mở |
 | --- | --- |
+| Dùng ở trại: đặt máy, đọc đèn, nhận lời nhắc | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
+| Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
 | 21 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 41 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |
+| Thùng ong 3D được dựng ra sao | [Mô hình 3D](web/scene/README.md) |
 | Mỗi ngày đã đổi gì | [Sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
 
 ## Nguồn dữ liệu và giấy phép

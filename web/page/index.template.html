@@ -14,7 +14,7 @@
 <meta property="og:image" content="@@SITE@@share.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Nghe Tổ: sổ theo dõi tiếng ong của tổ @@HERO_HIVE@@, điểm ngày vượt vạch báo động sau khi mất chúa">
+<meta property="og:image:alt" content="Nghe Tổ: thùng ong 3D mở nắp, máy ghi nằm giữa khung cầu, ba màu đèn xanh vàng đỏ cho biết tổ nào cần mở">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#111111">
@@ -248,12 +248,12 @@
 /* the recordings */
 .hv-src { display: flex; flex-wrap: wrap; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--u-line); }
 .hv-list > li + li { border-top: 1px solid var(--u-line); }
-.hv-row { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "av a chip" "av b b"; column-gap: 12px; row-gap: 1px; align-items: center; width: 100%; padding: 9px 14px; text-align: left; }
+.hv-row { display: grid; grid-template-columns: 24px minmax(94px, 1fr) minmax(0, auto); grid-template-areas: "av a chip" "av b b"; column-gap: 12px; row-gap: 1px; align-items: center; width: 100%; padding: 9px 14px; text-align: left; }
 .ui .hv-row { cursor: pointer; }
 .hv-row .ui-avatar { grid-area: av; }
 .hv-row__a { grid-area: a; font: 500 14px/21px var(--font-mono); white-space: nowrap; }
 .hv-row__b { grid-area: b; color: var(--u-muted); white-space: nowrap; overflow: hidden; }
-.hv-row .hv-chip { grid-area: chip; }
+.hv-row .hv-chip { grid-area: chip; height: auto; min-height: 27px; padding-block: 4px; line-height: 1.2; white-space: normal; }
 @media (hover: hover) and (pointer: fine) { .hv-row:hover, .hv-entry:hover { background: var(--u-fill); } }
 .hv-row.is-sel, .hv-entry.is-sel { background: var(--u-fill-2); }
 .hv-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px; padding-right: 12px; }
@@ -291,7 +291,8 @@
 .hv-frag__rows > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 4px 14px; }
 .hv-frag__rows > li + li { border-top: 1px solid var(--u-line); }
 .hv-frag__rows--marks > li { grid-template-columns: 24px minmax(0, 1fr) auto; }
-.hv-frag__rows--cost > li { grid-template-columns: 92px minmax(0, 1fr) auto; }
+.hv-frag__rows--cost > li { grid-template-columns: 150px minmax(0, 1fr) auto; }
+@media (max-width: 479px) { .hv-frag__rows--cost > li { grid-template-columns: minmax(0, 1fr) auto; } .hv-frag__rows--cost > li > :nth-child(2) { grid-column: 1; grid-row: 2; } .hv-frag__rows--cost > li > b { grid-column: 2; grid-row: 1 / 3; } }
 .hv-frag__rows b { font: 500 14px/1 var(--font-mono); }
 .hv-frag__rows .hv-chip { justify-self: start; }
 .hv-frag__meter { padding: 14px 14px 10px; border-bottom: 1px solid var(--u-line); }
@@ -509,8 +510,8 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
 </head>
 <body>
 <!-- type: software (a hive notebook for beekeepers)
-     deal: hero centred, nav nav-centre, close close-word, footer footer-statement, rhythm dark-band (the diary is the light band of a dark page),
-           buttons solid, mark wordmark, palette lunar-grey-bronze, type epilogue, lit ground sand, effect painterly-landscape (hero frame)
+     order: the keeper's part first (the hive, today, placing the recorder, reminders, his notebook, the hours saved), then what was measured and how
+     3D: #top and the two yards are drawn by hive/hive3d.js from web/scene; without it each shows a still picture, and the hive's lights still follow the slider
      moments: pinned-chapters in #tieu-chi (the three rules, one picture each), counter-rolls in #ket-qua (the four results)
      every section opens with the same two lines: what it is for ("Mục tiêu") and the one thing to take away ("Điểm nhấn") -->
 <header class="nav nav--centre">
@@ -553,8 +554,8 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
 
 <main id="top">
   <section class="fd-hero" aria-labelledby="hero-h" data-hero>
-    <div class="fd-hero__scene" data-hive3d tabindex="0" role="group" aria-label="Mô hình 3D của một thùng ong mười cầu, xoay được. Máy ghi nằm giữa khung cầu ở giữa thùng; hộp có đèn nằm ngoài vách thùng.">
-      <img class="fd-hero__poster" src="hive/poster.webp@@HIVE_V@@" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, máy ghi nằm giữa bánh tổ, hộp đèn gắn ngoài vách thùng" fetchpriority="high">
+    <div class="fd-hero__scene" data-hive3d data-lamp="@@HERO_ST@@" tabindex="0" role="group" aria-label="Mô hình 3D của một thùng ong mười cầu, xoay được. Máy ghi nằm giữa khung cầu ở giữa thùng; hộp có đèn nằm ngoài vách thùng.">
+      <div class="fd-hero__still"><img src="hive/poster.webp@@HIVE_V@@" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, máy ghi nằm giữa bánh tổ, hộp đèn gắn ngoài vách thùng" fetchpriority="high"><i></i><i></i></div>
       <button type="button" class="fd-mark" data-mark3d="recorder" data-go3d="recorder" hidden><i></i><span>Máy ghi<em>, giữa khung cầu</em></span></button>
       <button type="button" class="fd-mark" data-mark3d="lamp" data-go3d="closed" hidden><i></i><span>Đèn báo</span></button>
       <button type="button" class="fd-mark" data-mark3d="queen" data-go3d="queen" hidden><i></i><span>Ong chúa</span></button>
@@ -652,7 +653,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         <li>
           <img src="hive/step-2.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
           <h3><span>2</span>Ghi tiếng lúc tổ khỏe</h3>
-          <p>Vừa mở tổ, thấy chúa và trứng mới: ghi ngay ít nhất @@MIN_MARK@@ bản, tốt nhất là đủ @@MARK_HOURS@@ giờ, và đánh dấu “Tổ đang khỏe”. Máy sẽ so mọi ngày sau với tiếng này.</p>
+          <p>Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất @@MIN_MARK@@ bản, tốt nhất là đủ @@MARK_HOURS@@ giờ, và đánh dấu “Tổ đang khỏe”. Máy sẽ so mọi ngày sau với tiếng này.</p>
         </li>
         <li>
           <img src="hive/step-3.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
@@ -683,7 +684,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         <ul class="fd-ways">
           <li>
             <h3>Báo ngay trên máy này</h3>
-            <p>Tổ nào chuyển sang vàng hay đỏ sau khi ghi, máy hiện thông báo kèm việc phải làm.</p>
+            <p>Khi trang này đang mở, tổ nào chuyển vàng hay đỏ là máy hiện thông báo kèm việc phải làm. Muốn được nhắc cả khi đã đóng trang, dùng lịch hoặc trạm ở dưới.</p>
             <div class="fd-ways__do"><button type="button" class="hv-btn hv-btn--go" data-note-on>Bật thông báo</button><button type="button" class="hv-btn" data-note-test hidden>Gửi thử một thông báo</button></div>
             <p class="fd-ways__msg" data-note-msg role="status"></p>
           </li>
@@ -695,7 +696,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           </li>
           <li>
             <h3>Nhắc giờ ra trại mỗi ngày</h3>
-            <p>Thêm một lịch lặp lại vào điện thoại. Lịch vẫn nhắc khi mất mạng và khi không mở trang này.</p>
+            <p>Thêm một lịch lặp lại vào điện thoại. Lịch vẫn nhắc khi mất mạng và khi đã đóng trang. Tổ nào đang vàng hay đỏ còn có nút hẹn giờ riêng trong “Việc hôm nay”.</p>
             <div class="fd-ways__do"><label class="fd-time"><span>Giờ nhắc</span><input class="hv-in" type="time" value="06:30" data-cal-time></label><button type="button" class="hv-btn" data-cal-file>Tải lịch</button><a class="hv-btn" data-cal-google target="_blank" rel="noopener" href="https://calendar.google.com/">Mở Google Lịch</a></div>
           </li>
           <li>
@@ -959,14 +960,14 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           </li>
           <li class="mo-pc__step">
             <h3>Gộp cả ngày, đọc theo hai vạch</h3>
-            <p>Điểm ngày là trung bình @@DAY_HOURS@@ giờ gần nhất, trừ đi mốc. Từ @@WATCH_LINE@@ thì theo dõi, từ @@ALARM_LINE@@ thì báo động.</p>
+            <p>Điểm ngày là trung bình @@DAY_HOURS@@ giờ gần nhất, trừ đi mốc. Từ @@WATCH_LINE@@ thì đèn vàng (theo dõi), từ @@ALARM_LINE@@ thì đèn đỏ (báo động).</p>
             <figure class="mo-pc__visual mo-pc__visual--lit">
               <div class="ui ui-panel hv-dark hv-frag">
                 <div class="hv-frag__head"><b>Điểm ngày</b><span>so với mốc của tổ</span></div>
                 <div class="hv-frag__meter"><div class="hv-meter">@@PC_METER@@</div></div>
                 <ul class="hv-frag__rows hv-frag__rows--cost">
-                  <li><span class="hv-chip" data-st="watch">Theo dõi</span><span>bắt @@WATCH_SENS@@% giờ có vấn đề</span><b>nhầm @@WATCH_FALSE@@%</b></li>
-                  <li><span class="hv-chip" data-st="alarm">Báo động</span><span>bắt @@ALARM_SENS@@% giờ có vấn đề</span><b>nhầm @@ALARM_FALSE@@%</b></li>
+                  <li><span class="hv-chip" data-st="watch">Vàng · Theo dõi</span><span>bắt @@WATCH_SENS@@% giờ có vấn đề</span><b>nhầm @@WATCH_FALSE@@%</b></li>
+                  <li><span class="hv-chip" data-st="alarm">Đỏ · Báo động</span><span>bắt @@ALARM_SENS@@% giờ có vấn đề</span><b>nhầm @@ALARM_FALSE@@%</b></li>
                 </ul>
               </div>
             </figure>
@@ -1013,7 +1014,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         </div>
       </div>
       <ul class="hv-proofs fill">
-        <li><h3>Giao tiếp dữ liệu</h3><p>Điểm số được đổi thành ba mức Ổn, Theo dõi, Báo động, mỗi mức kèm việc cần làm.</p><a class="link" href="#tieu-chi">Cách kết luận</a></li>
+        <li><h3>Giao tiếp dữ liệu</h3><p>Điểm số được đổi thành ba màu đèn, mỗi màu một việc cần làm.</p><a class="link" href="#tieu-chi">Cách kết luận</a></li>
         <li><h3>Phối hợp nhóm</h3><p>Dùng chung một sổ: mỗi ngày làm việc ghi đã thử gì, đo được gì và sản phẩm đổi gì.</p><a class="link" href="@@REPO@@/blob/main/NHAT_KY_CAI_TIEN.md">Sổ cải tiến</a></li>
         <li><h3>Tư duy phản biện</h3><p>Tự hỏi khó chính kết quả của mình. Mô hình đẹp nhất trên bốn tổ chỉ xếp đúng @@SHELF_FARM@@ trên 100 ở trại mới, nên không được dùng.</p><a class="link" href="@@REPO@@/blob/main/docs/phan_bien.md">Hỏi và đáp phản biện</a></li>
         <li><h3>Quản lý quy trình</h3><p>Luật nhận hay bỏ được viết trước khi chạy; @@N_RULES@@ quy tắc rút ra từ những lần làm sai.</p><a class="link" href="@@REPO@@/blob/main/reports/chung_cat/quy_tac.md">Bộ quy tắc</a></li>

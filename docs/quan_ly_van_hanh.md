@@ -6,6 +6,7 @@
 | Bạn muốn | Xem |
 | --- | --- |
 | Mở trang và phân tích một bản ghi | [1. Chạy sản phẩm](#1-chạy-sản-phẩm) |
+| Nghe nhiều tổ cùng lúc, tự nhắn điện thoại | [Trạm ở trại](tram_o_trai.md) |
 | Biết tệp nào nhận, tệp nào không | [2. Giới hạn đầu vào](#2-giới-hạn-đầu-vào) |
 | Gọi từ chương trình khác | [3. API](#3-api) |
 | Tìm lại một câu trả lời đã đưa ra | [4. Theo dõi từng lần phân tích](#4-theo-dõi-từng-lần-phân-tích) |
@@ -14,7 +15,7 @@
 | Đổi mô hình mà không tự lừa mình | [7. Điều kiện nhận một thay đổi](#7-điều-kiện-nhận-một-thay-đổi) |
 | Biết ai được làm gì, để lại dấu vết gì | [8. Quy trình và phân quyền](#8-quy-trình-và-phân-quyền) |
 
-Cập nhật 25/12/2026, cho mô hình 2.0.0.
+Cập nhật 26/12/2026, cho mô hình 2.0.0.
 
 ## 1. Chạy sản phẩm
 
@@ -28,9 +29,13 @@ Cập nhật 25/12/2026, cho mô hình 2.0.0.
 | Âm thanh đi đâu | Ở lại trong trình duyệt | Tới máy chủ trên cùng máy, không được lưu |
 | Mã truy vết | Không | Có, mỗi lần phân tích một mã |
 | API cho chương trình khác | Không | Có |
+| Mở được khi mất mạng | Có, nếu đã mở một lần | Như bên trái |
+| Đèn của trạm hiện trên trang | Không | Có, khi đặt `NGHE_TO_TRAI` là thư mục của trại |
 | Đưa lên mạng | GitHub Pages hoặc bất kỳ nơi nào chứa tệp tĩnh | Phải chặn `/api/stats` và `/api/trace` trước |
 
 Sổ tổ mà người dùng tự lập nằm trong bộ nhớ của trình duyệt. Đổi trình duyệt hoặc xoá dữ liệu duyệt web thì sổ mất.
+
+**Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 5 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
 
 Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp mà trình duyệt đọc được, không học lại gì. [Kiểm thử](../tests/test_browser_engine.py) so hai bên trên cùng bản ghi.
 
@@ -61,6 +66,7 @@ Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng 
 | `GET /api/model` | | Thẻ mô hình: luật, ngưỡng, độ tin đã đo |
 | `GET /api/stats?days=7` | | Các con số theo dõi ở mục 4 |
 | `GET /api/trace/<mã>` | | Dòng truy vết của một lần phân tích |
+| `GET /api/yard` | | Đèn mới nhất của mọi tổ mà [trạm](tram_o_trai.md) đang nghe |
 
 Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên trang.
 
@@ -135,7 +141,8 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 | 07. Dữ liệu cho trang web | `python scripts/07_web_data.py` | `web/static/data/`, `web/static/samples/` |
 | 08. Hình | `python scripts/08_figures.py` | `reports/figures/` |
 | 09. Mô hình cho trình duyệt | `python scripts/09_web_model.py` | `web/static/model/` |
-| Trang web | `python web/build_page.py` | `web/static/index.html` |
+| Trang web | `python web/build_page.py` | `web/static/index.html`, `web/static/sw.js` |
+| Thùng ong 3D, khi muốn đổi hình | `python web/scene/build.py` | `web/static/hive/`, xem [cách dựng](../web/scene/README.md) |
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 
@@ -184,9 +191,10 @@ Một phiên làm việc được coi là xong khi người đọc sau trả l�
 ## 9. Chưa có
 
 > **Mục tiêu:** nói trước những chỗ phải làm thêm nếu muốn đưa vào dùng thật.\
-> **Điểm nhấn:** chưa có đăng nhập, chưa có cảnh báo tự động.
+> **Điểm nhấn:** chưa có đăng nhập, chưa chạy dài ngày ở một trại thật.
 
 - Các con số ở mục 4 phải có người mở ra xem.
+- Thông báo của trang chỉ hiện khi trang đang mở. Muốn nhận tin cả khi đã đóng trang thì dùng [trạm](tram_o_trai.md) hoặc lịch nhắc.
 - Máy chủ không có đăng nhập, và chỉ mở trên chính máy đang chạy (`127.0.0.1`).
 - Sổ tổ nằm ở trình duyệt, chưa đồng bộ giữa các máy.
 - Chưa có thiết bị ghi âm đi kèm; người nuôi tự đặt máy ghi và đưa tệp vào.

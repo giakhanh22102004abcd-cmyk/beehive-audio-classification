@@ -114,7 +114,7 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
     colours = [LAMP[s["level"]] if s["recordings"] >= least else "none" for s in v["series"]]
     lamp = colours[-1] if colours else "none"
     if v["status"] == "need_mark":
-        words = ("ghi tiếng lúc khỏe", f"Vừa mở tổ, thấy chúa và trứng mới: ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
+        words = ("ghi tiếng lúc khỏe", f"Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
     elif last is not None and now - last > timedelta(hours=QUIET_HOURS):
         lamp, words = "none", ("không có bản ghi", f"Bản cuối lúc {last:%d/%m %H:%M}. Xem lại máy ghi, pin và thẻ nhớ.")
     elif lamp == "none":

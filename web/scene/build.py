@@ -33,7 +33,12 @@ def compress() -> None:
 
 
 def code() -> None:
-    npx("esbuild", "src/index.js", "--bundle", "--format=esm", "--minify", "--target=es2021", "--legal-comments=eof", f"--outfile={SITE / 'hive3d.js'}", "--log-level=warning")
+    """One file for the page, and beside it the licences of the two libraries inside."""
+    npx("esbuild", "src/index.js", "--bundle", "--format=esm", "--minify", "--target=es2021", "--legal-comments=eof", f"--outfile={SITE / 'hive3d.js'}", "--log-level=warning",
+        "--banner:js=/*! Nghe To, MIT. Inside: three.js (c) three.js authors, MIT; meshoptimizer decoder (c) Arseny Kapoulkine, MIT. Full texts: LICENSE-3d.txt */")
+    parts = [("three.js", HERE / "node_modules" / "three" / "LICENSE"), ("meshoptimizer (decoder)", HERE / "node_modules" / "meshoptimizer" / "LICENSE.md")]
+    text = "\n\n".join(f"{name}\n{'=' * len(name)}\n\n{path.read_text(encoding='utf-8').strip()}" for name, path in parts)
+    (SITE / "LICENSE-3d.txt").write_text(f"hive3d.js holds parts of two libraries. Their licences:\n\n{text}\n", encoding="utf-8", newline="\n")
 
 
 STEPS = {

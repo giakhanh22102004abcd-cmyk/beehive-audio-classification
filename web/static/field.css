@@ -33,12 +33,20 @@ main > .fd-hero { position: relative; height: auto; min-height: min(100svh, 1000
 .fd-hero__scene:focus-visible, .fd-yard:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 .h3-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity .7s ease; }
 [data-live] > .h3-canvas { opacity: 1; }
-.fd-hero__poster { position: absolute; right: 0; top: 0; width: 56%; height: calc(100% - 176px); object-fit: contain; object-position: 50% 50%; transition: opacity .7s ease .15s; pointer-events: none; -webkit-mask-image: radial-gradient(closest-side, #000 84%, transparent); mask-image: radial-gradient(closest-side, #000 84%, transparent); }
-[data-live] > .fd-hero__poster, [data-live] > .fd-yard__poster { opacity: 0; }
+@media (min-width: 1024px) { .fd-hero__scene > .h3-canvas { -webkit-mask-image: linear-gradient(90deg, transparent 27%, #000 47%); mask-image: linear-gradient(90deg, transparent 27%, #000 47%); } } /* no bee flies behind the words */
+/* a close look fills the screen: the words keep a quiet ground of their own, and the comb fades out at its edges */
+.fd-hero__scene::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity .7s ease .9s; background: linear-gradient(90deg, var(--bg) 0 40%, color-mix(in oklab, var(--bg) 80%, transparent) 48%, transparent 63%), linear-gradient(0deg, var(--bg) 0, transparent 22%), linear-gradient(180deg, var(--bg) 0, transparent 12%), linear-gradient(270deg, var(--bg) 0, transparent 9%); }
+.fd-hero__scene:is([data-view="queen"], [data-view="recorder"], [data-view="door"])::after { opacity: 1; transition-delay: 0s; }
+.fd-hero__still { position: absolute; right: 28%; top: 0; height: calc(100% - 176px); aspect-ratio: 1; max-width: 56%; transform: translateX(50%); transition: opacity .7s ease .15s; pointer-events: none; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 13%, #000 87%, transparent 100%); }
+.fd-hero__still img { display: block; width: 100%; height: 100%; object-fit: contain; }
+/* the lights of the still, in the colour of the moment; where they are: python web/scene/stills.py lights */
+.fd-hero__still i { position: absolute; left: 72.53%; top: 59.1%; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, #fff 0 4%, rgb(var(--glow)) 8%, rgb(var(--glow) / .5) 14%, rgb(var(--glow) / .17) 34%, transparent 100%); } .fd-hero__still i + i { left: 53.3%; top: 30.23%; width: 9%; }
+[data-lamp] { --glow: 125 125 125; } [data-lamp="ok"] { --glow: 47 217 139; } [data-lamp="watch"] { --glow: 255 176 32; } [data-lamp="alarm"] { --glow: 255 61 31; }
+[data-live] > .fd-hero__still, [data-live] > .fd-yard__poster { opacity: 0; }
 main > .fd-hero > .fd-hero__in { height: auto; }
 .fd-hero__in { position: relative; z-index: 1; display: flex; flex-direction: column; justify-content: space-between; gap: var(--s-6); padding-block: clamp(20px, 4.4vh, 56px) var(--s-5); pointer-events: none; }
 .fd-hero__in > * > :is(a, button, .btn-row, .pill), .fd-play { pointer-events: auto; }
-.fd-hero__text { display: grid; justify-items: start; gap: clamp(14px, 2.2vh, 22px); max-width: 560px; }
+.fd-hero__text { display: grid; justify-items: start; gap: clamp(14px, 2.2vh, 22px); max-width: min(560px, 41vw); }
 .fd-hero h1 { margin: 0; font-size: clamp(40px, 4.6vw, 72px); line-height: 1.04; text-wrap: balance; }
 .fd-hero__lead { margin: 0; max-width: 34em; font-size: clamp(17px, 1.28vw, 20px); line-height: 1.5; color: color-mix(in oklab, var(--ink) 88%, var(--bg)); text-wrap: pretty; }
 .fd-lights { display: grid; gap: 14px; margin: 2px 0 4px; padding: 0; list-style: none; font-size: clamp(18px, 1.4vw, 21px); line-height: 1.3; }
@@ -46,13 +54,20 @@ main > .fd-hero > .fd-hero__in { height: auto; }
 .fd-lights b { font-weight: 600; }
 
 /* a name with a line to the thing it names */
-.fd-mark { position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
+.fd-mark { transition: opacity .3s ease; position: absolute; left: 0; top: 0; z-index: 2; width: 0; height: 0; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; }
 .fd-mark i { position: absolute; left: -7px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgb(255 255 255 / .26), 0 0 0 1px rgb(0 0 0 / .4); }
 .fd-mark i::after { content: ""; position: absolute; left: 14px; top: 6px; width: 40px; height: 1.5px; background: #fff; box-shadow: 0 0 0 .5px rgb(0 0 0 / .35); }
 .fd-mark span { position: absolute; left: 46px; top: 0; transform: translateY(-50%); padding: 8px 12px; border-radius: 8px; background: rgb(17 17 17 / .86); color: #f6f6f6; font: 500 15px/1.2 var(--font-text); white-space: nowrap; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); }
+.fd-mark[data-mark3d="queen"] i { left: -9px; top: -9px; width: 18px; height: 18px; background: none; border: 2px solid #fff; }
+.fd-mark[data-side="top"] i::after { left: 6px; top: auto; bottom: 15px; width: 2px; height: 74px; } .fd-mark[data-side="top"] span { left: 0; top: auto; bottom: 84px; transform: translateX(-50%); }
 .fd-mark[data-side="left"] i::after { left: auto; right: 14px; } .fd-mark[data-side="left"] span { left: auto; right: 46px; }
 .fd-mark em { font-style: normal; } .fd-mark:hover span, .fd-mark:focus-visible span { background: #f2f2f2; color: #111; } .fd-mark:focus-visible { outline: none; } .fd-mark:focus-visible span { outline: 2px solid var(--accent); outline-offset: 2px; }
-.fd-mark[data-out], .fd-hero__scene:not([data-live]) .fd-mark, .fd-mark[hidden] { display: none; }
+/* no 3D here, or not yet on a metered line: there is one picture, so no other views to choose */
+.fd-play[data-flat] .fd-views { display: none; }
+/* a slow or metered line: the picture stands and the model waits for a tap */
+.fd-load { position: absolute; z-index: 3; right: 20px; bottom: 200px; height: 44px; padding: 0 16px; border-radius: 10px; background: rgb(17 17 17 / .86); color: #f6f6f6; border: 1px solid rgb(255 255 255 / .3); font: 500 15.5px/1 var(--font-text); }
+.fd-load:hover { background: #f2f2f2; color: #111; } .fd-yard .fd-load { right: auto; left: 50%; bottom: 16px; transform: translateX(-50%); white-space: nowrap; }
+.fd-mark[data-out] { opacity: 0; visibility: hidden; transition: none; } .fd-hero__scene:not([data-live]) .fd-mark, .fd-mark[hidden] { display: none; }
 
 /* the nine days of one real hive, played through the lamp */
 .fd-play { display: grid; grid-template-columns: 290px minmax(0, 1fr) auto; gap: 12px 28px; align-items: center; padding: 14px 18px; border-radius: 16px; background: color-mix(in oklab, #1c1c1c 88%, transparent); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); }
@@ -141,14 +156,18 @@ html[data-sun="on"] .fd-play { background: rgb(255 255 255 / .92); box-shadow: 0
 html[data-sun="on"] .fd-today, html[data-sun="on"] .fd-labour { box-shadow: inset 0 0 0 1.5px var(--line-strong); }
 html[data-sun="on"] .fd-time .hv-in { color-scheme: light; }
 
-@media (max-width: 1279px) { .fd-play { grid-template-columns: 250px minmax(0, 1fr) auto; } .fd-play__note { max-width: 40ch; } .nav__links .nav__link { padding-inline: 8px; } .fd-sun span { display: none; } }
+@media (max-width: 1279px) { .fd-mark em { display: none; } .fd-play { grid-template-columns: 250px minmax(0, 1fr) auto; } .fd-play__note { max-width: 40ch; } .nav__links .nav__link { padding-inline: 8px; } }
+@media (max-width: 1379px) { .fd-sun span { display: none; } }
+@media (min-width: 1024px) and (max-width: 1139px) { .nav__links .nav__link { padding-inline: 5px; font-size: 14.5px; } }
 @media (max-width: 1023px) {
   .nav:not(.is-open) .nav__actions { gap: 8px; } .nav:not(.is-open) .nav__actions > .fd-sun.fd-sun { display: inline-flex; justify-content: center; width: 44px; height: 44px; padding: 0; } .nav.is-open .fd-sun { height: 48px; justify-content: center; order: 3; } .nav.is-open .fd-sun span { display: inline; }
   /* the hive itself comes right under the question, then its nine days, then the words */
   main > .fd-hero { display: flex; flex-direction: column; min-height: 0; padding-bottom: 48px; background: radial-gradient(100% 420px at 50% 330px, #2b2622 0%, #1a1816 52%, transparent 86%), var(--bg); } html[data-sun="on"] .fd-hero { background: radial-gradient(100% 420px at 50% 330px, #ece7de 0%, #f7f5f1 56%, transparent 90%), var(--bg); }
   main > .fd-hero.fd-hero > .fd-hero__in.fd-hero__in, .fd-hero__text { display: contents; } .fd-hero__text > *, .fd-hero .fd-play { margin-inline: var(--gut); pointer-events: auto; }
   .fd-hero h1 { order: 1; margin: 26px var(--gut) 0; font-size: clamp(36px, 9.6vw, 60px); } .fd-hero__scene { order: 2; position: relative; inset: auto; height: min(104vw, 620px); } .fd-hero__scene > .h3-canvas { -webkit-mask-image: linear-gradient(transparent, #000 9%, #000 84%, transparent); mask-image: linear-gradient(transparent, #000 9%, #000 84%, transparent); } .fd-hero .fd-play { order: 3; } .fd-hero__lead { order: 4; margin-top: 30px; } .fd-hero .fd-lights { order: 5; margin-block: 18px 22px; } .fd-hero .btn-row { order: 6; width: auto; align-self: stretch; } .fd-hero .pill { order: 7; margin-top: 18px; align-self: start; }
-  .fd-hero__poster { inset: 0; width: 100%; height: 100%; }
+  .fd-hero__scene .fd-load { right: auto; left: 50%; bottom: 40px; transform: translateX(-50%); white-space: nowrap; }
+  .fd-hero__scene::after { background: linear-gradient(0deg, var(--bg) 0, transparent 14%), linear-gradient(180deg, var(--bg) 0, transparent 12%); }
+  .fd-hero__scene { container-type: size; } .fd-hero__still { right: 50%; top: 50%; width: min(100cqw, 100cqh); height: auto; max-width: none; transform: translate(50%, -50%); -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 14%); mask-image: linear-gradient(0deg, transparent 0, #000 14%); }
   .fd-today, .fd-labour { grid-template-columns: minmax(0, 1fr); } .fd-board { border-left: 0; border-top: 1px solid var(--u-line-2); } .fd-lab { border-right: 0; } .fd-yard { min-height: 380px; } .fd-yard--many { min-height: 420px; }
   .fd-steps { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); max-width: 640px; } .fd-alert { grid-template-columns: minmax(0, 1fr); gap: var(--s-7); }
 }
@@ -158,7 +177,7 @@ html[data-sun="on"] .fd-time .hv-in { color-scheme: light; }
   .fd-board__top, .fd-row, .fd-when, .fd-board__foot, .fd-none { padding-inline: 16px; } .fd-row { grid-template-columns: auto minmax(0, 1fr); } .fd-row__act { grid-column: 2; grid-auto-flow: row; grid-template-columns: 1fr 1fr; margin-top: 8px; } .fd-row__act:empty { display: none; } .fd-ask { grid-column: 1 / -1; } .fd-ask .hv-btn { flex: 1 1 auto; } .fd-switch .hv-btn { padding: 0 6px; font-size: 14.5px; } .fd-board__foot .hv-btn { flex: 1 1 40%; }
   .fd-lab { padding: 20px 16px; } .fd-ways .hv-btn { flex: 1 1 auto; } .fd-sun { padding: 0 10px; }
 }
-@media (prefers-reduced-motion: reduce) { .h3-canvas, .fd-hero__poster, .fd-yard__poster { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .h3-canvas, .fd-hero__still, .fd-yard__poster { transition: none; } }
 
 /* ---- on paper: only the list of hives to open, black on white */
 @page { margin: 14mm; }

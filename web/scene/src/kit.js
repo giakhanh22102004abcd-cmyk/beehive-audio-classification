@@ -34,7 +34,7 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 
-export const LAMP = { ok: '#2fd98b', watch: '#ffb020', alarm: '#ff3d1f', none: '#7d7d7d' };
+export const LAMP = { ok: '#2fd98b', watch: '#ffb020', alarm: '#ff3d1f', none: '#7d7d7d', off: '#000000' };
 export const TAU = Math.PI * 2;
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const lerp = (a, b, t) => a + (b - a) * t;

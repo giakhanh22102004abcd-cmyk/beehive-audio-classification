@@ -77,6 +77,7 @@ export function openStage(
   Object.assign(renderer, { outputColorSpace: SRGBColorSpace, toneMapping: AgXToneMapping, toneMappingExposure: exposure });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
+  renderer.shadowMap.autoUpdate = false; // draw() says when
   renderer.setClearColor(0, 0);
   const canvas = renderer.domElement;
   canvas.className = 'h3-canvas';
@@ -120,7 +121,9 @@ export function openStage(
     dpr = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2),
     W = 0,
     H = 0,
-    lit = 0;
+    lit = 0,
+    lean = touch ? 1 : 0,
+    shade = 0; // lean: what a slow chip is spared, first shadow passes, then hairy bees
   const on = { view: [], frame: [], ready: [] },
     dir = new Vector3(),
     pt = new Vector3();
@@ -208,6 +211,7 @@ export function openStage(
     turn = clamp(turn, -turnRange, turnRange);
     aim(now);
     update(dt, now, cam);
+    renderer.shadowMap.needsUpdate = still || shade++ % (lean + 1) === 0;
     renderer.render(scene, camera);
     for (const f of on.frame) f(now);
   }
@@ -224,12 +228,14 @@ export function openStage(
     due--;
     if (live) {
       slow = lerp(slow, Math.min(gap, 200), 0.06);
-      if (slow > 42 && dpr > 1) {
-        dpr = Math.max(1, dpr - 0.25);
+      if (slow > 42) {
         slow = 20;
-        resize();
+        if (dpr > 1) {
+          dpr = Math.max(1, dpr - 0.25);
+          resize();
+        } else lean = Math.min(3, lean + 1);
       }
-    } // a slow chip gets fewer pixels, not fewer frames
+    } // a slow chip gets fewer pixels, then fewer shadows and hairs, not fewer frames
   }
   function wake() {
     if (dead) return;
@@ -320,6 +326,12 @@ export function openStage(
     get playing() {
       return running;
     },
+    get lean() {
+      return lean;
+    },
+    get moving() {
+      return move < 0.98;
+    }, // the camera is still on its way to a view
     get size() {
       return [W, H];
     },

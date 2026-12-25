@@ -5,9 +5,9 @@
 
 | Đèn | Nghĩa là | Việc cần làm |
 | :---: | --- | --- |
-| ✅ Xanh | Tiếng vẫn giống lúc tổ khỏe | Chưa cần mở. Vẫn giữ lịch mở định kỳ |
-| 🟡 Vàng | Tiếng đã lệch | Ghi âm thêm 1-2 ngày. Chuyển sang đỏ thì mở |
-| 🔴 Đỏ | Nghi ong chúa có vấn đề | Mở tổ trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa |
+| ✅ Xanh, *ổn* | Tiếng vẫn giống lúc tổ khỏe | Chưa cần mở. Vẫn giữ lịch mở định kỳ |
+| 🟡 Vàng, *theo dõi* | Tiếng đã lệch | Ghi âm thêm 1-2 ngày. Chuyển sang đỏ thì mở |
+| 🔴 Đỏ, *báo động* | Nghi ong chúa có vấn đề | Mở tổ trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa |
 | ⚪ Chưa sáng | Chưa đủ bản ghi | Ghi cho đủ 8 bản trong 24 giờ |
 
 **Máy chỉ nhắc, mở tổ mới biết chắc.** Cứ 100 giờ tổ có vấn đề, máy nhắc được 65 giờ và để sót 35 giờ. Vì vậy đèn xanh không thay được lịch mở định kỳ.
@@ -52,13 +52,14 @@ Mở trang Nghe Tổ, xem mục **Việc hôm nay**. Tổ cần mở nằm trên
 
 | Cách | Hợp với ai | Làm gì |
 | --- | --- | --- |
-| Thông báo trên điện thoại | Tự ghi, tự thêm bản ghi | Mục **Thông báo**, bấm **Bật thông báo** |
+| Thông báo trên điện thoại | Tự ghi, tự thêm bản ghi | Mục **Thông báo**, bấm **Bật thông báo**. Chỉ báo khi trang đang mở |
+| Hẹn giờ mở một tổ | Sợ quên tổ đang đỏ | Mục **Việc hôm nay**, bấm **Hẹn giờ mở** cạnh tên tổ rồi thêm vào lịch |
 | Gửi qua Zalo hay tin nhắn | Một người xem máy, người khác ở trại | Mục **Việc hôm nay**, bấm **Gửi danh sách** |
-| Lịch nhắc mỗi sáng | Hay quên giờ ra trại | Mục **Thông báo**, chọn giờ, bấm **Tải lịch** |
+| Lịch nhắc mỗi sáng | Hay quên giờ ra trại | Mục **Thông báo**, chọn giờ, bấm **Tải lịch**. Nhắc cả khi đã đóng trang |
 | Trạm tự nhắn | Có máy ghi tự động ở nhiều tổ | [Lắp trạm ở trại](tram_o_trai.md) |
 | In ra giấy | Không dùng điện thoại ở trại | Mục **Việc hôm nay**, bấm **In ra giấy** |
 
-Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng. Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
+Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 5 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
 
 ## 5. Mở tổ xong, bấm một nút
 
@@ -78,10 +79,10 @@ Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 l�
 > **Mục tiêu:** tự xử lý được những chuyện hay gặp.\
 > **Điểm nhấn:** nghi ngờ thì mở tổ; máy không thay được mắt người nuôi.
 
-| Thấy | Thường là vì | Làm gì |
+| Thấy | Có thể là vì | Làm gì |
 | --- | --- | --- |
 | Đèn đỏ nhưng chúa vẫn còn | Đổi chỗ máy ghi, trời mưa, vừa lấy mật | Ghi lại tiếng lúc khỏe |
-| Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Giữ chúa trong lồng thêm, xem lại sau 24 giờ |
+| Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
 | “Không nghe ong” | Máy ghi hỏng, hết pin, đặt xa bánh tổ | Nghe lại bản ghi |
 | Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Sổ nằm trong máy; nên bấm **Xuất CSV** mỗi tuần |
 
