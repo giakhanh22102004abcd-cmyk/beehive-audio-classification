@@ -13,3 +13,5 @@
 *.wav binary
 *.woff2 binary
 *.glb binary
+*.npz binary
+*.bin binary

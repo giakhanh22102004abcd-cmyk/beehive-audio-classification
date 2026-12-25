@@ -1,0 +1,10 @@
+setting,columns,split,all,loss,recovery,inside_hive
+shipped,522,hive,0.8109,0.7779,0.8180,0.8049
+shipped,522,device,0.6908,0.6060,0.7092,0.6644
+shipped,522,cohort,0.5943,0.5780,0.5978,0.7010
+no_noise,521,hive,0.8207,0.7856,0.8283,0.8191
+no_noise,521,device,0.6977,0.6024,0.7185,0.6627
+no_noise,521,cohort,0.5938,0.5791,0.5970,0.7011
+half_bits,522,hive,0.8141,0.7845,0.8205,0.8078
+half_bits,522,device,0.7033,0.6070,0.7242,0.6823
+half_bits,522,cohort,0.5885,0.5765,0.5911,0.7020

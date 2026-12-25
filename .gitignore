@@ -23,8 +23,12 @@ models/*.pth
 web/static/.taste-skill/
 
 # Dự đoán trung gian của từng thí nghiệm (dựng lại bằng scripts/03_ml.py ... 05_analysis.py);
-# kho chỉ giữ bảng kết quả reports/tables và reports/final.json
-reports/predictions/
+# kho chỉ giữ điểm từng giờ của mô hình phát hành, để ai cũng tính lại được số đã công bố
+# (python scripts/check_report.py)
+reports/predictions/*
+!reports/predictions/final_hive.csv
+!reports/predictions/final_device.csv
+!reports/predictions/final_cohort.csv
 
 # Tệp tạm khi chạy
 data/tmp/
