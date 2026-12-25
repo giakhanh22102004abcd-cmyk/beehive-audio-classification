@@ -83,11 +83,11 @@ reads a past-the-end answer as the end, and the second run found nothing missing
 
     python round15_urban.py score     run the model over the fetched recordings (cached)
     python round15_urban.py report    the tables above
+    python round15_urban.py loudness  level per hive and day (added after the report was read)
 """
 
 ROOT = str(__import__("pathlib").Path(__file__).resolve().parents[2]).replace("\\", "/")  # the repository
 
-import os
 import sys
 import wave
 from pathlib import Path
@@ -278,12 +278,37 @@ def report(rec: pd.DataFrame) -> None:
     prod.drop(columns=["path"]).to_csv(TABLES + "round15_urban_recordings.csv", index=False, float_format="%.4f")
 
 
+def loudness() -> None:
+    """ADDED AFTER THE REPORT WAS READ (description only): the level of every kept minute (RMS, dBFS)
+    per hive and day, next to the product's "nobee" share, to see whether the June/July split of a
+    hive is also a change of recording level."""
+    rec = recordings()
+    lv = []
+    for path in rec["path"]:
+        with wave.open(path) as w:
+            y = np.frombuffer(w.readframes(w.getnframes()), "<i2").astype(np.float32) / 32768.0
+        lv.append(20 * np.log10(np.sqrt(np.mean(y**2)) + 1e-9))
+    rec["dbfs"] = lv
+    s = pd.read_csv(CACHE)[["path", "status", "score_raw"]]
+    rec = rec.merge(s, on="path")
+    rec["day"] = rec["time"].dt.strftime("%Y-%m-%d")
+    t = rec.groupby(["hive", "day"]).agg(label=("label", "first"), recordings=("path", "size"), dbfs_median=("dbfs", "median"),
+                                        nobee=("status", lambda x: float((x == "nobee").mean())), score_raw_median=("score_raw", "median")).reset_index()
+    t.to_csv(TABLES + "round15_urban_loudness.csv", index=False, float_format="%.3f")
+    say(t.to_string(index=False))
+    for h, g in rec.dropna(subset=["score_raw"]).groupby("hive"):
+        say(f"{h}: Spearman(level, score_raw) = {g['dbfs'].corr(g['score_raw'], method='spearman'):.2f}")
+
+
 def main() -> None:
     what = sys.argv[1] if len(sys.argv) > 1 else "report"
     rec = recordings()
     say(f"{len(rec)} recordings on disk: " + ", ".join(f"{h} {n}" for h, n in rec.groupby("hive").size().items()))
     if what == "score":
         score(rec)
+        return
+    if what == "loudness":
+        loudness()
         return
     s = pd.read_csv(CACHE)
     rec = rec.merge(s, on="path", how="inner")

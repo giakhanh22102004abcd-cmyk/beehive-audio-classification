@@ -1,0 +1,10 @@
+measure,auroc,ci_low,ci_high,alarm_n,calm_n,hives,note,placebo_p
+"primary: daily score, pooled",0.5648,0.4537,0.7329,449.0000,866.0000,3.0000,3690/3693: June against July,
+S1 inside HIVE-3690,0.9897,0.9617,1.0000,224.0000,349.0000,1.0000,,0.0017
+S1 inside HIVE-3693,0.2744,0.1079,0.5670,88.0000,339.0000,1.0000,,0.8337
+S1 inside HIVE-6,0.1444,0.0048,0.5438,137.0000,178.0000,1.0000,,0.8667
+S1 mean inside hives,0.4695,,,,,,,
+"S2 per recording, no mark, pooled",0.5033,0.4473,0.5664,449.0000,906.0000,3.0000,papers' way; mark hours kept (no mark is used),
+"S3a hive 6 July, 4/7 vs 12/7 same hours",,,,0.0000,0.0000,0.0000,0 clock times,
+"S3b hive 6 June, QL vs NQ",0.2244,0.1557,0.2910,121.0000,178.0000,1.0000,,
+S7 primary with nobee recordings kept,0.4722,0.3397,0.5962,557.0000,880.0000,3.0000,,
