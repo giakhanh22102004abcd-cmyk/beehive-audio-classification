@@ -16,7 +16,7 @@ const root = document.documentElement;
 const server = root.dataset.server === 'on';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const num = (x, d = 2) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(d).replace('.', ',').replace('-', '−') : '–');
+const num = (x, d = 2) => (typeof x === 'number' && Number.isFinite(x) ? x.toFixed(d).replace(/^-(0[.]?0*)$/, '$1').replace('.', ',').replace('-', '−') : '–');   // never "−0,00"
 const pct = (x) => (typeof x === 'number' && Number.isFinite(x) ? `${Math.round(x * 100)}%` : '–');
 const pad2 = (n) => String(n).padStart(2, '0');
 
@@ -408,10 +408,12 @@ async function renderDay() {
   const st = KEY[mon.status] || 'none';
   const judged = LEVELS.includes(mon.status);
   const flags = mon.close_call.map((k) => `<li>${esc(dayFlag(k, mon))}</li>`).join('');
+  // under a sample's slider every wording lies in the same place, unseen but for one: nothing below moves as it is dragged
+  const words = (key) => d ? `<span>${esc(mon[key])}</span>${LEVELS.map((k) => `<span aria-hidden="true">${esc(D.monitor[k][key])}</span>`).join('')}` : esc(mon[key]);
   dayVerdict.innerHTML = `<div class="hv-verdict" data-st="${st}">
       <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${SHORT[mon.status]}</span>${judged && !mon.confident ? '<span class="hv-chip hv-chip--plain">Chưa chắc</span>' : ''}<span class="hv-verdict__for">${h ? esc(h.name) : 'Chưa có tổ nào'}</span></div>
-      <p class="hv-verdict__title">${esc(mon.title)}</p>
-      <p class="hv-verdict__act">${esc(mon.action)}</p>
+      <p class="hv-verdict__title${d ? ' hv-still' : ''}">${words('title')}</p>
+      <p class="hv-verdict__act${d ? ' hv-still' : ''}">${words('action')}</p>
     </div>`;
   dayTime.hidden = !d;
   if (d) {

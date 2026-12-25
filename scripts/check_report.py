@@ -21,12 +21,14 @@ import random
 import sys
 from datetime import datetime
 from pathlib import Path
+from statistics import NormalDist
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 MARK_HOURS, DAY_HOURS = 12, 24.0
 CALM = {"all": (0, 3), "loss": (0,), "recovery": (3,)}  # queen states that count as "in order"; 1 and 2 are trouble
 SPLIT_VI = {"hive": "Giữ riêng từng tổ", "device": "Giữ riêng loại máy ghi", "cohort": "Giữ riêng đợt thay chúa"}
+SAME_DAY = (("S1", "S4"), ("S3", "S5"))  # the two hives of a pair lost their queens on the same day
 
 
 def auroc(calm: list[float], trouble: list[float]) -> float:
@@ -64,7 +66,10 @@ def read_hours(split: str) -> dict[str, list[dict]]:
 
 
 def score(hives: dict[str, list[dict]]) -> list[dict]:
-    """The product's score: minus the hive's own first hours, then the mean of the last 24 hours."""
+    """The published day score: minus the hive's own first hours, then the mean of the last 24 hours.
+
+    The mark hours themselves are never scored, but on the first day they still sit in that mean. The
+    keeper's notebook leaves them out; ``book_score`` is the day score worked out its way."""
     out = []
     for hive, rows in hives.items():
         opening = 0  # the run of hours before the queen was taken out
@@ -75,12 +80,14 @@ def score(hives: dict[str, list[dict]]) -> list[dict]:
         for i, r in enumerate(rows):
             window = [q["raw"] - mark for q in rows[: i + 1] if (r["t"] - q["t"]).total_seconds() <= DAY_HOURS * 3600]
             r.update(hive=hive, day_score=sum(window) / len(window), scored=i >= mark_rows)
+            book = [q["raw"] - mark for q in rows[mark_rows : i + 1] if (r["t"] - q["t"]).total_seconds() < DAY_HOURS * 3600]
+            r["book_score"] = sum(book) / len(book) if book else math.nan
         out += [r for r in rows if r["scored"]]
     return out
 
 
-def split_scores(rows: list[dict], calm: tuple[int, ...]) -> tuple[list[float], list[float]]:
-    return [r["day_score"] for r in rows if r["status"] in calm], [r["day_score"] for r in rows if r["status"] in (1, 2)]
+def split_scores(rows: list[dict], calm: tuple[int, ...], column: str = "day_score") -> tuple[list[float], list[float]]:
+    return [r[column] for r in rows if r["status"] in calm], [r[column] for r in rows if r["status"] in (1, 2)]
 
 
 def interval(rows: list[dict], n: int = 1000, seed: int = 0) -> tuple[float, float]:
@@ -94,6 +101,42 @@ def interval(rows: list[dict], n: int = 1000, seed: int = 0) -> tuple[float, flo
         values.append(auroc(*split_scores(drawn, CALM["all"])))
     values = [v for v in values if not math.isnan(v)]
     return quantile(values, 0.025), quantile(values, 0.975)
+
+
+def weaker_question(rows: list[dict]) -> list[float]:
+    """AUROC inside one hive on the weaker of two questions: trouble against the old queen's hours, trouble
+    against the new queen's. First for the diary as written, then with the diary moved round by 1, 2, 3 ...
+    hours while the scores stay where they are: what the same scores earn against dates that are wrong."""
+    n, status = len(rows), [r["status"] for r in rows]
+    order = sorted(range(n), key=lambda i: rows[i]["day_score"])  # no two hours of a hive share a score
+    sick, out = sum(s in (1, 2) for s in status), []
+    for shift in range(n):
+        old = new = beats_old = beats_new = 0
+        for i in order:  # from the lowest score up: each trouble hour beats the calm hours already passed
+            s = status[i - shift]
+            if s == 0:
+                old += 1
+            elif s == 3:
+                new += 1
+            else:
+                beats_old, beats_new = beats_old + old, beats_new + new
+        out.append(min(beats / (sick * calm) for beats, calm in ((beats_old, old), (beats_new, new)) if calm))
+    return out
+
+
+def p_of(aurocs: list[float]) -> float:
+    """One-sided p of the diary as written against the same diary moved round in time."""
+    real, *moved = aurocs
+    return (1 + sum(m >= real for m in moved)) / (len(moved) + 1)
+
+
+def z_of(p: float) -> float:
+    return -math.inf if p >= 1 else NormalDist().inv_cdf(1 - p)
+
+
+def p_together(p: dict[str, float], pairs: tuple[tuple[str, str], ...]) -> float:
+    """Hives that lost their queens on one day count as one: mean z inside a pair, then Stouffer's sum."""
+    return 1 - NormalDist().cdf(sum(sum(z_of(p[h]) for h in pair) / len(pair) for pair in pairs) / math.sqrt(len(pairs)))
 
 
 class Table:
@@ -114,12 +157,11 @@ def main() -> int:
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8")
     final = json.loads((REPORTS / "final.json").read_text(encoding="utf-8"))
-    table, hive_rows = Table(), []
+    table, scored = Table(), {}
     print("Mục tiêu: tính lại các con số đã công bố từ điểm từng giờ, không cần cài gì.")
 
     for split, name in SPLIT_VI.items():
-        rows = score(read_hours(split))
-        hive_rows = rows if split == "hive" else hive_rows
+        rows = scored[split] = score(read_hours(split))
         published = final["protocols"][split]["contrasts"]
         trouble = sum(r["status"] in (1, 2) for r in rows)
         table.title(f"{name}: {len(rows)} giờ được chấm, {trouble} giờ có vấn đề. AUROC của điểm ngày")
@@ -131,8 +173,25 @@ def main() -> int:
         # another random generator than NumPy's, so the ends agree to about two hundredths, not to the last digit
         table.row("Cận dưới 95% (lấy mẫu lại theo ngày)", lo, published["all"]["ci_low"], 0.03)
         table.row("Cận trên 95%", hi, published["all"]["ci_high"], 0.03)
+        print(f"{'Để so: tính đúng như sổ trên trang web':46s}{auroc(*split_scores(rows, CALM['all'], 'book_score')):10.4f}")
 
-    block = final["protocols"]["hive"]
+    with (REPORTS / "tables" / "round14_claims_placebo.csv").open(encoding="utf-8", newline="") as f:
+        shifts = {(r["protocol"], r["hive"]): r for r in csv.DictReader(f)}
+    table.title("Phép dịch thời gian: AUROC trong từng tổ ở câu yếu hơn, rồi p gộp khi trượt nhật ký ong chúa")
+    for split, name in SPLIT_VI.items():
+        p = {}
+        for hive in ("S1", "S3", "S4", "S5"):
+            aurocs = weaker_question([r for r in scored[split] if r["hive"] == hive])
+            p[hive] = p_of(aurocs)
+            table.row(f"{name}: {hive}", aurocs[0], float(shifts[split, hive]["auroc_weaker"]))
+        table.row(f"{name}: p một phía", p_together(p, SAME_DAY), float(shifts[split, "S1"]["p_combined"]))
+        if split == "hive":
+            print(f"{'Để so: riêng cặp S1 và S4, p một phía':46s}{p_together(p, SAME_DAY[:1]):10.4f}")
+    for name, sign in (("tăng", 1), ("giảm", -1)):  # how far a score that hears nothing and only drifts would get
+        fake = {h: p_of(weaker_question([{**r, "day_score": sign * i} for i, r in enumerate(x for x in scored["hive"] if x["hive"] == h)])) for h in p}
+        print(f"Để so: điểm giả chỉ {name} đều theo giờ, p của " + ", ".join(f"{h} {v:.4f}" for h, v in fake.items()))
+
+    block, hive_rows = final["protocols"]["hive"], scored["hive"]
     for level, keep, saved in (("theo dõi", 0.80, block["watch"]), ("báo động", 0.90, block)):
         table.title(f"Mức {level}: vạch của mỗi tổ đặt từ ba tổ còn lại, sao cho {keep:.0%} giờ yên ổn không bị nhắc")
         caught = calm_on = trouble_n = calm_n = 0

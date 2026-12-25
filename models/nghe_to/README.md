@@ -3,12 +3,12 @@
 > **Mục tiêu:** cho biết mô hình làm gì, tin được tới đâu, khi nào không được dùng.\
 > **Điểm nhấn:** dùng để *xếp thứ tự tổ cần kiểm tra*. Không dùng để kết luận một tổ khỏe hay mất chúa.
 
-| Nhìn nhanh | |
+| Nhìn nhanh | Trong một câu |
 | --- | --- |
 | **Vào** | Âm thanh trong tổ, ghi đều mỗi giờ, mỗi bản ghi từ một phút; giờ ghi; 12 giờ đầu được đánh dấu là lúc tổ còn ổn |
 | **Ra** | Một trong ba mức mỗi ngày: Ổn, Theo dõi, Báo động, kèm điểm và lý do chưa chắc |
 | **Học từ** | 4 tổ, 7.100 đoạn một phút, 118 giờ, California 2022 |
-| **Tin được tới đâu** | AUROC 0,81 trên tổ lạ; 0,69 trên loại máy ghi lạ; **0,59 ở đợt thay chúa lạ; 0,56 ở trại lạ** |
+| **Tin được tới đâu** | AUROC 0,81 trên tổ lạ; 0,69 ở loại máy ghi lạ, chưa chắc vì một tổ xếp ngược; **0,59 ở đợt thay chúa lạ và 0,56 ở trại lạ, chưa hơn đoán mò** |
 | **Phát hành** | 08/12/2026, không đổi từ đó |
 | **Giấy phép** | MIT; khi phân phối lại cần [ghi công NU-Hive](../../NOTICE.md) |
 
@@ -32,22 +32,42 @@
 > **Điểm nhấn:** phần quan trọng nhất không nằm trong mô hình mà nằm ở hai bước sau nó: trừ mốc và gộp ngày.
 
 1. Đưa âm thanh về 8 kHz, cắt thành đoạn 5 giây. Đoạn không có tiếng ong bị loại bởi một mô hình riêng (LightGBM, 322 đặc trưng).
-2. Mỗi phút thành 522 đặc trưng tả *độ dao động* của phổ âm. Độ to và màu âm bị bỏ, vì chúng đi theo micro.
+2. Mỗi phút thành 522 đặc trưng tả *độ dao động* của phổ âm. Mức trung bình của độ to và màu âm bị bỏ, vì chúng đi theo micro; chỉ giữ phần chúng dao động.
 3. Hồi quy logistic (C = 0,01) và rừng ngẫu nhiên (400 cây, lá 15) cho ba xác suất: có chúa, mất chúa, chúa mới chưa được nhận. Lấy trung bình hai mô hình.
 4. Điểm thô là logit của "không phải có chúa". Trừ điểm trung bình của các bản ghi làm mốc.
-5. Lấy trung bình 24 giờ gần nhất, so với hai vạch: 0,1201 là theo dõi, 0,2366 là báo động.
+5. Lấy trung bình 24 giờ gần nhất, không tính bản ghi làm mốc, rồi so với hai vạch: 0,1201 là theo dõi, 0,2366 là báo động.
 
 Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ lạ không bị nhắc.
+
+**522 đặc trưng gồm những gì.** Mỗi đoạn 5 giây được đo riêng; một phút lấy trung bình của 12 đoạn và độ lệch chuẩn giữa 12 đoạn đó.
+
+| Đo gì | Tên cột | Trung bình trong phút | Dao động giữa 12 đoạn |
+| --- | --- | ---: | ---: |
+| Mỗi dải tần to nhỏ thất thường tới đâu | `band_std` | 64 | 64 |
+| Mỗi dải tần đổi nhanh tới đâu sau 20 ms | `band_flux` | 64 | 64 |
+| Tiếng ong lên xuống theo nhịp nào: 6 vùng tần số, 8 nhịp từ 0,5 đến 25 Hz | `mod` | 48 | 48 |
+| Dáng phổ thay đổi tới đâu | `mfcc_std` | 20 | 20 |
+| Dáng phổ đổi nhanh tới đâu | `delta_mean` | 20 | 20 |
+| Màu âm: dải nào to hơn dải nào | `band_mean`, `mfcc_mean` | bỏ | 84 |
+| Độ to | `level_*`, `crest_db` | bỏ | 6 |
+| **Tổng** | | **216** | **306** |
+
+**Các thông số còn lại**
+
+- *Phổ âm:* 8 kHz, FFT 512 điểm (64 ms), bước 20 ms, 64 dải Mel từ 50 đến 4.000 Hz.
+- *Trước khi học:* ô trống thay bằng trung vị, mọi cột đưa về cùng thang.
+- *Khi học:* hai mô hình đều cân theo trạng thái ong chúa, không cân theo tổ. Mỗi nút của rừng xét căn bậc hai số cột; hạt giống 42.
+- *Mã:* [`features.py`](../../src/beehive/features.py) tính đặc trưng, [`06_export.py`](../../scripts/06_export.py) học và đóng gói.
 
 ## Kết quả
 
 > **Mục tiêu:** xem cùng lúc con số đẹp và con số chưa đẹp.\
-> **Điểm nhấn:** hai dòng cuối là lý do mô hình chưa được gọi là "phát hiện mất chúa".
+> **Điểm nhấn:** chỉ dòng đầu là nhận ra được; hai dòng cuối là lý do mô hình chưa được gọi là "phát hiện mất chúa".
 
 | Phép thử | AUROC | Khoảng 95% | Câu mất chúa | Câu hồi phục |
 | --- | ---: | ---: | ---: | ---: |
 | Tổ chưa nghe | 0,81 | 0,70–0,91 | 0,78 | 0,82 |
-| Loại máy ghi chưa nghe | 0,69 | 0,56–0,82 | 0,61 | 0,71 |
+| Loại máy ghi chưa nghe (tổ S3 xếp ngược) | 0,69 | 0,56–0,82 | 0,61 | 0,71 |
 | Đợt thay chúa chưa nghe | 0,59 | 0,45–0,73 | 0,58 | 0,60 |
 | Trại chưa nghe (UrBAN, Montréal) | 0,56 | 0,45–0,73 | | |
 

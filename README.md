@@ -6,7 +6,7 @@
 
 **Tổ ong nào cần người nuôi kiểm tra trước?** Nghe Tổ so tiếng ong trong 24 giờ gần nhất với lúc chính tổ đó còn ổn. Tiếng ong đổi kéo dài thì sổ nhắc mở tổ, vì đó có thể là dấu hiệu ong chúa có vấn đề.
 
-| Nhìn nhanh | |
+| Nhìn nhanh | Trong một câu |
 | --- | --- |
 | **Mục tiêu** | Giúp người nuôi mở đúng tổ cần mở, thay vì mở lần lượt mọi tổ. |
 | **Điểm nhấn** | Trên tổ chưa từng nghe, máy xếp đúng **81** trên 100 lần so. Ở đợt thay chúa khác và ở trại khác, kết quả **chưa phân biệt được với đoán mò**. |
@@ -16,49 +16,95 @@
 
 **Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.0.0
 
-## Kết quả: tin được tới đâu
+[![Kiểm thử tự động](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml/badge.svg)](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml)
 
-> **Mục tiêu:** biết máy còn đúng bao nhiêu khi gặp thứ nó chưa từng nghe.\
-> **Điểm nhấn:** có tín hiệu trên tổ lạ và máy ghi lạ; chưa đủ bằng chứng ở đợt lạ và trại lạ.
+![Kéo thời gian trong sổ của tổ S4: Ổn, rồi Theo dõi và Báo động sau khi mất chúa, rồi trở lại Ổn khi đàn đã quen chúa mới](assets/screenshots/keo-thoi-gian.gif)
 
-![Bốn phép thử và khoảng ước lượng: tổ lạ 0,81; loại máy ghi lạ 0,69; đợt thay chúa lạ 0,59; trại mới 0,56](reports/figures/results.png)
+*Dữ liệu thật của tổ S4, 25/6 đến 15/7/2022. Chiều 25/6 ong chúa bị bắt ra; tối đó sổ nhắc theo dõi, trưa hôm sau thì báo động. S4 là tổ máy nghe rõ nhất: ở tổ S1, khoảng hai ngày sau khi mất chúa sổ mới nhắc.*
 
-| Thứ chưa từng nghe | AUROC | Khoảng 95% | Đọc là |
-| --- | ---: | ---: | --- |
-| Tổ ong | **0,81** | 0,70–0,91 | Nhận ra được |
-| Loại máy ghi | 0,69 | 0,56–0,82 | Nhận ra được, yếu hơn |
-| Đợt thay chúa | **0,59** | 0,45–0,73 | Chưa phân biệt được với đoán mò |
-| Trại ở Montréal, Canada | **0,56** | 0,45–0,73 | Chưa phân biệt được với đoán mò |
+## Mục tiêu, và đã tới đâu
 
-**AUROC** cho biết khi so một giờ tổ có vấn đề với một giờ yên ổn, máy xếp đúng bao nhiêu lần: 0,50 là đoán mò, 1,00 là đúng hết. Khoảng 95% lấy mẫu lại theo ngày, giữ nguyên tổ và máy ghi, nên độ bất định thật còn rộng hơn.
+> **Mục tiêu:** làm ra một bộ theo dõi dùng được cho người nuôi ong, và nói đúng độ tin của nó.\
+> **Điểm nhấn:** bốn trong bảy việc đã đạt, hai việc đạt một phần. Việc khó nhất, đúng ở ngày khác và trại khác, **chưa đạt**.
 
-**Dữ liệu.** Ba dòng đầu đo trên 4 tổ ở California, 118 giờ âm thanh, 1.222 bản ghi theo giờ trong **2 đợt lấy ong chúa**; 1.184 giờ được chấm, 417 giờ có vấn đề. Dòng cuối đem nguyên mô hình phát hành sang 3 tổ ở Montréal, 1.315 bản ghi được chấm.
+| Việc phải làm được | Đo bằng cách | Tới đâu | Trạng thái |
+| --- | --- | --- | --- |
+| 1. Nhận ra vấn đề ở **tổ chưa từng nghe** | Học ba tổ, chấm tổ còn lại | AUROC **0,81** (0,70–0,91) | ● Đạt |
+| 2. Vẫn đúng khi **đổi loại máy ghi** | Học loại máy này, chấm loại kia | 0,69 (0,56–0,82), nhưng một trong bốn tổ xếp ngược, nên chưa chắc | ◐ Một phần |
+| 3. Vẫn đúng ở **ngày khác, trại khác** | Giấu cả đợt thay chúa; đem nguyên mô hình sang Montréal | **0,59** (0,45–0,73) và **0,56** (0,45–0,73) | ○ Chưa đạt |
+| 4. **Chọn mô hình** mà không nhìn trộm tổ đem chấm | So 24 cấu hình bằng kiểm định lồng nhau, thử cả mạng sâu | 0,77 khi tính cả bước chọn | ● Đạt |
+| 5. Biết **cảm biến** có giúp không | Học từ nhiệt độ, độ ẩm, chấm trên tổ lạ | Không giúp: chỉ được 0,46, nên không đưa vào mô hình | ● Đạt |
+| 6. **Người nuôi dùng được** mà không phải cài gì | Phân tích bản ghi ngay trong trình duyệt, cả trên điện thoại | Chạy được; chưa đưa lên mạng cho mọi người, chưa thử với người nuôi thật | ◐ Một phần |
+| 7. **Ai cũng kiểm lại được** từng con số | Một lệnh tính lại; học lại trên máy khác | Khớp từng con số; riêng bước từ âm thanh gốc mới chạy trên máy của nhóm | ● Đạt |
 
-**Vì sao 0,81 mà cũng là 0,59?** Bốn tổ chỉ có hai ngày bắt chúa, mỗi ngày hai tổ. Khi giữ riêng một tổ, tổ bị bắt chúa cùng ngày vẫn nằm trong phần học. Khi giấu cả hai tổ cùng ngày, mô hình phải nhận ra vấn đề ở một thời điểm nó chưa từng thấy, và điểm giảm còn 0,59.
+*Ở dòng 1 đến 3, "đạt" nghĩa là khoảng 95% nằm trên 0,50 và điểm bám đúng ngày bắt chúa thật hơn là các ngày dịch đi ([câu 3](docs/phan_bien.md#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).*
 
-![Ba tổ ở trại mới: tổ 3690 xếp đúng, tổ 3693 và tổ 6 xếp ngược chiều](reports/figures/new_farm.png)
-
-Ở trại mới, tổ 3690 xếp đúng gần hết nhưng tổ 3693 và tổ 6 xếp ngược chiều. Luật đọc kết quả được đẩy lên GitHub trước khi chấm, và theo luật đó phép đo này chưa cho biết sản phẩm có dùng được ở trại khác hay không.
-
-**Có mô hình nào điểm cao hơn không?** Có, trên bốn tổ: 0,84 so với 0,81. Đem ra trại mới, nó chỉ còn **0,47**. Vì vậy nhóm không chọn thêm mô hình trên bốn tổ này mà chờ thêm sự kiện mất chúa mới. Chi tiết: [câu 12 trong phần phản biện](docs/phan_bien.md#12-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng).
+**Việc tiếp theo:** gom thêm những lần mất chúa có ghi ngày ở các trại khác. Nhóm chỉ xét thay mô hình khi có đủ 5 lần mới; hiện có 2.
 
 ## Cách hoạt động: ba bước
 
 > **Mục tiêu:** hiểu vì sao sổ nhắc hoặc không nhắc.\
-> **Điểm nhấn:** so tổ với chính nó rồi gộp cả ngày đưa AUROC trên tổ lạ từ 0,60 lên 0,81.
+> **Điểm nhấn:** so tổ với chính nó rồi gộp cả ngày đưa AUROC trên tổ lạ từ **0,60** lên **0,81**.
 
-1. **Nghe.** Mỗi phút âm thanh thành 522 con số mô tả tiếng ong *dao động* ra sao. Hồi quy logistic và rừng ngẫu nhiên cùng chấm khả năng tổ có vấn đề.
-2. **So với mốc của chính tổ.** Mốc là 12 giờ ghi đầu tiên, khi người nuôi biết tổ còn ổn. Trừ mốc để bỏ phần khác nhau giữa các tổ và máy ghi. (Tổ S5 mất chúa sớm nên chỉ có 2 giờ làm mốc.)
-3. **Gộp 24 giờ gần nhất.** Tiếng ong đổi theo ngày đêm, nên kết luận dựa trên trung bình cả ngày, không dựa trên một bản ghi.
+![Ba bước: nghe một phút tiếng ong, trừ mốc của chính tổ, lấy trung bình 24 giờ rồi đọc theo hai vạch](reports/figures/three_steps.png)
+
+1. **Nghe.** Mỗi phút âm thanh thành 522 con số tả tiếng ong *dao động* ra sao. Hồi quy logistic và rừng ngẫu nhiên cùng chấm khả năng tổ có vấn đề.
+2. **So với chính nó.** Mốc là 12 giờ ghi đầu tiên, khi người nuôi biết tổ còn ổn. Trừ mốc để bỏ phần khác nhau giữa các tổ. (Tổ S5 mất chúa sớm nên chỉ có 2 giờ làm mốc.)
+3. **Gộp cả ngày rồi nhắc.** Tiếng ong đổi theo ngày đêm, nên kết luận dựa trên trung bình 24 giờ, không dựa trên một bản ghi.
+
+<details>
+<summary>Mỗi bước giúp được bao nhiêu, và nhật ký đủ của cả bốn tổ</summary>
 
 ![Điểm từng giờ 0,60; trừ mốc 0,66; trừ mốc và gộp 24 giờ 0,81 trên tổ lạ](reports/figures/own_mark.png)
 
 ![Nhật ký từng giờ của bốn tổ: điểm ngày, hai vạch và ghi chép của người nuôi](reports/figures/timeline.png)
 
+</details>
+
+<details>
+<summary>Sáu từ hay gặp trong kho này</summary>
+
+| Từ | Nghĩa |
+| --- | --- |
+| Tổ lạ, máy ghi lạ, trại lạ | Thứ mô hình chưa từng nghe trong lúc học |
+| Giờ có vấn đề | Tổ mất chúa, hoặc có chúa mới mà đàn chưa nhận |
+| Mốc | Điểm trung bình của tổ lúc còn ổn |
+| Điểm ngày | Trung bình 24 giờ gần nhất, đã trừ mốc |
+| Đợt thay chúa | Hai tổ bị bắt chúa trong cùng một ngày; dữ liệu có hai đợt |
+| AUROC | Lấy một giờ có vấn đề và một giờ yên ổn, máy xếp đúng bao nhiêu lần: 0,50 là đoán mò, 1,00 là đúng hết |
+
+</details>
+
+## Kết quả: tin được tới đâu
+
+> **Mục tiêu:** biết máy còn đúng bao nhiêu khi gặp thứ nó chưa từng nghe.\
+> **Điểm nhấn:** nhận ra được trên tổ lạ (**0,81**); chưa chắc ở loại máy ghi lạ (**0,69**); chưa hơn đoán mò ở đợt lạ (**0,59**) và trại lạ (**0,56**).
+
+![Bốn phép thử và khoảng ước lượng: tổ lạ 0,81, nhận ra được; loại máy ghi lạ 0,69, chưa chắc; đợt thay chúa lạ 0,59 và trại mới 0,56, chưa hơn đoán mò](reports/figures/results.png)
+
+- **Dữ liệu.** Ba dòng đầu đo trên 4 tổ ở California: 118 giờ âm thanh, 1.222 bản ghi theo giờ, **2 đợt thay chúa**; 1.184 giờ được chấm, 417 giờ có vấn đề. Dòng cuối đem nguyên mô hình sang 3 tổ ở Montréal, 1.315 bản ghi được chấm. Khoảng 95% lấy mẫu lại theo ngày, giữ nguyên tổ và máy ghi, nên độ bất định thật còn rộng hơn.
+- **Vì sao 0,81 mà cũng là 0,59?** Bốn tổ chỉ có hai ngày bắt chúa, mỗi ngày hai tổ. Giữ riêng một tổ thì tổ bị bắt chúa cùng ngày vẫn nằm trong phần học. Giấu cả hai, mô hình phải nhận ra vấn đề ở một thời điểm chưa từng thấy, và điểm còn 0,59.
+- **Vì sao 0,69 vẫn là "chưa chắc"?** Khoảng của nó nằm trên 0,50, nhưng tổ S3 xếp ngược chiều (0,33) nên phép kiểm thứ hai không ủng hộ. Chi tiết ở [câu 3 trong phần phản biện](docs/phan_bien.md#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì).
+- **Có mô hình nào điểm cao hơn không?** Có, trên bốn tổ: 0,84 so với 0,81. Đem ra trại mới, nó chỉ còn **0,47**. Vì vậy nhóm không chọn thêm mô hình trên bốn tổ này. Chi tiết ở [câu 13 trong phần phản biện](docs/phan_bien.md#13-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng).
+
+<details>
+<summary>Ba tổ ở trại mới: một tổ xếp đúng, hai tổ xếp ngược</summary>
+
+![Ba tổ ở trại mới: tổ 3690 xếp đúng, tổ 3693 và tổ 6 xếp ngược chiều](reports/figures/new_farm.png)
+
+Luật đọc kết quả được đẩy lên GitHub trước khi chấm. Theo luật đó, phép đo này chưa cho biết sản phẩm có dùng được ở trại khác hay không.
+
+</details>
+
 ## Hai mức nhắc: bắt được bao nhiêu, nhầm bao nhiêu
 
 > **Mục tiêu:** chọn giữa bắt được nhiều hơn và bị làm phiền ít hơn.\
-> **Điểm nhấn:** mức theo dõi bắt 65% số giờ có vấn đề, đổi lại nhắc nhầm 19% số giờ yên ổn.
+> **Điểm nhấn:** trong 100 giờ có vấn đề, mức theo dõi nhắc được **65**; đổi lại, trong 100 giờ yên ổn nó nhắc nhầm **19**.
+
+![Trong 100 giờ có vấn đề và 100 giờ yên ổn, hai mức nhắc đúng, bỏ sót và nhắc nhầm bao nhiêu](reports/figures/per_hundred.png)
+
+<details>
+<summary>Từng tổ, và lời nhắc tới sau mấy giờ</summary>
 
 | Tổ | Theo dõi: bắt được | nhắc nhầm | nhắc sau | Báo động: bắt được | nhắc nhầm |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -68,7 +114,9 @@
 | S5 | 60% | 16% | không đo được | 50% | 12% |
 | **Cả bốn tổ** | **65%** | **19%** | | **38%** | **11%** |
 
-*Bắt được* tính trên số giờ có vấn đề, *nhắc nhầm* tính trên số giờ yên ổn, *nhắc sau* tính từ lúc bắt chúa. Vạch của mỗi tổ đặt từ ba tổ còn lại. S5 đã mất chúa khi bắt đầu chấm nên không có độ trễ để đo. S1 và S3 đã ở mức theo dõi trong 21% và 46% số giờ *trước* khi mất chúa, nên lời nhắc sau đó chưa chắc là do mất chúa.
+*Bắt được* tính trên số giờ có vấn đề, *nhắc nhầm* tính trên số giờ yên ổn, *nhắc sau* tính từ lúc bắt chúa. Vạch của mỗi tổ đặt từ ba tổ còn lại. S5 đã mất chúa khi bắt đầu chấm nên không có độ trễ để đo. S1 và S3 đã ở mức theo dõi trong 21% và 46% số giờ *trước* khi mất chúa, nên lời nhắc sau đó chưa chắc là do mất chúa. Sổ trên trang web không tính các giờ làm mốc vào trung bình ngày, nên với S4 nó nhắc sớm hơn bảng này một giờ.
+
+</details>
 
 ## Dùng thử trên máy của bạn
 
@@ -86,7 +134,9 @@ Mở [127.0.0.1:8000](http://127.0.0.1:8000/). Trang có sẵn sổ mẫu của 
 ![Sổ tổ trên trang web: kết luận trong ngày, điểm từng giờ và thanh trượt thời gian](assets/screenshots/so-to.jpg)
 
 <details>
-<summary>Xem thêm: một bản ghi mẫu, nhật ký từng giờ, trang kết quả</summary>
+<summary>Xem thêm: trang chủ, một bản ghi mẫu, nhật ký từng giờ, trang kết quả</summary>
+
+![Trang chủ của Nghe Tổ: sổ của tổ S4 một ngày sau khi mất chúa](assets/screenshots/trang-chu.jpg)
 
 ![Một bản ghi mẫu: điểm so với mốc, từng đoạn 5 giây, phổ âm và ghi chú cảm biến](assets/screenshots/ban-ghi.jpg)
 
@@ -117,7 +167,7 @@ python web/server.py
 | Trình duyệt và Python cho cùng kết quả, bảng khớp tài liệu | `python -m pytest` | `requirements.txt`, Node | khoảng 1 phút |
 | Toàn bộ, từ âm thanh gốc | [các bước 01 đến 09](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu) | 23 GB âm thanh, GPU nếu chạy cả mạng sâu | nhiều giờ |
 
-Có câu hỏi khó? [20 câu phản biện](docs/phan_bien.md) đã được trả lời sẵn: rò rỉ dữ liệu, cỡ mẫu, chọn mô hình, so với bài báo. Mỗi câu có số và cách tự kiểm.
+Có câu hỏi khó? [21 câu phản biện](docs/phan_bien.md) đã được trả lời sẵn: rò rỉ dữ liệu, cỡ mẫu, chọn mô hình, so với bài báo. Mỗi câu có số và cách tự kiểm.
 
 ## Giới hạn
 
@@ -153,11 +203,11 @@ Có câu hỏi khó? [20 câu phản biện](docs/phan_bien.md) đã được tr
 
 | Năng lực | Thể hiện ở đâu |
 | --- | --- |
-| **Giao tiếp dữ liệu** | Điểm số thành ba mức Ổn, Theo dõi, Báo động, mỗi mức kèm việc cần làm: [trang web](web/page/index.template.html) |
+| **Giao tiếp dữ liệu** | Điểm số thành ba mức Ổn, Theo dõi, Báo động, mỗi mức kèm việc cần làm: [ảnh sổ tổ](assets/screenshots/so-to.jpg) |
 | **Phối hợp nhóm** | Một sổ chung, mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
 | **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [hỏi và đáp phản biện](docs/phan_bien.md) |
 | **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 46 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
-| **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, người không chuyên dùng được ngay: [dùng thử](#dùng-thử-trên-máy-của-bạn) |
+| **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là xem được kết luận: [dùng thử](#dùng-thử-trên-máy-của-bạn) |
 
 ## Tài liệu
 
@@ -166,7 +216,7 @@ Có câu hỏi khó? [20 câu phản biện](docs/phan_bien.md) đã được tr
 
 | Muốn biết | Mở |
 | --- | --- |
-| 20 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 21 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 41 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |

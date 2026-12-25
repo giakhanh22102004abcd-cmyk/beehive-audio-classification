@@ -88,11 +88,13 @@ Tệp: `scripts/experiments/round15_urban.py`, tải bằng `urban_fetch.py`. B�
 | Phép đo | AUROC (khoảng 95%) | Cần biết |
 | --- | --- | --- |
 | **Cả ba tổ, chấm như sản phẩm** (số chính) | 0,56 (0,45 đến 0,73) | Khoảng trùm qua 0,5 |
-| Trong tổ 3690 | 0,99 (0,96 đến 1,00) | Mất chúa trùng tháng 6, có chúa trùng tháng 7 |
-| Trong tổ 3693 | 0,27 (0,11 đến 0,57) | Ngược chiều; 66% bản ghi tháng 6 bị coi là không có tiếng ong |
-| Trong tổ 6 | 0,14 (0,00 đến 0,54) | Ngược chiều |
+| Trong tổ 3690 | 0,99 (0,96 đến 1,00) | p dịch thời gian 0,002. Mất chúa trùng tháng 6, có chúa trùng tháng 7 |
+| Trong tổ 3693 | 0,27 (0,11 đến 0,57) | p 0,83. Ngược chiều; 66% bản ghi tháng 6 bị coi là không có tiếng ong |
+| Trong tổ 6 | 0,14 (0,00 đến 0,54) | p 0,87. Ngược chiều |
+| Trung bình trong ba tổ | 0,47 | Không gộp p: cả ba tổ cùng mất chúa một đợt vào tháng 6 |
 | Từng bản ghi, không mốc | 0,50 (0,45 đến 0,57) | Cách chấm của các bài báo; bài lớn nhất đạt 0,63 |
 | Tổ 6 trong tháng 6, mất chúa so với chúa mới | 0,22 (0,16 đến 0,29) | Cặp duy nhất trong cùng một tháng; ngược chiều |
+| Tổ 6 trong tháng 7, ngày 4/7 so với ngày 12/7 | không tính được | Ngày 4/7 chỉ có 7 bản ghi, đều nằm trong mốc |
 | Số chính, giữ cả bản ghi "không có tiếng ong" | 0,47 (0,34 đến 0,60) |  |
 
 **Đọc kết quả theo luật.**
@@ -104,6 +106,8 @@ Tệp: `scripts/experiments/round15_urban.py`, tải bằng `urban_fetch.py`. B�
 5. Bước nhận ra tiếng ong coi 66% bản ghi tháng 6 của tổ 3693 là vắng ong, dù đàn vẫn ở đó (biên bản 7/6 ghi có mũ chúa). Máy ghi mới có thể bị nghe thành "không có ong".
 
 Điều này đổi cái gì: không đổi mô hình (luật R1). README và trang web đặt 0,56 cạnh 0,81.
+
+*Bổ sung ngày 25/12/2026.* Luật R1 buộc báo mọi con số, nhưng bản đầu của mục này thiếu ba thứ: trung bình trong ba tổ, p dịch thời gian của từng tổ, và câu không tính được ở tổ 6. Cả ba vẫn có trong bảng `round15_urban_summary.csv` từ đầu; bảng trên nay đã đủ.
 
 ## Vòng 14 (lần 37), 14/12/2026: được phép nói gì từ bốn tổ
 

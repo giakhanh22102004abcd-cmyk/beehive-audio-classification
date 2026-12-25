@@ -98,11 +98,44 @@ def test_headline_numbers_of_the_readme():
     shelf = next(r for r in rows("round17_shelf_candidate.csv") if r["measure"].startswith("primary"))
     measured = [(a["auroc"], a["ci_low"], a["ci_high"]) for a in (final[k]["contrasts"]["all"] for k in ("hive", "device", "cohort"))]
     measured.append((farm["auroc"], farm["ci_low"], farm["ci_high"]))
-    table = [line for line in readme.split("\n") if re.match(r"\| (Tổ ong|Loại máy ghi|Đợt thay chúa|Trại ở) ?", line)]
-    assert len(table) == 4
-    for line, (auc, low, high) in zip(table, measured):
-        assert vn(auc) in line and f"{vn(low)}–{vn(high)}" in line
-    assert f"**{vn(shelf['candidate'])}**" in readme
+    goals = [line for line in readme.split("\n") if re.match(r"\| \d\. ", line)]
+    for line, found in zip(goals, (measured[:1], measured[1:2], measured[2:])):  # goal 3 has two trials: another date, another farm
+        for auc, low, high in found:
+            assert re.search(rf"{vn(auc)}(\*\*)? \({vn(low)}–{vn(high)}\)", line)
+    nested = next(r for r in rows("ml_nested.csv") if (r["scenario"], r["criterion"], r["protocol"]) == ("known", "robust", "hive"))
+    sensors = next(r for r in rows("env_ablation.csv") if (r["features"], r["protocol"]) == ("env", "hive"))
+    assert vn(nested["monitor_all"]) in goals[3] and vn(sensors["alarm_auroc"]) in goals[4]
+    results = readme.split("\n## Kết quả", 1)[1].split("\n## ", 1)[0]
+    highlight = results.split("**Điểm nhấn:**", 1)[1].split("\n", 1)[0]
+    assert all(f"**{vn(auc)}**" in highlight for auc, _, _ in measured)
+    assert f"**{vn(shelf['candidate'])}**" in results
+
+
+def test_goals_are_told_the_same_way_everywhere():
+    """The count in the highlight is the count of the table, and the page gives every goal the same status."""
+    readme, page = text("README.md"), text("web/static/index.html")
+    status = [line.rstrip(" |").rsplit("| ", 1)[1] for line in readme.split("\n") if re.match(r"\| \d\. ", line)]
+    assert len(status) == 7 and [status.count(s) for s in ("● Đạt", "◐ Một phần", "○ Chưa đạt")] == [4, 2, 1]
+    assert "bốn trong bảy việc đã đạt, hai việc đạt một phần" in readme
+    assert "Bốn việc đã đạt, hai việc đạt một phần, một việc chưa đạt" in page
+    words = {"yes": "● Đạt", "part": "◐ Một phần", "no": "○ Chưa đạt"}
+    assert [words[k] for k in re.findall(r'<li data-done="(\w+)">', page)] == status
+
+
+def test_shift_test_of_the_critical_questions():
+    page, saved = text("docs/phan_bien.md"), rows("round14_claims_placebo.csv")
+    for split, name in (("hive", "Giữ riêng từng tổ"), ("device", "Giữ riêng loại máy ghi"), ("cohort", "Giữ riêng cả đợt")):
+        line = next(x for x in page.split("\n") if x.startswith(f"| {name} |"))
+        shown = [c.strip(" *") for c in line.strip("| ").split("|")]
+        mine = {r["hive"]: r for r in saved if r["protocol"] == split}
+        p = float(mine["S1"]["p_combined"])
+        assert shown[1:6] == [vn(mine[h]["auroc_weaker"]) for h in ("S1", "S3", "S4", "S5")] + [vn(p, 2 if p == 1 else 3)]
+
+
+def test_every_critical_question_can_be_checked():
+    page = text("docs/phan_bien.md")
+    questions = re.split(r"^### ", page, flags=re.M)[1:]
+    assert not [q.split("\n", 1)[0] for q in questions if "*Tự kiểm:*" not in q.split("\n## ", 1)[0]]
 
 
 def test_reminders_table_of_the_readme():
@@ -114,6 +147,9 @@ def test_reminders_table_of_the_readme():
     total = next(x for x in readme.split("\n") if x.startswith("| **Cả bốn tổ**"))
     for level in (block["watch"]["operating_point"], block["operating_point"]):
         assert f"**{pct(level['sensitivity'])}**" in total and f"**{pct(1 - level['specificity'])}**" in total
+    highlight = readme.split("\n## Hai mức nhắc", 1)[1].split("**Điểm nhấn:**", 1)[1].split("\n", 1)[0]
+    watch = block["watch"]["operating_point"]
+    assert f"**{round(100 * watch['sensitivity'])}**" in highlight and f"**{round(100 * (1 - watch['specificity']))}**" in highlight
 
 
 def test_counts_quoted_on_the_pages():
@@ -133,8 +169,20 @@ def test_every_table_and_figure_is_indexed():
     index = text("reports/README.md")
     patterns = [Path(x).name for x in re.findall(r"`([^`]*\.(?:csv|json))`", index)]
     missing = [f.name for f in (ROOT / "reports" / "tables").iterdir() if not any(fnmatch.fnmatch(f.name, p) for p in patterns)]
-    missing += [f.name for f in (ROOT / "reports" / "figures").glob("*.png") if f"(figures/{f.name})" not in index]
+    figures = [f.name for f in (ROOT / "reports" / "figures").glob("*.png")]
+    missing += [name for name in figures if f"(figures/{name})" not in index]
     assert not missing
+    assert f"## {len(figures)} hình, {len(figures)} câu trả lời" in index
+
+
+def test_model_card_counts_every_column():
+    """The card's table of the 522 columns adds up, and names the kinds of column the model really reads."""
+    card = text("models/nghe_to/README.md").split("**522 đặc trưng gồm những gì.**", 1)[1].split("**Các thông số còn lại**", 1)[0]
+    table = [[c.strip(" *`") for c in line.strip("| ").split("|")] for line in card.split("\n") if line.startswith("| ")][2:]
+    kinds, total = table[:-1], table[-1]
+    number = lambda x: 0 if x == "bỏ" else int(x)
+    assert (sum(number(r[2]) for r in kinds), sum(number(r[3]) for r in kinds)) == (int(total[2]), int(total[3])) == (216, 306)
+    assert int(total[2]) + int(total[3]) == json.loads(text("models/nghe_to/card.json"))["public"]["n_features"]
 
 
 def test_model_card_names_the_files_it_describes():

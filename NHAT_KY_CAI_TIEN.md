@@ -7,7 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Trang web tự phân tích trong trình duyệt |
+| [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
 | [14/12/2026](#14122026) | Đo lại chính phép chấm: 0,81 có thêm con số 0,59 đứng cạnh |
@@ -41,8 +41,18 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - Mọi trang và mọi phần mở đầu bằng mục tiêu và điểm nhấn. Mọi hình được vẽ lại, tiêu đề là câu trả lời.
 - [Đính chính](reports/nhat_ky_huan_luyen.md#đính-chính-ngày-25122026) năm dòng cũ trong nhật ký. Sửa hai đường dẫn tài liệu trỏ nhầm bài.
 
+**Làm rõ mục tiêu, và sửa chỗ nói quá** (lượt thứ hai trong ngày)
+
+- README và trang web có bảng bảy việc phải làm được, mỗi việc kèm cách đo và trạng thái: bốn việc đạt, hai việc một phần, một việc chưa đạt.
+- **Sửa một câu nói quá.** Trang từng ghi "nhận ra được, yếu hơn" cho loại máy ghi lạ (0,69). Phép dịch thời gian của chính nhóm không ủng hộ câu đó, vì tổ S3 xếp ngược. Nay mọi nơi ghi *chưa chắc*, và kết quả được đọc theo ba mức thay vì hai.
+- **Bổ sung nhật ký vòng 15.** Luật R1 buộc báo mọi con số, mà bản đầu thiếu ba thứ: trung bình trong ba tổ (0,47), p dịch thời gian của từng tổ, và câu không tính được.
+- `check_report.py` tính lại thêm phép dịch thời gian và điểm theo đúng quy tắc của sổ (0,805 thay vì 0,811).
+- Thẻ mô hình liệt kê đủ 522 đặc trưng. Phần phản biện thêm câu vì sao mất chúa làm tiếng ong đổi; cả 21 câu đều có dòng "Tự kiểm".
+- Hai hình mới: [ba bước](reports/figures/three_steps.png) và [trong 100 giờ](reports/figures/per_hundred.png). README có ảnh động kéo thời gian trong sổ của tổ S4.
+
 **Lỗi đã sửa**
 
+- Kéo thanh trượt trong sổ mẫu làm biểu đồ nhảy lên xuống, vì câu kết luận dài ngắn khác nhau. Phần chữ nay giữ nguyên chỗ.
 - Lệnh `03_ml.py hives` dừng giữa chừng vì trùng tên biến.
 - Ghi chú cảm biến nói "ấm hơn ngoài trời" cả khi trong tổ mát hơn, và viết số kiểu tiếng Anh (32.5 thay cho 32,5).
 - Trong nhật ký, dòng 29 thừa một ô nên bảng lệch cột; trong bộ quy tắc, một quy tắc dính vào quy tắc khác.
@@ -109,7 +119,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 > **Mục tiêu:** có một bản dùng được, chấm đúng cách.\
 > **Điểm nhấn:** mốc riêng của từng tổ đưa điểm trên tổ chưa nghe từ 0,53 lên 0,78.
 
-- **Phát hành bản 2.** Bộ dữ liệu mới 118 giờ của 4 tổ, đặc trưng "độ dao động" bền với máy ghi lạ, mốc riêng của từng tổ. Điểm trên tổ chưa nghe từ 0,53 lên 0,78 khi dùng mốc của tổ (7).
+- **Phát hành bản 2.** Bộ dữ liệu mới 118 giờ của 4 tổ, đặc trưng "độ dao động" chịu máy ghi lạ tốt hơn màu âm, mốc riêng của từng tổ. Điểm trên tổ chưa nghe từ 0,53 lên 0,78 khi dùng mốc của tổ (7).
 - Phát hiện đặc trưng môi trường (nhiệt độ, độ ẩm) cho điểm 1,00 khi chia ngẫu nhiên nhưng 0,38 trên tổ chưa nghe, nên loại khỏi mô hình (3).
 - **Ra mắt trang web Nghe Tổ** cho người nuôi ong: tải bản ghi, xem kết luận theo từng đoạn, sổ theo dõi hằng ngày của tổ.
 - Vòng tìm kiếm thứ hai, 41 phương án (12): điểm chung tăng nhưng câu mất chúa tụt, nên không đổi.

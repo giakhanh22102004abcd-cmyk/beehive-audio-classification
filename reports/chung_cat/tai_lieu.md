@@ -3,9 +3,9 @@
 > **Mục tiêu:** giữ lại cách người khác đã làm, để không phải tìm lại và không lặp lại lỗi của họ.\
 > **Điểm nhấn:** ở trại chưa nghe, con số tốt nhất tìm được là **0,63**. Gần như mọi con số trên 0,95 đến từ cách chia dữ liệu.
 
-Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
+Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn, trừ khi mục đó ghi rõ. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
-## Đọc nhanh: 23 mục, mỗi mục một câu
+## Đọc nhanh: 24 mục, mỗi mục một câu
 
 > **Mục tiêu:** tìm đúng mục cần đọc.\
 > **Điểm nhấn:** đọc mục 12, 19 và 21 trước.
@@ -35,6 +35,7 @@ Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng b
 | [21](#21-tổng-quát-hoá-khi-chỉ-có-vài-miền-các-bộ-chuẩn-lớn-nói-gì) | Tổng quát hoá khi ít miền | Không phương pháp nào hơn cách học thông thường quá 1 đến 2 điểm |
 | [22](#22-các-kết-quả-2024-đến-2026-khác-xếp-theo-cách-chia) | Các kết quả 2024 đến 2026 khác | Không có AUROC nào ở trại lạ cao hơn 0,63 |
 | [23](#23-urban-kiểm-lại-ngày-1412-sau-bản-2-11122026) | UrBAN, kiểm lại | Đã chấm: 0,56 |
+| [24](#24-tiếng-ong-khi-mất-chúa-và-khi-sắp-chia-đàn-kanelis-2023-ramsey-2020) | Tiếng ong khi mất chúa, khi sắp chia đàn | Vì sao mất chúa làm tiếng ong đổi, và vì sao một lát cắt không đủ |
 
 ## Chưng cất là gì, nói gọn
 
@@ -234,6 +235,15 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 - **Kết quả chấm (vòng 15 và 17):** mô hình phát hành 0,56 [0,45; 0,73], từng bản ghi không mốc 0,50; ứng viên CNN14 với rừng ngẫu nhiên 0,47. Chi tiết: [nhật ký từng vòng](nhat_ky_chung_cat.md).
 - Với Nghe Tổ: đây là nguồn duy nhất đủ quy tắc 30 (mã tổ, ngày, cùng một tổ ở hai trạng thái qua nhiều ngày), ở một trại khác, máy ghi khác, giấy phép dùng được cho sản phẩm. Nhãn chỉ là biên bản kiểm tra cách nhau khoảng một tuần. Lần tháng 6 không biết ngày: 2/6 là lần kiểm tra đầu tiên trong biên bản, ngày chia đàn không ghi, và hôm đó tổ 6 và 3693 đã không còn trứng, nên chúa nhiều khả năng đã đi ít nhất vài ngày trước. Lần tháng 7 của tổ 6 nằm trong khoảng 4 đến 11/7. MSPB thì không dùng được: không lưu âm thanh gốc, giấy phép phi thương mại.
 
+### 24. Tiếng ong khi mất chúa và khi sắp chia đàn: Kanelis (2023), Ramsey (2020)
+
+[Kanelis và cộng sự 2023](https://doi.org/10.3390/biology12111392) ([toàn văn](https://pmc.ncbi.nlm.nih.gov/articles/PMC10669568/)) · [Ramsey và cộng sự 2020](https://doi.org/10.1038/s41598-020-66115-5) ([toàn văn](https://pmc.ncbi.nlm.nih.gov/articles/PMC7298004/))
+
+- Kanelis (đọc toàn văn): 5 đàn ở một trại tại Thessaloniki, ghi lần lượt từng đàn, từ mùa xuân tới mùa thu. Ghi 5 ngày trước khi bắt chúa, 10 ngày không chúa, rồi trả chính chúa đó về và ghi thêm 15 ngày. Tiếng ong đổi trong giờ đầu, mạnh dần trong 5 giờ rồi giữ nguyên; đàn ồn hơn, rõ nhất dưới khoảng 1.080 Hz. Sau khi trả chúa 9 đến 10 ngày thì như cũ.
+- Bài so bằng đồ thị phổ và phân bố của từng dải mel, không đưa độ chính xác hay phép kiểm thống kê. Bài cũng dẫn một nhóm khác thấy 15 ngày sau khi thả chúa mới vẫn chưa như cũ.
+- Ramsey (đọc tóm tắt, kết quả và phương pháp): cảm biến rung đặt trong tầng ong của 25 tổ, hầu hết ở một trại tại Avignon, hai mùa 2014 và 2015, để báo trước ngày chia đàn. Dùng riêng phổ của một đêm thì chỉ đúng trong mùa chia đàn: ngoài mùa đó có những đêm gần như giống hệt. Dùng diễn biến 10 ngày thì bỏ được giới hạn này. Nhóm đó cũng gộp các giờ trong đêm vì báo nhầm hay rơi vào giờ ong đi làm.
+- Với Nghe Tổ: hai bài ủng hộ hai lựa chọn đã có, là so tổ với chính nó lúc trước, và không kết luận từ một lát cắt. Chúng không chứng minh mô hình này đúng. Độ to, thứ Kanelis thấy rõ, không lặp lại được trên bốn tổ SBCM (vòng 9: AUROC 0,505).
+
 ## Rút ra cho Nghe Tổ
 
 > **Mục tiêu:** từ tài liệu tới việc đã làm.\
@@ -250,4 +260,5 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 | Giả lập máy ghi lạ cho thầy | 7 | Vòng 10: qua 4 trong 5 điều kiện, chưa nhận |
 | Dùng bản ghi không nhãn của nơi khác | 2, 8, 9 | Vòng 11: không đạt, thầy đoán mò trên nguồn mới (mục 18) |
 | Chỉ so số cùng cách chia, cùng cách chấm | 19, 20, 22 | Vòng 12, 13 và [moc_cong_bo.md](moc_cong_bo.md) |
+| Không kết luận từ một lát cắt; so tổ với chính nó | 24 | Có sẵn: mốc 12 giờ, trung bình 24 giờ |
 | Thêm tổ thật, có ngày mất chúa | 17, 23 | Đã chấm ở vòng 15 và 17: 0,56 và 0,47 |

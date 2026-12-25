@@ -4,8 +4,9 @@
     python scripts/08_figures.py results    # one or more by name
 
 Every figure reads ``reports/tables``, ``reports/predictions/final_hive.csv`` and
-``reports/final.json``, all kept in this repository; nothing is measured here. One figure answers one
-question: its title is the answer, the line under it says how to read it.
+``reports/final.json``, all kept in this repository; nothing is measured here. (``three_steps`` also
+draws the spectrogram of one sample recording of the web page.) One figure answers one question: its
+title is the answer, the line under it says how to read it.
 
 Colours: queenright and the first series blue, queenless and the second series orange, a new queen
 not yet accepted and the third series aqua. A series is also told apart by its marker, so a print in
@@ -23,9 +24,10 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.font_manager import fontManager
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
+from matplotlib.patches import Patch, Rectangle
 from matplotlib.patheffects import withStroke
 from matplotlib.ticker import MaxNLocator
 
@@ -75,6 +77,15 @@ def sheet(height: float, title: str, how: str, legend: list | None = None, rows:
     return fig, ax
 
 
+def beside(fig, x: float, y: float, title: str, text: str) -> None:
+    """A row's name and what it means, in the left margin; x and y in inches from the figure's top left.
+    Each line is placed by itself, so accents do not push the lines apart."""
+    height = fig.get_figheight()
+    fig.text(x / WIDTH, 1 - (y + 0.16) / height, title, ha="left", va="baseline", fontsize=BASE + 1, fontweight=600)
+    for i, line in enumerate(text.split("\n")):
+        fig.text(x / WIDTH, 1 - (y + 0.40 + 0.185 * i) / height, line, ha="left", va="baseline", fontsize=SMALL, color=MUTED)
+
+
 def key(colour: str, label: str, line: bool = False, hollow: bool = False):
     return Line2D([], [], color=colour, marker=MARKER[colour], ms=7, mfc="white" if hollow else colour, mew=1.6, lw=1.6 if line else 0, label=label)
 
@@ -115,27 +126,152 @@ def farm_summary() -> pd.DataFrame:
     return pd.read_csv(TABLES_DIR / "round15_urban_summary.csv").set_index("measure")
 
 
+def belief(ci_low: float, p_shift: float | None) -> tuple[str, str]:
+    """How far a trial can be believed: (marker fill, words). Two tests have to agree: the 95 % interval
+    lies above a guess, and the score follows the queen's real dates better than shifted ones
+    (``round14_claims.py``, whose rule set p <= 0.10 before it was run)."""
+    passed = int(ci_low > 0.5) + int(p_shift is not None and p_shift <= 0.10)
+    return (("none", "Chưa hơn đoán mò"), ("left", "Chưa chắc"), ("full", "Nhận ra được"))[passed]
+
+
 def results(final: dict) -> None:
     farm = farm_summary().loc["primary: daily score, pooled"]
-    trials = [(name, how, b["auroc"], b["ci_low"], b["ci_high"]) for name, how, b in (
-        ("Tổ chưa từng nghe", "học ba tổ, chấm tổ còn lại", final["protocols"]["hive"]["own_mark_day"]),
-        ("Loại máy ghi chưa từng nghe", "học loại máy này, chấm loại kia", final["protocols"]["device"]["own_mark_day"]),
-        ("Đợt thay chúa chưa từng nghe", "giấu cả hai tổ bị bắt chúa cùng ngày", final["protocols"]["cohort"]["own_mark_day"]),
-        ("Trại mới ở Montréal, Canada", "trại khác, máy khác, mô hình giữ nguyên", farm))]
-    fig, ax = sheet(3.7, "Nhận ra được trên tổ lạ, chưa chắc ở đợt lạ và trại mới",
-                    "AUROC của điểm ngày với khoảng ước lượng 95%. Khoảng nào chạm vạch 0,50 thì chưa phân biệt được với đoán mò.", left=2.95, right=1.0, bottom=0.6, head=0.12)
-    for i, (name, how, v, lo, hi) in enumerate(trials):
-        clear = lo > 0.5
-        colour = BLUE if clear else GREY
+    shift = pd.read_csv(TABLES_DIR / "round14_claims_placebo.csv").groupby("protocol")["p_combined"].first()
+    trials = [(name, how, b["auroc"], b["ci_low"], b["ci_high"], p) for name, how, b, p in (
+        ("Tổ chưa từng nghe", "học ba tổ, chấm tổ còn lại", final["protocols"]["hive"]["own_mark_day"], shift["hive"]),
+        ("Loại máy ghi chưa từng nghe", "học loại máy này, chấm loại kia", final["protocols"]["device"]["own_mark_day"], shift["device"]),
+        ("Đợt thay chúa chưa từng nghe", "giấu cả hai tổ bị bắt chúa cùng ngày", final["protocols"]["cohort"]["own_mark_day"], shift["cohort"]),
+        ("Trại mới ở Montréal, Canada", "trại khác, máy khác, mô hình giữ nguyên", farm, None))]
+    fig, ax = sheet(3.9, "Nhận ra được trên tổ lạ, chưa chắc hoặc chưa được ở ba phép thử khó hơn",
+                    "AUROC của điểm ngày, thanh là khoảng ước lượng 95%. Chấm đặc: khoảng nằm trên 0,50 và điểm bám ngày bắt\nchúa thật hơn các ngày dịch đi (p ≤ 0,10). Nửa đặc: chỉ được một trong hai điều. Rỗng: không được điều nào.", left=2.95, right=1.75, bottom=0.6, head=0.12)
+    for i, (name, how, v, lo, hi, p) in enumerate(trials):
+        fill, words = belief(lo, p)
+        colour = GREY if fill == "none" else BLUE
         ax.plot([lo, hi], [i, i], color=colour, lw=5, alpha=0.35, solid_capstyle="round", zorder=2)
-        dot(ax, v, i, colour, hollow=not clear)
+        ax.plot(v, i, "o", ms=9, color=colour, mfc="white" if fill == "none" else colour, mfcalt="white", fillstyle="left" if fill == "left" else "full", mew=1.8, zorder=4)
         ax.annotate(name, (0, i), xycoords=("axes fraction", "data"), xytext=(-198, 5), textcoords="offset points", va="center", fontweight=600)
         ax.annotate(how, (0, i), xycoords=("axes fraction", "data"), xytext=(-198, -9), textcoords="offset points", va="center", fontsize=SMALL, color=MUTED)
-        ax.annotate(vn(v), (1, i), xycoords=("axes fraction", "data"), xytext=(10, 0), textcoords="offset points", va="center", fontsize=TITLE, fontweight=600, color=INK if clear else MUTED)
+        ax.annotate(vn(v), (1, i), xycoords=("axes fraction", "data"), xytext=(10, 6), textcoords="offset points", va="center", fontsize=TITLE, fontweight=600, color=MUTED if fill == "none" else INK)
+        ax.annotate(words, (1, i), xycoords=("axes fraction", "data"), xytext=(10, -9), textcoords="offset points", va="center", fontsize=SMALL, color=MUTED)
     ax.set_yticks([])
     ax.set_ylim(3.5, -0.5)
-    auroc_axis(ax, 0.4, 1.0, (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0), "AUROC (trong 100 lần so một giờ có vấn đề với một giờ yên ổn, máy xếp đúng bao nhiêu)")
+    auroc_axis(ax, 0.4, 1.0, (0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0), "AUROC: trong 100 lần so, máy xếp đúng bao nhiêu")
     save(fig, "results")
+
+
+# ------------------------------------------------------------------ how a reminder is made, on a real hive
+def spectrogram(path, seconds: float = 60.0) -> tuple[np.ndarray, tuple]:
+    """Level in dB of one recording, 0 to 4 kHz: the front end's own 64-ms frames, 20 ms apart."""
+    import soundfile
+
+    y, sr = soundfile.read(path, always_2d=True)
+    y = y.mean(axis=1)[: int(seconds * sr)]
+    n, hop = round(0.064 * sr), round(0.020 * sr)
+    frames = np.lib.stride_tricks.sliding_window_view(y, n)[::hop] * np.hanning(n)
+    db = 10 * np.log10(np.abs(np.fft.rfft(frames, axis=1)) ** 2 + 1e-12).T
+    keep = np.fft.rfftfreq(n, 1 / sr) <= 4000
+    return db[keep], (0, len(y) / sr, 0, 4)
+
+
+def three_steps(final: dict) -> None:
+    hive, sample, listened = "S4", "s4-queenless1-1", "26/06 lúc 08:49"
+    lines = json.loads((REPORTS_DIR.parent / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8"))["rules"]
+    watch, alarm = lines["monitor_watch"], lines["monitor_threshold"]
+    g = pd.read_csv(PREDICTIONS_DIR / "final_hive.csv", parse_dates=["time"]).query("hive == @hive").sort_values("time").reset_index(drop=True)
+    out, back = g["time"][g["status"] == 1].iloc[0], g["time"][g["status"] == 2].iloc[0]  # queen taken out; a new one put in
+    g = g[g["time"] < back]
+    scored = g[~g["baseline"].astype(bool)]
+    after = scored[scored["time"] >= out]
+    first = {name: after[after["score_smooth"] >= line].iloc[0] for name, line in (("watch", watch), ("alarm", alarm))}
+    wait = {name: round((row["time"] - out).total_seconds() / 3600) for name, row in first.items()}
+
+    height, x0, x1 = 7.0, 2.95, 7.72
+    fig = plt.figure(figsize=(WIDTH, height))
+    fig.text(0.14 / WIDTH, 1 - 0.14 / height, "Ba bước từ tiếng ong tới lời nhắc", ha="left", va="top", fontsize=TITLE, fontweight=600)
+    fig.text(0.14 / WIDTH, 1 - 0.47 / height, f"Ví dụ thật: tổ {hive}, tháng 6/2022, do mô hình chưa từng nghe tổ này chấm. Đây là tổ máy nghe rõ nhất;\ntổ S1 bị bắt chúa cùng chiều hôm đó mà khoảng hai ngày sau mới có lời nhắc đầu tiên.",
+             ha="left", va="top", fontsize=BASE, color=MUTED, linespacing=1.4)
+    tops, tall = (1.42, 3.1, 5.02), (1.2, 1.35, 1.5)
+    axes = [fig.add_axes((x0 / WIDTH, 1 - (t + h) / height, (x1 - x0) / WIDTH, h / height)) for t, h in zip(tops, tall)]
+    words = (("1. Nghe", "Mỗi giờ ghi một đoạn. Mỗi phút\nthành 522 con số tả tiếng ong\ndao động ra sao, rồi thành một\nđiểm: càng cao càng đáng ngờ."),
+             ("2. So với chính nó", "Mỗi tổ có tiếng riêng. Lấy 12 giờ\nđầu, lúc tổ còn ổn, làm mốc rồi\ntrừ mốc khỏi mọi điểm sau đó.\nTừng giờ vẫn còn nhảy nhiều."),
+             ("3. Gộp cả ngày rồi nhắc", f"Lấy trung bình 24 giờ gần nhất, đọc\ntheo hai vạch của sản phẩm: từ {vn(watch)}\nlà theo dõi, từ {vn(alarm)} là báo động.\nLúc đó sổ nhắc người nuôi mở tổ."))
+    for (name, text), t in zip(words, tops):
+        beside(fig, 0.14, t - 0.03, name, text)
+
+    listen, hourly, daily = axes
+    db, extent = spectrogram(REPORTS_DIR.parent / "web" / "static" / "samples" / f"{sample}.ogg")
+    lo, hi = np.percentile(db, (20, 99.7))
+    listen.imshow(db, origin="lower", aspect="auto", extent=extent, vmin=lo, vmax=hi, cmap=LinearSegmentedColormap.from_list("sound", ("#ffffff", "#9cc3f3", BLUE, "#0d2f5c")), interpolation="antialiased")
+    listen.set_xticks([0, 15, 30, 45, 60], ["0", "15", "30", "45", "60 giây"])
+    listen.get_xticklabels()[-1].set_ha("right")
+    listen.set_yticks([0, 2, 4], ["0", "2 kHz", "4 kHz"])
+    listen.set_title(f"Phổ âm của một phút ghi trong tổ, {listened}", loc="left", fontsize=SMALL, color=MUTED, pad=5)
+
+    mark = g[g["baseline"].astype(bool)]
+    for ax in (hourly, daily):
+        ax.axvspan(mark["time"].iloc[0], mark["time"].iloc[-1] + pd.Timedelta(hours=1), fc="white", ec=GREY, hatch="////", lw=0, alpha=0.55, zorder=1)
+        ax.axvline(out, color=INK, lw=1.2, zorder=2)
+        ax.set_xlim(g["time"].iloc[0], g["time"].iloc[-1] + pd.Timedelta(hours=1))
+        days = pd.date_range(g["time"].iloc[0].normalize() + pd.Timedelta(days=1), g["time"].iloc[-1].normalize(), freq="1D")
+        ax.set_xticks(days, [f"{d:%d/%m}" for d in days])
+        ax.yaxis.set_major_formatter(lambda v, _: vn(v, 1))
+    hourly.axhline(0, color=MUTED, lw=1, ls=(0, (4, 3)), zorder=2)
+    hourly.plot(g["time"], g["score_own"], "o", ms=4.5, color=BLUE, mec="white", mew=0.6, zorder=3)
+    hourly.set_ylim(-1.15, 1.75)
+    hourly.set_yticks([-1, 0, 1])
+    hourly.set_title("Điểm từng giờ, đã trừ mốc", loc="left", fontsize=SMALL, color=MUTED, pad=5)
+    hourly.annotate("12 giờ\nlàm mốc", (mark["time"].iloc[0], 1.62), xytext=(5, 0), textcoords="offset points", va="top", fontsize=SMALL, linespacing=1.2, zorder=6, **CLEAR)
+    hourly.annotate("bắt chúa ra", (out, 1.62), xytext=(5, 0), textcoords="offset points", va="top", fontsize=SMALL, fontweight=600, zorder=6, **CLEAR)
+
+    top, start, end = 0.62, mark["time"].iloc[-1] + pd.Timedelta(hours=1), g["time"].iloc[-1] + pd.Timedelta(hours=1)
+    daily.fill_between([start, end], watch, alarm, color=ORANGE, alpha=0.13, lw=0, zorder=0.5)
+    daily.fill_between([start, end], alarm, top, color=ORANGE, alpha=0.3, lw=0, zorder=0.5)
+    daily.plot(scored["time"], scored["score_smooth"], color=INK, lw=2, zorder=4)
+    for name in ("watch", "alarm"):
+        at = (first[name]["time"], first[name]["score_smooth"])
+        daily.plot(*at, "o", ms=8, color=INK, mec="white", mew=1.4, zorder=5)
+        daily.annotate(f"sau {wait[name]} giờ", at, xytext=(7, -7), textcoords="offset points", va="top", fontsize=SMALL, fontweight=600, zorder=6)
+    daily.set_ylim(-0.17, top)
+    daily.set_yticks([0, 0.2, 0.4, 0.6])
+    daily.set_title("Điểm ngày: trung bình 24 giờ gần nhất", loc="left", fontsize=SMALL, color=MUTED, pad=5)
+    for y, text in (((alarm + top) / 2, "Báo động"), ((watch + alarm) / 2, "Theo dõi"), (-0.11, "Ổn")):
+        daily.annotate(text, (start, y), xytext=(6, 0), textcoords="offset points", ha="left", va="center", fontsize=SMALL, fontweight=600, zorder=6)
+    for ax in axes:
+        ax.grid(visible=False)
+        ax.tick_params(axis="both", labelsize=SMALL, colors=MUTED)
+    for ax in (hourly, daily):
+        ax.grid(axis="y", visible=True)
+    save(fig, "three_steps")
+
+
+# ------------------------------------------------------------------ the two levels, in hours a keeper can count
+def per_hundred(final: dict) -> None:
+    block = final["protocols"]["hive"]
+    levels = [(name, round(b["operating_point"]["sensitivity"] * 100), round((1 - b["operating_point"]["specificity"]) * 100)) for name, b in (("theo dõi", block["watch"]), ("báo động", block))]
+    each = sorted((r["caught_share"], r["hive"]) for r in block["watch"]["replay"])
+    good, bad = BLUE, ORANGE
+    square = {"marker": "s", "ls": "", "ms": 7, "mew": 1.3}
+    names = [Line2D([], [], color=good, label="nhắc đúng", **square), Line2D([], [], color=bad, mfc="white", label="bỏ sót", **square),
+             Line2D([], [], color=bad, label="nhắc nhầm", **square), Line2D([], [], color=GREY, mfc="white", label="để yên, đúng", **square)]
+    fig, axes = sheet(4.35, f"Trong 100 giờ có vấn đề, mức theo dõi nhắc được {levels[0][1]}, mức báo động {levels[1][1]}",
+                      f"Mỗi ô là một giờ. Ô tô kín là lúc máy nhắc; màu cam là chỗ máy sai. Bốn tổ gộp lại, mỗi tổ do mô hình chưa từng nghe\ntổ đó chấm. Từng tổ khác nhau nhiều: mức theo dõi nhắc được {each[0][0]:.0%} số giờ có vấn đề ở {each[0][1]}, {each[-1][0]:.0%} ở {each[-1][1]}.",
+                      names, rows=2, cols=2, left=1.75, right=0.3, bottom=0.42, head=0.3)
+    for col, (level, caught, nagged) in enumerate(levels):
+        for row, (n, on, off) in enumerate(((caught, good, bad), (nagged, bad, GREY))):
+            ax = axes[row][col]
+            for k in range(100):
+                x, y = divmod(k, 5)
+                filled = k < n
+                ax.add_patch(Rectangle((x + 0.11, y + 0.11), 0.78, 0.78, fc=on if filled else "white", ec=on if filled else off, lw=1.1, alpha=1 if filled else 0.75))
+            ax.set_xlim(0, 20)
+            ax.set_ylim(5, 0)
+            ax.set_aspect("equal", anchor="W")
+            ax.axis("off")
+            ax.annotate(f"{n} nhắc đúng, {100 - n} bỏ sót" if row == 0 else f"{n} nhắc nhầm, {100 - n} để yên", (0, 0), xycoords="axes fraction", xytext=(1, -5), textcoords="offset points", va="top", fontsize=BASE)
+        axes[0][col].set_title(f"Mức {level}", loc="left", fontsize=BASE, fontweight=600, pad=8)
+    for row, (name, how) in enumerate((("100 giờ có vấn đề", "mất chúa, hoặc chúa mới\nchưa được nhận"), ("100 giờ yên ổn", "có chúa cũ, hoặc đã nhận\nchúa mới"))):
+        beside(fig, 0.14, (1 - axes[row][0].get_position().y1) * fig.get_figheight() - 0.03, name, how)
+    save(fig, "per_hundred")
 
 
 # ------------------------------------------------------------------ the four hives, hour by hour
@@ -483,7 +619,7 @@ def confusion(final: dict) -> None:
     save(fig, "confusion")
 
 
-ALL = (results, timeline, new_farm, ladder, environment, own_mark, models, season, recorder, hives_needed, per_day, mark_sweep, weather, confusion)
+ALL = (three_steps, results, per_hundred, timeline, new_farm, ladder, environment, own_mark, models, season, recorder, hives_needed, per_day, mark_sweep, weather, confusion)
 
 
 def main(names: list[str]) -> None:

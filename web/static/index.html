@@ -252,6 +252,10 @@
 .hv-verdict__title { margin: 0; font: 600 18px/1.25 var(--font-text); letter-spacing: -0.015em; }
 .hv-verdict__why, .hv-verdict__act { margin: 0; color: var(--u-text-2); }
 .hv-verdict__note { margin: 0; font-weight: 500; }
+@media (max-width: 359px) { .hv-verdict__for { flex: 1 0 100%; text-align: left; } }
+.hv-still { display: grid; }
+.hv-still > span { grid-area: 1 / 1; }
+.hv-still > [aria-hidden] { visibility: hidden; }
 .hv-block { display: grid; gap: 6px; min-width: 0; }
 .hv-block__t { margin: 0; font-weight: 500; }
 .hv-facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0; }
@@ -418,6 +422,8 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 .hv-range b { position: absolute; z-index: 1; top: 50%; left: var(--v); width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--bg); }
 /* an interval that holds the guess: the estimate is drawn hollow */
 [data-clear="no"] .hv-range b { background: var(--bg); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--bg); }
+/* only one of its two tests holds: half a mark */
+[data-clear="part"] .hv-range b { background: linear-gradient(90deg, var(--ink) 50%, var(--bg) 50%); box-shadow: inset 0 0 0 2px var(--ink), 0 0 0 3px var(--bg); }
 .hv-res__read { margin: 0; font-weight: 500; line-height: 1.35; }
 .hv-res__read span { display: block; margin-top: 2px; color: var(--muted); font: 400 13px/1.4 var(--font-mono); }
 .hv-res__axis { color: var(--muted); font: 400 13px/18px var(--font-mono); padding-top: 8px; border-top: 1px solid var(--line); }
@@ -489,6 +495,26 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 }
 
 /* ---- the work behind it: five skills, each with the place that shows it */
+/* the project's goals: how far each one got (a full, half or empty mark, as in the results), what was asked, what came out */
+.hv-goals { display: grid; grid-auto-rows: minmax(max-content, 1fr); margin: var(--head-gap) 0 0; padding: 0; list-style: none; }
+.hv-goals > li { display: grid; grid-template-columns: 112px minmax(0, 7fr) minmax(0, 12fr); column-gap: var(--gutter); align-items: center; padding: 10px 0; border-top: 1px solid var(--line); }
+.hv-goals h3 { margin: 0; font: 500 var(--t-lead)/1.3 var(--font-text); letter-spacing: -0.01em; text-wrap: balance; }
+.hv-goals p { margin: 0; line-height: 1.5; text-wrap: pretty; }
+.hv-done { display: inline-flex; align-items: center; gap: 10px; font-weight: 500; white-space: nowrap; }
+.hv-done::before { content: ""; flex: none; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+[data-done="part"] .hv-done::before { background: linear-gradient(90deg, var(--ink) 50%, transparent 50%); }
+[data-done="no"] .hv-done::before { background: none; }
+@media (max-width: 1279px) { #muc-tieu .hv-goals { flex: 1 0 auto; } }
+@media (max-width: 1023px) {
+  .hv-goals { grid-auto-rows: auto; }
+  .hv-goals > li { grid-template-columns: 112px minmax(0, 1fr); row-gap: 4px; align-items: baseline; padding: 14px 0; }
+  .hv-goals p { grid-column: 2; }
+}
+@media (max-width: 639px) {
+  .hv-goals > li { grid-template-columns: minmax(0, 1fr); padding: 16px 0; }
+  .hv-goals p { grid-column: 1; }
+  .hv-done { margin-bottom: 4px; font-size: var(--t-small); }
+}
 .hv-proofs { display: grid; grid-auto-rows: minmax(max-content, 1fr); margin: var(--head-gap) 0 0; padding: 0; list-style: none; }
 .hv-proofs > li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 11fr) minmax(0, 4fr); column-gap: var(--gutter); align-items: center; padding: 12px 0; border-top: 1px solid var(--line); }
 .hv-proofs h3 { margin: 0; font: 500 var(--t-lead)/1.3 var(--font-text); letter-spacing: -0.01em; }
@@ -502,9 +528,9 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 /* a short screen (a small laptop): these sections keep at least their screens and grow with what they
    hold, as the kit does under 1280px, so nothing is squeezed, cut or laid over its neighbour */
 @media (min-width: 1280px) and (max-height: 839px) {
-  main > :is(#so-to, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) { height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; }
-  main > :is(#so-to, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) > .wrap { flex: 1 0 auto; height: auto; }
-  main > :is(#nhat-ky, #ket-qua, #gioi-han, #nang-luc) > .wrap > .fill { flex: 1 0 auto; }
+  main > :is(#muc-tieu, #so-to, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) { height: auto; min-height: calc(var(--h, 1) * 100vh); min-height: calc(var(--h, 1) * 100svh); display: flex; flex-direction: column; }
+  main > :is(#muc-tieu, #so-to, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) > .wrap { flex: 1 0 auto; height: auto; }
+  main > :is(#muc-tieu, #nhat-ky, #ket-qua, #gioi-han, #nang-luc) > .wrap > .fill { flex: 1 0 auto; }
   #so-to .app.ui { min-height: 580px; }
   #nhat-ky .hv-diary__grid { min-height: 500px; }
   #gioi-han .hv-proof { min-height: 560px; }
@@ -539,6 +565,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
     <a class="skip-link" href="#top">Đến nội dung</a>
     <a class="nav__logo" href="#top">Nghe Tổ</a>
     <nav class="nav__links" aria-label="Chính">
+      <div class="nav__item"><a class="nav__link" href="#muc-tieu">Mục tiêu</a></div>
       <div class="nav__item">
         <a class="nav__link" href="#so-to">Sổ tổ <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
@@ -556,7 +583,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           </div>
         </div>
       </div>
-      <div class="nav__item"><a class="nav__link" href="#tieu-chi">Tiêu chí</a></div>
+      <div class="nav__item"><a class="nav__link" href="#tieu-chi">Nguyên tắc</a></div>
       <div class="nav__item"><a class="nav__link" href="#nhat-ky">Nhật ký</a></div>
       <div class="nav__item"><a class="nav__link" href="#ket-qua">Kết quả</a></div>
       <div class="nav__item"><a class="nav__link" href="#gioi-han">Giới hạn</a></div>
@@ -599,6 +626,18 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         </div>
       </div>
     </div></div>
+  </section>
+
+  <section class="section" id="muc-tieu" aria-labelledby="muc-tieu-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="muc-tieu-h" class="span-5">Bảy việc phải làm được, và đã tới đâu</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Làm ra một bộ theo dõi dùng được cho người nuôi ong, và nói đúng độ tin của nó.</dd></div><div><dt>Điểm nhấn</dt><dd>Bốn việc đã đạt, hai việc đạt một phần, một việc chưa đạt. Việc chưa đạt cũng là việc khó nhất: đúng ở ngày khác, trại khác.</dd></div></dl>
+        </div>
+      </div>
+      <ol class="hv-goals fill"><li data-done="yes"><b class="hv-done">Đạt</b><h3>Nhận ra vấn đề ở tổ chưa từng nghe</h3><p>Học 3 tổ, chấm tổ còn lại. So một giờ có vấn đề với một giờ yên ổn, máy xếp đúng 81 trên 100 lần.</p></li><li data-done="part"><b class="hv-done">Một phần</b><h3>Vẫn đúng khi đổi loại máy ghi</h3><p>Xếp đúng 69 trên 100 lần, nhưng một trong 4 tổ xếp ngược, nên chưa chắc.</p></li><li data-done="no"><b class="hv-done">Chưa đạt</b><h3>Vẫn đúng ở ngày khác, trại khác</h3><p>Đợt thay chúa khác: 59 trên 100. Trại ở Montréal: 56. Cả hai chưa hơn đoán mò.</p></li><li data-done="yes"><b class="hv-done">Đạt</b><h3>Chọn mô hình mà không nhìn trộm tổ đem chấm</h3><p>So 24 cấu hình bằng kiểm định lồng nhau. Tính cả bước chọn, máy xếp đúng 77 trên 100.</p></li><li data-done="yes"><b class="hv-done">Đạt</b><h3>Biết cảm biến có giúp không</h3><p>Không giúp. Học từ nhiệt độ và độ ẩm chỉ xếp đúng 46 trên 100 ở tổ lạ, nên sổ không dùng chúng để kết luận.</p></li><li data-done="part"><b class="hv-done">Một phần</b><h3>Người nuôi dùng được mà không phải cài gì</h3><p>Bản ghi được phân tích ngay trong trình duyệt, cả trên điện thoại. Chưa thử với người nuôi thật.</p></li><li data-done="yes"><b class="hv-done">Đạt</b><h3>Ai cũng kiểm lại được từng con số</h3><p>Một lệnh, khoảng 5 giây, tính lại mọi con số chính. Học lại trên máy khác cho ra đúng các số đó.</p></li></ol>
+    </div>
   </section>
 
   <section class="section g2 g2m" id="so-to" aria-labelledby="so-to-h">
@@ -714,7 +753,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
     <div class="wrap mo-pc__grid">
       <div class="mo-pc__text">
         <div class="hv-pc__head">
-          <h2 id="tieu-chi-h">Ba bước từ tiếng ong tới lời nhắc</h2>
+          <h2 id="tieu-chi-h">Ba nguyên tắc sau mỗi lời nhắc</h2>
           <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Hiểu vì sao sổ kết luận như vậy.</dd></div><div><dt>Điểm nhấn</dt><dd>So tổ với chính nó và gộp cả ngày đưa số lần xếp đúng từ 60 lên 81 trên 100.</dd></div></dl>
         </div>
         <ol class="mo-pc__steps">
@@ -793,13 +832,13 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
       <div class="grid">
         <h2 id="ket-qua-h" class="span-5">Kết quả: tin được tới đâu, ở điều kiện nào</h2>
         <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Biết máy còn đúng bao nhiêu khi gặp thứ nó chưa từng nghe.</dd></div><div><dt>Điểm nhấn</dt><dd>Tổ lạ: xếp đúng 81 trên 100 lần so. Đợt khác hoặc trại khác: chưa phân biệt được với đoán mò.</dd></div></dl>
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Biết máy còn đúng bao nhiêu khi gặp thứ nó chưa từng nghe.</dd></div><div><dt>Điểm nhấn</dt><dd>Nhận ra được ở tổ lạ: xếp đúng 81 trên 100 lần so. Chưa chắc ở loại máy ghi lạ; chưa hơn đoán mò ở đợt khác và trại khác.</dd></div></dl>
         </div>
       </div>
       <div class="hv-res fill">
-        <ol class="hv-res__list"><li data-clear="yes"><p class="t-stat">81</p><div class="hv-res__what"><h3>Tổ chưa từng nghe</h3><p>Học 3 tổ, chấm tổ còn lại</p></div><div class="hv-range" style="--lo:49.6%;--hi:84.8%;--v:68.5%;--guess:16.7%" role="img" aria-label="AUROC 0,81, khoảng 95% từ 0,70 đến 0,91"><i></i><b></b></div><p class="hv-res__read">Nhận ra được<span>AUROC 0,81 (0,70–0,91)</span></p></li><li data-clear="yes"><p class="t-stat">69</p><div class="hv-res__what"><h3>Loại máy ghi chưa từng nghe</h3><p>Học trên loại máy này, chấm trên loại kia</p></div><div class="hv-range" style="--lo:26.7%;--hi:69.4%;--v:48.5%;--guess:16.7%" role="img" aria-label="AUROC 0,69, khoảng 95% từ 0,56 đến 0,82"><i></i><b></b></div><p class="hv-res__read">Nhận ra được, yếu hơn<span>AUROC 0,69 (0,56–0,82)</span></p></li><li data-clear="no"><p class="t-stat">59</p><div class="hv-res__what"><h3>Đợt thay chúa chưa từng nghe</h3><p>Giấu cả hai tổ bị bắt chúa cùng ngày</p></div><div class="hv-range" style="--lo:8.3%;--hi:55.5%;--v:32.4%;--guess:16.7%" role="img" aria-label="AUROC 0,59, khoảng 95% từ 0,45 đến 0,73"><i></i><b></b></div><p class="hv-res__read">Chưa chắc hơn đoán mò<span>AUROC 0,59 (0,45–0,73)</span></p></li><li data-clear="no"><p class="t-stat">56</p><div class="hv-res__what"><h3>Trại mới ở Montréal, Canada</h3><p>Trại khác, máy ghi khác, mô hình giữ nguyên</p></div><div class="hv-range" style="--lo:8.9%;--hi:55.5%;--v:27.5%;--guess:16.7%" role="img" aria-label="AUROC 0,56, khoảng 95% từ 0,45 đến 0,73"><i></i><b></b></div><p class="hv-res__read">Chưa chắc hơn đoán mò<span>AUROC 0,56 (0,45–0,73)</span></p></li></ol>
+        <ol class="hv-res__list"><li data-clear="yes"><p class="t-stat">81</p><div class="hv-res__what"><h3>Tổ chưa từng nghe</h3><p>Học 3 tổ, chấm tổ còn lại</p></div><div class="hv-range" style="--lo:49.6%;--hi:84.8%;--v:68.5%;--guess:16.7%" role="img" aria-label="AUROC 0,81, khoảng 95% từ 0,70 đến 0,91"><i></i><b></b></div><p class="hv-res__read">Nhận ra được<span>AUROC 0,81 (0,70–0,91)</span></p></li><li data-clear="part"><p class="t-stat">69</p><div class="hv-res__what"><h3>Loại máy ghi chưa từng nghe</h3><p>Học trên loại máy này, chấm trên loại kia</p></div><div class="hv-range" style="--lo:26.7%;--hi:69.4%;--v:48.5%;--guess:16.7%" role="img" aria-label="AUROC 0,69, khoảng 95% từ 0,56 đến 0,82"><i></i><b></b></div><p class="hv-res__read">Chưa chắc<span>AUROC 0,69 (0,56–0,82)</span></p></li><li data-clear="no"><p class="t-stat">59</p><div class="hv-res__what"><h3>Đợt thay chúa chưa từng nghe</h3><p>Giấu cả hai tổ bị bắt chúa cùng ngày</p></div><div class="hv-range" style="--lo:8.3%;--hi:55.5%;--v:32.4%;--guess:16.7%" role="img" aria-label="AUROC 0,59, khoảng 95% từ 0,45 đến 0,73"><i></i><b></b></div><p class="hv-res__read">Chưa hơn đoán mò<span>AUROC 0,59 (0,45–0,73)</span></p></li><li data-clear="no"><p class="t-stat">56</p><div class="hv-res__what"><h3>Trại mới ở Montréal, Canada</h3><p>Trại khác, máy ghi khác, mô hình giữ nguyên</p></div><div class="hv-range" style="--lo:8.9%;--hi:55.5%;--v:27.5%;--guess:16.7%" role="img" aria-label="AUROC 0,56, khoảng 95% từ 0,45 đến 0,73"><i></i><b></b></div><p class="hv-res__read">Chưa hơn đoán mò<span>AUROC 0,56 (0,45–0,73)</span></p></li></ol>
         <p class="hv-res__axis" aria-hidden="true"><span></span><span></span><span><i style="left:16.7%">50 đoán mò</i><i style="left:58.3%">75</i><i style="left:100.0%">100</i></span><span></span></p>
-        <p class="hv-res__note">Số lớn là số lần máy xếp đúng trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Dữ liệu: 4 tổ, 1.222 bản ghi theo giờ, 118 giờ âm thanh ở California; trại mới có 3 tổ, 1.623 bản ghi một phút ở Montréal.</p>
+        <p class="hv-res__note">Số lớn là số lần máy xếp đúng trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Chấm đặc: cả khoảng đó nằm trên 50 và điểm bám đúng ngày bắt chúa thật; nửa đặc: chỉ một trong hai; rỗng: không điều nào. Dữ liệu: 4 tổ, 1.222 bản ghi theo giờ, 118 giờ âm thanh ở California; trại mới có 3 tổ, 1.623 bản ghi một phút ở Montréal.</p>
       </div>
     </div>
   </section>
@@ -930,6 +969,6 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
 <script type="module" src="assets/system.js"></script>
 <script type="module" src="assets/motion/motion.js"></script>
 <script type="module" src="assets/layout/layout.js"></script>
-<script type="module" src="app.js?v=c6fb70202e"></script>
+<script type="module" src="app.js?v=c69e7e9c4f"></script>
 </body>
 </html>

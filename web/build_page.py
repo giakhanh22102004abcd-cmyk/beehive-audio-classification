@@ -3,8 +3,8 @@
     python web/build_page.py
 
 Reads web/static/data/index.json, hives.json, new_farm.json and the sample analyses in
-web/static/data/samples/ (all written by scripts/07_web_data.py), and counts the trials and the
-rules in the two logs under reports/. Nothing on the page is typed by hand: every number, every
+web/static/data/samples/ (all written by scripts/07_web_data.py), three tables of reports/tables/,
+and counts the trials and the rules in the two logs under reports/. Nothing on the page is typed by hand: every number, every
 chart and every drawn window in the template is a token filled from those files, so rerunning the
 pipeline and this script keeps the page honest. A token the script does not fill stops the build.
 
@@ -35,12 +35,12 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the hive whose notebook the hero window shows
 LEVEL = {0: ("ok", "Ổn"), 1: ("watch", "Theo dõi"), 2: ("alarm", "Báo động")}
 # tokens that are markup, not text
-RAW = {"HERO_ROWS", "HERO_CHART", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "DATA", "APP_V"}
+RAW = {"GOALS", "HERO_ROWS", "HERO_CHART", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "DATA", "APP_V"}
 
 
 def vn(x: float, digits: int = 2) -> str:
     """A number the Vietnamese way: a comma for the decimals, a real minus sign."""
-    return f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
+    return f"{round(x, digits) + 0.0:.{digits}f}".replace(".", ",").replace("-", "−")  # + 0.0: never "−0,00"
 
 
 def per100(x: float) -> str:
@@ -177,17 +177,34 @@ def dot_rows(rows: list[tuple[str, float]], marked: str | None = None) -> str:
 SCALE = (40, 100)  # the results' scale, in rankings right out of 100; 50 is a guess
 
 
-def results(trials: list[tuple[str, str, float, float, float]]) -> tuple[str, str]:
-    """The four trials on one scale. A trial whose interval holds 50 is not called a finding."""
+def believed(ci_low: float, p_shift: float | None) -> str:
+    """How far a trial can be believed, by the report figure's rule: ``yes`` when the 95 % interval lies above
+    a guess and the score also follows the queen's real dates better than shifted ones (p <= 0.10, set in
+    round14_claims.py before it was run), ``part`` when only one of the two holds, ``no`` when neither does."""
+    return ("no", "part", "yes")[int(ci_low > 0.5) + int(p_shift is not None and p_shift <= 0.10)]
+
+
+def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:
+    """The project's goals, each with what was measured and how far it got; then the count in words."""
+    words = {"yes": "Đạt", "part": "Một phần", "no": "Chưa đạt"}
+    items = "".join(f'<li data-done="{done}"><b class="hv-done">{words[done]}</b><h3>{html.escape(name)}</h3><p>{html.escape(found)}</p></li>'
+                    for done, name, found in rows)
+    number = ("Không", "Một", "Hai", "Ba", "Bốn", "Năm", "Sáu", "Bảy")
+    count = {k: sum(done == k for done, _, _ in rows) for k in words}
+    return items, f"{number[count['yes']]} việc đã đạt, {number[count['part']].lower()} việc đạt một phần, {number[count['no']].lower()} việc chưa đạt"
+
+
+def results(trials: list[tuple[str, str, float, float, float, float | None]]) -> tuple[str, str]:
+    """The four trials on one scale, each read as far as its two tests allow."""
     def at(v: float) -> str:
         return f"{(v - SCALE[0]) / (SCALE[1] - SCALE[0]) * 100:.1f}%"
 
     rows = []
-    for name, how, auroc, lo, hi in trials:
-        clear = lo > 0.5
-        read = "Chưa chắc hơn đoán mò" if not clear else "Nhận ra được" if auroc >= 0.75 else "Nhận ra được, yếu hơn"
+    for name, how, auroc, lo, hi, p_shift in trials:
+        clear = believed(lo, p_shift)
+        read = {"yes": "Nhận ra được", "part": "Chưa chắc", "no": "Chưa hơn đoán mò"}[clear]
         rows.append(
-            f'<li data-clear="{"yes" if clear else "no"}"><p class="t-stat">{per100(auroc)}</p>'
+            f'<li data-clear="{clear}"><p class="t-stat">{per100(auroc)}</p>'
             f'<div class="hv-res__what"><h3>{html.escape(name)}</h3><p>{html.escape(how)}</p></div>'
             f'<div class="hv-range" style="--lo:{at(lo * 100)};--hi:{at(hi * 100)};--v:{at(auroc * 100)};--guess:{at(50)}" role="img" '
             f'aria-label="AUROC {vn(auroc)}, khoảng 95% từ {vn(lo)} đến {vn(hi)}"><i></i><b></b></div>'
@@ -205,6 +222,12 @@ def diary_key(hives: list[dict]) -> str:
     worst = max(measurable, key=lambda h: h["summary"]["watch"]["false_alarm_share"])
     parts = ", ".join(f"{name} sau {hours} giờ" for hours, name in after)
     return f"Tổ {parts} được nhắc theo dõi. Đổi lại, {worst['id']} bị nhắc nhầm {per100(worst['summary']['watch']['false_alarm_share'])}% số giờ yên ổn."
+
+
+def table(name: str, **wanted: str) -> dict:
+    """The first row of a table of the report whose columns hold ``wanted``."""
+    with (ROOT / "reports" / "tables" / name).open(encoding="utf-8", newline="") as f:
+        return next(r for r in csv.DictReader(f) if all(r[k] == v for k, v in wanted.items()))
 
 
 def last_number(path: Path, pattern: str) -> int:
@@ -260,12 +283,32 @@ def main(check: bool = False) -> int:
 
     one = measured["one_recording"]
     one_mark = next(m for m in one["marks"] if m["mark_recordings"] == rules["mark_min_recordings"])
-    trials = [(name, how, m["auroc"], *m["ci"]) for name, how, m in (
-        ("Tổ chưa từng nghe", f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại", contrasts["all"]),
-        ("Loại máy ghi chưa từng nghe", "Học trên loại máy này, chấm trên loại kia", measured["other_recorder"]["contrasts"]["all"]),
-        ("Đợt thay chúa chưa từng nghe", "Giấu cả hai tổ bị bắt chúa cùng ngày", measured["other_cohort"]["contrasts"]["all"]),
-        ("Trại mới ở Montréal, Canada", "Trại khác, máy ghi khác, mô hình giữ nguyên", farm))]
+    recorder, cohort = measured["other_recorder"]["contrasts"]["all"], measured["other_cohort"]["contrasts"]["all"]
+    p_shift = {k: float(table("round14_claims_placebo.csv", protocol=k)["p_combined"]) for k in ("hive", "device", "cohort")}
+    trials = [(name, how, m["auroc"], *m["ci"], p) for name, how, m, p in (
+        ("Tổ chưa từng nghe", f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại", contrasts["all"], p_shift["hive"]),
+        ("Loại máy ghi chưa từng nghe", "Học trên loại máy này, chấm trên loại kia", recorder, p_shift["device"]),
+        ("Đợt thay chúa chưa từng nghe", "Giấu cả hai tổ bị bắt chúa cùng ngày", cohort, p_shift["cohort"]),
+        ("Trại mới ở Montréal, Canada", "Trại khác, máy ghi khác, mô hình giữ nguyên", farm, None))]
     result_rows, result_axis = results(trials)
+    known, other, unseen, far = (believed(lo, p) for *_, lo, _, p in trials)
+    chosen, sensors = measured["selection"], float(table("env_ablation.csv", features="env", protocol="hive")["alarm_auroc"])
+    goal_rows, goals_count = goals([
+        (known, "Nhận ra vấn đề ở tổ chưa từng nghe",
+         f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại. So một giờ có vấn đề với một giờ yên ổn, máy xếp đúng {per100(contrasts['all']['auroc'])} trên 100 lần."),
+        (other, "Vẫn đúng khi đổi loại máy ghi",
+         f"Xếp đúng {per100(recorder['auroc'])} trên 100 lần, nhưng một trong {trained['hives']} tổ xếp ngược, nên chưa chắc."),
+        (min(unseen, far, key=("no", "part", "yes").index), "Vẫn đúng ở ngày khác, trại khác",
+         f"Đợt thay chúa khác: {per100(cohort['auroc'])} trên 100. Trại ở Montréal: {per100(farm['auroc'])}. Cả hai chưa hơn đoán mò."),
+        ("yes", "Chọn mô hình mà không nhìn trộm tổ đem chấm",
+         f"So {chosen['candidates']} cấu hình bằng kiểm định lồng nhau. Tính cả bước chọn, máy xếp đúng {per100(chosen['contrasts']['all']['auroc'])} trên 100."),
+        ("yes", "Biết cảm biến có giúp không",
+         f"Không giúp. Học từ nhiệt độ và độ ẩm chỉ xếp đúng {per100(sensors)} trên 100 ở tổ lạ, nên sổ không dùng chúng để kết luận."),
+        ("part", "Người nuôi dùng được mà không phải cài gì",
+         "Bản ghi được phân tích ngay trong trình duyệt, cả trên điện thoại. Chưa thử với người nuôi thật."),
+        ("yes", "Ai cũng kiểm lại được từng con số",
+         "Một lệnh, khoảng 5 giây, tính lại mọi con số chính. Học lại trên máy khác cho ra đúng các số đó."),
+    ])
     mark_hours = round(rules["mark_hours"])
     mark_label = {k: "Không có mốc" if k == "none" else f"Mốc {k[:-1]} giờ" for k in measured["mark"]}
 
@@ -280,6 +323,8 @@ def main(check: bool = False) -> int:
         "REPO": REPO,
         "AUROC_ALL": per100(contrasts["all"]["auroc"]),
         "AUROC_RAW": per100(measured["monitor"]["raw_auroc"]),
+        "GOALS": goal_rows,
+        "GOALS_COUNT": goals_count,
         "RESULTS": result_rows,
         "RESULTS_AXIS": result_axis,
         "DIARY_KEY": diary_key(hives),
@@ -288,8 +333,7 @@ def main(check: bool = False) -> int:
         "FARM_HI": per100(farm["ci"][1]),
         "FARM_HIVES": str(farm["hives"]),
         "FARM_REC": thousands(farm["recordings"]),
-        "SHELF_FARM": per100(float(next(r for r in csv.DictReader((ROOT / "reports" / "tables" / "round17_shelf_candidate.csv").open(encoding="utf-8"))
-                                         if r["measure"].startswith("primary"))["candidate"])),
+        "SHELF_FARM": per100(float(table("round17_shelf_candidate.csv", measure="primary: daily score, pooled")["candidate"])),
         "NOBEE_SPEC": per100(measured["bee"]["nobee_specificity"]),
         "DAY_HOURS": str(round(rules["monitor_hours"])),
         "MIN_REC": str(rules["monitor_min_recordings"]),
