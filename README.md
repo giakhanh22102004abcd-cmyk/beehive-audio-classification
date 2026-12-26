@@ -40,7 +40,7 @@
 | 🔴 Đỏ | Nghi ong chúa có vấn đề | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 
 1. **Đưa cả thẻ nhớ vào một lần.** Micro ở trong tổ, pin và thẻ ở hộp ngoài vách, nên lấy thẻ không phải mở tổ. Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào; nghe ngày mới nhất trước để đèn hôm nay sáng sớm.
-2. **Nhìn cả trại.** Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau. Đã thử với sổ dựng sẵn [100 tổ ở tám khu](docs/huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), 216.000 bản ghi. Tổ đèn xanh mà lâu chưa mở thì trang nhắc theo lịch định kỳ của bạn.
+2. **Nhìn cả trại.** Vừa mở trang, [dòng đầu tiên](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc) đã ghi mấy tổ cần mở, ở khu nào. Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau. Đã thử với sổ dựng sẵn [100 tổ ở tám khu](docs/huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), 216.000 bản ghi. Tổ đèn xanh mà lâu chưa mở thì trang nhắc theo lịch định kỳ của bạn.
 3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai. Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
 4. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại.
 5. **Nhận tin trên điện thoại.** Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.

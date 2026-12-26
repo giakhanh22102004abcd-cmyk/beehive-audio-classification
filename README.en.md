@@ -36,6 +36,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 | 🔴 Red | Suspected queen problem | Open it today or tomorrow: look for the queen, fresh eggs and queen cells |
 
 - **A whole memory card at once.** The microphone sits inside the hive, the battery and the card in a box outside, so changing a card does not open the hive. The page reads folder and file names to learn which hive, zone and hour a recording belongs to.
+- **The day before anything else.** When a beekeeper with a notebook opens the page, its first line says how many hives need opening, which ones and in which zone.
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
 - **The regular opening is counted too.** A green lamp does not replace it, so the page lists the hives that nobody has opened for longer than the beekeeper's own schedule, and adds them to the round after the red ones.
 - **Step by step.** Eight movements for opening a hive are shown in 3D, followed by seven cards for what may be found. With gloves on, the phone reads each movement aloud.
