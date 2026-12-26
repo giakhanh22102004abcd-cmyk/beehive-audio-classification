@@ -271,11 +271,11 @@ class Station:
         names = lambda k: ", ".join(place(key)[0] for key, _ in by[k])  # noqa: E731
         lines = []
         if by["alarm"]:
-            lines.append("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có chuyện:")
+            lines.append("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:")
             lines += [f"- {keeper.named(*place(key))}: {n['why']}" for key, n in sorted(by["alarm"], key=lambda x: -x[1]["score"])]
             lines.append("Tìm ong chúa, trứng mới, mũ chúa.")
         if by["watch"]:
-            lines.append(f"GHI ÂM THÊM 1-2 ngày: {'; '.join(keeper.named(*place(key)) for key, _ in by['watch'])}.")
+            lines.append(f"GHI ÂM THÊM 1–2 ngày: {'; '.join(keeper.named(*place(key)) for key, _ in by['watch'])}.")
         if by["none"]:
             lines.append(f"Chưa đủ bản ghi: {names('none')}.")
         if by["ok"]:

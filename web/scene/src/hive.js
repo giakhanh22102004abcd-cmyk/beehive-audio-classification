@@ -1,5 +1,6 @@
 // One hive, close: a ten-frame Langstroth deep that opens, with the recorder in its middle comb, the queen and her court.
 import {
+  BoxGeometry,
   BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
@@ -22,7 +23,23 @@ import {
   TubeGeometry,
   Vector3,
 } from 'three';
-import { GLOW, LAMP, Swarm, TAU, beeMaterials, clamp, ease, hiveMaterials, lerp, loadBees, loadKit, newHole, piece, seeded, smooth } from './kit.js';
+import {
+  GLOW,
+  LAMP,
+  Swarm,
+  TAU,
+  beeMaterials,
+  clamp,
+  ease,
+  hiveMaterials,
+  lerp,
+  loadBees,
+  loadKit,
+  newHole,
+  piece,
+  seeded,
+  smooth,
+} from './kit.js';
 import { CAPS, COMBS, NEST, ROYAL, combCells } from './comb.js';
 import { MOVES, TILT, mountOpening, poseOf, turning } from './opening.js';
 import { nameplate, recorderFace } from './print.js';
@@ -98,7 +115,17 @@ export async function mountHive(
     inBox = new Group(),
     mid = new Group();
   cover.add(part('lid'), part('tin'));
-  hive.add(part('stand'), part('floor'), part('box'), part('side_box'), part('side_lamp', false), cover, inner, inBox, mid);
+  hive.add(
+    part('stand'),
+    part('floor'),
+    part('box'),
+    part('side_box'),
+    part('side_lamp', false),
+    cover,
+    inner,
+    inBox,
+    mid,
+  );
   mid.add(part('frame'), part('recorder'), part('recorder_lamp', false), ...recorderFace(z.rec, z.recZ));
   const plate = nameplate(z.W, z.L);
   plate.write(name);
@@ -122,7 +149,9 @@ export async function mountHive(
     if (Math.abs(b - slid) < 1e-4) return;
     slid = b;
     for (const m of rows) {
-      slots.forEach((i, k) => m.setMatrixAt(k, M.makeRotationY(i % 2 ? Math.PI : 0).setPosition((i - 4.5) * z.gap + slide(i, b), z.hang, 0)));
+      slots.forEach((i, k) =>
+        m.setMatrixAt(k, M.makeRotationY(i % 2 ? Math.PI : 0).setPosition((i - 4.5) * z.gap + slide(i, b), z.hang, 0)),
+      );
       m.instanceMatrix.needsUpdate = true;
     }
   }
@@ -141,11 +170,20 @@ export async function mountHive(
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvOwn = position;');
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vOwn;')
-      .replace('#include <map_fragment>', `if (abs(vOwn.z) < ${cut[0]} && vOwn.y > ${cut[1]}) discard;\n#include <map_fragment>`);
+      .replace(
+        '#include <map_fragment>',
+        `if (abs(vOwn.z) < ${cut[0]} && vOwn.y > ${cut[1]}) discard;\n#include <map_fragment>`,
+      );
   };
   const sheet = new Mesh(kit.parts.comb[0].geometry, flat);
-  sheet.receiveShadow = true;
-  mid.add(sheet);
+  // the wax foundation in the middle of the comb: no daylight round the recorder or along the frame
+  const core = new Mesh(
+    new BoxGeometry(0.001, z.combH + 0.003, z.combL + 0.006),
+    new MeshStandardMaterial({ color: '#4a2f16', roughness: 0.85 }),
+  );
+  core.position.y = z.combZ;
+  sheet.receiveShadow = core.receiveShadow = true;
+  mid.add(sheet, core);
   const combs = {};
   let combNow = null,
     cells = []; // the cells of the comb as it looks now, one group a side
@@ -214,26 +252,99 @@ export async function mountHive(
     atComb = (x, y, u) => inHand({ up: 1, show: 1 }, x, y, u);
   const spot = (u, v, w, h, turn = 0, el = 0.12, pose = { up: 1, show: 1 }) => {
     const [az, high] = facing(pose);
-    return { at: inHand(pose, face, z.combZ + v, u), az: az + turn, el: high + el, fov: 24, w, h, light: Math.max(0.075, w * 0.75), open: 1 };
+    return {
+      at: inHand(pose, face, z.combZ + v, u),
+      az: az + turn,
+      el: high + el,
+      fov: 24,
+      w,
+      h,
+      light: Math.max(0.075, w * 0.75),
+      open: 1,
+    };
   };
   const views = {
     comb: () => spot(0, 0.012, 0.47, 0.262, 0.1, 0.1),
-    eggs: () => (closeUp ? spot(NEST.u + 0.004, NEST.v, 0.054, 0.036, 0.03, 0.02, poseOf('eggs')) : spot(NEST.u, NEST.v, 0.062, 0.041, 0.1, 0.16)),
+    eggs: () =>
+      closeUp
+        ? spot(NEST.u + 0.004, NEST.v, 0.054, 0.036, 0.03, 0.02, poseOf('eggs'))
+        : spot(NEST.u, NEST.v, 0.062, 0.041, 0.1, 0.16),
     cells: () => spot(ROYAL[0][0] - 0.004, ROYAL[0][1] - 0.02, 0.098, 0.066, -0.42, 0.1),
     caps: () => spot(CAPS.u, CAPS.v + 0.004, 0.078, 0.052, 0.22, 0.2),
-    closed: () => ({ at: B.set(0, z.boxZ + 0.052, 0.015).clone(), az: 0.7, el: 0.27, fov: 24, w: 0.88, h: 0.8, light: 0.62, open: 0 }),
-    open: () => ({ at: B.set(-0.005, 0.432, 0).clone(), az: 0.665, el: 0.27, fov: 27, w: 0.84, h: 1.15, light: 0.7, open: 1 }),
-    recorder: () => ({ at: atComb(face, z.recZ - 0.01, -0.004), az: yaw + 0.3, el: 0.16, fov: 24, w: 0.185, h: 0.128, light: 0.15, open: 1 }),
-    queen: () => ({ at: atComb(face, REST.v, REST.u), az: yaw - 0.12, el: 0.24, fov: 24, w: 0.088, h: 0.06, light: 0.075, open: 1 }),
-    door: () => ({ at: B.set(0.01, z.boxZ + 0.012, z.L / 2).clone(), az: 0.46, el: 0.2, fov: 25, w: 0.5, h: 0.3, light: 0.36, open: 0 }),
+    closed: () => ({
+      at: B.set(0, z.boxZ + 0.052, 0.015).clone(),
+      az: 0.7,
+      el: 0.27,
+      fov: 24,
+      w: 0.88,
+      h: 0.8,
+      light: 0.62,
+      open: 0,
+    }),
+    open: () => ({
+      at: B.set(-0.005, 0.432, 0).clone(),
+      az: 0.665,
+      el: 0.27,
+      fov: 27,
+      w: 0.84,
+      h: 1.15,
+      light: 0.7,
+      open: 1,
+    }),
+    recorder: () => ({
+      at: atComb(face, z.recZ - 0.01, -0.004),
+      az: yaw + 0.3,
+      el: 0.16,
+      fov: 24,
+      w: 0.185,
+      h: 0.128,
+      light: 0.15,
+      open: 1,
+    }),
+    queen: () => ({
+      at: atComb(face, REST.v, REST.u),
+      az: yaw - 0.12,
+      el: 0.24,
+      fov: 24,
+      w: 0.088,
+      h: 0.06,
+      light: 0.075,
+      open: 1,
+    }),
+    door: () => ({
+      at: B.set(0.01, z.boxZ + 0.012, z.L / 2).clone(),
+      az: 0.46,
+      el: 0.2,
+      fov: 25,
+      w: 0.5,
+      h: 0.3,
+      light: 0.36,
+      open: 0,
+    }),
     // ---- the eight movements of opening.js
     ready: () => ({ at: B.set(0.25, 0.2, 0.04).clone(), az: 0.72, el: 0.3, fov: 24, w: 1.34, h: 0.8, light: 0.95 }),
     smoke: () => ({ at: B.set(0.12, 0.23, 0.36).clone(), az: 0.4, el: 0.24, fov: 24, w: 0.86, h: 0.56, light: 0.62 }),
     lid: () => ({ at: B.set(0.02, 0.33, -0.27).clone(), az: 1.05, el: 0.4, fov: 26, w: 1.36, h: 0.94, light: 1.05 }),
     first: () => ({ at: B.set(0.11, 0.42, 0.02).clone(), az: 0.98, el: 0.4, fov: 25, w: 0.9, h: 0.96, light: 0.75 }),
     lift: () => ({ at: B.set(0.02, 0.56, 0).clone(), az: 0.95, el: 0.27, fov: 25, w: 0.8, h: 0.66, light: 0.62 }),
-    sun: () => ({ at: inHand(poseOf('sun'), 0, z.combZ, 0.02), az: yaw + 0.62, el: 0.34, fov: 24, w: 0.62, h: 0.46, light: 0.42 }),
-    flip: () => ({ at: B.set(slotX + 0.03, z.hang + OUT.up - 0.015, 0.03).clone(), az: yaw + 0.16, el: 0.27, fov: 24, w: 0.66, h: 0.76, light: 0.5 }),
+    sun: () => ({
+      at: inHand(poseOf('sun'), 0, z.combZ, 0.02),
+      az: yaw + 0.62,
+      el: 0.34,
+      fov: 24,
+      w: 0.62,
+      h: 0.46,
+      light: 0.42,
+    }),
+    flip: () => ({
+      at: B.set(slotX + 0.03, z.hang + OUT.up - 0.015, 0.03).clone(),
+      az: yaw + 0.16,
+      el: 0.27,
+      fov: 24,
+      w: 0.66,
+      h: 0.76,
+      light: 0.5,
+    }),
     back: () => ({ at: B.set(0.03, 0.42, -0.04).clone(), az: 0.9, el: 0.38, fov: 26, w: 1.0, h: 0.95, light: 0.9 }),
     porch: () => ({ at: B.set(0.03, 0.09, 0.4).clone(), az: 0.5, el: 0.5, fov: 24, w: 0.5, h: 0.34, light: 0.36 }),
   };
@@ -274,7 +385,11 @@ export async function mountHive(
     return [x, 4.36 - 0.2 * (back - 3) - 0.3 * x * x, back];
   };
   // a mite is a flat, shiny, red-brown shield a millimetre and a half wide, on the back or between the plates of a bee
-  const mites = new InstancedMesh(new SphereGeometry(1, 14, 10), new MeshStandardMaterial({ color: '#7a2410', roughness: 0.22 }), 60);
+  const mites = new InstancedMesh(
+    new SphereGeometry(1, 14, 10),
+    new MeshStandardMaterial({ color: '#7a2410', roughness: 0.22 }),
+    60,
+  );
   mites.frustumCulled = false;
   mites.count = 0;
   mid.add(mites);
@@ -393,7 +508,8 @@ export async function mountHive(
       }
       const u = b.u + (Math.sin(b.a) * speed * b.pace + pu * 0.016) * dt,
         v = b.v + (Math.cos(b.a) * speed * b.pace + pv * 0.016) * dt;
-      if (Math.abs(u) > LIM.u || v < LIM.lo || v > LIM.hi || taken(u, v)) b.a += (2.2 + Math.random()) * Math.min(1, dt * 6);
+      if (Math.abs(u) > LIM.u || v < LIM.lo || v > LIM.hi || taken(u, v))
+        b.a += (2.2 + Math.random()) * Math.min(1, dt * 6);
       else {
         b.u = u;
         b.v = v;
@@ -416,14 +532,18 @@ export async function mountHive(
     mid.worldToLocal(eye.copy(camera.position));
     const px = (d) => (0.0125 * stage.size[1]) / (2 * d * Math.tan((camera.fov * Math.PI) / 360)),
       row = []; // px: how long a bee is on the canvas
-    for (const b of walkers) if (b.f * eye.x > -0.002) row.push([Math.hypot(eye.x - b.f * face, eye.y - b.v, eye.z - b.u), b]);
+    for (const b of walkers)
+      if (b.f * eye.x > -0.002) row.push([Math.hypot(eye.x - b.f * face, eye.y - b.v, eye.z - b.u), b]);
     row.sort((p, q) => p[0] - q[0]);
     let ridden = 0;
     for (const [d, b] of row) {
       const m = stand(b, b.f, b.size),
         l = px(d);
       if (combNow === 'mite' && b.rider && ridden < mites.instanceMatrix.count)
-        mites.setMatrixAt(ridden++, N.copy(m).multiply(R.makeTranslation(...b.rider).multiply(R2.makeScale(0.82, 0.3, 0.58))));
+        mites.setMatrixAt(
+          ridden++,
+          N.copy(m).multiply(R.makeTranslation(...b.rider).multiply(R2.makeScale(0.82, 0.3, 0.58))),
+        );
       if (l > 42 && !(stage.lean > 2 && full.worker?.n >= court) && full.worker?.put(m, b.phase, b.pace)) continue;
       (l > 13 ? many : small).put(m, b.phase, b.pace);
     }
@@ -580,7 +700,9 @@ export async function mountHive(
               .lerp(edge, 0.45)
               .add(new Vector3(0, -0.08 * open, -0.05 * open)),
           ]),
-      edge.clone().add(opening ? new Vector3(-0.007, 0.002 + 0.003 * open, 0) : new Vector3(-0.03, 0.001 + 0.004 * open, 0)),
+      edge
+        .clone()
+        .add(opening ? new Vector3(-0.007, 0.002 + 0.003 * open, 0) : new Vector3(-0.03, 0.001 + 0.004 * open, 0)),
       edge,
       new Vector3(z.W / 2 + 0.006, z.topZ - 0.012, zz),
       new Vector3(z.W / 2 + 0.0135, lampAt.y + 0.033, zz),
@@ -664,7 +786,8 @@ export async function mountHive(
     }
     inBox.visible = open > 0.01;
     for (const g of [cover, inner])
-      for (const m of g.isGroup ? g.children.flatMap((c) => (c.isGroup ? c.children : [c])) : [g]) m.castShadow = cam.h > 0.35;
+      for (const m of g.isGroup ? g.children.flatMap((c) => (c.isGroup ? c.children : [c])) : [g])
+        m.castShadow = cam.h > 0.35;
     if (stage?.playing !== false && !still) {
       step(dt);
       outside(dt, open);
@@ -690,9 +813,19 @@ export async function mountHive(
       const room = (el.lastElementChild?.offsetWidth || 90) + 50,
         want = el.dataset.want, // the page may ask for a side, so that no label covers another
         left = want === 'left' || k === 'recorder' ? x > room - 18 : x + room > stage.size[0] && x > stage.size[0] / 2,
-        side = want === 'under' || want === 'top' ? want : k === 'queen' && !closeUp && y > 130 ? 'top' : left ? 'left' : 'right';
+        side =
+          want === 'under' || want === 'top'
+            ? want
+            : k === 'queen' && !closeUp && y > 130
+              ? 'top'
+              : left
+                ? 'left'
+                : 'right';
       if (el.dataset.side !== side) el.dataset.side = side;
-      el.toggleAttribute('data-out', stage.moving || !front || x < 0 || y < 0 || x > stage.size[0] || y > stage.size[1]);
+      el.toggleAttribute(
+        'data-out',
+        stage.moving || !front || x < 0 || y < 0 || x > stage.size[0] || y > stage.size[1],
+      );
     }
   });
   for (let i = 0; i < 90; i++) step(0.05);
@@ -705,7 +838,10 @@ export async function mountHive(
       const u = (r() * 2 - 1) * LIM.u,
         v = LIM.lo + r() * (LIM.hi - LIM.lo),
         f = sat.length % 4 ? 1 : -1;
-      if (Math.hypot(u / 0.2, (v - z.combZ) / 0.09) > 0.5 + 0.7 * r() || sat.some((b) => b.f === f && Math.hypot(b.u - u, b.v - v) < 0.0105))
+      if (
+        Math.hypot(u / 0.2, (v - z.combZ) / 0.09) > 0.5 + 0.7 * r() ||
+        sat.some((b) => b.f === f && Math.hypot(b.u - u, b.v - v) < 0.0105)
+      )
         continue;
       sat.push({ f, u, v, a: r() * TAU });
     }
@@ -825,8 +961,14 @@ function wingBeat(count) {
       p.push(...at(0, 0), ...at(i, 9), ...at(i + 1, 9));
       c.push(0.12, 0.12, 0.12, ...Array(3).fill(shade(i)), ...Array(3).fill(shade(i + 1)));
     }
-  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)).setAttribute('color', new Float32BufferAttribute(c, 3)),
-    m = new InstancedMesh(g, new MeshBasicMaterial({ vertexColors: true, opacity: 0.5, side: DoubleSide, ...GLOW }), count);
+  const g = new BufferGeometry()
+      .setAttribute('position', new Float32BufferAttribute(p, 3))
+      .setAttribute('color', new Float32BufferAttribute(c, 3)),
+    m = new InstancedMesh(
+      g,
+      new MeshBasicMaterial({ vertexColors: true, opacity: 0.5, side: DoubleSide, ...GLOW }),
+      count,
+    );
   m.frustumCulled = false;
   return m;
 }

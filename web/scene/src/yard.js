@@ -64,7 +64,13 @@ function meadow() {
       }
   };
   for (let i = 0; i < 170; i++)
-    spot(r() * n, r() * n, 26 + r() * 110, ['98,122,48', '70,92,36', '138,142,70', '84,112,44', '120,104,58'][i % 5], 0.42);
+    spot(
+      r() * n,
+      r() * n,
+      26 + r() * 110,
+      ['98,122,48', '70,92,36', '138,142,70', '84,112,44', '120,104,58'][i % 5],
+      0.42,
+    );
   for (let i = 0; i < 26000; i++) {
     const x = r() * n,
       y = r() * n,
@@ -72,7 +78,9 @@ function meadow() {
       l = 3 + r() * 13,
       v = r(),
       dry = r() < 0.12;
-    g.strokeStyle = dry ? `rgba(196,178,112,${0.1 + v * 0.3})` : `rgba(${60 + v * 90},${88 + v * 92},${28 + v * 44},${0.14 + v * 0.34})`;
+    g.strokeStyle = dry
+      ? `rgba(196,178,112,${0.1 + v * 0.3})`
+      : `rgba(${60 + v * 90},${88 + v * 92},${28 + v * 44},${0.14 + v * 0.34})`;
     g.lineWidth = 0.6 + r() * 1.5;
     g.beginPath();
     g.moveTo(x, y);
@@ -175,7 +183,9 @@ export async function mountYard(
   function layout() {
     const n = list.length,
       wide = host.clientWidth && host.clientHeight ? host.clientWidth / host.clientHeight : 1.4,
-      own = names.length ? names.map((_, k) => list.flatMap((h, i) => ((h.zone ?? 0) === k ? [i] : []))) : [list.map((_, i) => i)],
+      own = names.length
+        ? names.map((_, k) => list.flatMap((h, i) => ((h.zone ?? 0) === k ? [i] : [])))
+        : [list.map((_, i) => i)],
       most = Math.max(1, ...own.map((q) => q.length)),
       gap = names.length ? 1.5 : 0,
       misfit = (c) => {
@@ -196,11 +206,19 @@ export async function mountYard(
           row = Math.floor(j / cols),
           inRow = Math.min(cols, q.length - row * cols);
         if (!s) return;
-        s.x = (names.length ? (j % cols) - (cols - 1) / 2 : (j % cols) - (inRow - 1) / 2) * spread[0] + s.dx + (row % 2) * lean;
+        s.x =
+          (names.length ? (j % cols) - (cols - 1) / 2 : (j % cols) - (inRow - 1) / 2) * spread[0] +
+          s.dx +
+          (row % 2) * lean;
         s.z = z0 + row * spread[1] + s.dz;
       });
       if (names.length)
-        plots.push([(-(cols - 1) / 2) * spread[0] - 0.62, z0 - 0.66, ((cols - 1) / 2) * spread[0] + 0.62, z0 + (deep - 1) * spread[1] + 0.86]);
+        plots.push([
+          (-(cols - 1) / 2) * spread[0] - 0.62,
+          z0 - 0.66,
+          ((cols - 1) / 2) * spread[0] + 0.62,
+          z0 + (deep - 1) * spread[1] + 0.86,
+        ]);
       z0 += deep * spread[1] + gap;
       rows += deep;
     }
@@ -236,7 +254,9 @@ export async function mountYard(
     m.instanceMatrix = at;
     if (m.userData.wood) spots.forEach((s, i) => m.setColorAt(i, s.tone));
   }
-  const lens = add(new InstancedMesh(kit.parts.side_lamp[0].geometry, new MeshBasicMaterial({ toneMapped: false }), max));
+  const lens = add(
+    new InstancedMesh(kit.parts.side_lamp[0].geometry, new MeshBasicMaterial({ toneMapped: false }), max),
+  );
   lens.instanceMatrix = at;
   spots.forEach((s, i) => lens.setColorAt(i, s.lamp));
   // each lamp glows, and lights the grass beside it
@@ -245,7 +265,17 @@ export async function mountYard(
       .setAttribute('position', new BufferAttribute(new Float32Array(max * 3), 3).setUsage(DynamicDrawUsage))
       .setAttribute('color', new BufferAttribute(new Float32Array(max * 3), 3).setUsage(DynamicDrawUsage));
   const halo = add(
-    new Points(dots, new PointsMaterial({ map: glow, size: 0.55, vertexColors: true, sizeAttenuation: true, toneMapped: false, ...GLOW })),
+    new Points(
+      dots,
+      new PointsMaterial({
+        map: glow,
+        size: 0.55,
+        vertexColors: true,
+        sizeAttenuation: true,
+        toneMapped: false,
+        ...GLOW,
+      }),
+    ),
   );
   halo.renderOrder = 4;
   const flatQuad = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2),
@@ -266,7 +296,13 @@ export async function mountYard(
 
   // a ring on the grass round every hive that wants a visit
   const ringOf = new RingGeometry(0.44, 0.5, 64).rotateX(-Math.PI / 2),
-    ring = add(new InstancedMesh(ringOf, new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0.95 }), max));
+    ring = add(
+      new InstancedMesh(
+        ringOf,
+        new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0.95 }),
+        max,
+      ),
+    );
   ring.instanceMatrix.setUsage(DynamicDrawUsage);
   ring.renderOrder = 2;
   spots.forEach((s, i) => ring.setColorAt(i, s.lamp));
@@ -370,7 +406,11 @@ export async function mountYard(
       'position',
       new BufferAttribute(new Float32Array([0, 0, -1, 0.42, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 1, -0.42, 0, 0]), 3),
     ),
-    shade = new InstancedMesh(leaf, new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide }), touchy ? 1800 : 5400);
+    shade = new InstancedMesh(
+      leaf,
+      new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide }),
+      touchy ? 1800 : 5400,
+    );
   shade.castShadow = true;
   shade.frustumCulled = false;
   group.add(shade);
@@ -404,13 +444,21 @@ export async function mountYard(
   const swarm = new Swarm(kit.parts.worker_far, bee, Math.min(max, 12) * bees, false).addTo(group),
     fly = [];
   for (let i = 0; i < Math.min(max, 12) * bees; i++)
-    fly.push({ t: rnd(), speed: 0.1 + rnd() * 0.08, side: (rnd() - 0.5) * 1.1, high: 0.08 + rnd() * 0.45, far: 0.5 + rnd() * 0.6, w: rnd() * TAU });
+    fly.push({
+      t: rnd(),
+      speed: 0.1 + rnd() * 0.08,
+      side: (rnd() - 0.5) * 1.1,
+      high: 0.08 + rnd() * 0.45,
+      far: 0.5 + rnd() * 0.6,
+      w: rnd() * TAU,
+    });
   /** How far back the camera must stand for a piece of the ground to fit, hives and all, and where its middle then is. */
   const fit = (area) => {
     const tall = tags ? 1.05 : 0.8,
       corner = [];
     for (const x of [area.x0, area.x1])
-      for (const d of [area.z0, area.z1]) for (const y of [0, d > 0 && rows > 1 ? 0.5 : tall]) corner.push(new Vector3(x, y, d));
+      for (const d of [area.z0, area.z1])
+        for (const y of [0, d > 0 && rows > 1 ? 0.5 : tall]) corner.push(new Vector3(x, y, d));
     const [bx0, by0, bx1, by1] = safe?.() || [0, 0, host.clientWidth || 1, host.clientHeight || 1],
       shape = (bx1 - bx0) / (by1 - by0),
       back = new Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)),
@@ -449,7 +497,16 @@ export async function mountYard(
   };
   const close = () => {
     const s = spots[one] || spots[0];
-    return { at: new Vector3(s.x, 0.4, s.z), az, el: 0.6, fov, w: 2.4, h: 1.7, light: Math.max(0.9, reach * 1.12), open: 0 };
+    return {
+      at: new Vector3(s.x, 0.4, s.z),
+      az,
+      el: 0.6,
+      fov,
+      w: 2.4,
+      h: 1.7,
+      light: Math.max(0.9, reach * 1.12),
+      open: 0,
+    };
   };
   const plot = () => {
     const p = plots[zone];
@@ -479,8 +536,14 @@ export async function mountYard(
     // each blade is bent in three pieces; its seat says where it stands and how it sways
     const n = touchy ? 9000 : 36000,
       g = new BufferGeometry()
-        .setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, -0.36, 0.55, 0, 0.36, 0.55, 0, 0.05, 1, 0]), 3))
-        .setAttribute('normal', new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+        .setAttribute(
+          'position',
+          new BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, -0.36, 0.55, 0, 0.36, 0.55, 0, 0.05, 1, 0]), 3),
+        )
+        .setAttribute(
+          'normal',
+          new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3),
+        );
     g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
     const seat = new InstancedBufferAttribute(new Float32Array(n * 4), 4),
       m = new MeshStandardMaterial({ color: '#a9bf5e', roughness: 0.9, side: DoubleSide }),
@@ -493,7 +556,10 @@ export async function mountYard(
     m.onBeforeCompile = (s) => {
       Object.assign(s.uniforms, time);
       s.vertexShader = s.vertexShader
-        .replace('#include <common>', '#include <common>\nattribute vec4 aSeat; uniform float uTime; varying float vUp;')
+        .replace(
+          '#include <common>',
+          '#include <common>\nattribute vec4 aSeat; uniform float uTime; varying float vUp;',
+        )
         .replace(
           '#include <begin_vertex>',
           'vUp = position.y;\n vec3 transformed = position; transformed.x += position.y * position.y * (aSeat.z + 0.35 * sin(uTime * 1.3 + aSeat.w * 6.3 + aSeat.x));',
@@ -501,7 +567,10 @@ export async function mountYard(
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vUp;')
         .replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.42 + 0.8 * vUp;')
-        .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
+        .replace(
+          '#include <normal_fragment_begin>',
+          'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;',
+        );
     };
     mesh.userData.seat = seat;
     return mesh;
@@ -632,7 +701,16 @@ export async function mountYard(
         .setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
         .setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
       g.setIndex(face);
-      walk = new Mesh(g, new MeshBasicMaterial({ map: chevrons(), transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false }));
+      walk = new Mesh(
+        g,
+        new MeshBasicMaterial({
+          map: chevrons(),
+          transparent: true,
+          depthWrite: false,
+          side: DoubleSide,
+          toneMapped: false,
+        }),
+      );
       walk.renderOrder = 3;
       group.add(walk);
     }
@@ -722,7 +800,12 @@ export async function mountYard(
       M.compose(P.set(s.x, up, s.z), Q.identity(), S.setScalar(big));
       ball.setMatrixAt(i, M);
       ball.setColorAt(i, C2.copy(s.lamp).multiplyScalar(1.25));
-      const beat = s.call * s.size * (stage?.still ? 1 : 1 + 0.05 * Math.sin(now / 420)) * (i === one && stage?.view === 'one' ? 1.12 : 1) + 1e-5;
+      const beat =
+        s.call *
+          s.size *
+          (stage?.still ? 1 : 1 + 0.05 * Math.sin(now / 420)) *
+          (i === one && stage?.view === 'one' ? 1.12 : 1) +
+        1e-5;
       M.compose(P.set(s.x, 0.014, s.z + 0.03), Q.identity(), S.set(beat, 1, beat));
       ring.setMatrixAt(i, M);
       ring.setColorAt(i, C2.copy(s.lamp));
@@ -736,7 +819,11 @@ export async function mountYard(
     dots.setDrawRange(0, n);
     air.setDrawRange(0, n);
     ring.instanceMatrix.needsUpdate = ring.instanceColor.needsUpdate = true;
-    ball.instanceMatrix.needsUpdate = ball.instanceColor.needsUpdate = air.attributes.position.needsUpdate = air.attributes.color.needsUpdate = true;
+    ball.instanceMatrix.needsUpdate =
+      ball.instanceColor.needsUpdate =
+      air.attributes.position.needsUpdate =
+      air.attributes.color.needsUpdate =
+        true;
     at.needsUpdate =
       pos.needsUpdate =
       col.needsUpdate =
@@ -817,7 +904,13 @@ export async function mountYard(
     start = [e.clientX, e.clientY];
   });
   surface.addEventListener('pointerup', (e) => {
-    if (!start || !onPick || e.target.closest('button, a, input, label') || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) return;
+    if (
+      !start ||
+      !onPick ||
+      e.target.closest('button, a, input, label') ||
+      Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6
+    )
+      return;
     const b = host.getBoundingClientRect();
     let best = null,
       near = 90;

@@ -1,5 +1,13 @@
 // What is written on things: the name painted on a hive, and the small print and screws on the face of the recorder.
-import { CanvasTexture, LinearFilter, LinearMipmapLinearFilter, Mesh, MeshStandardMaterial, PlaneGeometry, SRGBColorSpace } from 'three';
+import {
+  CanvasTexture,
+  LinearFilter,
+  LinearMipmapLinearFilter,
+  Mesh,
+  MeshStandardMaterial,
+  PlaneGeometry,
+  SRGBColorSpace,
+} from 'three';
 import { TAU, seeded } from './kit.js';
 
 const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
@@ -17,7 +25,14 @@ function decal(w, h, n, draw, o = {}) {
   t.magFilter = LinearFilter;
   const m = new Mesh(
     new PlaneGeometry(w, h),
-    new MeshStandardMaterial({ map: t, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, ...o }),
+    new MeshStandardMaterial({
+      map: t,
+      transparent: true,
+      depthWrite: false,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      ...o,
+    }),
   );
   m.receiveShadow = true;
   m.userData.draw = (...a) => {

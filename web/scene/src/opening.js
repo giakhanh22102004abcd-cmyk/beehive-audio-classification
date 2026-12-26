@@ -46,7 +46,11 @@ export const poseOf = (view) => POSES[view] || pose(...OUT);
 
 /** A way through some places, each reached at its own time: [when, [x, y, z], [turn round x, y, z]]. */
 function track(keys) {
-  const k = keys.map(([t, at, turn = [0, 0, 0]]) => ({ t, at: new Vector3(...at), q: new Quaternion().setFromEuler(new Euler(...turn, 'YXZ')) })),
+  const k = keys.map(([t, at, turn = [0, 0, 0]]) => ({
+      t,
+      at: new Vector3(...at),
+      q: new Quaternion().setFromEuler(new Euler(...turn, 'YXZ')),
+    })),
     slope = k.map((p, i) => {
       const a = k[Math.max(0, i - 1)],
         b = k[Math.min(k.length - 1, i + 1)];
@@ -112,7 +116,10 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
     ]);
   const end = z.L / 2 - 0.028,
     top = z.topZ,
-    ground = { bar: { at: [0.42, 0.003, 0.16], turn: [0, 0.75, 0] }, smoker: { at: [0.5, 0, 0.34], turn: [0, -1.05, 0], puff: 0.3 } },
+    ground = {
+      bar: { at: [0.42, 0.003, 0.16], turn: [0, 0.75, 0] },
+      smoker: { at: [0.5, 0, 0.34], turn: [0, -1.05, 0], puff: 0.3 },
+    },
     tools = mountTools(
       {
         ready: {
@@ -123,9 +130,22 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
         },
         smoke: { ...ground, smoker: { at: [0.4, 0.07, 0.47], to: [0.04, -0.33, 0.32], puff: 1 } },
         lid: ground,
-        pry: { ...ground, bar: { at: [z.W / 2 - 0.02, top + 0.034, z.L / 2 + 0.108], to: [z.W / 2 - 0.036, top + 0.002, z.L / 2 - 0.01], rock: 1 } },
-        loosen: { ...ground, bar: { at: [firstX + 0.05, top + 0.075, end + 0.1], to: [firstX + 0.013, top - 0.006, end - 0.012], rock: 1 } },
-        loosen2: { ...ground, bar: { at: [slotX + 0.055, top + 0.075, end + 0.1], to: [slotX + 0.013, top - 0.006, end - 0.012], rock: 1 } },
+        pry: {
+          ...ground,
+          bar: {
+            at: [z.W / 2 - 0.02, top + 0.034, z.L / 2 + 0.108],
+            to: [z.W / 2 - 0.036, top + 0.002, z.L / 2 - 0.01],
+            rock: 1,
+          },
+        },
+        loosen: {
+          ...ground,
+          bar: { at: [firstX + 0.05, top + 0.075, end + 0.1], to: [firstX + 0.013, top - 0.006, end - 0.012], rock: 1 },
+        },
+        loosen2: {
+          ...ground,
+          bar: { at: [slotX + 0.055, top + 0.075, end + 0.1], to: [slotX + 0.013, top - 0.006, end - 0.012], rock: 1 },
+        },
         first: ground,
         lift: ground,
         sun: ground,
@@ -170,7 +190,12 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
         [slotX, 0.65, -end - 0.07],
       ]),
       tilt: arrow(
-        [held({}, 0.05, k - 0.125, 0.16), held({}, 0.1, k - 0.1, 0.16), held({}, 0.13, k - 0.045, 0.16), held({}, 0.135, k + 0.02, 0.16)],
+        [
+          held({}, 0.05, k - 0.125, 0.16),
+          held({}, 0.1, k - 0.1, 0.16),
+          held({}, 0.13, k - 0.045, 0.16),
+          held({}, 0.135, k + 0.02, 0.16),
+        ],
         0.0042,
       ),
       flip: arrow(
@@ -231,7 +256,11 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
       hurry = Math.max(1, MOVES.includes(next) ? all / 9 : all / 2.4);
       if (quick || still) Object.assign(cur, want);
       tools.to(
-        still ? { lid: 'pry', back: 'calm' }[next] || (MOVES.includes(next) ? next : 'none') : MOVES.includes(next) ? next : 'none',
+        still
+          ? { lid: 'pry', back: 'calm' }[next] || (MOVES.includes(next) ? next : 'none')
+          : MOVES.includes(next)
+            ? next
+            : 'none',
         quick || still,
       );
     },
@@ -251,7 +280,10 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
           const d = want[n] - cur[n];
           if (!d) return;
           busy = true;
-          const free = d > 0 ? ORDER.slice(0, i).every((m) => cur[m] >= want[m] - 0.12) : ORDER.slice(i + 1).every((m) => cur[m] <= want[m] + 0.12);
+          const free =
+            d > 0
+              ? ORDER.slice(0, i).every((m) => cur[m] >= want[m] - 0.12)
+              : ORDER.slice(i + 1).every((m) => cur[m] <= want[m] + 0.12);
           if (!free) return;
           const w = FIRST[d > 0 ? 'open' : 'shut'][n];
           if (w && MOVES.includes(view) && cur[n] === (d > 0 ? 0 : 1) && waited[n] < w[0]) {

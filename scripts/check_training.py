@@ -27,7 +27,7 @@ from beehive.features import clip_columns
 from beehive.ml import cross_validate
 
 FOLDER = ROOT / "data" / "features"
-SPLITS = {"hive": "từng tổ", "device": "loại máy ghi", "cohort": "đợt thay chúa"}
+SPLITS = {"hive": "từng tổ", "device": "máy ghi", "cohort": "đợt thay chúa"}
 CONTRAST_VI = {"all": "có vấn đề / ổn", "loss": "mất chúa", "recovery": "hồi phục"}
 TOLERANCE = 0.005  # another CPU or library build may move the last digits
 

@@ -33,7 +33,7 @@ PROTOCOL_VI = {
     "hive": "Tổ chưa nghe",
     "cohort": "Tổ và đợt chưa nghe",
     "device": "Máy ghi chưa nghe",
-    "same_device": "Tổ chưa nghe, cùng loại máy ghi",
+    "same_device": "Tổ chưa nghe, cùng máy ghi",
 }
 
 

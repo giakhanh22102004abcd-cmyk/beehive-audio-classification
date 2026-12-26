@@ -27,7 +27,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REPORTS = ROOT / "reports"
 MARK_HOURS, DAY_HOURS = 12, 24.0
 CALM = {"all": (0, 3), "loss": (0,), "recovery": (3,)}  # queen states that count as "in order"; 1 and 2 are trouble
-SPLIT_VI = {"hive": "Giữ riêng từng tổ", "device": "Giữ riêng loại máy ghi", "cohort": "Giữ riêng đợt thay chúa"}
+SPLIT_VI = {"hive": "Giữ riêng từng tổ", "device": "Giữ riêng máy ghi", "cohort": "Giữ riêng đợt thay chúa"}
 SAME_DAY = (("S1", "S4"), ("S3", "S5"))  # the two hives of a pair lost their queens on the same day
 
 

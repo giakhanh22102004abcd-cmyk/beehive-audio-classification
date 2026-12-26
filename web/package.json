@@ -1,0 +1,16 @@
+{
+  "name": "nghe-to-web",
+  "private": true,
+  "type": "module",
+  "description": "Soi cú pháp và kiểu viết của mã trang. Trang không cần bước này để chạy.",
+  "scripts": {
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write ."
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint": "10.17.0",
+    "globals": "17.15.1",
+    "prettier": "3.10.3"
+  }
+}

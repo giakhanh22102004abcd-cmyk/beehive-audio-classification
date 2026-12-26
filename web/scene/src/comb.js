@@ -3,19 +3,15 @@
 import {
   BufferGeometry,
   CatmullRomCurve3,
-  CircleGeometry,
   Color,
   Float32BufferAttribute,
   Group,
   InstancedMesh,
-  LatheGeometry,
   Matrix4,
   Mesh,
-  MeshBasicMaterial,
   MeshStandardMaterial,
   ShaderChunk,
   SphereGeometry,
-  Vector2,
   Vector3,
 } from 'three';
 import { TAU, clamp, lerp, seeded, tile } from './kit.js';
@@ -69,7 +65,8 @@ function contents(kit, look) {
     if (nest && look === 'sick') {
       if (far < NEST.r) k = q < 0.5 ? 'egg' : 'open';
       else if (k === 'larva') k = q < 0.55 ? 'rotten' : 'larva';
-      else if (k === 'brood') k = q < 0.17 ? 'open' : q < 0.31 ? 'rotten' : q < 0.44 ? 'sunken' : q < 0.55 ? 'holed' : 'brood';
+      else if (k === 'brood')
+        k = q < 0.17 ? 'open' : q < 0.31 ? 'rotten' : q < 0.44 ? 'sunken' : q < 0.55 ? 'holed' : 'brood';
     }
     out.push([k, c]);
   }
@@ -81,7 +78,8 @@ function contents(kit, look) {
 const felt = () =>
   (felt.kept ??= tile(5, 2.6, (g, n, r) => {
     const wrap = (x, y, m, f) => {
-      for (const ox of x < m ? [0, n] : x > n - m ? [0, -n] : [0]) for (const oy of y < m ? [0, n] : y > n - m ? [0, -n] : [0]) f(x + ox, y + oy);
+      for (const ox of x < m ? [0, n] : x > n - m ? [0, -n] : [0])
+        for (const oy of y < m ? [0, n] : y > n - m ? [0, -n] : [0]) f(x + ox, y + oy);
     };
     for (let i = 0; i < 90; i++) {
       const w = 26 + r() * 60,
@@ -105,7 +103,12 @@ const felt = () =>
       wrap(r() * n, r() * n, l, (x, y) => {
         g.beginPath();
         g.moveTo(x, y);
-        g.quadraticCurveTo(x + Math.cos(a) * l * 0.5, y + Math.sin(a) * l * 0.5, x + Math.cos(a + bend) * l, y + Math.sin(a + bend) * l);
+        g.quadraticCurveTo(
+          x + Math.cos(a) * l * 0.5,
+          y + Math.sin(a) * l * 0.5,
+          x + Math.cos(a + bend) * l,
+          y + Math.sin(a + bend) * l,
+        );
         g.stroke();
       });
     }
@@ -139,7 +142,10 @@ vec3 cellSun(vec3 toLight) {
 function lies(m, surface) {
   m.onBeforeCompile = (s) => {
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vCell; varying vec3 vUp; varying vec3 vSide; varying vec3 vOut;')
+      .replace(
+        '#include <common>',
+        '#include <common>\nvarying vec3 vCell; varying vec3 vUp; varying vec3 vSide; varying vec3 vOut;',
+      )
       .replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
@@ -260,7 +266,9 @@ function cap(rings, [top, topColour], n = 12) {
     }
   const e = (rings.length - 1) * n;
   for (let k = 0; k < n; k++) f.push(e + k, e + ((k + 1) % n), e + n);
-  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)).setAttribute('color', new Float32BufferAttribute(c, 3));
+  const g = new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(p, 3))
+    .setAttribute('color', new Float32BufferAttribute(c, 3));
   g.setIndex(f);
   g.computeVertexNormals();
   return g;
@@ -281,8 +289,11 @@ function well(rings, floor) {
     },
     last = rings.length - 1;
   for (let k = 0; k < 6; k++) {
-    const side = rings.map(([q, x, col], i) => [k, k + 1].map((j) => add(corner(j, q, i === last ? floor.at[j % 2] : x), col)));
-    for (let i = 0; i < last; i++) f.push(side[i][0], side[i][1], side[i + 1][0], side[i][1], side[i + 1][1], side[i + 1][0]);
+    const side = rings.map(([q, x, col], i) =>
+      [k, k + 1].map((j) => add(corner(j, q, i === last ? floor.at[j % 2] : x), col)),
+    );
+    for (let i = 0; i < last; i++)
+      f.push(side[i][0], side[i][1], side[i + 1][0], side[i][1], side[i + 1][1], side[i + 1][0]);
   }
   for (const k of [1, 3, 5]) {
     const q = rings[last][0],
@@ -290,7 +301,9 @@ function well(rings, floor) {
       [l, m, r] = [k, k + 1, k + 2].map((j) => add(corner(j, q, floor.at[j % 2]), floor.colour));
     f.push(tip, l, m, tip, m, r);
   }
-  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)).setAttribute('color', new Float32BufferAttribute(c, 3));
+  const g = new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(p, 3))
+    .setAttribute('color', new Float32BufferAttribute(c, 3));
   g.setIndex(f);
   g.computeVertexNormals();
   return g;
@@ -350,7 +363,9 @@ function tear(seed) {
     const j = (k + 1) % n;
     f.push(0, 1 + j, 1 + k, 1 + k, 1 + j, 1 + n + k, 1 + j, 1 + n + j, 1 + n + k);
   }
-  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)).setAttribute('color', new Float32BufferAttribute(c, 3));
+  const g = new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(p, 3))
+    .setAttribute('color', new Float32BufferAttribute(c, 3));
   g.setIndex(f);
   g.computeVertexNormals();
   return g;
@@ -364,7 +379,11 @@ function grub(along, round, folds = 13, thick = 0.00076) {
     const t = lerp(i / along, 0.5 - 0.5 * Math.cos((Math.PI * i) / along), 0.55), // closer rings towards the two ends
       a = -2.62 + 5.05 * t,
       fold = folds ? Math.abs(Math.cos(Math.PI * folds * t)) ** 0.7 : 0.6 + 0.4 * Math.sin(t * 17),
-      w = thick * Math.max(0.02, Math.sin(Math.PI * (0.004 + 0.992 * t))) ** 0.5 * (0.9 + 0.13 * fold) * (1.04 - 0.16 * t),
+      w =
+        thick *
+        Math.max(0.02, Math.sin(Math.PI * (0.004 + 0.992 * t))) ** 0.5 *
+        (0.9 + 0.13 * fold) *
+        (1.04 - 0.16 * t),
       shade = 0.74 + 0.26 * fold;
     for (let k = 0; k < round; k++) {
       const q = (TAU * k) / round,
@@ -381,7 +400,9 @@ function grub(along, round, folds = 13, thick = 0.00076) {
         d = b + round;
       f.push(b + k, b + j, d + k, b + j, d + j, d + k);
     }
-  const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)).setAttribute('color', new Float32BufferAttribute(c, 3));
+  const g = new BufferGeometry()
+    .setAttribute('position', new Float32BufferAttribute(p, 3))
+    .setAttribute('color', new Float32BufferAttribute(c, 3));
   g.setIndex(f);
   g.computeVertexNormals();
   return g;
@@ -457,7 +478,10 @@ function cellLooks(kit, light) {
         ),
         waxy({ roughness: 0.5, deep: 0.34, tint: 0.24 }),
       ],
-      far: [well([...far, [R * 0.925, -0.0028, [0.45, 0.235, 0.06]], deepest], floor), waxy({ roughness: 0.5, plain: true })],
+      far: [
+        well([...far, [R * 0.925, -0.0028, [0.45, 0.235, 0.06]], deepest], floor),
+        waxy({ roughness: 0.5, plain: true }),
+      ],
     },
     brood: {
       deep: 0,
@@ -469,7 +493,12 @@ function cellLooks(kit, light) {
       near: [top('honey')[0], waxy({ roughness: 0.46, deep: 0.75, tint: 0.2, scale: 58, glow: 0.16 })],
       far: [top('honey')[1], waxy({ roughness: 0.46, glow: 0.16, plain: true })],
     },
-    larva: { deep: -0.0083, round: 'open', near: [grub(light ? 27 : 44, light ? 7 : 11), white], far: [grub(12, 6, 0), white] },
+    larva: {
+      deep: -0.0083,
+      round: 'open',
+      near: [grub(light ? 27 : 44, light ? 7 : 11), white],
+      far: [grub(12, 6, 0), white],
+    },
     jelly: { deep: -0.0088, near: [jelly(light ? 14 : 22, 8), milk], far: [jelly(8, 2), milk] },
     nectar: { deep: -0.003, round: 'open', near: [fill, honeyed], far: [fill, honeyed] },
     pollen: {
@@ -478,8 +507,18 @@ function cellLooks(kit, light) {
       near: [fill, waxy({ roughness: 0.95, deep: 1.7, tint: 0.75, scale: 128, glow: 0, vertexColors: false })],
       far: [fill, waxy({ roughness: 0.95, glow: 0, plain: true, vertexColors: false })],
     },
-    egg: { deep: FLOOR + 0.0002, round: 'open', near: [eggShape(light ? 7 : 11, light ? 7 : 10), pearl], far: [eggShape(3, 5), pearl] },
-    rotten: { deep: -0.0079, round: 'open', near: [grub(light ? 20 : 30, light ? 7 : 10, 0, 0.00082), slack], far: [grub(12, 6, 0, 0.00082), slack] },
+    egg: {
+      deep: FLOOR + 0.0002,
+      round: 'open',
+      near: [eggShape(light ? 7 : 11, light ? 7 : 10), pearl],
+      far: [eggShape(3, 5), pearl],
+    },
+    rotten: {
+      deep: -0.0079,
+      round: 'open',
+      near: [grub(light ? 20 : 30, light ? 7 : 10, 0, 0.00082), slack],
+      far: [grub(12, 6, 0, 0.00082), slack],
+    },
     sunken: { deep: 0, near: [sunk[0], greasy], far: [sunk[1], dull] },
     holed: { deep: 0, near: [sunk[0], greasy], far: [sunk[1], dull] },
     hole: { deep: -0.00142, near: [tear(3), torn], far: [tear(3), torn] },
@@ -531,7 +570,8 @@ export function combCells(kit, look = 'ok', light = false) {
               .multiply(N.makeScale(0.42 + 0.3 * r3, 1.12, 0.8 + 0.25 * r2)); // slumped against the wall
           if (name === 'jelly') M.multiply(N.makeScale(0.8, 0.5 + 0.55 * age, 0.5 + 0.55 * age));
           if (name === 'brood') M.multiply(N.makeScale(0.55 + 0.9 * r2, 1, 1)); // no two bees close a cell to the same height
-          if (name === 'egg') M.multiply(N.makeRotationX(r * TAU)).multiply(E.makeRotationZ(-Math.PI / 2 + 0.5 + 0.95 * r2)); // one egg a cell, glued to the floor by its end, leaning more each day
+          if (name === 'egg')
+            M.multiply(N.makeRotationX(r * TAU)).multiply(E.makeRotationZ(-Math.PI / 2 + 0.5 + 0.95 * r2)); // one egg a cell, glued to the floor by its end, leaning more each day
           if (name === 'hole')
             M.multiply(N.makeTranslation(0, 0.0005 * (r - 0.5), 0.0007 * (r2 - 0.5)))
               .multiply(E.makeRotationX(r3 * TAU))
@@ -542,7 +582,9 @@ export function combCells(kit, look = 'ok', light = false) {
             : name === 'rotten'
               ? tone.set(ill[Math.floor(r3 * 3.99)])
               : name === 'brood'
-                ? tone.setRGB(1, 0.965 + 0.05 * r3, 0.9 + 0.14 * r2).multiplyScalar(0.7 + 0.42 * r + 0.16 * Math.sin(u * 41 + 1) * Math.sin(y * 57))
+                ? tone
+                    .setRGB(1, 0.965 + 0.05 * r3, 0.9 + 0.14 * r2)
+                    .multiplyScalar(0.7 + 0.42 * r + 0.16 * Math.sin(u * 41 + 1) * Math.sin(y * 57))
                 : ['egg', 'hole', 'larva', 'jelly'].includes(name)
                   ? tone.setScalar(1)
                   : tone.setScalar(0.84 + 0.28 * r)
@@ -629,7 +671,11 @@ function queenCell(kit, u, v, size) {
           across = Math.abs((((k / round) * 11 + odd * 0.5) % 1) - 0.5) * 2,
           down = Math.abs((row % 1) - 0.5) * 2,
           wild = Math.sin(a * 5 + Math.floor(row) * 2.1) * 0.5 + 0.5,
-          pit = Math.max(0, 1 - Math.hypot(across, down) ** 2.1) * (0.6 + 0.4 * wild) * Math.min(1, t / 0.12) * Math.min(1, (1 - t) / 0.06),
+          pit =
+            Math.max(0, 1 - Math.hypot(across, down) ** 2.1) *
+            (0.6 + 0.4 * wild) *
+            Math.min(1, t / 0.12) *
+            Math.min(1, (1 - t) / 0.06),
           q = r * (1 - 0.15 * pit) * (1 + 0.03 * Math.sin(a * 2 + t * 13));
         p.push(at.x + q * Math.cos(a) * out.x, at.y + q * Math.cos(a) * out.y, q * Math.sin(a));
         const b = (0.84 + 0.3 * (1 - pit) - 0.12 * t) * (0.86 + 0.14 * Math.min(1, t / 0.2));
@@ -643,7 +689,9 @@ function queenCell(kit, u, v, size) {
           d = b + round;
         f.push(b + k, d + k, b + j, b + j, d + k, d + j);
       }
-    const g = new BufferGeometry().setAttribute('position', new Float32BufferAttribute(p, 3)).setAttribute('color', new Float32BufferAttribute(c, 3));
+    const g = new BufferGeometry()
+      .setAttribute('position', new Float32BufferAttribute(p, 3))
+      .setAttribute('color', new Float32BufferAttribute(c, 3));
     g.setIndex(f);
     g.computeVertexNormals();
     royal = [g, waxy({ roughness: 0.66, deep: 0.9, tint: 0.42, scale: 66, glow: 0.08 })];

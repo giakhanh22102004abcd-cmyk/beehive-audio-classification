@@ -81,15 +81,23 @@ function smoker() {
     p = top.attributes.position;
   for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) + 0.9 * Math.max(0, p.getY(i) - 0.02)); // the spout leans the way it blows
   top.computeVertexNormals();
-  const cap = part(top, new MeshStandardMaterial({ color: '#c3c7c9', metalness: 1, roughness: 0.3, side: DoubleSide }), 0, 0.15, 0);
+  const cap = part(
+    top,
+    new MeshStandardMaterial({ color: '#c3c7c9', metalness: 1, roughness: 0.3, side: DoubleSide }),
+    0,
+    0.15,
+    0,
+  );
   g.add(part(new CylinderGeometry(0.0505, 0.0505, 0.15, 48), tin, 0, 0.075, 0), cap);
-  for (const y of [0.012, 0.074, 0.138]) g.add(part(new TorusGeometry(0.0508, 0.0016, 10, 60).rotateX(Math.PI / 2), dark, 0, y, 0));
+  for (const y of [0.012, 0.074, 0.138])
+    g.add(part(new TorusGeometry(0.0508, 0.0016, 10, 60).rotateX(Math.PI / 2), dark, 0, y, 0));
   for (let i = 0; i < 9; i++) {
     // a wire guard keeps the hand off the hot tin
     const a = 0.6 + (i / 8) * (TAU - 1.2) - Math.PI / 2 + Math.PI;
     g.add(part(new CylinderGeometry(0.0011, 0.0011, 0.13, 6), dark, 0.0575 * Math.cos(a), 0.075, 0.0575 * Math.sin(a)));
   }
-  for (const y of [0.018, 0.132]) g.add(part(new TorusGeometry(0.0575, 0.0012, 8, 60).rotateX(Math.PI / 2), dark, 0, y, 0));
+  for (const y of [0.018, 0.132])
+    g.add(part(new TorusGeometry(0.0575, 0.0012, 8, 60).rotateX(Math.PI / 2), dark, 0, y, 0));
   const hide = paint('#4a2a1b', 0.62),
     lungs = new Group(),
     fixed = plank(0.098, 0.165, 0.009, 1, 0, 0.088, -0.068),
@@ -115,7 +123,11 @@ function smoker() {
       row = Math.floor(i / 2);
     nails.setMatrixAt(
       i,
-      spot.makeTranslation(side ? side * 0.0435 : -0.03 + 0.03 * ((i - 12) % 3), side ? -0.066 + 0.0264 * row : i < 15 ? 0.0765 : -0.0765, -0.0049),
+      spot.makeTranslation(
+        side ? side * 0.0435 : -0.03 + 0.03 * ((i - 12) % 3),
+        side ? -0.066 + 0.0264 * row : i < 15 ? 0.0765 : -0.0765,
+        -0.0049,
+      ),
     );
   }
   loose.add(nails);
@@ -147,9 +159,13 @@ function bar() {
         [-0.0145, 0.058],
       ].map(([x, y]) => new Vector2(x, y)),
     ),
-    blade = new ExtrudeGeometry(flat, { depth: 0.0026, bevelEnabled: true, bevelSize: 0.0006, bevelThickness: 0.0006, bevelSegments: 2 }).rotateX(
-      Math.PI / 2,
-    ),
+    blade = new ExtrudeGeometry(flat, {
+      depth: 0.0026,
+      bevelEnabled: true,
+      bevelSize: 0.0006,
+      bevelThickness: 0.0006,
+      bevelSegments: 2,
+    }).rotateX(Math.PI / 2),
     hook = new TubeGeometry(
       new CatmullRomCurve3([
         new Vector3(0, -0.0014, -0.074),
@@ -175,7 +191,11 @@ function brush() {
   const g = new Group(),
     n = 620,
     r = seeded(8),
-    hair = new InstancedMesh(new CylinderGeometry(0.00035, 0.0002, 0.058, 4), new MeshStandardMaterial({ color: '#e9d9a6', roughness: 0.6 }), n),
+    hair = new InstancedMesh(
+      new CylinderGeometry(0.00035, 0.0002, 0.058, 4),
+      new MeshStandardMaterial({ color: '#e9d9a6', roughness: 0.6 }),
+      n,
+    ),
     m = new Matrix4(),
     q = new Quaternion(),
     one = new Vector3(1, 1, 1);
@@ -276,7 +296,13 @@ export function arrow(points, thick = 0.0052) {
     map = flowPicture().clone(),
     body = new MeshBasicMaterial({ map, toneMapped: false, transparent: true, depthTest: false }),
     tip = new MeshBasicMaterial({ color: '#ffffff', toneMapped: false, transparent: true, depthTest: false }),
-    edge = new MeshBasicMaterial({ color: '#17120c', toneMapped: false, transparent: true, side: BackSide, depthTest: false }),
+    edge = new MeshBasicMaterial({
+      color: '#17120c',
+      toneMapped: false,
+      transparent: true,
+      side: BackSide,
+      depthTest: false,
+    }),
     head = (r, h) => new ConeGeometry(r, h, 28).translate(0, h * 0.36, 0),
     quat = new Quaternion().setFromUnitVectors(new Vector3(0, 1, 0), way);
   map.repeat.set(Math.max(1, Math.round(long / 0.16)), 1);
@@ -370,11 +396,25 @@ class Smoke {
       r = seeded(12);
     this.group = new Group();
     this.bits = Array.from({ length: count }, (_, i) => {
-      const m = new SpriteMaterial({ map, color: new Color('#e8ecee'), transparent: true, opacity: 0, depthWrite: false, rotation: r() * TAU }),
+      const m = new SpriteMaterial({
+          map,
+          color: new Color('#e8ecee'),
+          transparent: true,
+          opacity: 0,
+          depthWrite: false,
+          rotation: r() * TAU,
+        }),
         s = new Sprite(m);
       s.renderOrder = 5;
       this.group.add(s);
-      return { s, m, born: (i / count) * PUFF * 2, off: [r() - 0.5, r() - 0.5, r() - 0.5], fast: 0.75 + 0.5 * r(), turn: r() - 0.5 };
+      return {
+        s,
+        m,
+        born: (i / count) * PUFF * 2,
+        off: [r() - 0.5, r() - 0.5, r() - 0.5],
+        fast: 0.75 + 0.5 * r(),
+        turn: r() - 0.5,
+      };
     });
     this.power = 0;
   }

@@ -65,7 +65,7 @@ MONITOR_VI = {
     "need_mark": ("Chưa có mốc của tổ", "Hãy ghi âm lúc tổ đang ổn (vừa kiểm tra, thấy chúa và trứng mới) và đánh dấu các bản ghi đó là mốc."),
     "need_recordings": ("Đã có mốc, chưa có bản ghi để so", "Ghi âm tiếp các ngày sau; kết luận của mỗi ngày là trung bình các bản ghi trong 24 giờ."),
     "queenright": ("Tổ ổn định so với mốc", "Không cần mở tổ. Tiếp tục ghi âm theo lịch."),
-    "watch": ("Cần theo dõi", "Âm thanh đã lệch khỏi mốc nhưng chưa tới vạch báo động. Ghi âm đều thêm 1-2 ngày; nếu điểm còn tăng thì mở tổ kiểm tra."),
+    "watch": ("Cần theo dõi", "Âm thanh đã lệch khỏi mốc nhưng chưa tới vạch báo động. Ghi âm đều thêm 1–2 ngày; nếu điểm còn tăng thì mở tổ kiểm tra."),
     "alarm": (ALARM.label_vi, ALARM.action_vi),
 }
 

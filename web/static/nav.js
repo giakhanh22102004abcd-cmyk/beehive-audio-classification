@@ -1,0 +1,123 @@
+// Nghe Tổ, the bar at the top: which of the two parts of the page is on show, the menu of a narrow screen, and the
+// section being read. A link to a place in the other part changes the part first, so every address inside the page works.
+
+const html = document.documentElement;
+const bar = document.querySelector('[data-bar]');
+const menu = bar.querySelector('[data-menu]');
+const links = [...bar.querySelectorAll('.bar__links a')];
+const TITLE = { keeper: document.title, tech: 'Nghe Tổ: phần kỹ thuật' };
+
+const targetOf = (hash) => {
+  try {
+    return document.getElementById(decodeURIComponent(hash.slice(1)));
+  } catch {
+    return null; // an address with a broken escape names no place
+  }
+};
+const partOf = (el) => el?.closest('[data-part]')?.dataset.part || (el?.id === 'top' ? 'keeper' : null);
+
+/** Put one part of the page on show. */
+export function show(part) {
+  if (part && html.dataset.show !== part) html.dataset.show = part;
+  for (const a of bar.querySelectorAll('[data-to]')) {
+    if (a.dataset.to === html.dataset.show) a.setAttribute('aria-current', 'true');
+    else a.removeAttribute('aria-current');
+  }
+  document.title = TITLE[html.dataset.show];
+}
+
+// A place asked for keeps its spot while the charts above it are still being drawn, until the reader moves the page.
+let release = () => {};
+function hold(el, options) {
+  release();
+  const main = document.querySelector('main');
+  const done = new AbortController();
+  let height = main.offsetHeight;
+  const grown = new ResizeObserver(() => {
+    if (main.offsetHeight === height) return;
+    height = main.offsetHeight;
+    el.scrollIntoView({ ...options, behavior: 'instant' });
+  });
+  grown.observe(main);
+  release = () => {
+    grown.disconnect();
+    done.abort();
+  };
+  for (const move of ['wheel', 'touchstart', 'pointerdown', 'keydown']) {
+    addEventListener(move, release, { signal: done.signal, passive: true });
+  }
+  setTimeout(() => {
+    if (!done.signal.aborted) release();
+  }, 8000);
+}
+
+/** Go to a place of the page, in whichever part it is. */
+export function go(el, options = { block: 'start' }) {
+  show(partOf(el));
+  el.scrollIntoView(options);
+  hold(el, options);
+}
+
+function open(on) {
+  bar.toggleAttribute('data-open', on);
+  menu.setAttribute('aria-expanded', String(on));
+}
+
+// before the browser follows a link inside the page, the part it leads to is on show
+document.addEventListener(
+  'click',
+  (ev) => {
+    const a = ev.target.closest?.('a[href^="#"]');
+    const el = a && targetOf(a.hash);
+    if (!el) return;
+    show(partOf(el));
+    open(false);
+    hold(el, { block: 'start' });
+  },
+  true,
+);
+// the way back and forward crosses the parts too; the browser then finds its own place on the page
+addEventListener('popstate', () => {
+  release();
+  show(partOf(targetOf(location.hash)) || 'keeper');
+});
+
+menu.addEventListener('click', () => open(!bar.hasAttribute('data-open')));
+document.addEventListener('keydown', (ev) => {
+  if (ev.key !== 'Escape' || !bar.hasAttribute('data-open')) return;
+  open(false);
+  menu.focus();
+});
+document.addEventListener('pointerdown', (ev) => {
+  if (bar.hasAttribute('data-open') && !bar.contains(ev.target)) open(false);
+});
+matchMedia('(min-width: 1100px)').addEventListener('change', () => open(false));
+
+// the bar marks the section that holds the middle of the screen
+const mark = new IntersectionObserver(
+  (list) => {
+    for (const e of list) {
+      if (!e.isIntersecting) continue;
+      for (const a of links) {
+        if (a.hash === `#${e.target.id}`) a.setAttribute('aria-current', 'location');
+        else a.removeAttribute('aria-current');
+      }
+    }
+  },
+  { rootMargin: '-50% 0px -50% 0px' },
+);
+for (const s of document.querySelectorAll('main > section')) mark.observe(s);
+
+// paper is white: the light ground while printing, whatever the screen shows
+let ground;
+addEventListener('beforeprint', () => {
+  ground = html.dataset.sun;
+  html.dataset.sun = 'on';
+});
+addEventListener('afterprint', () => {
+  html.dataset.sun = ground || 'off';
+});
+
+show(html.dataset.show);
+const asked = targetOf(location.hash);
+if (asked) go(asked);

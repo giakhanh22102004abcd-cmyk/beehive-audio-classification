@@ -66,7 +66,7 @@ QUEEN_STATES: tuple[QueenState, ...] = (
         key="queenless",
         label_vi="Nghi mất ong chúa",
         meaning_vi="Âm thanh giống đàn đã mất chúa.",
-        action_vi="Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa; chuẩn bị chúa thay thế.",
+        action_vi="Mở tổ kiểm tra trong 1–2 ngày: tìm ong chúa, trứng mới, mũ chúa; chuẩn bị chúa thay thế.",
         alarm=True,
     ),
     QueenState(
@@ -90,7 +90,7 @@ ALARM = QueenState(
     key="alarm",
     label_vi="Nghi có vấn đề về ong chúa",
     meaning_vi="Âm thanh lệch khỏi mức lúc tổ còn ổn, theo kiểu của đàn mất chúa hoặc đàn chưa nhận chúa mới.",
-    action_vi="Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ.",
+    action_vi="Mở tổ kiểm tra trong 1–2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ.",
     alarm=True,
 )
 

@@ -15,7 +15,7 @@ export const PLACES = {
     name: 'Trứng mới',
     where: 'Nghiêng cầu ra nắng, soi xuống đáy lỗ ở giữa cầu.',
     ok: 'Mỗi lỗ một que trắng nhỏ xíu: ba ngày nay vẫn có chúa đẻ.',
-    lost: 'Lỗ trống, không que trắng nào: ít nhất ba ngày rồi không có chúa đẻ. Mới mất 1-2 ngày thì trứng cũ vẫn còn, ba ngày sau xem lại.',
+    lost: 'Lỗ trống, không que trắng nào: ít nhất ba ngày rồi không có chúa đẻ. Mới mất 1–2 ngày thì trứng cũ vẫn còn, ba ngày sau xem lại.',
     sick: 'Vẫn có trứng thì chúa vẫn còn. Bệnh nằm ở con non, xem chỗ số 4.',
     mite: 'Có ve thì chúa vẫn đẻ như thường, nhìn trứng không ra được.',
   },
@@ -102,10 +102,24 @@ export function start(app) {
     still = $('.fd-visit__still', box);
   // words on the picture while a hive is opened: one mark for every place that a movement names
   for (const k of new Set(MOVES.flatMap((m) => Object.keys(m.pins)))) {
-    const el = Object.assign(document.createElement('div'), { className: 'fd-pin fd-pin--move', innerHTML: '<i></i><span></span>', hidden: true });
+    const el = Object.assign(document.createElement('div'), {
+      className: 'fd-pin fd-pin--move',
+      innerHTML: '<i></i><span></span>',
+      hidden: true,
+    });
     el.dataset.pin = k;
     el.dataset.want =
-      { hat: 'top', smoker: 'left', bar: 'under', brush: 'under', left: 'top', right: 'top', topbar: 'left', cover: 'under', bars: 'top' }[k] || ''; // so that no two names meet
+      {
+        hat: 'top',
+        smoker: 'left',
+        bar: 'under',
+        brush: 'under',
+        left: 'top',
+        right: 'top',
+        topbar: 'left',
+        cover: 'under',
+        bars: 'top',
+      }[k] || ''; // so that no two names meet
     host.append(el);
     pins[k] = el;
   }
@@ -166,7 +180,10 @@ export function start(app) {
         if (word) el.lastElementChild.textContent = word;
         continue;
       }
-      el.hidden = k === 'recorder' ? step !== 1 : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && comb === 'lost');
+      el.hidden =
+        k === 'recorder'
+          ? step !== 1
+          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && comb === 'lost');
       if (k !== 'recorder') el.lastElementChild.textContent = pinWord(k);
       el.dataset.bad = String(bad(k));
     }
@@ -176,7 +193,7 @@ export function start(app) {
       live.comb(comb);
       if (live.view !== view) live.go(view, act?.id === 'ready' && !MOVES.some((m) => m.id === live.view)); // the first movement begins with a closed hive: cut to it
     }
-    const src = at(act ? `hive/move-${act.id}.webp` : `hive/comb-${comb}.webp`);
+    const src = at(`hive/${act ? `move-${act.id}` : `comb-${comb}`}.webp${app.kit.tag}`);
     if (!live && still.getAttribute('src') !== src && !still.src.endsWith(src)) still.src = src;
     for (const b of $$('[data-place]', lookBox)) {
       const on = b.dataset.place === place;
@@ -185,7 +202,8 @@ export function start(app) {
       $('span', b).textContent = PLACES[b.dataset.place][comb] || PLACES[b.dataset.place].ok;
     }
   }
-  const bad = (k) => (comb === 'lost' && k !== 'caps') || (comb === 'sick' && k === 'caps') || (comb === 'mite' && k === 'queen');
+  const bad = (k) =>
+    (comb === 'lost' && k !== 'caps') || (comb === 'sick' && k === 'caps') || (comb === 'mite' && k === 'queen');
   const pinWord = (k) =>
     ({
       eggs: { ok: 'Có trứng mới', lost: 'Hết trứng mới', sick: 'Trứng', mite: 'Trứng' },
@@ -222,13 +240,32 @@ export function start(app) {
     return s.wait;
   }
   const lengthOf = (s) => s.x?.buffer.duration || 60;
+  /** The sounds weigh more than the page itself: they are fetched when the reader comes near them. */
+  const close = new Promise((done) => {
+    const eye = new IntersectionObserver(
+      (e) => {
+        if (!e.at(-1).isIntersecting) return;
+        eye.disconnect();
+        done();
+      },
+      { rootMargin: '700px 0px' },
+    );
+    eye.observe(box);
+  });
   function drawStrip(kind) {
     const s = sounds[kind],
       host_ = $(`[data-voice="${kind}"] .fd-voice__bars`, whyBox);
     if (!s?.bars || !host_) return;
     const len = lengthOf(s),
-      inside = (i) => kind === 'now' && row.state !== 'ok' && s.at != null && ((i + 0.5) / BARS) * len >= s.at && ((i + 0.5) / BARS) * len < s.at + 5;
-    host_.innerHTML = s.bars.map((v, i) => `<i style="--v:${v.toFixed(2)}"${inside(i) ? ' data-hot' : ''}></i>`).join('');
+      inside = (i) =>
+        kind === 'now' &&
+        row.state !== 'ok' &&
+        s.at != null &&
+        ((i + 0.5) / BARS) * len >= s.at &&
+        ((i + 0.5) / BARS) * len < s.at + 5;
+    host_.innerHTML = s.bars
+      .map((v, i) => `<i style="--v:${v.toFixed(2)}"${inside(i) ? ' data-hot' : ''}></i>`)
+      .join('');
   }
   function paintVoices() {
     for (const el of $$('[data-voice]', whyBox)) {
@@ -269,7 +306,11 @@ export function start(app) {
       k = Math.floor((t / lengthOf(s)) * BARS),
       hot = playing === 'now' && row.state !== 'ok' && s.at != null && t >= s.at && t < s.at + 5;
     $$(`[data-voice="${playing}"] i`, whyBox).forEach((el, i) => el.toggleAttribute('data-now', i === k));
-    live?.hear(Math.min(1, 0.25 + ear.loud * 2.2), hot, playing === 'well' ? 'ok' : row.state === 'none' ? 'ok' : row.state);
+    live?.hear(
+      Math.min(1, 0.25 + ear.loud * 2.2),
+      hot,
+      playing === 'well' ? 'ok' : row.state === 'none' ? 'ok' : row.state,
+    );
     requestAnimationFrame(run);
   }
 
@@ -291,12 +332,12 @@ export function start(app) {
         ['Nghi chuyện gì', 'Mất ong chúa, hoặc có chúa mới mà đàn chưa nhận.'],
         [
           'Vì sao nghĩ vậy',
-          `Ong chúa có chuyện thì tiếng rì thường kém đều, lúc to lúc nhỏ. Cứ 100 giờ đèn đỏ, ${box.dataset.right} giờ đúng là có chuyện.`,
+          `Ong chúa có vấn đề thì tiếng rì thường kém đều, lúc to lúc nhỏ. Cứ 100 giờ đèn đỏ, ${box.dataset.right} giờ đúng là có vấn đề.`,
         ],
         ['Làm gì', D.keeper.alarm[1]],
       ],
       watch: [
-        ['Nghi chuyện gì', 'Chưa đủ rõ để nói. Có thể ong chúa có chuyện, cũng có thể máy nhầm.'],
+        ['Nghi chuyện gì', 'Chưa đủ rõ để nói. Có thể ong chúa có vấn đề, cũng có thể máy nhầm.'],
         ['Làm gì', D.keeper.watch[1]],
       ],
       ok: [['Làm gì', 'Chưa cần mở. Vẫn giữ lịch mở định kỳ, vì có lúc máy để sót.']],
@@ -306,13 +347,17 @@ export function start(app) {
       ${sounds.well ? voice('well', 'Lúc tổ khỏe', stamp(sounds.well.when)) : ''}${sounds.now ? voice('now', s === 'ok' || s === 'none' ? 'Lúc này' : 'Lúc máy báo', stamp(sounds.now.when)) : ''}
       ${sounds.now ? `<p class="hv-hint">${s === 'alarm' || s === 'watch' ? 'Nghe lần lượt hai tiếng. Chỗ tô đỏ là chỗ máy thấy lạ nhất.' : 'Nghe lần lượt hai tiếng để quen tiếng của tổ.'}</p>` : `<p class="hv-hint">${row.own ? 'Tiếng của tổ này chưa được giữ trong máy. Thêm một bản ghi ở Sổ tổ là nghe được ở đây.' : ''}</p>`}
       <dl class="fd-means">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="2">Mở tổ, từng động tác</button><button type="button" class="hv-btn" data-step-go="3">Đã mở rồi, nhìn đâu</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Dân kỹ thuật: xem phổ của bản ghi này</a>' : ''}</div>`;
-    for (const k of ['well', 'now'])
-      if (sounds[k])
-        load(k).then(
-          () => drawStrip(k),
-          () => {},
-        );
+      <div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="2">Mở tổ, từng động tác</button><button type="button" class="hv-btn" data-step-go="3">Đã mở rồi, nhìn đâu</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Xem số đo của bản ghi này ở phần kỹ thuật</a>' : ''}</div>`;
+    const mine = sounds;
+    close.then(() => {
+      if (mine !== sounds) return; // another hive has been opened before the reader came here
+      for (const k of ['well', 'now'])
+        if (sounds[k])
+          load(k).then(
+            () => drawStrip(k),
+            () => {},
+          );
+    });
   }
   /** One movement: what to do, what helps, how to know it went well, what goes wrong. */
   function hands() {
@@ -324,7 +369,7 @@ export function start(app) {
     ).join('')}</ol>
       <div class="fd-act" aria-live="polite"><p class="fd-act__name">${m.name}</p><p class="fd-act__do">${m.act}</p>
       <ul class="fd-act__how">${m.how.map((x) => `<li>${x}</li>`).join('')}</ul>
-      <p class="fd-act__good"><b>Đúng khi</b>${m.good}</p><p class="fd-act__bad"><b>Hay sai</b>${m.bad}</p></div>
+      <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>${m.good}</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>${m.bad}</dd></div></dl></div>
       <div class="fd-act__go"><button type="button" class="hv-btn" data-move="${move - 1}"${move ? '' : ' disabled'}>Trước</button>${
         last
           ? '<button type="button" class="hv-btn hv-btn--go" data-step-go="3">Xong, nhìn bốn chỗ</button>'
@@ -336,21 +381,28 @@ export function start(app) {
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const links = (list) => list.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ');
   function look() {
-    lookBox.innerHTML = `<p>Bấm một chỗ để phóng to, bấm tên dưới hình để so.</p><ul class="fd-places">${Object.entries(PLACES)
+    lookBox.innerHTML = `<p>Bấm một chỗ để phóng to, bấm tên dưới hình để so.</p><ul class="fd-places">${Object.entries(
+      PLACES,
+    )
       .map(
         ([k, p], i) =>
           `<li><button type="button" data-place="${k}" aria-pressed="false"><i>${i + 1}</i><b>${p.name}</b><em>${p.where}</em><span></span></button></li>`,
       )
-      .join('')}</ul><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="4">Đã nhìn xong</button></div>`;
+      .join(
+        '',
+      )}</ul><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="4">Đã nhìn xong</button></div>`;
   }
-  const later = (days) => ({ 1: 'Hôm sau', 7: 'Một tuần sau', 28: 'Bốn tuần sau', 30: 'Một tháng sau' })[days] || `${days} ngày sau`,
+  const later = (days) =>
+      ({ 1: 'Hôm sau', 7: 'Một tuần sau', 28: 'Bốn tuần sau', 30: 'Một tháng sau' })[days] || `${days} ngày sau`,
     dayAfter = (days) => {
       const d = new Date();
       d.setDate(d.getDate() + days);
       return d;
     },
-    dayWord = (d) => `${['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`,
-    dayText = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    dayWord = (d) =>
+      `${['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`,
+    dayText = (d) =>
+      `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
   /** What was agreed at the last opening: a day to look again, and what to look for. */
   function promised() {
     const c = row?.own && row.checked;
@@ -368,7 +420,10 @@ export function start(app) {
       ${
         f.ways.length > 1
           ? `<div class="fd-choice" role="group" aria-label="Chọn cách làm">${f.ways
-              .map((x, i) => `<button type="button" class="hv-btn" data-way="${i}" aria-pressed="${i === way}">${x.name}</button>`)
+              .map(
+                (x, i) =>
+                  `<button type="button" class="hv-btn" data-way="${i}" aria-pressed="${i === way}">${x.name}</button>`,
+              )
               .join('')}</div>`
           : ''
       }${w.when ? `<p>${w.when}</p>` : ''}${w.need ? `<p><b>Cần có</b>${cap(w.need.join('; '))}.</p>` : ''}
@@ -422,7 +477,10 @@ export function start(app) {
       .map((z) => {
         const list = rows
           .filter((r) => (r.zone || '') === z)
-          .map((r) => `<option value="${esc(r.id)}"${row?.id === r.id ? ' selected' : ''}>${esc(r.name)}: ${LAMP[r.state]}</option>`)
+          .map(
+            (r) =>
+              `<option value="${esc(r.id)}"${row?.id === r.id ? ' selected' : ''}>${esc(r.name)}: ${LAMP[r.state]}</option>`,
+          )
           .join('');
         return z ? `<optgroup label="${esc(z)}">${list}</optgroup>` : list;
       })
@@ -437,7 +495,8 @@ export function start(app) {
     if (n === 2) hands();
     keepLight();
     box.dataset.step = n;
-    for (const b of $$('h3 [data-step-go]', box)) b.setAttribute('aria-expanded', String(Number(b.dataset.stepGo) === n));
+    for (const b of $$('h3 [data-step-go]', box))
+      b.setAttribute('aria-expanded', String(Number(b.dataset.stepGo) === n));
     for (const s of $$('[data-visit-step]', box)) s.toggleAttribute('data-open', Number(s.dataset.visitStep) === n);
     show();
     if (!quiet) toTop();
@@ -490,7 +549,7 @@ export function start(app) {
     }
     options();
     head();
-    if (scroll) $('#mo-to').scrollIntoView({ block: 'start', behavior: app.calm ? 'auto' : 'smooth' });
+    if (scroll) app.go($('#mo-to'), { block: 'start', behavior: app.calm ? 'auto' : 'smooth' });
     if (!heard) {
       sounds = {};
       const got = await app.soundsOf(row);
@@ -587,7 +646,8 @@ export function start(app) {
     } else if (d.renew) {
       const p = $('[data-renew-box]', foundBox);
       if (d.renew === 'yes') app.renew(row);
-      p.textContent = d.renew === 'yes' ? 'Đã đổi tiếng lúc khỏe. Đèn sáng lại khi có đủ bản ghi mới.' : 'Giữ tiếng lúc khỏe cũ.';
+      p.textContent =
+        d.renew === 'yes' ? 'Đã đổi tiếng lúc khỏe. Đèn sáng lại khi có đủ bản ghi mới.' : 'Giữ tiếng lúc khỏe cũ.';
     } else if ('tell' in d) {
       told = true;
       found();

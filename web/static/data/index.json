@@ -459,7 +459,7 @@
   "queenless": {
    "label": "Nghi mất ong chúa",
    "meaning": "Âm thanh giống đàn đã mất chúa.",
-   "action": "Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa; chuẩn bị chúa thay thế.",
+   "action": "Mở tổ kiểm tra trong 1–2 ngày: tìm ong chúa, trứng mới, mũ chúa; chuẩn bị chúa thay thế.",
    "alarm": true
   },
   "rejecting": {
@@ -471,7 +471,7 @@
   "alarm": {
    "label": "Nghi có vấn đề về ong chúa",
    "meaning": "Âm thanh lệch khỏi mức lúc tổ còn ổn, theo kiểu của đàn mất chúa hoặc đàn chưa nhận chúa mới.",
-   "action": "Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ.",
+   "action": "Mở tổ kiểm tra trong 1–2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ.",
    "alarm": true
   },
   "nobee": {
@@ -502,11 +502,11 @@
   },
   "watch": {
    "title": "Cần theo dõi",
-   "action": "Âm thanh đã lệch khỏi mốc nhưng chưa tới vạch báo động. Ghi âm đều thêm 1-2 ngày; nếu điểm còn tăng thì mở tổ kiểm tra."
+   "action": "Âm thanh đã lệch khỏi mốc nhưng chưa tới vạch báo động. Ghi âm đều thêm 1–2 ngày; nếu điểm còn tăng thì mở tổ kiểm tra."
   },
   "alarm": {
    "title": "Nghi có vấn đề về ong chúa",
-   "action": "Mở tổ kiểm tra trong 1-2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ."
+   "action": "Mở tổ kiểm tra trong 1–2 ngày: tìm ong chúa, trứng mới, mũ chúa. Nếu vừa thả chúa mới, giữ chúa trong lồng thêm và xem lại sau 24 giờ."
   }
  },
  "marks": {

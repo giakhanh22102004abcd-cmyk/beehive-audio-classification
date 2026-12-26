@@ -4,7 +4,10 @@
 // These are the rules of beekeeping guides, not findings of this project: the machine hears trouble with the queen and nothing else.
 // Every number (puffs, centimetres, days, bees in the jar) stands in a guide named beside it; reports/chung_cat/tai_lieu.md, entry 25, says which.
 
-const LS = ['Sở KHCN Lạng Sơn', 'https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf'],
+const LS = [
+    'Sở KHCN Lạng Sơn',
+    'https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf',
+  ],
   FAO = ['FAO', 'https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a'],
   WOAH = ['Tổ chức Thú y thế giới', 'https://www.woah.org/en/disease/diseases-of-bees/'],
   WSU = ['Đại học bang Washington', 'https://cahnrs.wsu.edu/descriptive-transcripts/?p=825'],
@@ -16,10 +19,16 @@ const LS = ['Sở KHCN Lạng Sơn', 'https://sokhcn.langson.gov.vn/upload/10536
   ],
   UF_ROT = ['Đại học Florida', 'https://ask.ifas.ufl.edu/publication/IN1272/pdf'],
   UF_MITE = ['Đại học Florida', 'https://ask.ifas.ufl.edu/publication/IN1257'],
-  SRUC = ['Đơn vị Ong quốc gia Anh', 'https://www.sruc.ac.uk/media/r4mpseo1/bpg_2_handling_and_examining_with_healthy_comb_v8_layout_1.pdf'],
+  SRUC = [
+    'Đơn vị Ong quốc gia Anh',
+    'https://www.sruc.ac.uk/media/r4mpseo1/bpg_2_handling_and_examining_with_healthy_comb_v8_layout_1.pdf',
+  ],
   BC = ['Bee Culture', 'https://beeculture.com/off-the-wahl-beekeeping-3/'],
   BC_SMOKE = ['Bee Culture', 'https://beeculture.com/?p=31708'],
-  ABJ = ['American Bee Journal', 'https://americanbeejournal.mydigitalpublication.com/articles/beekeeping-basics-the-queenless-conundrum'],
+  ABJ = [
+    'American Bee Journal',
+    'https://americanbeejournal.mydigitalpublication.com/articles/beekeeping-basics-the-queenless-conundrum',
+  ],
   DAVIS = ['Đại học California, Davis', 'https://cambp.ucdavis.edu/knowledge-base/requeening'],
   EXT = ['Khuyến nông Hoa Kỳ', 'https://ask.extension.org/kb/faq.php?id=937304'],
   EXT_JOIN = ['Khuyến nông Hoa Kỳ', 'https://ask.extension.org/kb/faq.php?id=790722'],
@@ -52,7 +61,10 @@ export const MOVES = [
     id: 'smoke',
     name: 'Thổi khói cửa tổ',
     act: 'Thổi nhẹ 2 đến 5 hơi vào cửa tổ, rồi chờ nửa phút.',
-    how: ['Đứng bên hông, để vòi bình cách cửa tổ chừng một gang tay.', 'Đang làm mà ong bốc lên thì thổi thêm 2 đến 3 hơi, không hơn.'],
+    how: [
+      'Đứng bên hông, để vòi bình cách cửa tổ chừng một gang tay.',
+      'Đang làm mà ong bốc lên thì thổi thêm 2 đến 3 hơi, không hơn.',
+    ],
     good: 'Ong ở cửa rút vào trong, tiếng ong dịu xuống.',
     bad: 'Khói nóng, có tàn lửa: ong cháy cánh.',
     pins: { entrance: 'Thổi vào đây' },
@@ -62,7 +74,10 @@ export const MOVES = [
     id: 'lid',
     name: 'Mở hai lớp nắp',
     act: 'Nhấc nắp ngoài, đặt ngửa xuống đất. Lùa mũi dao vào khe, bẩy nắp trong lên từng góc một.',
-    how: ['Hé được một góc thì thổi một hơi khói vào rồi mới nhấc hẳn.', 'Nhìn mặt dưới nắp trong: có khi chúa bám ở đó. Để nắp trong cạnh thùng.'],
+    how: [
+      'Hé được một góc thì thổi một hơi khói vào rồi mới nhấc hẳn.',
+      'Nhìn mặt dưới nắp trong: có khi chúa bám ở đó. Để nắp trong cạnh thùng.',
+    ],
     good: 'Nắp bong ra êm, thùng không rung.',
     bad: 'Giật mạnh: ong trét keo rất chắc, thùng rung là ong bốc lên.',
     pins: { corner: 'Bẩy từ góc này', cover: 'Nắp ngoài đặt ngửa' },
@@ -86,7 +101,10 @@ export const MOVES = [
     id: 'lift',
     name: 'Nhấc cầu giữa',
     act: 'Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.',
-    how: ['Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.', 'Đây là cầu có treo máy ghi: để dây chùng, đừng kéo căng.'],
+    how: [
+      'Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.',
+      'Đây là cầu có treo máy ghi: để dây chùng, đừng kéo căng.',
+    ],
     good: 'Cầu lên khỏi thùng mà hai mặt không chạm vào đâu.',
     bad: 'Nghiêng hay xoay khi cầu còn nằm trong thùng.',
     pins: { left: 'Tay trái', right: 'Tay phải' },
@@ -96,7 +114,10 @@ export const MOVES = [
     id: 'sun',
     name: 'Soi đáy lỗ tìm trứng',
     act: 'Giữ cầu ngay trên miệng thùng. Để nắng chiếu qua vai bạn, nghiêng cầu tới khi nắng rọi tới đáy lỗ.',
-    how: ['Tìm ở giữa cầu trước. Trứng là que trắng nhỏ xíu, dài hơn 1 mm, dính ở đáy lỗ.', 'Khó nhìn thì chụp ảnh rồi phóng to trên điện thoại.'],
+    how: [
+      'Tìm ở giữa cầu trước. Trứng là que trắng nhỏ xíu, dài hơn 1 mm, dính ở đáy lỗ.',
+      'Khó nhìn thì chụp ảnh rồi phóng to trên điện thoại.',
+    ],
     good: 'Thấy rõ đáy lỗ, không còn bóng tối che.',
     bad: 'Đưa cầu ra ngoài miệng thùng: chúa rơi xuống cỏ là mất. Rơi vào thùng thì không sao.',
     pins: { nest: 'Tìm trứng ở đây' },

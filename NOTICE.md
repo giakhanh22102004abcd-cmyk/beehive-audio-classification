@@ -18,8 +18,7 @@ Văn bản pháp lý của giấy phép MIT nằm nguyên vẹn trong [LICENSE](
 | Đặc trưng của bốn tổ (`data/features/`), điểm từng giờ (`reports/predictions/`) | MIT; tính từ dữ liệu CC0 1.0 | Như mã nguồn |
 | Bản ghi mẫu và sổ bốn tổ trên trang web (`web/static/samples/`, `web/static/data/`) | CC0 1.0 | Không có. Riêng `new_farm.json` là điểm tính từ UrBAN: ghi công UrBAN |
 | Thùng ong 3D (`web/scene/`, `web/static/hive/`) | MIT. Riêng `hive3d.js` gói kèm hai thư viện MIT của tác giả khác | Như mã nguồn, và giữ tệp `LICENSE-3d.txt` cạnh `hive3d.js` |
-| Bộ giao diện (`web/static/assets/`) | MIT, của tác giả khác | Giữ tệp `LICENSE-tasteskill.txt` |
-| Phông chữ (`web/static/assets/fonts/`) | SIL Open Font License 1.1 | Giữ tệp giấy phép cạnh phông chữ, không bán riêng phông |
+| Phông chữ (`web/static/fonts/`) | SIL Open Font License 1.1 | Giữ tệp giấy phép cạnh phông chữ, không bán riêng phông |
 | Dữ liệu tải về khi chạy (`data/raw/`), trọng số học sẵn (`models/pretrained/`) | Của từng nguồn (mục 3) | Không nằm trong kho |
 
 ## 2. Giấy phép MIT nói gì, bằng lời thường
@@ -45,7 +44,7 @@ Bạn được dùng, sao chép, sửa, gộp, phát hành, phân phối và bá
 | Đoạn 2 giây của NU-Hive và TBON (4 tổ OSBH), chỉ dùng trong các vòng thử 11 đến 13 | Kho ghép *Bee Together* (Bricout và cộng sự, 2024), Kaggle `augustin23/beetogether` | Chưa kiểm được giấy phép của kho ghép; phần NU-Hive gốc là CC BY 4.0 | Không. Không vào mô hình phát hành, không phân phối lại |
 | Trọng số CNN14, chỉ dùng trong các phép so sánh | Qiuqiang Kong và cộng sự, *PANNs: Large-Scale Pretrained Audio Neural Networks for Audio Pattern Recognition*, [doi:10.1109/TASLP.2020.3030497](https://doi.org/10.1109/TASLP.2020.3030497); trọng số: [doi:10.5281/zenodo.3987831](https://doi.org/10.5281/zenodo.3987831) | CC BY 4.0 | Không, tải về khi chạy |
 | Trọng số ImageNet tải qua `timm`, chỉ dùng trong các phép so sánh | timm, Hugging Face | Theo từng trọng số | Không, tải về khi chạy |
-| Bộ giao diện: CSS, JS, hiệu ứng | tasteskill (Leonxlnx) | MIT, xem [LICENSE-tasteskill.txt](web/static/assets/LICENSE-tasteskill.txt) | Có |
+| Vài biến màu và khoảng cách trong `web/static/css/base.css` (phần giao diện còn lại do nhóm viết) | tasteskill (Leonxlnx) | MIT, xem [LICENSE-tasteskill.txt](web/static/css/LICENSE-tasteskill.txt) | Có |
 | Thư viện vẽ 3D trong `hive3d.js` | [three.js](https://threejs.org), three.js authors; bộ giải nén của [meshoptimizer](https://github.com/zeux/meshoptimizer), Arseny Kapoulkine | MIT, xem [LICENSE-3d.txt](web/static/hive/LICENSE-3d.txt) | Có |
 | Phông chữ Epilogue và JetBrains Mono | Etcetera Type Co; JetBrains | SIL Open Font License 1.1, tệp giấy phép nằm cạnh phông chữ | Có |
 

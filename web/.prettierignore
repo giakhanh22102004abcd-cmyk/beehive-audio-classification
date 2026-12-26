@@ -1,0 +1,10 @@
+# written by a build, or kept as published
+static/index.html
+static/sw.js
+static/hive/
+static/data/
+static/manifest.webmanifest
+page/
+scene/work/
+*.md
+*.txt

@@ -132,6 +132,10 @@ def main(names: list[str]) -> None:
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"
             picture.save(target, quality=80 if name[:4] in ("comb", "move") else 84, method=6)
             print(target.name, target.stat().st_size)
+            if name == "poster":  # the first screen of a phone on a weak line: a quarter of the bytes
+                small = SITE / "poster-s.webp"
+                picture.resize((760, 760), Image.LANCZOS).save(small, quality=82, method=6)
+                print(small.name, small.stat().st_size)
         browser.close()
 
 

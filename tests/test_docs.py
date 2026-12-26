@@ -119,12 +119,12 @@ def test_goals_are_told_the_same_way_everywhere():
     assert "bốn trong bảy việc đã đạt, hai việc đạt một phần" in readme
     assert "Bốn việc đã đạt, hai việc đạt một phần, một việc chưa đạt" in page
     words = {"yes": "● Đạt", "part": "◐ Một phần", "no": "○ Chưa đạt"}
-    assert [words[k] for k in re.findall(r'<li data-done="(\w+)">', page)] == status
+    assert [words[k] for k in re.findall(r'<tr data-done="(\w+)">', page)] == status
 
 
 def test_shift_test_of_the_critical_questions():
     page, saved = text("docs/phan_bien.md"), rows("round14_claims_placebo.csv")
-    for split, name in (("hive", "Giữ riêng từng tổ"), ("device", "Giữ riêng loại máy ghi"), ("cohort", "Giữ riêng cả đợt")):
+    for split, name in (("hive", "Giữ riêng từng tổ"), ("device", "Giữ riêng máy ghi"), ("cohort", "Giữ riêng cả đợt")):
         line = next(x for x in page.split("\n") if x.startswith(f"| {name} |"))
         shown = [c.strip(" *") for c in line.strip("| ").split("|")]
         mine = {r["hive"]: r for r in saved if r["protocol"] == split}

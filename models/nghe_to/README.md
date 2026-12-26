@@ -9,7 +9,7 @@
 | **Ra** | Một trong ba mức mỗi ngày: Ổn, Theo dõi, Báo động, kèm điểm và lý do chưa chắc |
 | **Học từ** | 4 tổ, 7.100 đoạn một phút, 118 giờ, California 2022; 1.135 đoạn trong đó [bị lỗi từ nguồn](#dữ-liệu-học) |
 | **Nghe gì khi báo đỏ** | Dải 300–600 Hz: trả riêng dải này về như lúc khỏe thì 97 trên 100 giờ đỏ tắt |
-| **Tin được tới đâu** | AUROC 0,81 trên tổ lạ; 0,69 ở loại máy ghi lạ, chưa chắc vì một tổ xếp ngược; **0,59 ở đợt thay chúa lạ và 0,56 ở trại lạ, chưa hơn đoán mò** |
+| **Tin được tới đâu** | AUROC 0,81 trên tổ lạ; 0,69 ở máy ghi lạ, chưa chắc vì một tổ xếp ngược; **0,59 ở đợt thay chúa lạ và 0,56 ở trại lạ, chưa hơn đoán mò** |
 | **Phát hành** | 08/12/2026, không đổi từ đó |
 | **Giấy phép** | MIT; khi phân phối lại cần [ghi công NU-Hive](../../NOTICE.md) |
 
@@ -68,7 +68,7 @@ Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ l
 | Phép thử | AUROC | Khoảng 95% | Câu mất chúa | Câu hồi phục |
 | --- | ---: | ---: | ---: | ---: |
 | Tổ chưa nghe | 0,81 | 0,70–0,91 | 0,78 | 0,82 |
-| Loại máy ghi chưa nghe (tổ S3 xếp ngược) | 0,69 | 0,56–0,82 | 0,61 | 0,71 |
+| Máy ghi chưa nghe (tổ S3 xếp ngược) | 0,69 | 0,56–0,82 | 0,61 | 0,71 |
 | Đợt thay chúa chưa nghe | 0,59 | 0,45–0,73 | 0,58 | 0,60 |
 | Trại chưa nghe (UrBAN, Montréal) | 0,56 | 0,45–0,73 | | |
 
@@ -84,9 +84,10 @@ Mỗi điểm được chia thành bảy phần cộng lại đúng bằng nó: 
 ## Dữ liệu học
 
 > **Mục tiêu:** biết mô hình đã nghe gì, để đoán nó sẽ lạ lẫm với gì.\
-> **Điểm nhấn:** một nơi, một mùa hè, hai loại máy ghi, hai ngày bắt chúa.
+> **Điểm nhấn:** một nơi, một mùa hè, hai máy ghi cùng kiểu, hai ngày bắt chúa.
 
-- **Trạng thái ong chúa:** [Smart Bee Colony Monitor](https://www.kaggle.com/datasets/annajyang/beehive-sounds) (CC0), 4 tổ ở California, tháng 6 và 7/2022. Chúa bị bắt đi ngày 8/6 và 25/6, mỗi ngày hai tổ.
+- **Trạng thái ong chúa:** [Smart Bee Colony Monitor](https://www.kaggle.com/datasets/annajyang/beehive-sounds) (CC0), 4 tổ ở California, tháng 6 và 7/2022. Chúa bị bắt đi ngày 8/6 và 25/6, mỗi ngày hai tổ, rồi tổ này được thả chúa của tổ kia. Trong lúc chờ đàn nhận chúa, tổ bị mở mỗi ngày ([câu 5](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
+- **Máy ghi:** hai chiếc cùng thiết kế, ESP32 với micro INMP441 và cảm biến BME280. Bộ dữ liệu không ghi máy nằm ở đâu trong thùng.
 - **Có tiếng ong hay không:** thêm [NU-Hive](https://doi.org/10.5281/zenodo.1321278) (CC BY 4.0), 2 tổ. Bước này thô: AUROC 0,68, chỉ loại được 19% số đoạn vắng ong.
 - **Lỗi có sẵn:** 1.135 trong 7.100 đoạn một phút của bộ này là 4,2 giây lặp lại cho đủ phút. Mô hình đang phát hành đã học cả các đoạn đó; học lại khi bỏ chúng thì 0,90 trên tổ lạ nhưng vẫn 0,57 ở trại mới, nên chưa thay ([câu 5](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 - **Không dùng để học:** nhiệt độ, độ ẩm, thời tiết (chúng nhớ lịch thí nghiệm); dữ liệu Bulić (không ghi giấy phép); UrBAN (chỉ để chấm).
@@ -124,6 +125,6 @@ Ví dụ này in `Cần theo dõi` kèm ba lý do chưa chắc, vì chỉ có ha
 | --- | --- | --- |
 | `gbm.joblib` | Hai mô hình, 8 MB. Cần scikit-learn 1.5.0 và LightGBM 4.6.0 | `efb3b0a7d979bf83d70db2fc0960dd3bdc12cd65a5f6d5bbb56f7abf9296401e` |
 | `card.json` | Bộ luật, ngưỡng, độ tin đã đo | `613289f976f955738e3784d94cda7aa073aee213bc496797fc579c2562b31951` |
-| [`nghe-to.bin`](../../web/static/model/nghe-to.bin) | Cùng mô hình cho trình duyệt, 1,3 MB, không phải pickle | `0d7a47d6c29de8caf36f330d84fb2d10868702c7396b9bd72e4eed94f70812e8` |
+| [`nghe-to.bin`](../../web/static/model/nghe-to.bin) | Cùng mô hình cho trình duyệt, 1,3 MB, không phải pickle | `bcfa635b5357e1768485de73a8f4c02596b23bcf3745d40b5493980177b13ca5` |
 
 Mô hình chỉ được thay khi qua [điều kiện nhận một thay đổi](../../docs/quan_ly_van_hanh.md#7-điều-kiện-nhận-một-thay-đổi).

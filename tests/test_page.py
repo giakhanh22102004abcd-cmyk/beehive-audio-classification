@@ -23,6 +23,8 @@ sys.path.insert(0, str(ROOT / "web"))
 import build_page  # noqa: E402
 
 PAGE = (STATIC / "index.html").read_text(encoding="utf-8")
+STYLE = "\n".join(p.read_text(encoding="utf-8") for p in sorted((STATIC / "css").glob("*.css")))
+SECTIONS = {re.search(r'id="([\w-]+)"', x).group(1): x for x in re.split(r"(?=<section class=\"(?:sec|fd-hero)\b)", PAGE.split("</main>")[0])[1:]}
 DATA = json.loads(re.search(r'<script type="application/json" id="hv-data">(.*?)</script>', PAGE, re.S).group(1))
 
 
@@ -41,8 +43,7 @@ def test_everything_the_page_opens_with_is_kept():
     kept = set(kept_files())
     asked = {u for u in re.findall(r'(?:src|href)="([^"#:]+\.(?:css|js|webp|png|svg|woff2|webmanifest)(?:\?v=\w+)?)"', PAGE)}
     asked |= {v for k, v in DATA["files"].items() if k != "hive"}
-    fonts = (STATIC / "assets" / "fonts" / "fonts.css").read_text(encoding="utf-8")
-    asked |= {f"assets/fonts/{n}" for n in re.findall(r"url\(['\"]?([\w.-]+\.woff2)", fonts)}
+    asked |= {f"fonts/{n}" for n in re.findall(r"url\(\.\./fonts/([\w.-]+\.woff2)\)", STYLE)}
     asked |= {f"hive/{n}{DATA['files']['hive']}" for n in ("hive.glb", "bees.glb", "hive.json", "wood.webp", "wood_n.webp", "end.webp", "comb.webp", "comb_n.webp", "wing.webp", "light.webp")}
     assert asked <= kept, sorted(asked - kept)
 
@@ -61,6 +62,37 @@ def test_the_installed_page_has_its_icons():
 def test_links_inside_the_page_have_a_place_to_go():
     ids = set(re.findall(r'\bid="([\w-]+)"', PAGE))
     assert {a for a in re.findall(r'href="#([\w-]+)"', PAGE)} <= ids
+
+
+def test_the_page_is_two_parts_and_every_address_opens_the_right_one():
+    """A keeper never meets the technical part unless he asks for it; a link into it finds it on show."""
+    part = {k: re.search(r'data-part="(\w+)"', x).group(1) for k, x in SECTIONS.items()}
+    assert [k for k, v in part.items() if v == "keeper"] == ["noi-dung", "hom-nay", "mo-to", "dat-may", "so-to", "thong-bao", "do-cong"]
+    assert [k for k, v in part.items() if v == "tech"] == ["ky-thuat", "ket-qua", "vi-sao", "soi", "gioi-han"]
+    told = json.loads(re.search(r"dataset\.show = (\[.*?\])\.includes", PAGE).group(1))
+    inside = {i for k, x in SECTIONS.items() if part[k] == "tech" for i in re.findall(r'\bid="([\w-]+)"', x)}
+    assert set(told) == inside and {"vi-du", "nhat-ky", "tieu-chi", "muc-tieu"} <= inside   # the addresses of the older page still lead somewhere
+    for name in re.findall(r'<a data-part="(\w+)" href="#([\w-]+)"', PAGE):
+        assert part[name[1]] == name[0], name
+
+
+def test_every_section_opens_with_its_goal_and_its_highlight():
+    for name, x in SECTIONS.items():
+        if name == "noi-dung":   # the first screen is the question itself
+            continue
+        text = re.search(r'<dl class="brief">(.*?)</dl>', x, re.S).group(1)
+        assert re.findall(r"<dt>(.*?)</dt>", text) == ["Mục tiêu", "Điểm nhấn"], name
+        for words in re.findall(r"<dd[^>]*>(.*?)</dd>", text, re.S):
+            assert 10 < len(re.sub(r"<[^>]+>", "", words)) < 190, (name, words)
+
+
+def test_no_style_is_left_over():
+    """Every class in the stylesheets is one that the page or its scripts still write."""
+    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "hive/hive3d.js"))
+    names = set(re.findall(r"\.([a-z][\w-]*[a-z\d])(?![\w-]*\()", re.sub(r"/\*.*?\*/|url\([^)]*\)|\"[^\"]*\"", "", STYLE, flags=re.S)))
+    built = set(re.findall(r"([\w-]+--)\$\{", written))   # names finished in the script: hv-key--${...}
+    left = sorted(n for n in names if n not in written and not any(n.startswith(b) for b in built))
+    assert not left
 
 
 def day_of(sample: dict) -> dict:
@@ -84,8 +116,8 @@ def test_the_example_yard_leaves_nothing_out_and_its_lamps_are_the_shipped_rules
         assert max(row[2] for row in squares) == squares[y["at"] // 5][2], y   # the marked place is where the band behind the lamp spoke loudest
     red, green = ([y for y in yard["hives"] if y["st"] == st] for st in ("alarm", "ok"))
     right, missed = (sum(y["fact"] in (1, 2) for y in some) for some in (red, green))
-    assert f"máy báo mở {len(red)} tổ thì {right} tổ có chuyện thật, và để sót {missed} tổ." in PAGE
-    assert f"trong {len(green)} tổ đèn xanh có {missed} tổ thật ra đang có chuyện" in PAGE
+    assert f"máy báo mở {len(red)} tổ thì {right} tổ có vấn đề thật, và để sót {missed} tổ." in PAGE
+    assert f"trong {len(green)} tổ đèn xanh có {missed} tổ thật ra đang có vấn đề" in PAGE
 
 
 def test_the_phone_on_the_page_says_what_the_station_sends():
@@ -174,8 +206,7 @@ def test_the_still_wears_the_lamp_of_the_moment():
     """Before the 3D model is there, or without it, the picture's lights follow the same state as the words beside it."""
     said = re.search(r'data-play-say data-st="(\w+)"', PAGE).group(1)
     assert re.search(r'data-hive3d data-lamp="(\w+)"', PAGE).group(1) == said
-    style = (STATIC / "field.css").read_text(encoding="utf-8")
-    assert all(f'[data-lamp="{k}"] {{ --glow:' in style for k in ("ok", "watch", "alarm")) and "box.dataset.lamp = r.state" in (STATIC / "field.js").read_text(encoding="utf-8")
+    assert all(re.search(rf'\[data-lamp="{k}"\] {{\s*--glow:', STYLE) for k in ("ok", "watch", "alarm")) and "box.dataset.lamp = r.state" in (STATIC / "field.js").read_text(encoding="utf-8")
 
 
 def test_the_page_says_when_a_reminder_can_not_come():
@@ -185,7 +216,7 @@ def test_the_page_says_when_a_reminder_can_not_come():
 
 def test_words_a_keeper_reads_have_no_jargon():
     """Everything above the line speaks of hives, lamps and sounds; bands, scores and models come under it."""
-    above = PAGE[PAGE.index("data-hero") : PAGE.index('id="ky-thuat"')]
+    above = "".join(x for x in SECTIONS.values() if 'data-part="keeper"' in x.split(">", 1)[0])
     text = re.sub(r"<[^>]+>", " ", above).lower()
     for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p =", " hz", "tần số", "phổ âm", "điểm ngày", "vạch báo động", "mốc"):
         assert word not in text, word

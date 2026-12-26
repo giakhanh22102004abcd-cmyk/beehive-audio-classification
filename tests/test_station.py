@@ -90,7 +90,7 @@ def test_the_red_hive_is_told_once_and_the_calm_one_not_at_all(yard):
     sent: list = []
     station(yard, sent).scan()
     assert [(m["hive"], m["lamp"]) for m in sent] == [("Tổ 4", "alarm")]
-    assert sent[0]["title"] == "Tổ 4: ong chúa có chuyện" and "có thể nhầm" in sent[0]["text"]
+    assert sent[0]["title"] == "Tổ 4: ong chúa có vấn đề" and "có thể nhầm" in sent[0]["text"]
     station(yard, sent).scan()  # a new process, the same yard: the notebook remembers
     assert len(sent) == 1
 
@@ -102,7 +102,7 @@ def test_a_red_message_says_the_four_things_and_where_to_listen(yard):
     sent: list = []
     s = Station(yard, Reasoning(), {"test": sent.append}, now=lambda: NOW, morning=None)
     s.scan()
-    assert sent[0]["title"] == "Tổ 4: ong chúa có chuyện"
+    assert sent[0]["title"] == "Tổ 4: ong chúa có vấn đề"
     why, do, where, maybe = sent[0]["text"].split("\n")
     assert re.fullmatch(r"Vì sao: \d+ giờ nay đàn kêu khác (rõ|nhiều) so với lúc khỏe\.", why)
     assert do == "Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa." and maybe == keeper.MAYBE
@@ -125,7 +125,7 @@ def test_a_hive_in_a_zone_is_named_with_it_and_a_tap_leads_to_it(tmp_path):
     s = Station(tmp_path, Ear(), {"test": sent.append}, now=lambda: NOW, morning=6, page="http://192.168.1.5:8000")
     s.scan()
     red, morning = sent
-    assert (red["title"], red["hive"], red["zone"]) == ("Tổ 7, khu B: ong chúa có chuyện", "Tổ 7", "Khu B")
+    assert (red["title"], red["hive"], red["zone"]) == ("Tổ 7, khu B: ong chúa có vấn đề", "Tổ 7", "Khu B")
     assert red["link"] == "http://192.168.1.5:8000/?to=tram%3AKhu%20B%2FT%E1%BB%95%207#mo-to"
     assert morning["title"] == "Trại hôm nay, 10/07: 1 tổ cần mở (khu B)" and morning["link"].endswith("/#hom-nay")
     lines = morning["text"].split("\n")
@@ -218,11 +218,11 @@ def test_a_message_waits_for_the_network_on_the_way_that_failed_only(yard):
         return Station(yard, Ear(), {"screen": lambda m: good.append(("screen", m["title"])), "phone": shaky}, now=lambda: NOW, morning=None)
 
     make().scan()
-    assert good == [("screen", "Tổ 4: ong chúa có chuyện")]
+    assert good == [("screen", "Tổ 4: ong chúa có vấn đề")]
     assert json.loads((yard / BOOK).read_text(encoding="utf-8"))["waiting"][0]["to"] == ["phone"]
     down["now"] = False
     make().scan()
-    assert good == [("screen", "Tổ 4: ong chúa có chuyện"), ("shaky", "Tổ 4: ong chúa có chuyện")]
+    assert good == [("screen", "Tổ 4: ong chúa có vấn đề"), ("shaky", "Tổ 4: ong chúa có vấn đề")]
     assert json.loads((yard / BOOK).read_text(encoding="utf-8"))["waiting"] == []
 
 
@@ -251,8 +251,8 @@ def test_ntfy_gets_vietnamese_in_the_body():
     server = HTTPServer(("127.0.0.1", 0), Catch)
     threading.Thread(target=server.handle_request, daemon=True).start()
     os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1"
-    ntfy(f"http://127.0.0.1:{server.server_port}/trai-ong-7f3k")({"title": "Tổ 4: ong chúa có chuyện", "text": "Tìm ong chúa.", "lamp": "alarm", "link": "http://192.168.1.5:8000/#mo-to"})
-    assert got == [("/", {"topic": "trai-ong-7f3k", "title": "Tổ 4: ong chúa có chuyện", "message": "Tìm ong chúa.", "priority": 5, "click": "http://192.168.1.5:8000/#mo-to"})]
+    ntfy(f"http://127.0.0.1:{server.server_port}/trai-ong-7f3k")({"title": "Tổ 4: ong chúa có vấn đề", "text": "Tìm ong chúa.", "lamp": "alarm", "link": "http://192.168.1.5:8000/#mo-to"})
+    assert got == [("/", {"topic": "trai-ong-7f3k", "title": "Tổ 4: ong chúa có vấn đề", "message": "Tìm ong chúa.", "priority": 5, "click": "http://192.168.1.5:8000/#mo-to"})]
 
 
 def test_senders_come_from_the_environment_only():

@@ -19,9 +19,6 @@ models/pretrained/
 models/*.pt
 models/*.pth
 
-# Sổ ghi, ảnh chụp và báo cáo kiểm tra của bộ công cụ thiết kế giao diện
-web/static/.taste-skill/
-
 # Dự đoán trung gian của từng thí nghiệm (dựng lại bằng scripts/03_ml.py ... 05_analysis.py);
 # kho chỉ giữ điểm từng giờ của mô hình phát hành, để ai cũng tính lại được số đã công bố
 # (python scripts/check_report.py)
@@ -33,13 +30,13 @@ reports/predictions/*
 # Tệp tạm khi chạy
 data/tmp/
 
-# ghi chú tiến độ nội bộ
+# Ghi chú tiến độ nội bộ
 TIEN_DO.md
 
 # Nhật ký truy vết từng lần suy luận của máy chủ web (src/beehive/trace.py)
 data/traces/
 
-# web/scene: Blender and Node working files
+# Node và tệp trung gian khi dựng hình 3D
+node_modules/
+package-lock.json
 web/scene/work/
-web/scene/node_modules/
-web/scene/package-lock.json

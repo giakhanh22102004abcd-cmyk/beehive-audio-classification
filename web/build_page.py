@@ -40,12 +40,12 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "APP_V", "FIELD_CSS", "HIVE_V"}
-VERSIONED = ("app.js", "field.js", "why.js", "visit.js", "acts.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "TECH_IDS"}
+STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
+SCRIPTS = {"nav": "nav.js", "app": "app.js", "field": "field.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
+VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
-OFFLINE = ("app.js", "field.js", "why.js", "visit.js", "acts.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*",
-           "assets/system.*", "assets/ui/*.css", "assets/ui/window/*.css", "assets/motion/*", "assets/layout/*", "assets/icons/*.css", "assets/fonts/*", "assets/moments/*.js",
-           "assets/moments/pinned-chapters/*", "assets/moments/counter-rolls/*")
+OFFLINE = (*VERSIONED, "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "fonts/*.woff2")
 
 
 def vn(x: float, digits: int = 2) -> str:
@@ -160,7 +160,7 @@ def yard_words(rows: list[dict], rules: dict) -> dict:
 
     (t, b), (t2, b2) = card(first), card(second)
     return {"YARD_N": str(len(rows)), "YARD_OK": str(len(green)), "YARD_MISS": str(missed),
-            "BOARD_KEY": f"Tổ cần mở được khoanh đỏ ngay trên mặt đất. Ở trại ví dụ này máy báo mở {len(red)} tổ thì {right} tổ có chuyện thật, và để sót {missed} tổ.",
+            "BOARD_KEY": f"Ở trại ví dụ này, máy báo mở {len(red)} tổ thì {right} tổ có vấn đề thật, và để sót {missed} tổ.",
             "PHONE_T": t, "PHONE_B": b, "PHONE_T2": t2, "PHONE_B2": b2}
 
 
@@ -193,17 +193,8 @@ def offline_worker() -> str:
     return text.replace("@@NAME@@", sums.hexdigest()[:12]).replace("@@FILES@@", json.dumps(names, ensure_ascii=False))
 
 
-def marks_card(hives: list[dict], marks: dict[str, float]) -> str:
-    """The first rule's picture: every sample hive has a mark of its own."""
-    return "".join(
-        f'<li><span class="ui-avatar" data-tone="{1 + i}">{h["id"]}</span><span>{html.escape(h["recorder"])}</span>'
-        f'<b>{vn(marks[h["id"]])}</b></li>'
-        for i, h in enumerate(hives)
-    )
-
-
 def meter(rules: dict, lo: float = -0.2, hi: float = 0.5) -> str:
-    """The second rule's picture: the daily score's scale with the notebook's two lines."""
+    """The daily score's scale with the notebook's two lines."""
     def at(v: float) -> str:
         return f"{(v - lo) / (hi - lo) * 100:.1f}%"
 
@@ -237,7 +228,7 @@ def believed(ci_low: float, p_shift: float | None) -> str:
 def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:
     """The project's goals, each with what was measured and how far it got; then the count in words."""
     words = {"yes": "Đạt", "part": "Một phần", "no": "Chưa đạt"}
-    items = "".join(f'<li data-done="{done}"><b class="hv-done">{words[done]}</b><h3>{html.escape(name)}</h3><p>{html.escape(found)}</p></li>'
+    items = "".join(f'<tr data-done="{done}"><th scope="row">{html.escape(name)}</th><td>{html.escape(found)}</td><td><b>{words[done]}</b></td></tr>'
                     for done, name, found in rows)
     number = ("Không", "Một", "Hai", "Ba", "Bốn", "Năm", "Sáu", "Bảy")
     count = {k: sum(done == k for done, _, _ in rows) for k in words}
@@ -254,7 +245,7 @@ def results(trials: list[tuple[str, str, float, float, float, float | None]]) ->
         clear = believed(lo, p_shift)
         read = {"yes": "Nhận ra được", "part": "Chưa chắc", "no": "Chưa hơn đoán mò"}[clear]
         rows.append(
-            f'<li data-clear="{clear}"><p class="t-stat">{per100(auroc)}</p>'
+            f'<li data-clear="{clear}"><p class="hv-res__n">{per100(auroc)}</p>'
             f'<div class="hv-res__what"><h3>{html.escape(name)}</h3><p>{html.escape(how)}</p></div>'
             f'<div class="hv-range" style="--lo:{at(lo * 100)};--hi:{at(hi * 100)};--v:{at(auroc * 100)};--guess:{at(50)}" role="img" '
             f'aria-label="AUROC {vn(auroc)}, khoảng 95% từ {vn(lo)} đến {vn(hi)}"><i></i><b></b></div>'
@@ -271,7 +262,7 @@ def diary_key(hives: list[dict]) -> str:
     after = sorted((round(h["summary"]["watch"]["delay_hours"]), h["id"]) for h in measurable if h["summary"]["watch"]["delay_hours"] is not None)
     worst = max(measurable, key=lambda h: h["summary"]["watch"]["false_alarm_share"])
     parts = ", ".join(f"{name} sau {hours} giờ" for hours, name in after)
-    return f"Tổ {parts} được nhắc theo dõi. Đổi lại, {worst['id']} bị nhắc nhầm {per100(worst['summary']['watch']['false_alarm_share'])}% số giờ yên ổn."
+    return f"Sau khi bắt chúa, tổ {parts} thì được nhắc. Đổi lại, {worst['id']} bị nhắc nhầm {per100(worst['summary']['watch']['false_alarm_share'])}% số giờ yên ổn."
 
 
 @lru_cache
@@ -311,13 +302,19 @@ def two_tongues(rules: dict, hives: list[dict]) -> str:
         ("Đèn xanh, vàng, đỏ", f"Điểm ngày (trung bình {rules['monitor_hours']:g} giờ, đã trừ mốc của tổ) dưới {vn(amber)}, từ {vn(amber)}, từ {vn(red)}"),
         (f"Đàn kêu “{FAR[-1][1]}”, “{clear[1]}”, “{much[1]}”", f"Điểm ngày dưới vạch đỏ, từ vạch đỏ, từ {vn(much[0], 1)} lần vạch đỏ ({vn(much[0] * red)})"),
         ("“34 giờ nay”", "Số giờ liền đèn chưa về xanh, tính tới bản ghi cuối"),
-        ("Tiếng rì “kém đều, lúc to lúc nhỏ”", f"Độ chênh giữa mười hai đoạn 5 giây của một phút, dải 300–600 Hz: khi có chuyện đều cao hơn, ở cả {len(apart)} tổ (AUROC trong tổ của trung bình ngày {vn(min(apart))} đến {vn(max(apart))})"),
+        ("Tiếng rì “kém đều, lúc to lúc nhỏ”", f"Độ chênh giữa mười hai đoạn 5 giây của một phút, dải 300–600 Hz: khi có vấn đề đều cao hơn, ở cả {len(apart)} tổ (AUROC trong tổ của trung bình ngày {vn(min(apart))} đến {vn(max(apart))})"),
         ("Chỗ tô đỏ trên thanh tiếng", "Đoạn 5 giây mà dải 300–600 Hz đẩy điểm của bản ghi đó lên nhiều nhất"),
         ("“Lúc tổ khỏe”", f"Các giờ làm mốc: {max(marks)} giờ đầu, trước khi bắt chúa (tổ S5 chỉ có {min(marks)} giờ)"),
         (f"“Cứ 100 giờ đèn đỏ, {per100(why['lamp']['trouble_when']['alarm'])} giờ đúng”", f"{why['lamp']['red_right']} trong {why['lamp']['red']} giờ đèn đỏ, chấm bằng bản chưa từng nghe tổ đó"),
     ]
     body = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in rows)
-    return f'<thead><tr><th scope="col">Người nuôi đọc ở trên</th><th scope="col">Dân kỹ thuật hiểu là</th></tr></thead><tbody>{body}</tbody>'
+    return f'<thead><tr><th scope="col">Phần người nuôi viết</th><th scope="col">Số đo đứng sau</th></tr></thead><tbody>{body}</tbody>'
+
+
+def technical_ids(page: str) -> list[str]:
+    """The places of the technical part: an address that names one of them opens the page there (web/static/nav.js)."""
+    sections = [x for x in page.split("<section")[1:] if 'data-part="tech"' in x.split(">", 1)[0]]
+    return [name for x in sections for name in re.findall(r'\bid="([\w-]+)"', x.split("</section>", 1)[0])]
 
 
 def table(name: str, **wanted: str) -> dict:
@@ -357,11 +354,6 @@ def main(check: bool = False) -> int:
         (img_dir / "first-spectrogram.png").write_bytes(base64.b64decode(picture.split(",", 1)[1]))
         first["analysis"]["picture"] = "img/first-spectrogram.png"
 
-    marks = {}
-    for h in hives:  # a hive's mark is in every analysis of its samples
-        sid = next(s["id"] for s in samples if s["hive"] == h["id"])
-        marks[h["id"]] = json.loads((DATA / "samples" / f"{sid}.json").read_text(encoding="utf-8"))["analysis"]["mark"]["value"]
-
     keep = ("id", "recorder", "from", "to", "hours", "baseline_hours", "trouble_hours", "thresholds", "events", "summary", "t", "status",
             "baseline", "hourly", "score", "level", "hive_temp", "hive_humidity", "weather_temp", "weather_humidity")
     rows = yard(samples, hives, rules)
@@ -377,7 +369,7 @@ def main(check: bool = False) -> int:
         "hives": [{k: h[k] for k in keep} for h in hives],
         "demo": HERO_HIVE,
         "bands": json.loads((DATA / "why.json").read_text(encoding="utf-8"))["bands"],
-        "files": {**{k: version(STATIC / p) for k, p in (("engine", "engine.js"), ("worker", "engine-worker.js"), ("model", "model/nghe-to.bin"), ("field", "field.js"), ("reason", "why.js"), ("visit", "visit.js"), ("acts", "acts.js"), ("why", "data/why.json"))}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
+        "files": {**{k: version(STATIC / p) for k, p in SCRIPTS.items() if k != "app"}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
     }
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -387,7 +379,7 @@ def main(check: bool = False) -> int:
     p_shift = {k: float(table("round14_claims_placebo.csv", protocol=k)["p_combined"]) for k in ("hive", "device", "cohort")}
     trials = [(name, how, m["auroc"], *m["ci"], p) for name, how, m, p in (
         ("Tổ chưa từng nghe", f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại", contrasts["all"], p_shift["hive"]),
-        ("Loại máy ghi chưa từng nghe", "Học trên loại máy này, chấm trên loại kia", recorder, p_shift["device"]),
+        ("Máy ghi chưa từng nghe", "Học một máy, chấm máy kia cùng kiểu", recorder, p_shift["device"]),
         ("Đợt thay chúa chưa từng nghe", "Giấu cả hai tổ bị bắt chúa cùng ngày", cohort, p_shift["cohort"]),
         ("Trại mới ở Montréal, Canada", "Trại khác, máy ghi khác, mô hình giữ nguyên", farm, None))]
     result_rows, result_axis = results(trials)
@@ -395,20 +387,21 @@ def main(check: bool = False) -> int:
     chosen, sensors = measured["selection"], float(table("env_ablation.csv", features="env", protocol="hive")["alarm_auroc"])
     goal_rows, goals_count = goals([
         (known, "Nhận ra vấn đề ở tổ chưa từng nghe",
-         f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại. So một giờ có vấn đề với một giờ yên ổn, máy xếp đúng {per100(contrasts['all']['auroc'])} trên 100 lần."),
-        (other, "Vẫn đúng khi đổi loại máy ghi",
-         f"Xếp đúng {per100(recorder['auroc'])} trên 100 lần, nhưng một trong {trained['hives']} tổ xếp ngược, nên chưa chắc."),
+         f"Xếp đúng {per100(contrasts['all']['auroc'])} trên 100 lần so (học {trained['hives'] - 1} tổ, chấm tổ còn lại)"),
+        (other, "Vẫn đúng khi đổi máy ghi",
+         f"{per100(recorder['auroc'])} trên 100, nhưng một trong {trained['hives']} tổ xếp ngược"),
         (min(unseen, far, key=("no", "part", "yes").index), "Vẫn đúng ở ngày khác, trại khác",
-         f"Đợt thay chúa khác: {per100(cohort['auroc'])} trên 100. Trại ở Montréal: {per100(farm['auroc'])}. Cả hai chưa hơn đoán mò."),
+         f"Đợt thay chúa khác {per100(cohort['auroc'])}, trại ở Montréal {per100(farm['auroc'])}: chưa hơn đoán mò"),
         ("yes", "Chọn mô hình mà không nhìn trộm tổ đem chấm",
-         f"So {chosen['candidates']} cấu hình bằng kiểm định lồng nhau. Tính cả bước chọn, máy xếp đúng {per100(chosen['contrasts']['all']['auroc'])} trên 100."),
+         f"So {chosen['candidates']} cấu hình bằng kiểm định lồng nhau; tính cả bước chọn, {per100(chosen['contrasts']['all']['auroc'])} trên 100"),
         ("yes", "Biết cảm biến có giúp không",
-         f"Không giúp. Học từ nhiệt độ và độ ẩm chỉ xếp đúng {per100(sensors)} trên 100 ở tổ lạ, nên sổ không dùng chúng để kết luận."),
+         f"Không: nhiệt độ và độ ẩm chỉ xếp đúng {per100(sensors)} trên 100 ở tổ lạ, nên không dùng để kết luận"),
         ("part", "Người nuôi dùng được mà không phải cài gì",
-         "Mở trang thấy ngay tổ nào cần mở và vì sao, điện thoại nhắc khi đèn đổi, mất mạng vẫn mở được. Chưa thử với người nuôi thật."),
+         "Mở trang là dùng được, mất mạng vẫn mở được; chưa thử với người nuôi thật"),
         ("yes", "Ai cũng kiểm lại được từng con số",
-         "Một lệnh, khoảng 5 giây, tính lại mọi con số chính. Học lại trên máy khác cho ra đúng các số đó."),
+         "Một lệnh, khoảng 5 giây, tính lại mọi con số chính; học lại trên máy khác ra đúng các số đó"),
     ])
+    healthy = [json.loads((DATA / "samples" / f"{next(s['id'] for s in samples if s['hive'] == h['id'])}.json").read_text(encoding="utf-8"))["analysis"]["mark"]["value"] for h in hives]
     mark_hours = round(rules["mark_hours"])
     mark_label = {k: "Không có mốc" if k == "none" else f"Mốc {k[:-1]} giờ" for k in measured["mark"]}
 
@@ -418,8 +411,8 @@ def main(check: bool = False) -> int:
         "N_HIVES": str(trained["hives"]),
         "N_REC": thousands(trained["recordings"]),
         "N_HOURS": str(round(trained["hours"])),
+        "N_QUESTIONS": str(last_number(ROOT / "docs" / "phan_bien.md", r"^### (\d+)\. ")),
         "N_TRIALS": str(last_number(ROOT / "reports" / "nhat_ky_huan_luyen.md", r"^\| (\d+) \|")),
-        "N_RULES": str(last_number(ROOT / "reports" / "chung_cat" / "quy_tac.md", r"^- \*\*(\d+)\. ")),
         "SITE": SITE,
         "REPO": REPO,
         "AUROC_ALL": per100(contrasts["all"]["auroc"]),
@@ -434,15 +427,13 @@ def main(check: bool = False) -> int:
         "FARM_HI": per100(farm["ci"][1]),
         "FARM_HIVES": str(farm["hives"]),
         "FARM_REC": thousands(farm["recordings"]),
+        "FARM_SCORED": thousands(farm["scored"]),
         "CLEAN_HIVE": per100(float(table("round18_repeated_minutes.csv", split="hive", fitted_on="every minute", scored_on="without the repeats")["all"])),
-        "SHELF_FARM": per100(float(table("round17_shelf_candidate.csv", measure="primary: daily score, pooled")["candidate"])),
         "NOBEE_SPEC": per100(measured["bee"]["nobee_specificity"]),
         "DAY_HOURS": str(round(rules["monitor_hours"])),
         "MIN_REC": str(rules["monitor_min_recordings"]),
         "MIN_MARK": str(rules["mark_min_recordings"]),
         "MARGIN": vn(rules["monitor_margin"]),
-        "WINDOW_S": str(round(index["model"]["window_seconds"])),
-        "NOBEE_PCT": per100(rules["nobee_share"]),
         "WATCH_LINE": vn(rules["monitor_watch"]),
         "ALARM_LINE": vn(rules["monitor_threshold"]),
         "WATCH_SENS": per100(levels["watch"]["sensitivity"]),
@@ -454,17 +445,21 @@ def main(check: bool = False) -> int:
         "ALARM_MISS": str(100 - round(levels["alarm"]["sensitivity"] * 100)),
         "MIN_LEN": str(round(rules["min_windows"] * index["model"]["window_seconds"])),
         "MARK_NONE": per100(measured["mark"]["none"]),
-        "LIMIT_HIVES": dot_rows([(f"{h['hives']} tổ", h["all"]) for h in measured["hives_needed"]]),
+        "MARK_LOW": vn(min(healthy)),
+        "MARK_HIGH": vn(max(healthy)),
+        "HIVES_1": per100(measured["hives_needed"][0]["all"]),
+        "HIVES_3": per100(measured["hives_needed"][-1]["all"]),
+        "DOT_AXIS": '<p class="plot__axis" aria-hidden="true"><i>50</i><i>75</i><i>100</i></p>',
         "LIMIT_DAY": dot_rows([(f"{p['recordings']} bản ghi", p["auroc"]) for p in measured["per_day"]],
                               marked=f"{rules['monitor_min_recordings']} bản ghi"),
         "LIMIT_MARK": dot_rows([(mark_label[k], v) for k, v in measured["mark"].items()], marked=mark_label[f"{mark_hours}h"]),
         "ONE_MARK": per100(one_mark["auroc"]),
         "ONE_ABS": per100(one["absolute"]["auroc"]),
-        "PC_MARKS": marks_card(hives, marks),
         "PC_METER": meter(rules),
         "DATA": data_json,
-        "APP_V": version(STATIC / "app.js").split("?v=")[1],
-        "FIELD_CSS": version(STATIC / "field.css"),
+        **{k: version(STATIC / p) for k, p in STYLES.items()},
+        "NAV_JS": version(STATIC / SCRIPTS["nav"]),
+        "APP_JS": version(STATIC / SCRIPTS["app"]),
         "HIVE_V": hive_tag(),
         "MARK_HOURS": str(mark_hours),
         **yard_words(rows, rules),
@@ -474,6 +469,7 @@ def main(check: bool = False) -> int:
     tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE)))
 
     page = TEMPLATE.read_text(encoding="utf-8")
+    tokens["TECH_IDS"] = json.dumps(technical_ids(page))
     unused = sorted(k for k in tokens if f"@@{k}@@" not in page)
     if unused:
         print(f"tokens the page does not use: {unused}", file=sys.stderr)

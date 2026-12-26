@@ -159,5 +159,5 @@ def sensor_notes(hive_temp=None, hive_humidity=None, weather_temp=None, weather_
         else:
             add("temp_gap", "ok", f"Trong tổ {'ấm' if gap >= 0 else 'mát'} hơn ngoài trời {vn(abs(gap), 1)} °C.")
     if num(weather_temp) and (weather_temp < 12 or weather_temp > 38):
-        add("weather_temp", "watch", f"Ngoài trời {vn(weather_temp, 1)} °C, ong ít bay; tiếng tổ lúc này khác lúc thời tiết ôn hoà.")
+        add("weather_temp", "watch", f"Ngoài trời {vn(weather_temp, 1)} °C, ong ít bay; tiếng tổ lúc này khác lúc thời tiết ôn hòa.")
     return notes

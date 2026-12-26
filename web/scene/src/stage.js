@@ -45,14 +45,18 @@ export function pool(radius, tint, power) {
     transparent: true,
     depthWrite: false,
     uniforms: { uTint: { value: new Vector3(...tint) }, uPower: { value: power } },
-    vertexShader: 'varying vec2 vP; void main() { vP = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    vertexShader:
+      'varying vec2 vP; void main() { vP = uv * 2.0 - 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
     fragmentShader:
       'varying vec2 vP; uniform vec3 uTint; uniform float uPower; void main() { gl_FragColor = vec4(uTint, pow(max(0.0, 1.0 - length(vP)), 1.9) * uPower); }',
   });
   const g = new Mesh(new PlaneGeometry(radius * 2, radius * 2), m);
   g.rotation.x = -Math.PI / 2;
   g.renderOrder = -2;
-  const s = new Mesh(new PlaneGeometry(radius * 2, radius * 2), new ShadowMaterial({ opacity: 0.55, depthWrite: false }));
+  const s = new Mesh(
+    new PlaneGeometry(radius * 2, radius * 2),
+    new ShadowMaterial({ opacity: 0.55, depthWrite: false }),
+  );
   s.position.z = 0.0005;
   s.receiveShadow = true;
   s.renderOrder = -1;
@@ -88,7 +92,11 @@ export function openStage(
     renderer = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' }),
     scene = new Scene(),
     camera = new PerspectiveCamera(30, 1, 0.01, 60);
-  Object.assign(renderer, { outputColorSpace: SRGBColorSpace, toneMapping: AgXToneMapping, toneMappingExposure: exposure });
+  Object.assign(renderer, {
+    outputColorSpace: SRGBColorSpace,
+    toneMapping: AgXToneMapping,
+    toneMappingExposure: exposure,
+  });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // draw() says when
@@ -115,10 +123,10 @@ export function openStage(
       for (const k of keys) to[k] = v[k] ?? 0;
       return to;
     };
-  let name = view,
-    cam = take({}, views[view]()),
+  const cam = take({}, views[view]()),
     from = take({}, cam),
-    goal = take({}, cam),
+    goal = take({}, cam);
+  let name = view,
     move = 1,
     time = 1,
     turn = 0,
@@ -159,7 +167,10 @@ export function openStage(
     from.az = goal.az + Math.atan2(Math.sin(from.az - goal.az), Math.cos(from.az - goal.az));
     move = quick || still ? 1 : 0;
     time = clamp(
-      0.9 + from.at.distanceTo(goal.at) * 0.7 + Math.abs(Math.log(from.h / goal.h)) * 0.35 + Math.abs(from.open - goal.open) * 0.7,
+      0.9 +
+        from.at.distanceTo(goal.at) * 0.7 +
+        Math.abs(Math.log(from.h / goal.h)) * 0.35 +
+        Math.abs(from.open - goal.open) * 0.7,
       1.1,
       2.7,
     );
@@ -193,7 +204,14 @@ export function openStage(
       c = key.shadow.camera;
     if (Math.abs(r - lit) > 1e-4) {
       lit = r;
-      Object.assign(c, { left: -r, right: r, top: r, bottom: -r, near: Math.max(0.05, away - 2.4 * r), far: away + 2.4 * r + 0.6 });
+      Object.assign(c, {
+        left: -r,
+        right: r,
+        top: r,
+        bottom: -r,
+        near: Math.max(0.05, away - 2.4 * r),
+        far: away + 2.4 * r + 0.6,
+      });
       c.updateProjectionMatrix();
       const wide = Math.max(0, r - 1.6); // a whole yard in one shadow picture: its dots are coarse, so shadows start a little further from their object
       key.shadow.bias = -(0.0006 + 0.0016 * r + 0.004 * wide) / (c.far - c.near);
@@ -207,7 +225,10 @@ export function openStage(
   /** The most dots worth drawing: twice what an ordinary screen shows, so that thin edges, eggs and hairs come out clean. */
   const finest = () => {
     const own = devicePixelRatio || 1;
-    return Math.max(1, Math.min(touch ? Math.min(own, 2.5) : clamp(own * 1.5, 2, 2.5), Math.sqrt(6e6 / Math.max(1, W * H)))); // six million at most, or the picture takes too much memory
+    return Math.max(
+      1,
+      Math.min(touch ? Math.min(own, 2.5) : clamp(own * 1.5, 2, 2.5), Math.sqrt(6e6 / Math.max(1, W * H))),
+    ); // six million at most, or the picture takes too much memory
   };
   /** More dots as long as the browser keeps its pace; the first time it does not, back to the last count that ran smoothly, for good. */
   function sharpen(now) {
@@ -248,7 +269,9 @@ export function openStage(
       move = Math.min(1, move + dt / time);
       const e = ease(move);
       cam.at.lerpVectors(from.at, goal.at, e);
-      for (const k of keys) cam[k] = k === 'w' || k === 'h' || k === 'light' ? from[k] * (goal[k] / from[k]) ** e : lerp(from[k], goal[k], e);
+      for (const k of keys)
+        cam[k] =
+          k === 'w' || k === 'h' || k === 'light' ? from[k] * (goal[k] / from[k]) ** e : lerp(from[k], goal[k], e);
     }
     if (!held) {
       turn += spin * dt;

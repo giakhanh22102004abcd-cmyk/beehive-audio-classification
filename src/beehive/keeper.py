@@ -14,8 +14,8 @@ from __future__ import annotations
 from datetime import datetime
 
 WORDS = {   # colour of the lamp: (what is suspected, what to do)
-    "alarm": ("ong chúa có chuyện", "Mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa."),
-    "watch": ("tiếng hơi lạ", "Ghi âm thêm 1-2 ngày. Đèn chuyển đỏ thì mở tổ."),
+    "alarm": ("ong chúa có vấn đề", "Mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa."),
+    "watch": ("tiếng hơi lạ", "Ghi âm thêm 1–2 ngày. Đèn chuyển đỏ thì mở tổ."),
     "ok": ("chưa cần mở", "Đàn vẫn kêu như lúc khỏe. Giữ lịch mở định kỳ."),
 }
 FAR = ((1.5, "khác nhiều"), (1.0, "khác rõ"), (0.0, "hơi khác"))   # from how many times the red line on; the last is amber's

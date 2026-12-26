@@ -189,8 +189,10 @@ function plain(o) {
     const size = name === 'color' ? 3 : a.itemSize,
       out = new Float32Array(a.count * size);
     for (let i = 0; i < a.count; i++) for (let k = 0; k < size; k++) out[i * size + k] = a.getComponent(i, k);
-    if (name === 'position') for (let i = 0; i < out.length; i += 3) v.fromArray(out, i).applyMatrix4(o.matrixWorld).toArray(out, i);
-    if (name === 'normal') for (let i = 0; i < out.length; i += 3) v.fromArray(out, i).transformDirection(o.matrixWorld).toArray(out, i);
+    if (name === 'position')
+      for (let i = 0; i < out.length; i += 3) v.fromArray(out, i).applyMatrix4(o.matrixWorld).toArray(out, i);
+    if (name === 'normal')
+      for (let i = 0; i < out.length; i += 3) v.fromArray(out, i).transformDirection(o.matrixWorld).toArray(out, i);
     g.setAttribute(name, new BufferAttribute(out, size));
   }
   if (o.geometry.index) g.setIndex(o.geometry.index);
@@ -276,23 +278,41 @@ function spangle() {
 export function hiveMaterials(k, hole = newHole()) {
   const ao = { aoMap: k.light, aoMapIntensity: 1 };
   const wood = (color, roughness, n) => {
-    const m = sunk(new MeshPhysicalMaterial({ map: k.wood, normalMap: k.woodN, color, roughness, specularIntensity: 0.55, ...ao }), hole, 0.42);
+    const m = sunk(
+      new MeshPhysicalMaterial({ map: k.wood, normalMap: k.woodN, color, roughness, specularIntensity: 0.55, ...ao }),
+      hole,
+      0.42,
+    );
     m.normalScale.set(n, n);
     return m;
   };
   return {
     wood: wood('#ffeeda', 0.68, 0.9),
     ply: wood('#fff6e6', 0.62, 0.45),
-    end: sunk(new MeshPhysicalMaterial({ map: k.end, color: '#ffeedb', roughness: 0.8, specularIntensity: 0.4, ...ao }), hole),
-    comb_brood: sunk(new MeshStandardMaterial({ map: k.comb, normalMap: k.combN, roughness: 0.58, vertexColors: true }), hole),
-    tin: new MeshStandardMaterial({ color: '#b9bec1', metalness: 1, roughness: 0.44, roughnessMap: spangle(), side: DoubleSide, ...ao }),
+    end: sunk(
+      new MeshPhysicalMaterial({ map: k.end, color: '#ffeedb', roughness: 0.8, specularIntensity: 0.4, ...ao }),
+      hole,
+    ),
+    comb_brood: sunk(
+      new MeshStandardMaterial({ map: k.comb, normalMap: k.combN, roughness: 0.58, vertexColors: true }),
+      hole,
+    ),
+    tin: new MeshStandardMaterial({
+      color: '#b9bec1',
+      metalness: 1,
+      roughness: 0.44,
+      roughnessMap: spangle(),
+      side: DoubleSide,
+      ...ao,
+    }),
     steel: new MeshStandardMaterial({ color: '#cfcfcf', metalness: 1, roughness: 0.28, ...ao }),
     case: sunk(new MeshPhysicalMaterial({ color: '#f3f1ea', roughness: 0.38, specularIntensity: 0.8, ...ao }), hole),
     hole: new MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.7 }),
     lamp: newLamp(),
   };
 }
-export const newLamp = () => new MeshStandardMaterial({ color: '#101010', roughness: 0.25, emissive: LAMP.ok, emissiveIntensity: 2.6 });
+export const newLamp = () =>
+  new MeshStandardMaterial({ color: '#101010', roughness: 0.25, emissive: LAMP.ok, emissiveIntensity: 2.6 });
 
 export function beeMaterials(k) {
   // Six legs, three at a time. Which leg a point is on, and how far down it, is written in its picture coordinates.
@@ -313,10 +333,23 @@ export function beeMaterials(k) {
     return m;
   };
   return {
-    bee_skin: walk(new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.25 })),
+    bee_skin: walk(
+      new MeshPhysicalMaterial({ vertexColors: true, roughness: 0.36, clearcoat: 0.35, clearcoatRoughness: 0.25 }),
+    ),
     bee_eye: new MeshStandardMaterial({ color: '#0b0807', roughness: 0.16 }),
-    bee_fur: new MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: DoubleSide, emissive: '#3a2410', emissiveIntensity: 0.22 }),
-    bee_mark: new MeshStandardMaterial({ color: '#ffd21a', roughness: 0.35, emissive: '#6b4a00', emissiveIntensity: 0.6 }),
+    bee_fur: new MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.9,
+      side: DoubleSide,
+      emissive: '#3a2410',
+      emissiveIntensity: 0.22,
+    }),
+    bee_mark: new MeshStandardMaterial({
+      color: '#ffd21a',
+      roughness: 0.35,
+      emissive: '#6b4a00',
+      emissiveIntensity: 0.6,
+    }),
     bee_pollen: walk(new MeshStandardMaterial({ vertexColors: true, roughness: 0.95 })),
     bee_wing: new MeshPhysicalMaterial({
       map: k.wing,
@@ -392,7 +425,10 @@ export class Swarm {
 export function studio(renderer, sky = false) {
   const s = new Scene(),
     panel = (w, h, x, y, z, colour, power) => {
-      const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(colour).multiplyScalar(power), side: DoubleSide }));
+      const m = new Mesh(
+        new PlaneGeometry(w, h),
+        new MeshBasicMaterial({ color: new Color(colour).multiplyScalar(power), side: DoubleSide }),
+      );
       m.position.set(x, y, z);
       m.lookAt(0, 0, 0);
       s.add(m);
