@@ -302,6 +302,7 @@ def test_the_rules_of_accessibility_hold(visitor, size, part, sun):
     page = visitor(size, part)
     if sun:
         page.click("[data-sun]")
+        assert not page.evaluate("document.getAnimations().filter((a) => a.transitionProperty).length")   # the new colours stand at once: nothing is on its way
     page.wait_for_load_state("networkidle")
     page.evaluate(AXE.read_text(encoding="utf-8"))
     found = page.evaluate("() => axe.run(document, { resultTypes: ['violations'] })")["violations"]

@@ -628,11 +628,13 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
     min-height: 44px;
   }
 }
+/* none, and not a very short one: a short transition on everything would start on every element whenever the theme changes,
+   and a slow machine would show the old colours for some frames more */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 0.01ms !important;
+    transition: none !important;
     animation-duration: 0.01ms !important;
   }
 }
