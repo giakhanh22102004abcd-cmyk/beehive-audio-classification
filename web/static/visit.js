@@ -632,22 +632,13 @@ export function start(app) {
       $(`[data-answer="${d.answer}"]`, foundBox)?.setAttribute('aria-pressed', 'true');
     } else if ('findSave' in d) {
       const a = FINDINGS[chosen].ways[way].again,
-        day = dayAfter(a.days),
-        fresh = app.found(row, chosen, { way, again: dayText(day), ask: a.ask });
-      kept = `<p><b>Đã lưu.</b> Hẹn xem lại ${dayWord(day)}: ${a.ask} Tới ngày, tổ này sẽ nằm trên cùng ở “Trại hôm nay”.</p><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-find-cal="${dayText(day)}">Thêm vào lịch điện thoại</button></div>${
-        fresh
-          ? '<p data-renew-box>Tổ đang khỏe: dùng tiếng trong 24 giờ qua làm tiếng lúc khỏe mới? <button type="button" class="hv-btn hv-btn--sm" data-renew="yes">Dùng</button> <button type="button" class="hv-btn hv-btn--sm" data-renew="no">Giữ tiếng cũ</button></p>'
-          : '<p>Sổ sẽ đếm máy báo đúng mấy lần ở trại của bạn.</p>'
-      }`;
+        day = dayAfter(a.days);
+      app.found(row, chosen, { way, again: dayText(day), ask: a.ask });
+      kept = `<p><b>Đã lưu.</b> Hẹn xem lại ${dayWord(day)}: ${a.ask} Tới ngày, tổ này sẽ nằm trên cùng ở “Trại hôm nay”.</p><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-find-cal="${dayText(day)}">Thêm vào lịch điện thoại</button></div><p>Sổ sẽ đếm máy báo đúng mấy lần ở trại của bạn.${chosen === 'queen' ? ' Đèn vẫn so với tiếng lúc khỏe ban đầu: thay tiếng mới sau mỗi lần mở tổ thì máy bỏ sót nhiều hơn.' : ''}</p>`;
       found();
     } else if (d.findCal) {
       const a = FINDINGS[chosen].ways[way].again;
       app.book(row, d.findCal, a.ask, a.then);
-    } else if (d.renew) {
-      const p = $('[data-renew-box]', foundBox);
-      if (d.renew === 'yes') app.renew(row);
-      p.textContent =
-        d.renew === 'yes' ? 'Đã đổi tiếng lúc khỏe. Đèn sáng lại khi có đủ bản ghi mới.' : 'Giữ tiếng lúc khỏe cũ.';
     } else if ('tell' in d) {
       told = true;
       found();

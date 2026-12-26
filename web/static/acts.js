@@ -170,7 +170,7 @@ export const FINDINGS = {
         steps: [
           'Đậy tổ lại như cũ, để yên.',
           'Lưu điều vừa thấy vào sổ, để máy đếm một lần báo nhầm.',
-          'Đèn hay báo nhầm ở tổ này thì ghi lại tiếng lúc khỏe: chờ ong yên, ghi ít nhất 3 bản.',
+          'Đèn hay báo nhầm ở tổ này thì xem lại chỗ đặt micro. Đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.',
         ],
         again: {
           days: 3,
@@ -253,7 +253,7 @@ export const FINDINGS = {
           days: 28,
           ask: 'Đã có trứng mới chưa?',
           then: [
-            ['Mỗi lỗ một trứng', 'Chúa mới đã đẻ. Ghi lại tiếng lúc khỏe.', 'queen'],
+            ['Mỗi lỗ một trứng', 'Chúa mới đã đẻ. Đèn có thể còn sáng thêm vài ngày rồi mới xanh.', 'queen'],
             ['Chưa có trứng', 'Chờ thêm một tuần. Vẫn không có thì coi như mất chúa.', 'none'],
           ],
         },
@@ -299,7 +299,7 @@ export const FINDINGS = {
           days: 7,
           ask: 'Hai đàn đã ở chung yên chưa?',
           then: [
-            ['Yên, có trứng mới', 'Xong. Dồn về một thùng, ghi lại tiếng lúc khỏe.', 'queen'],
+            ['Yên, có trứng mới', 'Xong. Dồn về một thùng, rồi ghi tiếng lúc khỏe như một tổ mới.', 'queen'],
             ['Không thấy trứng', 'Chúa của đàn kia có thể đã chết.', 'none'],
           ],
         },

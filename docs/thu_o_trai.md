@@ -74,6 +74,8 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 | Đã biết đèn đỏ nên dễ "thấy" mất chúa | Ghi có trứng hay không, không ghi cảm giác; người mở không biết màu đèn |
 | Một tổ mất chúa bị mở năm lần, đếm thành năm lần đúng | Mỗi tổ một lần trong 28 ngày |
 | Tổ kêu lạ vì vừa bị mở hôm qua | Ghi lại mọi lần mở, kể cả lần không theo đèn |
+| Đèn đỏ vì vừa mưa to, gió lớn | Chỉ đi mở theo đèn khi đã khô ráo đủ 24 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)) |
+| Đổi tiếng lúc khỏe giữa chừng | Mỗi tổ một tiếng lúc khỏe từ đầu tới cuối ([câu 28](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)) |
 | Trộn ong nội với ong ngoại | Mỗi giống một sổ, chấm riêng |
 | Bắt chúa ra cho đủ số | Đó là thí nghiệm khác: chấm riêng, nói rõ là chúa bị bắt |
 
@@ -84,4 +86,4 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 
 - Tệp sổ và kết luận được đưa lên kho, kể cả khi đèn không có ích.
 - Một trại chỉ nói cho trại đó, với cách đặt máy và giống ong ở đó.
-- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 27 phần phản biện](phan_bien.md#27-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.
+- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 29 phần phản biện](phan_bien.md#29-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.

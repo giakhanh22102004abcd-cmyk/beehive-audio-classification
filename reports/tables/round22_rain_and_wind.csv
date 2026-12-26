@@ -1,0 +1,110 @@
+noise,guard,how,hours,other_colour,gone_dark,calm_green_turned,trouble_lit_put_out
+rain+10,False,spell,1,0.1015,0.0000,0.0457,0.0507
+rain+10,False,spell,3,0.2208,0.0000,0.1316,0.1152
+rain+10,False,spell,6,0.4167,0.0000,0.3327,0.2074
+rain+10,False,spell,12,0.6118,0.0000,0.5229,0.4332
+rain+10,False,spell,24,0.6527,0.0000,0.5521,0.7742
+rain+10,False,after 6 hours of it,6,0.3589,0.0000,0.2742,0.1613
+rain+10,False,after 6 hours of it,12,0.3393,0.0000,0.2687,0.1521
+rain+10,False,after 6 hours of it,18,0.3152,0.0000,0.2358,0.1751
+rain+10,False,in the mark only,0,0.3918,0.0000,0.4150,0.1889
+rain+0,False,spell,1,0.1345,0.0000,0.0713,0.0599
+rain+0,False,spell,3,0.2974,0.0000,0.1993,0.1613
+rain+0,False,spell,6,0.5343,0.0000,0.4186,0.3364
+rain+0,False,spell,12,0.6598,0.0000,0.5503,0.7097
+rain+0,False,spell,24,0.6616,0.0000,0.5521,0.8111
+rain+0,False,after 6 hours of it,6,0.4648,0.0000,0.3565,0.3134
+rain+0,False,after 6 hours of it,12,0.4479,0.0000,0.3455,0.2258
+rain+0,False,after 6 hours of it,18,0.4256,0.0000,0.3309,0.2396
+rain+0,False,in the mark only,0,0.3972,0.0000,0.4150,0.1889
+rain-10,False,spell,1,0.1781,0.0000,0.0457,0.2304
+rain-10,False,spell,3,0.3179,0.0000,0.1298,0.3871
+rain-10,False,spell,6,0.4746,0.0000,0.2907,0.7604
+rain-10,False,spell,12,0.6420,0.0000,0.5302,0.8203
+rain-10,False,spell,24,0.6536,0.0000,0.5521,0.8157
+rain-10,False,after 6 hours of it,6,0.4622,0.0000,0.2559,0.6590
+rain-10,False,after 6 hours of it,12,0.4390,0.0000,0.2486,0.7051
+rain-10,False,after 6 hours of it,18,0.3847,0.0000,0.1938,0.6406
+rain-10,False,in the mark only,0,0.3972,0.0000,0.4150,0.1889
+wind+10,False,spell,1,0.0232,0.0000,0.0018,0.0323
+wind+10,False,spell,3,0.0392,0.0000,0.0037,0.0323
+wind+10,False,spell,6,0.0614,0.0000,0.0018,0.0599
+wind+10,False,spell,12,0.0890,0.0000,0.0073,0.0783
+wind+10,False,spell,24,0.1354,0.0000,0.0274,0.1198
+wind+10,False,after 6 hours of it,6,0.0481,0.0000,0.0073,0.0276
+wind+10,False,after 6 hours of it,12,0.0543,0.0000,0.0055,0.0507
+wind+10,False,after 6 hours of it,18,0.0401,0.0000,0.0018,0.0230
+wind+10,False,in the mark only,0,0.1817,0.0000,0.1042,0.0415
+wind+0,False,spell,1,0.0508,0.0000,0.0073,0.0553
+wind+0,False,spell,3,0.1033,0.0000,0.0110,0.0968
+wind+0,False,spell,6,0.1603,0.0000,0.0256,0.1244
+wind+0,False,spell,12,0.2520,0.0000,0.0768,0.2120
+wind+0,False,spell,24,0.2894,0.0000,0.0987,0.3594
+wind+0,False,after 6 hours of it,6,0.1416,0.0000,0.0201,0.1106
+wind+0,False,after 6 hours of it,12,0.1354,0.0000,0.0146,0.0783
+wind+0,False,after 6 hours of it,18,0.1247,0.0000,0.0146,0.0461
+wind+0,False,in the mark only,0,0.3927,0.0000,0.4845,0.0369
+wind-10,False,spell,1,0.0882,0.0000,0.0055,0.0968
+wind-10,False,spell,3,0.1736,0.0000,0.0091,0.1659
+wind-10,False,spell,6,0.2208,0.0000,0.0183,0.3456
+wind-10,False,spell,12,0.3045,0.0000,0.0439,0.4470
+wind-10,False,spell,24,0.3820,0.0000,0.0585,0.6129
+wind-10,False,after 6 hours of it,6,0.2084,0.0000,0.0219,0.3041
+wind-10,False,after 6 hours of it,12,0.1852,0.0000,0.0165,0.2581
+wind-10,False,after 6 hours of it,18,0.1736,0.0000,0.0110,0.2581
+wind-10,False,in the mark only,0,0.6946,0.0000,0.9269,0.1982
+rain+10,True,spell,1,0.0971,0.0160,0.0658,0.0323
+rain+10,True,spell,3,0.1158,0.0321,0.0768,0.0553
+rain+10,True,spell,6,0.1603,0.0552,0.0969,0.1106
+rain+10,True,spell,12,0.2324,0.0739,0.1316,0.1982
+rain+10,True,spell,24,0.3045,0.1086,0.1517,0.3641
+rain+10,True,after 6 hours of it,6,0.1612,0.0463,0.0969,0.0691
+rain+10,True,after 6 hours of it,12,0.1763,0.0053,0.1042,0.1106
+rain+10,True,after 6 hours of it,18,0.1469,0.0134,0.0640,0.0829
+rain+10,True,in the mark only,0,0.3411,0.0000,0.0000,1.0000
+rain+0,True,spell,1,0.0971,0.0160,0.0658,0.0323
+rain+0,True,spell,3,0.1158,0.0321,0.0768,0.0553
+rain+0,True,spell,6,0.1603,0.0552,0.0969,0.1106
+rain+0,True,spell,12,0.2324,0.0739,0.1316,0.1982
+rain+0,True,spell,24,0.3045,0.1086,0.1517,0.3641
+rain+0,True,after 6 hours of it,6,0.1612,0.0463,0.0969,0.0691
+rain+0,True,after 6 hours of it,12,0.1763,0.0053,0.1042,0.1106
+rain+0,True,after 6 hours of it,18,0.1469,0.0134,0.0640,0.0829
+rain+0,True,in the mark only,0,0.3411,0.0000,0.0000,1.0000
+rain-10,True,spell,1,0.0971,0.0160,0.0658,0.0323
+rain-10,True,spell,3,0.1158,0.0321,0.0768,0.0553
+rain-10,True,spell,6,0.1603,0.0552,0.0969,0.1106
+rain-10,True,spell,12,0.2324,0.0739,0.1316,0.1982
+rain-10,True,spell,24,0.3045,0.1086,0.1517,0.3641
+rain-10,True,after 6 hours of it,6,0.1612,0.0463,0.0969,0.0691
+rain-10,True,after 6 hours of it,12,0.1763,0.0053,0.1042,0.1106
+rain-10,True,after 6 hours of it,18,0.1469,0.0134,0.0640,0.0829
+rain-10,True,in the mark only,0,0.3411,0.0000,0.0000,1.0000
+wind+10,True,spell,1,0.0873,0.0000,0.0530,0.0230
+wind+10,True,spell,3,0.1069,0.0000,0.0585,0.0323
+wind+10,True,spell,6,0.1291,0.0000,0.0603,0.0599
+wind+10,True,spell,12,0.1558,0.0000,0.0658,0.0829
+wind+10,True,spell,24,0.1968,0.0000,0.0841,0.1198
+wind+10,True,after 6 hours of it,6,0.1175,0.0000,0.0585,0.0323
+wind+10,True,after 6 hours of it,12,0.1211,0.0000,0.0567,0.0507
+wind+10,True,after 6 hours of it,18,0.1060,0.0000,0.0567,0.0184
+wind+10,True,in the mark only,0,0.1585,0.0000,0.1097,0.0138
+wind+0,True,spell,1,0.1086,0.0027,0.0585,0.0415
+wind+0,True,spell,3,0.1451,0.0045,0.0622,0.0691
+wind+0,True,spell,6,0.1941,0.0089,0.0878,0.0922
+wind+0,True,spell,12,0.2823,0.0116,0.1755,0.1521
+wind+0,True,spell,24,0.3740,0.0116,0.2267,0.2488
+wind+0,True,after 6 hours of it,6,0.2030,0.0000,0.1115,0.0922
+wind+0,True,after 6 hours of it,12,0.2048,0.0000,0.0932,0.0691
+wind+0,True,after 6 hours of it,18,0.1817,0.0000,0.0768,0.0323
+wind+0,True,in the mark only,0,0.4826,0.0000,0.6362,0.0276
+wind-10,True,spell,1,0.1042,0.0125,0.0622,0.0415
+wind-10,True,spell,3,0.1291,0.0249,0.0713,0.0691
+wind-10,True,spell,6,0.1674,0.0436,0.0859,0.1659
+wind-10,True,spell,12,0.2146,0.0721,0.1115,0.2765
+wind-10,True,spell,24,0.2217,0.1817,0.1079,0.4378
+wind-10,True,after 6 hours of it,6,0.1736,0.0249,0.0969,0.1336
+wind-10,True,after 6 hours of it,12,0.1825,0.0045,0.0951,0.1935
+wind-10,True,after 6 hours of it,18,0.1594,0.0089,0.0658,0.1244
+wind-10,True,in the mark only,0,0.6109,0.0000,0.4644,0.8157
+clean,True,spell,0,0.0775,0.0000,0.0548,0.0092

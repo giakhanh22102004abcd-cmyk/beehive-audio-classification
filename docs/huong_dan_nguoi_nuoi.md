@@ -55,13 +55,13 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 <img src="../web/static/hive/step-2.webp" width="560" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
 
-1. Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
+1. Chọn ngày khô ráo, lặng gió. Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
 2. Đậy nắp, chờ ong yên lại.
 3. Ghi ít nhất 3 bản; tốt nhất là mỗi giờ một bản, đủ 12 giờ.
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
-❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa.
+❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ.
 
 ## 3. Ghi đều mỗi ngày
 
@@ -73,6 +73,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 1. Để máy ghi cả ngày lẫn đêm, mỗi giờ một bản năm phút; ít nhất 8 bản mỗi ngày.
 2. Trước mỗi lượt đi mở tổ, rút thẻ rồi [đưa cả thẻ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Mỗi tuần một lần là đủ; đưa vào thường hơn thì biết sớm hơn. Có [trạm ở trại](tram_o_trai.md) thì tiếng tự về, không phải rút thẻ.
 3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
+4. Vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Trong phép thử, sáu giờ mưa to đổi màu đèn ở quá nửa số giờ ([câu 27 phần phản biện](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
 
 ✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
 ❌ *Hay sai:* Ghi dồn vào một buổi, hoặc mỗi giờ chỉ một phút: đèn hay đỏ nhầm hơn.
@@ -200,7 +201,7 @@ Bấm vào từng dòng để xem phải làm gì:
 
 1. Đậy tổ lại như cũ, để yên.
 2. Lưu điều vừa thấy vào sổ, để máy đếm một lần báo nhầm.
-3. Đèn hay báo nhầm ở tổ này thì ghi lại tiếng lúc khỏe: chờ ong yên, ghi ít nhất 3 bản.
+3. Đèn hay báo nhầm ở tổ này thì xem lại chỗ đặt micro. Đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.
 
 📅 **3 ngày sau, mở xem lại:** Còn trứng mới không?
 
@@ -262,7 +263,7 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 
 📅 **Bốn tuần sau, mở xem lại:** Đã có trứng mới chưa?
 
-- *Mỗi lỗ một trứng:* Chúa mới đã đẻ. Ghi lại tiếng lúc khỏe.
+- *Mỗi lỗ một trứng:* Chúa mới đã đẻ. Đèn có thể còn sáng thêm vài ngày rồi mới xanh.
 - *Chưa có trứng:* Chờ thêm một tuần. Vẫn không có thì coi như mất chúa.
 
 **Sắp chia đàn.** Nhiều mũ ở mép dưới cầu, chúa còn.
@@ -296,7 +297,7 @@ Nguồn: [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-trans
 
 📅 **Một tuần sau, mở xem lại:** Hai đàn đã ở chung yên chưa?
 
-- *Yên, có trứng mới:* Xong. Dồn về một thùng, ghi lại tiếng lúc khỏe.
+- *Yên, có trứng mới:* Xong. Dồn về một thùng, rồi ghi tiếng lúc khỏe như một tổ mới.
 - *Không thấy trứng:* Chúa của đàn kia có thể đã chết.
 
 Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [Khuyến nông Hoa Kỳ](https://ask.extension.org/kb/faq.php?id=937304), [Khuyến nông Hoa Kỳ](https://ask.extension.org/kb/faq.php?id=790722), [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825).
@@ -372,7 +373,9 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 
 </details>
 
-Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 lần, đúng 3 lần*. Nếu ở trại bạn máy nhắc nhầm nhiều, hãy ghi lại tiếng lúc khỏe (bước 2) trước khi bỏ máy.
+Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 lần, đúng 3 lần*. Nếu ở trại bạn máy nhắc nhầm nhiều, xem lại chỗ đặt micro, loại tệp và những ngày mưa gió trước khi bỏ máy.
+
+**Đừng thay tiếng lúc khỏe sau mỗi lần mở tổ.** Trang từng mời làm vậy. Nhóm cho bốn tổ thật chạy lại theo lời mời đó: nhắc nhầm chỉ bớt được một phần tám, còn đèn thì tắt ở nhiều giờ tổ đang có vấn đề hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)). Chỉ ghi lại khi đã đổi micro hay dời chỗ micro: mở sổ của tổ, bấm **Đã đổi micro**, rồi làm lại bước 2 như một tổ mới.
 
 Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có người nuôi hay cán bộ thú y nào xem lại giúp nhóm. Chúng giúp nhận ra điều đáng ngờ và biết việc đầu tiên phải làm, không thay cán bộ thú y.
 
@@ -383,7 +386,8 @@ Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có
 
 | Thấy | Có thể là vì | Làm gì |
 | --- | --- | --- |
-| Đèn đỏ nhưng chúa vẫn còn | Đổi chỗ máy ghi, trời mưa, vừa lấy mật | Ghi lại tiếng lúc khỏe |
+| Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo rồi xem lại đèn |
+| Đổi micro xong thì đèn sáng hoài | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Đã đổi micro**, rồi ghi lại tiếng lúc khỏe (bước 2) |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
 | “Không nghe ong”, hay tiếng nhỏ dần | Máy ghi hỏng, hết pin, micro xa bánh tổ, lưới bị ong trét keo | Nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |
 | Trang bỏ qua nhiều tệp | Đã có trong sổ, tệp hỏng, hoặc không rõ ghi lúc nào | Bấm dòng *Bỏ qua … tệp* để xem lý do từng tệp |

@@ -1,0 +1,14 @@
+rule,found,at_most,kept
+R1 rain,0.5343,0.1000,False
+R1 wind,0.1603,0.1000,False
+R2 mark in rain,0.3972,0.1000,False
+R2 mark in wind,0.3927,0.1000,False
+G1 clean hours changed,0.0775,0.0200,False
+G1 AUROC moved,0.0353,0.0100,False
+G3 rain+10,0.1603,0.1000,False
+G2 rain+0,0.1603,0.1000,False
+G2 rain-10,0.1603,0.1000,False
+G3 wind+10,0.1291,0.1000,False
+G2 wind+0,0.1941,0.1000,False
+G2 wind-10,0.1674,0.1000,False
+G4 left out in Montréal,0.0665,0.1000,True

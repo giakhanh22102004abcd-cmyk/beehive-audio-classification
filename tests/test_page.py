@@ -102,6 +102,10 @@ def day_of(sample: dict) -> dict:
     return monitor(heard, DATA["rules"])
 
 
+def test_the_page_and_the_station_close_a_list_with_the_same_words():
+    assert f"l.push('{keeper.MAYBE}');" in (STATIC / "field.js").read_text(encoding="utf-8")
+
+
 def test_the_example_yard_leaves_nothing_out_and_its_lamps_are_the_shipped_rules():
     """29 recordings, 29 hives: each wears the lamp its real hive had at that hour, right or wrong."""
     yard, samples, least = DATA["yard"], {s["id"]: s for s in DATA["samples"]}, DATA["rules"]["monitor_min_recordings"]

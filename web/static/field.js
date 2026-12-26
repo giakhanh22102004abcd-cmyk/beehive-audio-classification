@@ -531,11 +531,6 @@ export function start(app) {
     unsure: 'chưa rõ',
   };
   const lostQueen = (c) => ['none', 'cells', 'laying'].includes(c.found);
-  const lastDay = (h) => {
-    const last = Math.max(...h.entries.map((e) => wall(e.t)));
-    return h.entries.filter((e) => wall(e.t) > last - DAY && Number.isFinite(e.score_raw));
-  };
-  let remark = null; // the hive whose last day may become its new healthy sound
   const today_ = () => app.B.localTime(Date.now()).slice(0, 10);
   function found(h, what, { way = 0, again = '', ask = '' } = {}) {
     const s = stateOf(h),
@@ -550,17 +545,15 @@ export function start(app) {
       ...(h.lot === today_() ? { pick: 1 } : {}), // drawn by lot, not by its lamp
       ...(again ? { way, again, ask } : {}), // the day to look again, and what for
     });
-    remark = what === 'queen' && h.entries.length && lastDay(h).length >= R.mark_min_recordings ? h.id : null;
     app.save(h);
   }
-  function renew(h) {
-    const fresh = new Set(lastDay(h).map((e) => e.id));
-    for (const e of h.entries) e.mark = fresh.has(e.id);
+  /** Another microphone, or another place for it, hears another sound: the healthy sound of before says nothing any more.
+   *  Only then. After an inspection the first healthy sound stays (docs/phan_bien.md, question 28). */
+  function startAgain(h) {
+    for (const e of h.entries) e.mark = false;
     h.told = 'ok';
-    remark = null;
     app.save(h);
     app.redraw();
-    return fresh.size;
   }
   /** The only honest measure of "right": the lamp against what the keeper found when he opened. */
   function kept(list) {
@@ -580,7 +573,8 @@ export function start(app) {
     if (!box) return;
     let h = null, // a hive of the keeper's
       d = null, // or a sample notebook
-      sure = false; // asked whether the whole hive may go
+      shown = '', // the hive whose page was painted last
+      sure = ''; // what the keeper is being asked to confirm: 'gone', the whole hive; 'micro', its healthy sound
     box.innerHTML = `<div data-one-say></div><div class="fd-one__line" data-one-line hidden><p class="hv-block__t">Đèn của tổ từ đầu tới giờ</p><div class="fd-play__line"><div class="fd-track" data-one-track aria-hidden="true"></div><input type="range" data-one-range aria-label="Thời điểm xem sổ"><div class="fd-play__days" data-one-days aria-hidden="true"></div></div><p class="hv-hint" data-one-log></p></div><div data-one-rest></div>`;
     const say = $('[data-one-say]', box),
       line = $('[data-one-line]', box),
@@ -645,12 +639,15 @@ export function start(app) {
       const s = stateOf(h),
         all = h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t)),
         marks = all.filter((e) => e.mark).length,
+        fromStation = h.id.startsWith('tram:'), // its notebook is the station's: what is changed here would be gone with the next recording
         // without a healthy sound the rule counts nothing yet; the keeper still wants to see what he has brought
         lately = marks
           ? s.mon.recordings || 0
           : all.filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR).length,
         c = h.checks || [],
-        score = kept(c);
+        score = kept(c),
+        unfolded = shown === h.id && $('.fd-one__recs', rest)?.open; // painting again must not fold what the keeper has opened
+      shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
       const lamps = s.mon.series.map((x) => ({
         ms: wall(x.t),
@@ -681,24 +678,28 @@ export function start(app) {
                 .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}</div>`
             : ''
         }
-        <details class="fd-one__recs"${all.length && all.length < 4 ? ' open' : ''}><summary>${all.length} bản ghi trong sổ</summary><ul>${all
+        <details class="fd-one__recs"${unfolded || (all.length && all.length < 4) ? ' open' : ''}><summary>${all.length} bản ghi trong sổ</summary><ul>${all
           .slice(0, 60)
-          .map(
-            (e) =>
-              `<li><span>${stamp(e.t)}</span><button type="button" class="hv-btn hv-btn--sm" data-one-mark="${esc(e.id)}" aria-pressed="${!!e.mark}">Lúc khỏe</button><button type="button" class="hv-btn hv-btn--sm" data-one-del="${esc(e.id)}" aria-label="Xóa bản ghi ${stamp(e.t)}">Xóa</button></li>`,
+          .map((e) =>
+            fromStation
+              ? `<li><span>${stamp(e.t)}</span>${e.mark ? '<b>Lúc khỏe</b>' : ''}</li>`
+              : `<li><span>${stamp(e.t)}</span><button type="button" class="hv-btn hv-btn--sm" data-one-mark="${esc(e.id)}" aria-pressed="${!!e.mark}">Lúc khỏe</button><button type="button" class="hv-btn hv-btn--sm" data-one-del="${esc(e.id)}" aria-label="Xóa bản ghi ${stamp(e.t)}">Xóa</button></li>`,
           )
           .join(
             '',
           )}</ul>${all.length > 60 ? `<p class="hv-hint">Còn ${all.length - 60} bản cũ hơn, xem ở <a href="#vi-du">phần kỹ thuật</a>.</p>` : ''}
+          ${fromStation ? '<p class="hv-hint">Tổ này do trạm nghe. Đổi micro thì thay các tệp trong thư mục “khoe” của tổ.</p>' : ''}
           <div class="fd-one__do">${
-            sure
+            sure === 'gone'
               ? `<span>Xóa ${esc(h.name)} cùng ${all.length} bản ghi?</span><button type="button" class="hv-btn hv-btn--sm" data-one-gone="yes">Xóa</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="no">Giữ lại</button>`
-              : '<button type="button" class="hv-btn hv-btn--sm" data-one-csv>Tải sổ ra tệp</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="ask">Xóa tổ này</button>'
+              : sure === 'micro'
+                ? '<span>Micro mới nghe khác micro cũ. Bỏ tiếng lúc khỏe cũ, ghi lại như một tổ mới?</span><button type="button" class="hv-btn hv-btn--sm" data-one-micro="yes">Bỏ tiếng cũ</button><button type="button" class="hv-btn hv-btn--sm" data-one-micro="no">Giữ lại</button>'
+                : `<button type="button" class="hv-btn hv-btn--sm" data-one-csv>Tải sổ ra tệp</button>${marks && !fromStation ? '<button type="button" class="hv-btn hv-btn--sm" data-one-micro="ask">Đã đổi micro</button>' : ''}<button type="button" class="hv-btn hv-btn--sm" data-one-gone="ask">Xóa tổ này</button>`
           }</div></details>`,
       );
     }
     document.addEventListener('nghe-to:day', (ev) => {
-      if (h !== ev.detail.hive) sure = false;
+      if (h !== ev.detail.hive) sure = '';
       h = ev.detail.hive;
       d = ev.detail.demo;
       if (h || d) paint();
@@ -713,9 +714,13 @@ export function start(app) {
       else if (k.oneDel) app.removeEntry(h, k.oneDel);
       else if ('oneCsv' in k) app.saveCsv(h);
       else if (k.oneGone === 'yes') app.removeHive(h);
-      else if (k.oneGone) {
-        sure = k.oneGone === 'ask';
+      else if (k.oneMicro === 'yes') {
+        sure = '';
+        startAgain(h);
+      } else if (k.oneGone || k.oneMicro) {
+        sure = k.oneGone === 'ask' ? 'gone' : k.oneMicro === 'ask' ? 'micro' : '';
         paint();
+        $(sure ? `[data-one-${sure}="no"]` : `[data-one-${k.oneGone ? 'gone' : 'micro'}="ask"]`, rest)?.focus(); // the button that was pressed is no longer there
       }
     });
     app.redraw();
@@ -737,7 +742,7 @@ export function start(app) {
         mon,
         words: [
           'Ghi tiếng lúc khỏe',
-          `Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
+          `Chọn ngày khô ráo. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
         ],
       };
     if (mon.status === 'need_recordings')
@@ -1242,7 +1247,7 @@ export function start(app) {
       if (pick('watch').length) l.push(`GHI ÂM THÊM 1–2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
       if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
       if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
-      l.push('Máy có thể nhầm. Mở tổ mới biết chắc.');
+      l.push('Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.');
       return l.join('\n');
     }
     app.letter = letter;
@@ -1332,13 +1337,11 @@ export function start(app) {
           ...(well ? { well: { url: at(well.file), when: well.time, at: null } } : {}),
         };
       },
-      /** What the keeper saw goes into the notebook; true when the last day may become the hive's new healthy sound. */
+      /** What the keeper saw goes into the notebook. */
       found(r, what, next) {
         found(r.hive, what, next);
         app.redraw();
-        return remark === r.hive.id;
       },
-      renew: (r) => renew(r.hive),
       /** The day to look again, for the phone's own calendar: what to look for, and what each answer means. */
       book(r, day, ask, then) {
         const [h, m] = ($('[data-cal-time]')?.value || '06:30').split(':').map(Number),
@@ -1661,10 +1664,13 @@ export function start(app) {
   /** Served by a yard's own station: its hives come into the notebook by themselves, every minute. */
   function station() {
     if (!app.server) return;
+    let have = ''; // the stamp of the notebook that this page has: the station answers 304 until it has written a newer one
     const pull = async () => {
       try {
-        const r = await fetch('api/yard');
-        if (r.ok) app.fromStation((await r.json()).hives);
+        const r = await fetch('api/yard', have ? { headers: { 'If-None-Match': have } } : {});
+        if (!r.ok) return;
+        app.fromStation((await r.json()).hives);
+        have = r.headers.get('ETag') || '';
       } catch {
         /* the station is asleep: the last hives stand */
       }

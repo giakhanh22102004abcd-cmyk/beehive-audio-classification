@@ -1,11 +1,81 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 14 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 và 20 đo cách ghi âm.
+> **Điểm nhấn:** 17 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 23 đo cách ghi âm và cách dùng.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 23 (lần 47), 26/12/2026: lấy tiếng lúc khỏe mới sau khi mở tổ
+
+> **Mục tiêu:** đo một lời khuyên mà trang và hướng dẫn đang đưa: mở tổ thấy ổn thì lấy 24 giờ vừa qua làm mốc mới.\
+> **Điểm nhấn:** lời khuyên đó hại. Giờ có vấn đề mà đèn sáng tụt từ **271** xuống **219** trong 417; nhắc nhầm chỉ bớt được một phần tám.
+
+Tệp: `scripts/experiments/round23_healthy_sound_again.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`3fe7259`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3fe7259), đẩy lên lúc 22:29, trước khi có con số nào. Bảng: `round23_healthy_sound_again.csv`, `round23_verdict.csv`.
+
+**Vì sao có vòng này.** Rà lại trạm để nó chạy được cả năm thì thấy trang có một nút mà trạm không biết: "dùng tiếng trong 24 giờ qua làm tiếng lúc khỏe mới". Quy tắc 48 cấm khuyên điều chưa đo, mà điều này chưa ai đo.
+
+**Cách đo.** Bốn tổ SBCM, từng giờ một, điểm đã công bố của bản chưa nghe tổ đó, hai vạch phát hành, luật ba bản ghi liền của trạm. Người nuôi do máy đóng: đèn đỏ thì mở tổ sau một số giờ định trước, biết đúng trạng thái giờ đó.
+
+| Cách làm | Mở sau | Lời nhắc, nhầm | Đèn sáng lúc yên ổn (767 giờ) | Đèn sáng lúc có vấn đề (417 giờ) | Lần đầu nhắn đúng, chậm nhất |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| K0: giữ mốc ban đầu | | 16, nhầm 6 | 144 | 271 | 45,2 giờ |
+| K1: đổi mốc nếu lần mở đầu thấy ổn | 24 giờ | 14, nhầm 6 | 94 | 219 | 45,2 giờ |
+| K3: như K1, tổ có vấn đề thì bảy ngày sau mở lại | 24 giờ | 14, nhầm 6 | 126 | 219 | 45,2 giờ |
+| K3 | 12 giờ | 12, nhầm 5 | 97 | 178 | 74,1 giờ |
+| K3 | 48 giờ | 21, nhầm 11 | 264 | 271 | 45,2 giờ |
+
+**Quyết định theo luật.** N1 đòi bốn điều, K3 so với K0:
+
+| Điều | Mức cho phép | Đo được | |
+| --- | --- | ---: | --- |
+| Giờ yên ổn mà đèn sáng | còn nhiều nhất 0,75 lần | 0,875 | Không đạt |
+| Giờ có vấn đề mà đèn sáng | bớt nhiều nhất 3 điểm | 12,5 | Không đạt |
+| Lần mất chúa không được nhắn | 0 | 0 | Đạt |
+| Nhắn muộn thêm | nhiều nhất 6 giờ | 8,7 | Không đạt |
+
+Điều thứ hai và thứ tư hỏng nên theo N3: trang gỡ lời mời, hướng dẫn thôi khuyên, cả hai nói lý do. Mô hình và hai vạch giữ nguyên.
+
+**Đọc thêm sau khi thấy số** (không nhận hay bỏ gì). Hại đến chủ yếu từ S3: tổ này báo đỏ nhầm khi chúa còn, hôm sau mở thấy ổn, và 24 giờ được lấy làm mốc có điểm trung bình 0,85, cao hơn mốc cũ (0,745) gần bằng cả vạch vàng. Sau đó chúa bị bắt thật thì đèn chỉ còn sáng 31 trong 123 giờ, thay vì 83.
+
+## Vòng 22 (lần 46), 26/12/2026: mưa trên nắp, gió vào vách
+
+> **Mục tiêu:** trả lời câu đầu tiên người nuôi ở xứ mưa sẽ hỏi, mà báo cáo chưa từng nhắc tới.\
+> **Điểm nhấn:** đèn không chịu được mưa. Sáu giờ mưa to ngang tiếng ong đổi màu đèn ở **53%** số giờ, gió ở **16%**; luật cho phép 10%.
+
+Tệp: `scripts/experiments/round22_rain_and_wind.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`3fe7259`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3fe7259), đẩy lên lúc 22:29, trước khi có con số nào. Bảng: các tệp `round22_*.csv`.
+
+**Vì sao có vòng này.** Bốn tổ được ghi ở California, tháng 6 và 7, mùa khô. Việt Nam có hàng tuần mưa liền. Nhóm không có bản ghi mưa thật nào trong tổ kèm bản ghi khô bên cạnh, nên phải dựng.
+
+**Cách dựng.** *Mưa:* tiếng rào đều, giảm dần dưới 500 Hz, cộng 60 giọt mỗi giây, mỗi giọt là một tiếng tách tắt trong 4 ms, mạnh yếu khác nhau; nửa năng lượng ở giọt. *Gió:* tiếng ù từ 20 Hz, càng cao càng nhỏ (6 dB mỗi quãng tám), lên xuống thành từng cơn chậm hơn 0,5 Hz. Mỗi thứ phủ lên phút đầu của 1.222 bản ghi, ở ba mức: nhỏ hơn tiếng ong 10 dB, to ngang, to hơn 10 dB. Mốc ghi lúc khô.
+
+| Số giờ đổi màu đèn, khi mưa gió to ngang tiếng ong | Mưa | Gió |
+| --- | ---: | ---: |
+| 1 giờ cuối trước lúc xem đèn | 13,5% | 5,1% |
+| 3 giờ cuối | 29,7% | 10,3% |
+| 6 giờ cuối | 53,4% | 16,0% |
+| 12 giờ cuối | 66,0% | 25,2% |
+| 24 giờ cuối | 66,2% | 28,9% |
+| 6 giờ mưa gió, đã tạnh 6 giờ | 46,5% | 14,2% |
+| 6 giờ mưa gió, đã tạnh 18 giờ | 42,6% | 12,5% |
+| Chỉ 12 giờ ghi mốc có mưa gió | 39,7% | 39,3% |
+
+Nhỏ hơn tiếng ong 10 dB, sáu giờ: mưa 41,7%, gió 6,1%. Điểm của một phút nhảy (trung vị) 0,98 vì mưa và 0,31 vì gió; ở 200 bản ghi UrBAN: 1,04 và 0,55. Không phút nào bị nhận là "không có tiếng ong".
+
+**Luật bỏ bản ghi mưa gió, thử cùng lượt.** Dải 2400–4000 Hz (mưa) và 50–150 Hz (gió) so với dải 300–600 Hz, trừ cùng số đó của mốc; vượt mức 99,5% của ba tổ kia thì không tính bản ghi đó.
+
+| Điều phải đạt đủ | Mức cho phép | Đo được | |
+| --- | --- | ---: | --- |
+| G1: lúc khô ráo, số giờ đổi đèn hay tắt đèn | 2% | 7,8% | Không đạt |
+| G1: lúc khô ráo, AUROC đổi | 0,01 | 0,035 | Không đạt |
+| G2, G3: sau sáu giờ mưa, mức nào cũng vậy | 10% | 16,0% | Không đạt |
+| G2, G3: sau sáu giờ gió, ba mức | 10% | 12,9% đến 19,4% | Không đạt |
+| G4: bản ghi bị bỏ ở Montréal, nơi có mưa gió thật | 10% | 6,7% | Đạt |
+
+**Quyết định theo luật.** R1 không đạt với cả hai, nên theo R2: ghi vào phần giới hạn của README; hướng dẫn bảo chờ đủ 24 giờ khô ráo, và không ghi mốc trong mưa gió. G1 đến G3 không đạt nên không có luật bỏ bản ghi. Mô hình và hai vạch giữ nguyên.
+
+**Điều vòng này không nói được.** Mưa thật nghe trong tổ to hay nhỏ, và đàn ong có tự kêu khác đi khi trời mưa không (ong đi làm về hết, quạt gió khác). Chỉ một máy ghi đặt ở trại có mưa mới trả lời được; đó là ý 8 trong [hàng chờ](#hàng-chờ-ý-tưởng).
 
 ## Vòng 21 (lần 45), 26/12/2026: máy ghi bắt đầu muộn vài giây
 
@@ -560,7 +630,7 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 ## Hàng chờ ý tưởng
 
 > **Mục tiêu:** giữ lại ý chưa thử, kèm điều kiện trước khi thử.\
-> **Điểm nhấn:** bốn trong bảy ý đã đóng; ba ý còn lại đều chờ thêm tổ.
+> **Điểm nhấn:** bốn trong chín ý đã đóng; năm ý còn lại đều chờ thêm tổ hoặc thêm trại.
 
 | # | Ý tưởng | Từ bài | Điều kiện trước khi thử |
 | --- | --- | --- | --- |
@@ -571,5 +641,7 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 | 5 | Chấm nhãn mềm cho bản ghi không nhãn của tổ khác (học trò ồn) | 2, 8, 9 | Cần tổ không nhãn ngoài SBCM và ngoài Bulić **Đã thử ở vòng 11 với NU-Hive: phương án chính +0,012, không đạt; nhãn thầy chấm chỉ đúng 48,6%. Đóng với dữ liệu hiện có** |
 | 6 | Thầy là bộ mã hóa âm thanh sinh vật (BioME) | 11 | Kiểm giấy phép và kích thước; lần 4, 5 cho thấy biểu diễn chung không hơn **Đã đóng sau vòng 8** |
 | 7 | Bỏ nửa giây đầu của mọi bản ghi lúc học và lúc chấm, vì đó là tiếng bật máy; nghe mỗi phút hai lần, lệch nhau 2,5 giây | Vòng 21 | Phải tính lại đặc trưng từ âm thanh gốc và học lại, nên chờ đủ 5 lần mất chúa mới (quy tắc 40). Đo bằng số giờ đổi màu đèn, không chỉ bằng AUROC |
+| 8 | Đo mưa thật: một máy ghi trong tổ ở trại có mưa, kèm sổ ghi giờ mưa hoặc một micro ngoài thùng; lấy những giờ khô ngay trước và sau cơn mưa làm đối chứng | Vòng 22 | Cần một trại thật vào mùa mưa. Viết luật trước, dùng lại đúng hai mức 10% của vòng 22 |
+| 9 | Lấy cả trại làm đối chứng: nhiều tổ cùng đổi điểm trong một giờ thì trừ phần chung đó ra, vì mưa gió đến với mọi tổ còn mất chúa thì không | Vòng 22 | Cần trại từ chừng mười tổ ghi cùng lúc, có ít nhất một lần mất chúa có ngày. Bốn tổ SBCM không đủ: hai tổ mất chúa cùng ngày |
 
 Ý nào cũng bị chặn bởi cùng một giới hạn: 4 tổ. Thêm tổ có trạng thái đổi theo thời gian, ở trại khác, vẫn là việc cần nhất, trước hết để làm trọng tài; vòng 14 cho thấy đường "thêm tổ thì tăng" (lần 13) phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt (quy tắc 41).

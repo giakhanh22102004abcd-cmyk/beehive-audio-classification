@@ -21,7 +21,7 @@ WORDS = {   # colour of the lamp: (what is suspected, what to do)
     "ok": ("chưa cần mở", "Đàn vẫn kêu như lúc khỏe. Giữ lịch mở định kỳ."),
 }
 FAR = ((1.5, "khác nhiều"), (1.0, "khác rõ"), (0.0, "hơi khác"))   # from how many times the red line on; the last is amber's
-MAYBE = "Máy có thể nhầm. Mở tổ mới biết chắc."
+MAYBE = "Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc."   # rain and wind: docs/phan_bien.md, question 27
 WORD = {"": "Tổ", "to": "Tổ", "hive": "Tổ", "thung": "Thùng", "dan": "Đàn"}   # how a numbered hive is called, by what its folder says
 
 

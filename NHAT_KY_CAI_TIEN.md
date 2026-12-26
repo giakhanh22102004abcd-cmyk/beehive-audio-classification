@@ -1,13 +1,13 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 45 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 47 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV. Không đổi mô hình |
+| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -60,6 +60,9 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Bắt đầu muộn vài giây (45).** Khi thử chương trình ghi từ micro, cùng một tiếng ra hai điểm khác nhau. Đo ra: mỗi giờ ghi một phút mà bắt đầu ở giây khác thì 18 trong 100 giờ đổi màu đèn; ghi năm phút ước tính còn 10. Một phần do mỗi bản ghi của bộ dữ liệu gốc mở đầu bằng 0,4 giây tiếng bật máy, thứ trước nay chưa ai để ý. Luật lên GitHub trước khi đo; kết quả không đạt nên vào [phần giới hạn của README](README.md#giới-hạn) ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)). Thêm [quy tắc 49](reports/chung_cat/quy_tac.md).
 - **Tệp nén (43).** Từ 128 kbit/s thì đèn như không nén; nén mạnh hơn thì đèn có thể đổi vì tệp chứ không vì tổ. Luật đọc kết quả lên GitHub trước khi có con số nào. Trang và trạm nay nhắc chỉnh lại máy ghi khi gặp tệp như vậy ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 
+- **Mưa to, gió lớn (46).** Dữ liệu ghi vào mùa khô nên trước nay không ai nhắc tới mưa. Phủ tiếng mưa dựng bằng máy tính lên bản ghi thật: sáu giờ mưa đổi màu đèn ở 53 trong 100 giờ, gió ở 16. Hướng dẫn, trang và tin nhắn nay bảo chờ đủ 24 giờ khô ráo. Một luật cho máy tự bỏ bản ghi mưa gió đã thử cùng lúc và không đạt ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
+- **Lấy tiếng lúc khỏe mới (47).** Trang từng mời người nuôi làm việc này mỗi khi mở tổ thấy ổn. Cho bốn tổ chạy lại thì đèn tắt ở 52 giờ đang có vấn đề, đổi lấy 18 giờ bớt nhầm. Đã gỡ lời mời, sửa hướng dẫn, thêm [quy tắc 50](reports/chung_cat/quy_tac.md) ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
+
 **Rà lại như người sẽ đem đi lắp (tối muộn)**
 
 - **Lấy thẻ không phải mở tổ.** Trang từng vẽ cả máy ghi nằm trong khung mà không nói lấy thẻ ra sao; làm đúng như thế thì lấy thẻ một lần là mở tổ một lần. Nay viết rõ: micro bọc lưới ở trong, pin và thẻ nhớ ở hộp ngoài vách, kèm bảng cần tìm những gì ([hướng dẫn, mục 1](docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi)). Nhóm chưa ráp thử.
@@ -70,6 +73,14 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Màn hình thấp và máy tính bảng.** Máy tính xách tay có màn hình thấp thì hàng nút chọn góc nhìn đè lên hai nút chính của màn hình đầu; ở bề ngang 640–715 điểm ảnh, hai cột của sổ tổ lấn nhau. Đã sửa, rồi dò 21 cỡ màn hình: không còn nút nào bị che.
 - **Người đọc ngoài Việt Nam.** Bộ dữ liệu là của người nước ngoài, nên có thêm [README tiếng Anh](README.en.md) một trang. Kiểm thử giữ cho mọi con số ở đó cũng có trong bản tiếng Việt.
 - **Máy soi thêm mã và trang.** Mã Python sạch với `mypy`, GitHub chạy lại mỗi lần đẩy lên. Lighthouse của Google chấm trang 95–97 trên 100 về tốc độ ở điện thoại, các mục còn lại 100 ([cách đo và chỗ chưa đo](docs/quan_ly_van_hanh.md#1-chạy-sản-phẩm)).
+
+**Trạm chạy cả năm không cần ai (đêm)**
+
+- **Không chậm dần theo năm.** Mỗi giờ của sổ từng nhìn lại cả sổ, nên sổ một năm của 40 tổ mất chừng một tiếng cho mỗi lượt xem. Nay lượt đó xong trong 8 giây, và 600 cuốn sổ dựng ngẫu nhiên ra đúng từng con số như cách cũ.
+- **Không tắt vì chuyện vặt.** Mất thư mục chia sẻ, ổ đĩa rời ra, đầy ổ, một tệp lạ: trước đây trạm dừng luôn. Nay nó bỏ lượt đó, thử lại ở lượt sau, và nhắn khi ba lượt liền không xong. Đã cho trạm thật chạy trên bản ghi thật, giấu thư mục đi rồi trả lại.
+- **Máy hỏng thì nhắn, không giả vờ yên.** Micro chết, máy thu dừng, ổ sắp đầy, đồng hồ chạy sai, thư mục của tổ biến mất: mỗi chuyện một tin. Một ổ đĩa rời ra không còn để lại cả trại đèn xanh.
+- **Nhiều tổ cùng một chuyện thì một tin,** thay vì mười tin liền.
+- **Sổ chắc hơn.** Có bản sao của ngày hôm trước; chỉ ghi xuống đĩa khi có gì mới; điện thoại chỉ tải sổ khi sổ đã đổi.
 
 **Trạm ở trại**
 

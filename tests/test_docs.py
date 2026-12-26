@@ -13,6 +13,7 @@ import subprocess
 import sys
 import unicodedata
 import urllib.parse
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -296,6 +297,76 @@ def test_the_first_second_is_told_as_measured():
     assert f"Điểm của một phút nhảy {vn(jump['median'])} (trung vị), {vn(jump['p90'])} ở một phần mười" in log and f"UrBAN: {vn(far['median'])} và {vn(far['p90'])}" in log
 
 
+def test_rain_and_wind_are_told_as_measured():
+    """Question 27 and everything that quotes round 22: the rules that failed, how long it lasts, and the guard that was not taken."""
+    answer, log = part("docs/phan_bien.md", "### 27. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 22")
+    found = {r["rule"]: r for r in rows("round22_verdict.csv")}
+    assert [found[r]["kept"] for r in ("R1 rain", "R1 wind", "G1 clean hours changed", "G2 rain+0")] == ["False"] * 4
+    table = {(r["noise"], r["guard"], r["how"], r["hours"]): 100 * float(r["other_colour"]) for r in rows("round22_rain_and_wind.csv")}
+    share = lambda how, hours, loud="+0", guard="False": [table[f"{kind}{loud}", guard, how, hours] for kind in ("rain", "wind")]  # noqa: E731
+    for label, long, how, hours in (("Kéo dài 1 giờ", "1 giờ cuối trước lúc xem đèn", "spell", "1"), ("Kéo dài 3 giờ", "3 giờ cuối", "spell", "3"),
+                                    ("Kéo dài 6 giờ (luật: nhiều nhất 10)", "6 giờ cuối", "spell", "6"), ("Kéo dài 24 giờ", "24 giờ cuối", "spell", "24"),
+                                    ("Đã tạnh 18 giờ, sau một đợt 6 giờ", "6 giờ mưa gió, đã tạnh 18 giờ", "after 6 hours of it", "18"),
+                                    ("Chỉ lúc ghi tiếng khỏe là có mưa gió", "Chỉ 12 giờ ghi mốc có mưa gió", "in the mark only", "0")):
+        assert cells(answer, label) == [f"{x:.0f}" for x in share(how, hours)], label
+        assert cells(log, long) == [f"{vn(x, 1)}%" for x in share(how, hours)], long
+    assert cells(log, "12 giờ cuối") == [f"{vn(x, 1)}%" for x in share("spell", "12")] and cells(log, "6 giờ mưa gió, đã tạnh 6 giờ") == [f"{vn(x, 1)}%" for x in share("after 6 hours of it", "6")]
+    rain, wind = (f"{x:.0f}" for x in share("spell", "6"))
+    soft = [f"{x:.0f}" for x in share("spell", "6", "+10")]
+    assert f"gió chỉ còn đổi {soft[1]} trong 100 giờ, mưa vẫn {soft[0]}" in answer
+    assert f"Sáu giờ mưa vẫn còn đổi đèn ở {share('spell', '6', guard='True')[0]:.0f} trong 100 giờ" in answer and f"cũng làm {100 * float(found['G1 clean hours changed']['found']):.0f} trong 100 giờ đổi đèn" in answer
+    assert cells(log, "G1: lúc khô ráo, số giờ đổi đèn hay tắt đèn")[1] == f"{vn(100 * float(found['G1 clean hours changed']['found']), 1)}%"
+    assert cells(log, "G4: bản ghi bị bỏ ở Montréal, nơi có mưa gió thật")[1] == f"{vn(100 * float(found['G4 left out in Montréal']['found']), 1)}%"
+    assert f"làm {rain} trong 100 giờ đổi màu đèn, gió thì {wind}" in text("README.md") and f"in {rain} of 100 hours; wind changes it in {wind}" in text("README.en.md")
+    assert f"{rain} trong 100 giờ đổi màu đèn; gió là {wind}" in text("web/static/index.html") and f"đổi đèn ở {rain} trong 100 giờ" in text("docs/tram_o_trai.md")
+    dry = f"{share('in the mark only', '0')[0]:.0f}"
+    assert f"ở chừng {dry} trong 100 giờ" in part("docs/huong_dan_nguoi_nuoi.md", "## 2. ") and "24 giờ khô ráo" in part("docs/huong_dan_nguoi_nuoi.md", "## 3. ")
+
+
+def test_the_healthy_sound_stays_and_the_reason_is_told_as_measured():
+    """Question 28 and everything that quotes round 23: a new healthy sound after an inspection harms, so nothing offers it."""
+    answer, log = part("docs/phan_bien.md", "### 28. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 23")
+    total: dict = {}
+    for r in rows("round23_healthy_sound_again.csv"):
+        t = total.setdefault((r["policy"], r["opened_after_h"]), {"slowest": 0.0})
+        for k in ("reminders", "wrong", "calm_hours", "calm_lit", "trouble_hours", "trouble_lit"):
+            t[k] = t.get(k, 0) + int(r[k])
+        t["slowest"] = max(t["slowest"], float(r["hours_to_first_right"]))
+    stays, new = total["K0", "24"], total["K3", "24"]
+    assert cells(answer, f"Giờ yên ổn mà đèn sáng, trong {stays['calm_hours']} giờ")[:2] == [str(stays["calm_lit"]), str(new["calm_lit"])]
+    assert cells(answer, f"Giờ có vấn đề mà đèn sáng, trong {stays['trouble_hours']} giờ")[:2] == [str(stays["trouble_lit"]), str(new["trouble_lit"])]
+    lost, late = (vn(r["found"], 1) for r in rows("round23_verdict.csv") if r["what"] in ("troubled hours lit, points lost", "a loss told later, hours"))
+    assert f"đo được {lost}" in answer and f"| {late} giờ |" in answer and [r["kept"] for r in rows("round23_verdict.csv")] == ["False", "False", "True", "False"]
+    for label, wait, key in (("K0: giữ mốc ban đầu", "", ("K0", "24")), ("K1: đổi mốc nếu lần mở đầu thấy ổn", "24 giờ", ("K1", "24")), ("K3: như K1, tổ có vấn đề thì bảy ngày sau mở lại", "24 giờ", ("K3", "24"))):
+        t = total[key]
+        assert cells(log, label) == [wait, f"{t['reminders']}, nhầm {t['wrong']}", str(t["calm_lit"]), str(t["trouble_lit"]), f"{vn(t['slowest'], 1)} giờ"], label
+    for wait in ("12", "48"):
+        t = total["K3", wait]
+        assert f"| K3 | {wait} giờ | {t['reminders']}, nhầm {t['wrong']} | {t['calm_lit']} | {t['trouble_lit']} | {vn(t['slowest'], 1)} giờ |" in log
+    s3 = {r["policy"]: r["trouble_lit"] for r in rows("round23_healthy_sound_again.csv") if r["hive"] == "S3" and r["opened_after_h"] == "24"}
+    assert f"tụt từ {s3['K0']} xuống {s3['K3']} trong 123" in answer
+    assert f"đèn tắt ở {stays['trouble_lit'] - new['trouble_lit']} giờ đang có vấn đề, đổi lấy {stays['calm_lit'] - new['calm_lit']} giờ bớt nhầm" in text("NHAT_KY_CAI_TIEN.md")
+    # nothing on the page, in the guide or in the station offers it any more, and all of them say why
+    for path in ("web/static/visit.js", "web/static/acts.js", "docs/huong_dan_nguoi_nuoi.md"):
+        assert "bỏ sót nhiều hơn" in text(path) or "tắt ở nhiều giờ tổ đang có vấn đề hơn" in text(path), path
+        assert not re.search(r"[Gg]hi lại tiếng lúc khỏe(?! \(bước 2\))|làm tiếng lúc khỏe mới", text(path)), path
+
+
+def test_a_lamp_goes_green_again_by_itself_after_a_new_queen():
+    """Question 28 and the keeper's cards: how long the lamp stays lit once the colony has accepted its new queen."""
+    from beehive.inference import monitor
+    rules, days = json.loads(text("models/nghe_to/card.json"))["rules"], {}
+    for h in json.loads(text("web/static/data/hives.json"))["hives"]:
+        series = {s["t"]: s for s in monitor([{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"])], rules)["series"]}
+        after = [t for t, st in zip(h["t"], h["status"]) if st == 3 and t in series]
+        if after:
+            began = datetime.fromisoformat(after[0])
+            lit = [t for t in after if series[t]["level"] != "queenright" and series[t]["recordings"] >= rules["monitor_min_recordings"] and (datetime.fromisoformat(t) - began).days < 7]
+            days[h["id"]] = (len(lit), (datetime.fromisoformat(lit[-1]) - began).days + 1 if lit else 0)
+    assert days["S5"] == (0, 0) and days["S1"] == (9, 4) and days["S4"][1] == 5, days
+    assert "ở S5 đèn xanh luôn; ở S1 đèn chỉ sáng lại 9 giờ trong bốn ngày đầu; ở S4 đèn còn sáng tới ngày thứ năm" in part("docs/phan_bien.md", "### 28. ")
+
+
 def test_reminders_table_of_the_readme():
     readme, block = text("README.md"), json.loads(text("reports/final.json"))["protocols"]["hive"]
     for watch, alarm in zip(block["watch"]["replay"], block["replay"]):
@@ -322,6 +393,12 @@ def test_counts_quoted_on_the_pages():
     assert f"{len(rules)} quy tắc" in text("README.md") and f"{len(rules)} quy tắc" in text("reports/chung_cat/quy_tac.md")
     assert f"{len(questions)} câu" in text("README.md")
     assert f"{len(trials)} experiments" in text("README.en.md") and f"{len(questions)} hard questions" in text("README.en.md")
+
+
+def test_the_detailed_log_counts_its_rounds():
+    log = text("reports/chung_cat/nhat_ky_chung_cat.md")
+    numbers = [int(n) for n in re.findall(r"^## Vòng (\d+) ", log, re.M)]
+    assert numbers == sorted(numbers, reverse=True) == list(range(numbers[0], 6, -1)) and f"**Điểm nhấn:** {len(numbers)} vòng" in log
 
 
 def test_every_table_and_figure_is_indexed():
