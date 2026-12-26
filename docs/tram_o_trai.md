@@ -112,6 +112,8 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 | Telegram | `NGHE_TO_TELEGRAM_TOKEN`, `NGHE_TO_TELEGRAM_CHAT` | Tạo bot bằng BotFather |
 | Nơi khác | `NGHE_TO_WEBHOOK` | Nhận một gói JSON: tiêu đề, nội dung, tổ, khu, màu đèn, giờ, đường dẫn mở tổ. Tin chung của cả trại thì phần tổ để trống |
 
+Có `--web` thì trạm in ra địa chỉ của trang cho điện thoại cùng Wi-Fi. Mở trang bằng đúng địa chỉ đó, bấm **Trại của tôi** rồi **In nhãn dán thùng**: quét mã trên nhãn bằng điện thoại nào trong trại cũng mở đúng tổ.
+
 Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
 
 ## 5. Trạm nhắn gì, khi nào

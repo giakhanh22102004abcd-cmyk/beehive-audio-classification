@@ -148,8 +148,8 @@
             <button type="button" class="hv-btn" data-card-go="pick" data-own hidden>Đưa bản ghi vào</button>
             <button type="button" class="hv-btn" data-today-send>Gửi danh sách</button>
             <button type="button" class="hv-btn" data-today-say hidden>Đọc to</button>
-            <button type="button" class="hv-btn" data-today-print>In ra giấy</button>
-            <p class="fd-board__more" data-own hidden><button type="button" class="fd-link" data-card-go="setup">Thêm tổ</button><button type="button" class="fd-link" data-book-save>Sao lưu sổ</button><button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button></p>
+            <button type="button" class="hv-btn" data-print="list">In ra giấy</button>
+            <p class="fd-board__more" data-own hidden><button type="button" class="fd-link" data-card-go="setup">Thêm tổ</button><button type="button" class="fd-link" data-book-save>Sao lưu sổ</button><button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button><button type="button" class="fd-link" data-print="labels">In nhãn dán thùng</button><button type="button" class="fd-link" data-print="sheet">In tờ treo ở trại</button></p>
           </div>
           <p class="fd-board__msg" data-today-msg role="status"></p>
         </div>
@@ -169,6 +169,7 @@
           <div><dt>Điểm nhấn</dt><dd>Máy chỉ nghe ra chuyện <b>ong chúa</b>. Bệnh ấu trùng và ve thì máy chưa nghe ra, phải nhìn bằng mắt.</dd></div>
         </dl>
       </header>
+      <p class="fd-miss ui" data-visit-miss role="status" hidden>Điện thoại này chưa có sổ của tổ vừa quét. Ở máy đang giữ sổ, bấm <b>Sao lưu sổ</b> rồi gửi tệp sang đây; trên điện thoại này, bấm <button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button>.</p>
       <div class="fd-visit ui ui-panel" data-visit data-step="1" data-right="@@WHY_RIGHT@@">
         <div class="fd-visit__scene" data-visit3d tabindex="0" role="group" aria-label="Mô hình 3D: khung cầu ở giữa thùng được nhấc lên, micro nằm trong bánh tổ">
           <img class="fd-visit__still" src="hive/comb-lost.webp@@HIVE_V@@" width="1200" height="1100" alt="Khung cầu ở giữa thùng: micro nằm trong bánh tổ, không còn trứng mới, có mũ chúa chúc xuống" loading="lazy">

@@ -44,6 +44,7 @@
 3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai.
 4. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại.
 5. **Nhận tin trên điện thoại.** Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
+6. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy.
 
 ![Trại của tôi, 14 tổ ở ba khu trên hình 3D: ba tổ có vòng đỏ, hai tổ có vòng vàng; bên cạnh ghi 217 bản ghi đã vào sổ, 3 tổ cần mở ra xem, 2 tổ cần ghi âm thêm, 8 tổ chưa cần mở, 1 tổ chưa sáng đèn](assets/screenshots/trai-cua-toi.jpg)
 

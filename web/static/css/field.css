@@ -1111,6 +1111,20 @@ html[data-sun="on"] .fd-play {
 .fd-one__line .hv-hint:empty {
   display: none;
 }
+.fd-miss {
+  margin-bottom: 18px;
+  padding: 14px 18px;
+  border: 1px solid #ffb020;
+  border-radius: 12px;
+  background: var(--u-bg);
+  color: var(--u-ink);
+  font-size: 17px;
+  line-height: 1.5;
+}
+.fd-miss .fd-link {
+  color: inherit;
+  font-size: inherit;
+}
 .fd-score {
   max-width: 62em;
   margin-top: 16px;
@@ -2820,10 +2834,181 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   text-align: left;
   vertical-align: top;
 }
+/* the list of the day */
+.fd-paper .fd-reason {
+  width: 46%;
+}
 .fd-paper .fd-tick {
-  width: 90pt;
+  width: 13%;
+}
+.fd-paper--list table {
+  font-size: 12pt;
+}
+.fd-paper--list td:nth-child(-n + 4) {
+  white-space: nowrap;
+}
+/* a label for every hive: the number to be read from ten steps away, and a code that opens its notebook */
+.fd-paper--labels {
+  grid-template-columns: 1fr 1fr;
+}
+.fd-label {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 4mm;
+  align-items: center;
+  height: 65mm;
+  padding: 5mm;
+  border: 0.3mm dashed #777;
+  break-inside: avoid;
+}
+.fd-label__name {
+  display: grid;
+  align-content: center;
+  height: 100%;
+  overflow-wrap: anywhere;
+}
+.fd-label__name span {
+  min-height: 1em;
+  font: 600 18pt/1.1 var(--font-text);
+}
+.fd-label__name b {
+  font: 700 92pt/1.02 var(--font-text);
+  letter-spacing: -0.03em;
+}
+.fd-label__name[data-long="3"] b {
+  font-size: 62pt;
+}
+.fd-label__name[data-long="4"] b {
+  font-size: 46pt;
+}
+.fd-label__name[data-long="yes"] b {
+  font-size: 24pt;
+  letter-spacing: 0;
+}
+.fd-label__code {
+  display: grid;
+  justify-items: center;
+  width: 40mm;
+}
+.fd-label__code svg {
+  width: 40mm;
+  height: 40mm;
+}
+.fd-label__code span {
+  font: 500 8.5pt/1.25 var(--font-text);
+  text-align: center;
+}
+/* one page for the wall of the shed */
+.fd-paper--sheet {
+  font-size: 10pt;
+  line-height: 1.3;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.fd-paper--sheet h1 {
+  margin-bottom: 2mm;
+  font-size: 24pt;
+  line-height: 1.1;
+}
+.fd-paper--sheet h2 {
+  margin: 3.5mm 0 1.5mm;
+  font: 700 13pt/1.2 var(--font-text);
+}
+.fd-paper--sheet :is(ul, ol) {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-sheet__lamps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 6mm;
+}
+.fd-sheet__lamps li {
+  display: grid;
+  grid-template-columns: 12mm minmax(0, 1fr);
+  gap: 3mm;
+  align-items: center;
+  font-size: 11.5pt;
+}
+.fd-sheet__lamps i {
+  display: grid;
+  place-items: center;
+  width: 12mm;
+  height: 12mm;
+  border: 0.5mm solid #000;
+  border-radius: 50%;
+  background: #bbb;
+  font: 700 18pt/1 var(--font-text);
+}
+.fd-sheet__lamps [data-st="alarm"] i {
+  background: #ff4f33;
+}
+.fd-sheet__lamps [data-st="watch"] i {
+  background: #ffb020;
+}
+.fd-sheet__lamps [data-st="ok"] i {
+  background: #37d08d;
+}
+.fd-sheet__rain {
+  margin-top: 3mm;
+  padding: 2mm 3mm;
+  border: 0.4mm solid #000;
+  border-radius: 2mm;
+  font-size: 10.5pt;
+}
+.fd-sheet__moves {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2mm 6mm;
+}
+.fd-sheet__moves li {
+  display: grid;
+  grid-template-columns: 22.5mm minmax(0, 1fr);
+  gap: 3mm;
+  align-items: center;
+}
+.fd-sheet__moves img {
+  width: 22.5mm;
+  height: 22.5mm;
+  border-radius: 1.5mm;
+  object-fit: cover;
+}
+.fd-sheet__moves b {
+  display: block;
+  font-size: 11pt;
+}
+.fd-paper--sheet table {
+  margin-top: 0;
+  font-size: 9.25pt;
+  line-height: 1.22;
+}
+.fd-paper--sheet :is(th, td) {
+  padding: 1mm 2mm;
+  border-width: 0.3mm;
+}
+.fd-paper--sheet th {
+  width: 32%;
+}
+.fd-paper--sheet th + td {
+  width: 25%;
+}
+.fd-sheet__foot {
+  margin-top: 2.5mm;
+}
+.fd-sheet__who {
+  display: flex;
+  gap: 3mm;
+  align-items: end;
+  margin-top: 3mm;
+}
+.fd-sheet__who u {
+  flex: 1;
+  border-bottom: 0.3mm solid #000;
+  text-decoration: none;
 }
 @page {
+  size: A4;
   margin: 14mm;
 }
 @media print {
@@ -2842,5 +3027,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
   html.fd-print .fd-paper {
     display: block;
+  }
+  html.fd-print .fd-paper--labels {
+    display: grid;
   }
 }

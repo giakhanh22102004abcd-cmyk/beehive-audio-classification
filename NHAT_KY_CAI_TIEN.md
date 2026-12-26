@@ -96,6 +96,12 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - Ảnh dạy xem màu đèn vẽ lại: ba thùng đứng cạnh nhau, xanh, vàng, đỏ.
 - **Hình 3D gần thật hơn ở chỗ dễ nhìn nhầm.** Đèn đỏ trên máy ghi trước đây ngả sang hồng, nay ba màu đèn đúng như trên trang. Cửa tổ tối như thật, tay nắm bo tròn hai đầu, nắp trong hết vạch đứt.
 
+**Ra tới tận cái thùng (đêm)**
+
+- **Nhãn dán thùng.** Số to, và một mã quét mở đúng sổ của tổ đó trên điện thoại đã có sổ; không còn chuyện đứng cạnh tổ 12 mà ghi vào tổ 21. Bộ vẽ mã viết riêng để in được khi không có mạng; 25 đoạn chữ, tám kiểu mặt nạ mỗi đoạn, đều trùng từng ô với một thư viện độc lập, và mã in ra đọc lại đúng cả 25.
+- **Một tờ A4 treo ở lán:** bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì ([bản in sẵn](docs/to-treo-o-trai.pdf)).
+- Danh sách in mỗi ngày gọn lại: cột lý do rộng ra, một tờ chứa được nhiều tổ hơn.
+
 **Trạm ở trại**
 
 - [`ghi_tieng.py`](scripts/ghi_tieng.py) ghi tiếng từ các micro cắm vào một máy tính nhỏ, mỗi giờ năm phút, cất đúng thư mục của tổ, nên không ai phải đi lấy thẻ. Micro được gọi bằng cổng USB để không lẫn hai tổ khi máy khởi động lại; có lệnh nghe thử một phút trước khi rời thùng. Đã ghi trọn năm phút từ hai micro ảo; chưa có micro thật ([mục 3](docs/tram_o_trai.md#3-đưa-tiếng-từ-tổ-về-trạm)).

@@ -112,6 +112,10 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 - Đổi điện thoại, hay muốn xem trên máy tính: mở trang ở máy mới, bấm **Mở sổ đã lưu**.
 - Dùng iPhone thì thêm trang vào **Màn hình chính** rồi luôn mở từ đó. Nếu chỉ mở trong Safari, bảy ngày không vào lại là Safari có thể tự xóa sổ.
 
+**Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ; và phải in khi trang đang mở bằng địa chỉ mà điện thoại cũng vào được, như địa chỉ của [trạm](tram_o_trai.md).
+
+**Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại**.
+
 **Soát xem máy có bỏ sót không.** Đèn xanh chưa chắc là khỏe. Trong *Xếp lượt đi*, bấm **Bốc thăm thêm một tổ đèn xanh** rồi mở cả tổ đó. Chỉ mở tổ đỏ thì không bao giờ biết máy bỏ sót bao nhiêu. Muốn thử máy cho ra lẽ ở trại mình: [thử máy ở một trại thật](thu_o_trai.md).
 
 ## 5. Nhận lời nhắc
@@ -130,7 +134,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 | Gửi qua Zalo hay tin nhắn | Một người xem máy, người khác ở trại | Mục **Trại hôm nay**, bấm **Gửi danh sách** |
 | Lịch nhắc mỗi sáng | Hay quên giờ ra trại | Mục **Thông báo**, chọn giờ, bấm **Tải lịch**. Nhắc cả khi đã đóng trang |
 | Trạm tự nhắn | Có máy tính nhỏ và micro ở nhiều tổ | [Lắp trạm ở trại](tram_o_trai.md). Bấm vào tin là mở đúng tổ đó |
-| In ra giấy | Không dùng điện thoại ở trại | Mục **Trại hôm nay**, bấm **In ra giấy** |
+| In ra giấy | Không dùng điện thoại ở trại | Mục **Trại hôm nay**, bấm **In ra giấy**: danh sách tổ, có ô để đánh dấu |
 
 Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 6 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
 
@@ -181,15 +185,15 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 
 Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tới ngày hẹn, tổ đó nằm trên cùng ở *Trại hôm nay*; muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
 
-| Bạn thấy | Nghĩa là | Mở xem lại |
-| --- | --- | --- |
-| Ong chúa, hoặc trứng mới | Chúa còn, máy báo nhầm | 3 ngày sau, nếu chỉ thấy trứng |
-| Không trứng, không thấy chúa | Nghi đã mất chúa | 3 ngày sau khi cho cầu có trứng; hôm sau khi thả chúa trong lồng |
-| Mũ chúa chúc xuống | Đang thay chúa, hoặc sắp chia đàn | Đang thay chúa: 4 tuần sau, giữa chừng đừng mở. Sắp chia đàn: 1 tuần sau |
-| Một lỗ có mấy trứng nằm nghiêng | Nghi ong thợ đẻ, đàn mất chúa đã lâu | 1 tuần sau khi nhập đàn |
-| Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | 3 ngày sau, theo lời thú y |
-| Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | 1 tháng sau, đếm lại |
-| Ong chết nhiều trước cửa, lưỡi thè ra | Nghi trúng thuốc trừ sâu | 3 ngày sau |
+| Bạn thấy | Nghĩa là | Làm ngay | Mở xem lại |
+| --- | --- | --- | --- |
+| Ong chúa, hoặc trứng mới | Chúa còn, máy báo nhầm | Đậy tổ lại như cũ, để yên. | 3 ngày sau, nếu chỉ thấy trứng |
+| Không trứng, không thấy chúa | Nghi đã mất chúa | Cho một cầu có trứng, hoặc thả chúa mới trong lồng. | 3 ngày sau khi cho cầu có trứng; hôm sau khi thả chúa trong lồng |
+| Mũ chúa chúc xuống | Đang thay chúa, hoặc sắp chia đàn | Để nguyên các mũ, không giũ cầu. Nhiều mũ ở mép dưới mà chúa còn: thêm chỗ cho đàn. | Đang thay chúa: 4 tuần sau, giữa chừng đừng mở. Sắp chia đàn: 1 tuần sau |
+| Một lỗ có mấy trứng nằm nghiêng | Nghi ong thợ đẻ, đàn mất chúa đã lâu | Nhập vào đàn có chúa, làm lúc chiều tối. | 1 tuần sau khi nhập đàn |
+| Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | Chụp ảnh, gọi cán bộ thú y. Không chuyển cầu, không dùng chung dao và chổi. | 3 ngày sau, theo lời thú y |
+| Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | Đếm ve bằng đường bột. Từ 3 con trên 100 con ong: hỏi cán bộ thú y. | 1 tháng sau, đếm lại |
+| Ong chết nhiều trước cửa, lưỡi thè ra | Nghi trúng thuốc trừ sâu | Giữ đàn ở chỗ mát và tối, cho ăn nước đường loãng, hỏi xem ai vừa phun thuốc. | 3 ngày sau |
 
 Bấm vào từng dòng để xem phải làm gì:
 

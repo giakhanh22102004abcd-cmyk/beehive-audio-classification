@@ -1221,7 +1221,14 @@ export function start(app) {
     $('[data-today-send]').addEventListener('click', async () => {
       msg.textContent = await share(letter());
     });
-    $('[data-today-print]').addEventListener('click', () => paper(rows, round()));
+    box.addEventListener('click', async (ev) => {
+      const what = ev.target.closest('[data-print]')?.dataset.print;
+      if (!what) return;
+      const p = await paper();
+      if (what === 'list') await p.list(rows, round());
+      else if (what === 'sheet') await p.sheet();
+      else msg.textContent = await p.labels(rows);
+    });
     $('[data-lab-m]')?.addEventListener('input', () => {
       if (walking) draw();
     });
@@ -1256,6 +1263,7 @@ export function start(app) {
     app.letter = letter;
     document.addEventListener('click', (ev) => {
       if (ev.target.closest('[data-own-go]')) card?.open('pick'); // "put the whole card in", from anywhere on the page
+      if (ev.target.closest('[data-visit-miss] [data-book-open]')) card?.unpack((t) => (msg.textContent = t));
     });
     reader.ready(() => {
       speak.hidden = !reader.can();
@@ -1361,19 +1369,31 @@ export function start(app) {
       },
     });
     let wanted = new URLSearchParams(location.search).get('to'); // a tap on a reminder names its hive
+    const byName = (h) => [h.zone, h.name].filter(Boolean).map(app.B.keyOf).join('/'); // as the label on its box writes it
     const seek = () => {
-      if (!wanted || ![...app.hives(), ...D.yard.hives].some((h) => h.id === wanted)) return false;
-      app.goVisit(wanted);
+      const h =
+        wanted && [...app.hives(), ...D.yard.hives].find((x) => x.id === wanted || (x.name && byName(x) === wanted));
+      if (!h) return false;
+      $('[data-visit-miss]').hidden = true;
+      app.goVisit(h.id);
       wanted = null;
       return true;
     };
+    // a label read by a phone that does not hold this yard's notebook: say so, rather than show the example as if it were that hive
+    const missing = () =>
+      setTimeout(() => {
+        $('[data-visit-miss]').hidden = !wanted;
+      }, 4000);
     if (!seek()) visit.refresh();
+    if (wanted) missing();
     document.addEventListener('nghe-to:book', seek); // the station's own hives come in a moment later
     /** A tap on a reminder while the page is open: the hive it names, or the list of the day. */
     app.follow = (url) => {
       const to = new URL(url, location.href);
       wanted = to.searchParams.get('to');
-      if (!seek()) app.go($(to.hash || '#hom-nay') || $('#hom-nay'));
+      if (seek()) return;
+      app.go($(to.hash || '#hom-nay') || $('#hom-nay'));
+      if (wanted) missing();
     };
     navigator.serviceWorker?.addEventListener('message', (e) => {
       if (!e.data?.go) return;
@@ -1541,30 +1561,16 @@ export function start(app) {
     paint();
   }
 
-  /** The list on paper: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
-  function paper(rows, round) {
-    const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100);
-    $('.fd-paper')?.remove();
-    const d = new Date(),
-      el = document.createElement('div');
-    el.className = 'fd-paper';
-    el.innerHTML = `<h1>Trại hôm nay, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}</h1><p>Máy chỉ nhắc, có thể sai. Mở tổ xong, đánh dấu vào ô để so lại.</p><table><thead><tr><th>Thứ tự</th><th>Tổ</th><th>Khu</th><th>Đèn</th><th>Vì sao, làm gì</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Không thấy chúa</th><th class="fd-tick">Nghi bệnh</th></tr></thead><tbody>${rows
-      .slice()
-      .sort((a, b) => turn(a) - turn(b))
-      .map(
-        (r) =>
-          `<tr><td>${round.includes(r) ? round.indexOf(r) + 1 : ''}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td><b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}</td><td></td><td></td><td></td></tr>`,
-      )
-      .join('')}</tbody></table>`;
-    document.body.append(el);
-    document.documentElement.classList.add('fd-print');
-    const done = () => {
-      document.documentElement.classList.remove('fd-print');
-      el.remove();
-    };
-    addEventListener('afterprint', done, { once: true });
-    print();
-  }
+  /** What goes on paper (paper.js): the list of the day, the labels, the sheet for the shed. Fetched when somebody prints. */
+  const paper = async () => {
+    const [m, { drawn }, acts] = await Promise.all(['paper', 'qr', 'acts'].map((k) => import(at(D.files[k]))));
+    return m.start({
+      ...{ esc, keyOf: app.B.keyOf, LAMP, RANK, DO, drawn, acts },
+      least: R.monitor_min_recordings,
+      day: R.monitor_hours,
+      picture: (id) => `${base}move-${id}.webp${tag}`,
+    });
+  };
 
   // ================================================================ hours saved, counted with the keeper's own numbers
   function labour() {

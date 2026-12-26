@@ -68,7 +68,7 @@ def address():
 def chromium():
     with sync_playwright() as p:
         try:
-            browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"])
+            browser = p.chromium.launch(args=["--host-resolver-rules=MAP trai.test 127.0.0.1", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"])
         except Exception as fault:
             if MUST or "playwright install" not in str(fault):
                 raise
@@ -285,6 +285,50 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     own.locator("[data-one-micro='yes']").click()
     expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("0 bản")
     expect(own).to_contain_text("Ghi tiếng lúc khỏe")
+
+
+PRINTED = "() => { window.printed = 0; window.print = () => { window.printed++; }; }"   # the browser's own print window would wait for a hand
+
+
+def pages(page, path: Path) -> int:
+    page.pdf(path=path, prefer_css_page_size=True)
+    return len(re.findall(rb"/Type\s*/Page[^s]", path.read_bytes()))
+
+
+def test_a_label_on_the_box_opens_that_very_hive(visitor, tmp_path, address):
+    """A code printed for the box, read by a phone that holds the notebook, opens that hive; another phone is told what to do."""
+    yard = address.replace("127.0.0.1", "trai.test")   # an address other phones could reach, as the station's is
+    page = visitor((1366, 768), start=yard)
+    open_notebook(page, tmp_path)
+    page.evaluate(PRINTED)
+    page.locator("[data-print='labels']:visible").click()
+    page.wait_for_function("window.printed === 1")
+    codes = page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => [c.dataset.to, c.querySelectorAll('svg path').length])")
+    assert [to.removeprefix(yard) for to, _ in codes] == ["?to=khua/to1#mo-to", "?to=khua/to2#mo-to", "?to=khub/to3#mo-to"] and all(n == 2 for _, n in codes)
+    assert page.locator(".fd-label__name b").all_inner_texts() == ["1", "2", "3"]
+    expect(page.locator("[data-today-msg]")).to_contain_text("3 nhãn lên 1 tờ A4")
+    assert pages(page, tmp_path / "nhan.pdf") == 1
+    page.goto(codes[1][0])
+    expect(page.locator("[data-visit-who]")).to_contain_text("Tổ 2, khu A", timeout=20_000)
+    expect(page.locator("[data-visit-miss]")).to_be_hidden()
+    page.goto(f"{yard}?to=khua/to77#mo-to")
+    expect(page.locator("[data-visit-miss]")).to_contain_text("chưa có sổ của tổ vừa quét", timeout=20_000)
+
+
+def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(visitor, tmp_path):
+    page = visitor((390, 844))
+    open_notebook(page, tmp_path)
+    page.evaluate(PRINTED)
+    page.locator("[data-print='sheet']:visible").click()
+    page.wait_for_function("window.printed === 1")
+    sheet = page.locator(".fd-paper").text_content()
+    for word in ("Đỏ", "Vàng", "Xanh", "Xám", "24 giờ khô ráo", "8. Trả lại như cũ", "Ong chết nhiều trước cửa", "gọi cán bộ thú y"):
+        assert word in sheet, word
+    assert pages(page, tmp_path / "to-treo.pdf") == 1
+    page.locator("[data-print='labels']:visible").click()   # 127.0.0.1 means another machine on every phone: a code would lead nowhere
+    page.wait_for_function("window.printed === 2")
+    assert page.locator(".fd-label").count() == 3 and page.locator(".fd-label__code").count() == 0
+    expect(page.locator("[data-today-msg]")).to_contain_text("không có mã quét")
 
 
 def memory_card(tmp_path: Path) -> Path:

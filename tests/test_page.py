@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import re
 import shutil
@@ -89,7 +90,7 @@ def test_every_section_opens_with_its_goal_and_its_highlight():
 
 def test_no_style_is_left_over():
     """Every class in the stylesheets is one that the page or its scripts still write."""
-    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "card.js", "hive/hive3d.js"))
+    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "card.js", "paper.js", "hive/hive3d.js"))
     names = set(re.findall(r"\.([a-z][\w-]*[a-z\d])(?![\w-]*\()", re.sub(r"/\*.*?\*/|url\([^)]*\)|\"[^\"]*\"", "", STYLE, flags=re.S)))
     built = set(re.findall(r"([\w-]+--)\$\{", written))   # names finished in the script: hv-key--${...}
     left = sorted(n for n in names if n not in written and not any(n.startswith(b) for b in built))
@@ -242,7 +243,7 @@ def test_words_a_keeper_reads_have_no_jargon():
     text = re.sub(r"<[^>]+>", " ", above).lower()
     for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p =", " hz", "tần số", "phổ âm", "điểm ngày", "vạch báo động", "mốc"):
         assert word not in text, word
-    opened = "\n".join((STATIC / n).read_text(encoding="utf-8") for n in ("visit.js", "acts.js", "card.js", "book.js"))   # what is written into the page when a hive is opened or a memory card comes in
+    opened = "\n".join((STATIC / n).read_text(encoding="utf-8") for n in ("visit.js", "acts.js", "card.js", "book.js", "paper.js"))   # what is written into the page when a hive is opened or a memory card comes in
     for words in re.findall(r"'([^'\n]*[à-ỹ][^'\n]*)'|`([^`]*[à-ỹ][^`]*)`", opened):
         assert not re.search(r"\bhz\b|auroc|ngưỡng|điểm ngày|tần số", " ".join(words).lower()), words
 
@@ -294,6 +295,7 @@ def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
     assert sorted(found) == sorted(["queen", *acts["known"]])
     for name, f in found.items():
         assert f["sure"] in guide and all(url in guide for _, url in f["from"]), name
+        assert f["now"].endswith(".") and f"| {f['now']} |" in guide, name   # the one line for the sheet on the wall
         for w in f["ways"]:
             again = w["again"]
             assert len(f["ways"]) == 1 or (w["name"] and w["when"]), name
@@ -301,6 +303,21 @@ def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
             assert again["days"] >= 1 and again["ask"].endswith("?") and again["ask"] in guide, name
             assert len(again["then"]) >= 2 and all(to in found and do in guide for _, do, to in again["then"]), name
     assert acts["line"] == 3 and acts["mites"] == [0, pytest.approx(8 / 3), 3, 0]   # of some three hundred bees; three in a hundred is where the guides treat
+
+
+def test_a_code_on_a_label_is_drawn_as_the_standard_says(tmp_path):
+    """Square by square the codes of another encoder (python-qrcode 8.3.1: bytes, level M, the smallest size, its own choice of mask)."""
+    if NODE is None:
+        pytest.skip("Node is not installed")
+    site = f"{build_page.SITE}?to=khua/to12#mo-to"
+    codes = {"http://192.168.1.20:8000/?to=khua/to12#mo-to": (33, "0af8fa792fafd42140026c9c"), site: (41, "0833f7475729305ca59a7848"),
+             "Tổ số 12, khu A, đàn ong nội": (29, "4f3a6c3c6836fa9000b0745f"), f"{site}&{site[:58]}": (49, "048bf34935c31a622ab33eaa"),
+             f"{site}&{site}&{site[:20]}": (57, "e4b512f95375e5e80dd32a1a")}
+    shutil.copy(STATIC / "qr.js", tmp_path / "qr.mjs")
+    (tmp_path / "go.mjs").write_text(
+        f"const {{ qr }} = await import('./qr.mjs');\nconsole.log(JSON.stringify({json.dumps(list(codes))}.map((t) => qr(t).map((r) => r.join('')))));\n", encoding="utf-8")
+    drawn = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+    assert [(len(m), hashlib.sha256("\n".join(m).encode()).hexdigest()[:24]) for m in drawn] == list(codes.values())
 
 
 def test_the_3d_hive_owns_up_to_being_a_drawing():

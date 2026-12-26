@@ -154,6 +154,7 @@ export const MOVES = [
 /**
  * What the keeper may find.
  *   say    the words on the button                        look, at   the comb to show and the place on it
+ *   now    the first thing to do, in one line, for the sheet on the wall of the shed (paper.js)
  *   means  what it points to                              sure       how to tell it from its neighbour, before anything is done
  *   ways   one or more ways on: { name, when, need, steps, not, again }
  *   again  { days, ask, then: [[what is seen, what to do, the finding it leads to]] }: when to look again and what for
@@ -161,6 +162,7 @@ export const MOVES = [
 export const FINDINGS = {
   queen: {
     say: 'Thấy chúa hoặc trứng mới',
+    now: 'Đậy tổ lại như cũ, để yên.',
     look: 'ok',
     at: 'queen',
     means: 'Ong chúa còn. Lần này máy báo nhầm.',
@@ -186,6 +188,7 @@ export const FINDINGS = {
   },
   none: {
     say: 'Không trứng, không thấy chúa',
+    now: 'Cho một cầu có trứng, hoặc thả chúa mới trong lồng.',
     look: 'lost',
     at: 'eggs',
     means: 'Nghi đã mất chúa.',
@@ -235,6 +238,7 @@ export const FINDINGS = {
   },
   cells: {
     say: 'Có mũ chúa chúc xuống',
+    now: 'Để nguyên các mũ, không giũ cầu. Nhiều mũ ở mép dưới mà chúa còn: thêm chỗ cho đàn.',
     look: 'lost',
     at: 'cells',
     means: 'Đàn đang nuôi chúa mới, hoặc sắp chia đàn.',
@@ -280,6 +284,7 @@ export const FINDINGS = {
   },
   laying: {
     say: 'Một lỗ có mấy trứng',
+    now: 'Nhập vào đàn có chúa, làm lúc chiều tối.',
     look: 'lost',
     at: 'eggs',
     means: 'Nghi ong thợ đẻ: đàn mất chúa đã lâu.',
@@ -309,6 +314,7 @@ export const FINDINGS = {
   },
   brood: {
     say: 'Nắp lõm, thủng; con non vàng, nâu',
+    now: 'Chụp ảnh, gọi cán bộ thú y. Không chuyển cầu, không dùng chung dao và chổi.',
     look: 'sick',
     at: 'caps',
     means: 'Nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này.',
@@ -337,6 +343,7 @@ export const FINDINGS = {
   },
   mite: {
     say: 'Ve (chí) nâu đỏ bám mình ong, ong cụt cánh',
+    now: 'Đếm ve bằng đường bột. Từ 3 con trên 100 con ong: hỏi cán bộ thú y.',
     look: 'mite',
     at: 'queen',
     means: 'Nghi ve ký sinh. Máy không nghe ra bệnh này.',
@@ -368,6 +375,7 @@ export const FINDINGS = {
   },
   dead: {
     say: 'Ong chết nhiều trước cửa, lưỡi thè ra',
+    now: 'Giữ đàn ở chỗ mát và tối, cho ăn nước đường loãng, hỏi xem ai vừa phun thuốc.',
     look: 'dead',
     at: 'porch',
     means: 'Nghi trúng thuốc trừ sâu. Máy không nghe ra chuyện này.',
