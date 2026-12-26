@@ -33,7 +33,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Gắn máy có đáng tiền không.** Trang tính được số giờ đỡ, nhưng chưa ai đổi số giờ ấy ra tiền máy. Nay có: kéo thanh tiền công, trang trả lời máy giá bao nhiêu thì đáng. Với 30.000 đồng một giờ, riêng công đỡ được trong hai năm chỉ đủ một máy 170.000 đến 300.000 đồng, trong khi máy mua sẵn giá 2,3 triệu. Vậy lời khuyên đổi: thử một hai máy trước, đừng mua cho cả trại ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
 - **Vì vậy viết luôn một máy ghi giá rẻ.** Bốn mạch hết 307.000 đồng, cùng loại bo và micro với hai máy đã ghi ra dữ liệu học. Kho nay có [sơ đồ nối dây, chương trình và cách thử](docs/may_ghi_tu_rap.md). Chương trình chạy trọn một tuần trong máy giả lập, không mất giờ nào, không lệch mẫu nào; quên thẻ, tuột dây, mất điện đều tự chạy tiếp. Chưa ráp chiếc nào thật.
-- **Nối nó với trạm.** Trại có Wi-Fi thì máy ghi tự gửi bản ghi về trạm và lấy giờ của trạm, không ai phải đi lấy thẻ. Đã thử trọn đường: tiếng ong thật vào micro giả, qua mạng, tới trạm và mô hình thật, ra tin nhắn đúng tổ đúng khu. Rớt mạng thì gửi bù.
+- **Nối nó với trạm.** Trại có Wi-Fi thì máy ghi tự gửi bản ghi về trạm và lấy giờ của trạm, không ai phải đi lấy thẻ. Đã thử trọn đường: tiếng ong thật vào micro giả, qua mạng, tới trạm và mô hình thật, ra tin nhắn đúng tổ đúng khu. Rớt mạng thì gửi bù. Ai cũng chạy lại được bằng một lệnh, không cần phần cứng: `python scripts/thu_tron_duong.py`.
 - **Phép thử đó bắt được một lỗi cũ.** Khu tên ngắn như *Khu Đồi*, *Khu Ao* bị trang và tin nhắn viết thành *Khu DOI*, *Khu AO*, vì máy tưởng đó là mã khu. Đã sửa ở cả hai nơi.
 
 **Dùng được lúc đang đeo găng**

@@ -1,10 +1,10 @@
 """A made-up ESP32 for may_ghi/main.py: board, microphone, card and clock, with time that jumps instead of passing.
 
-It runs under CPython (tests/test_may_ghi.py) and under MicroPython itself, so it keeps to what both know. The program is
+It runs under CPython (tests/test_may_ghi.py, scripts/thu_tron_duong.py) and under MicroPython itself, so it keeps to what both know. The program is
 started again after every sleep, as the board does, and everything it can touch is here: what it writes to the card is
 real, in a folder. What this cannot show is a real board: noise on the wires, a slow card, how long the batteries last.
 
-    micropython -X heapsize=64m tests/esp32_gia.py may_ghi/main.py THE_CARD NUMBERS
+    micropython -X heapsize=64m may_ghi/gia_lap.py may_ghi/main.py THE_CARD NUMBERS
 
 lets MicroPython run the program for a day, plays it the numbers of a file (16 bits each), and says what came of them.
 """
@@ -259,6 +259,18 @@ class Half:
 def slowly(f):
     """The program's own lines, one sample after the other."""
     return lambda raw, out, n, seen: f(Half(raw), Half(out), n, seen)
+
+
+def quickly(f):
+    """The same sums as the program's ``louder``, a whole block at once, for what runs through days and weeks. Needs numpy."""
+    import numpy as np
+
+    def louder(raw, out, n, seen):
+        x = np.frombuffer(raw, "<i4")[:n] >> (16 - seen[2])
+        y = np.clip(x, -32768, 32767)
+        out[:2 * n] = y.astype("<i2").tobytes()
+        seen[0], seen[1] = max(seen[0], int(np.abs(y).max())), seen[1] + int((x != y).sum())
+    return louder
 
 
 def day(program, card, numbers):

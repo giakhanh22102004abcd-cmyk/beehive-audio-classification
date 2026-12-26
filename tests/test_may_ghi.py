@@ -1,14 +1,17 @@
-"""The recorder one can solder together (may_ghi/main.py), on a made-up board: esp32_gia.py.
+"""The recorder one can solder together (may_ghi/main.py), on a made-up board: may_ghi/gia_lap.py.
 
 Weeks pass in seconds here. What is checked: no hour is missed, not one sample is changed, and after every fault the
 board goes on by itself. That the wiring and the batteries hold in a real hive, only a real board can tell."""
 
 from __future__ import annotations
 
+import importlib.util
 import json
+import os
 import re
 import shutil
 import subprocess
+import sys
 import wave
 from array import array
 from datetime import datetime, timedelta
@@ -20,22 +23,14 @@ import pytest
 from beehive import station
 from beehive.inference import decode
 
-from .esp32_gia import World, seconds_of
-
 ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("gia_lap", ROOT / "may_ghi" / "gia_lap.py")
+gia_lap = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(gia_lap)
+World, seconds_of, quickly = gia_lap.World, gia_lap.seconds_of, gia_lap.quickly
 PROGRAM = (ROOT / "may_ghi" / "main.py").read_text(encoding="utf-8")
 STATIC = ROOT / "web" / "static"
 HUM = array("i", (np.random.default_rng(1).normal(0, 1500, 2048).astype("<i4") << 12).tobytes())
-
-
-def quickly(f):
-    """The same sums as the program's ``louder``, a whole block at once: for tests that run through weeks."""
-    def louder(raw, out, n, seen):
-        x = np.frombuffer(raw, "<i4")[:n] >> (16 - seen[2])
-        y = np.clip(x, -32768, 32767)
-        out[:2 * n] = y.astype("<i2").tobytes()
-        seen[0], seen[1] = max(seen[0], int(np.abs(y).max())), seen[1] + int((x != y).sum())
-    return louder
 
 
 def board(tmp_path, settings="to = To 1\nphut = 1\n", at=(2026, 12, 27, 6, 40, 11), quick=True, **k):
@@ -147,8 +142,6 @@ def test_every_fault_is_said_and_outlived(tmp_path):
 
 
 def test_a_full_card_is_not_written_over(tmp_path, monkeypatch):
-    import os
-
     w, card = board(tmp_path)
     w.start(PROGRAM, str(card))
     w.start(PROGRAM, str(card))
@@ -200,7 +193,7 @@ def test_micropython_itself_runs_it(tmp_path):
     y, _ = sf.read(str(STATIC / "samples" / "s1-queenless1-1.ogg"), dtype="int16", always_2d=True)
     y[:, 0].astype("<i2").tofile(tmp_path / "bees.i16")
     (tmp_path / "the").mkdir()
-    run = subprocess.run(["micropython", "-X", "heapsize=64m", str(ROOT / "tests" / "esp32_gia.py"), str(ROOT / "may_ghi" / "main.py"),
+    run = subprocess.run(["micropython", "-X", "heapsize=64m", str(ROOT / "may_ghi" / "gia_lap.py"), str(ROOT / "may_ghi" / "main.py"),
                           str(tmp_path / "the"), str(tmp_path / "bees.i16")], capture_output=True, text=True, encoding="utf-8")
     word, name, _, files, wrong, longest = run.stdout.splitlines()[-1].split()
     assert (word, name, files, wrong) == ("OUT", "micropython", "24", "0") and float(longest) < 60, run.stderr[-800:]
@@ -211,7 +204,6 @@ def test_micropython_itself_runs_it(tmp_path):
 def yard_station(tmp_path, monkeypatch):
     """The real web server of the station on this computer, whose clock is the made-up world's true time."""
     import socket
-    import sys
     import threading
     import time
 
@@ -304,27 +296,12 @@ def test_the_station_takes_nothing_else_from_outside(tmp_path, yard_station):
     assert sorted(p.relative_to(yard).as_posix() for p in yard.rglob("*") if p.is_file()) == ["Khu A/To 2/khoe/20261227_070000.wav", "To 1/20261227_060000.wav"]
 
 
-def test_from_the_microphone_to_the_telephone(tmp_path, yard_station):
-    """The whole way with the real model: real bees into the made-up microphone, over HTTP to the station, and a message that names the hive and the zone."""
-    import soundfile as sf
-
-    from beehive.inference import HiveAnalyzer
-
-    def played(name):
-        y, rate = sf.read(str(STATIC / "samples" / name), dtype="int16", always_2d=True)
-        assert rate == 8000
-        return np.repeat(y[:, 0], 2).astype("<i4")   # the board records at 16 kHz
-
-    well, ill = played("s3-queenright0-2.ogg"), played("s3-queenless1-2.ogg")
-    now = {"bees": well}
-    w, card, yard = over_wifi(tmp_path, yard_station, "khoe = 1\n", sound=lambda first, n: array("i", (now["bees"][np.arange(first, first + n) % len(now["bees"])] << 12).tobytes()))
-    w.run(PROGRAM, str(card), w.now + 12 * 3600)
-    assert len(list(yard.rglob("khoe/*.wav"))) == 12
-    now["bees"] = ill
-    w.run(PROGRAM, str(card), w.now + 9 * 3600)
-    sent = []
-    s = station.Station(yard, HiveAnalyzer.load(), {"phone": sent.append}, morning=None, now=lambda: datetime(1970, 1, 1) + timedelta(seconds=w.now))
-    s.turn()
-    (message,) = sent
-    assert (message["title"], message["lamp"]) == ("Tổ 1, khu Đồi: ong chúa có vấn đề", "alarm")
-    assert re.match(r"Vì sao: .* đàn kêu khác .* so với lúc khỏe\.\nLàm gì: mở tổ", message["text"]), message["text"]
+def test_the_demonstration_shows_what_it_says():
+    """scripts/thu_tron_duong.py as somebody runs it who has no hive and no board. The whole way with the released model: real bees into
+    the made-up microphones, over HTTP to the station, and a message that names the hive and the zone; the calm hive stays green."""
+    run = subprocess.run([sys.executable, str(ROOT / "scripts" / "thu_tron_duong.py"), "--thoi", "--to", "2", "--gio", "10"],
+                         capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240)
+    assert run.returncode == 0, run.stderr[-900:]
+    assert "TIN NHẮN  Tổ 2, khu Đồi: ong chúa có vấn đề" in run.stdout and "TIN NHẮN  Tổ 1" not in run.stdout
+    assert re.search(r"(\d+) bản ghi nằm trên thẻ, \1 bản đã về tới trạm", run.stdout)
+    assert re.search(r"Tổ 1, khu Đồi .* xanh +đúng", run.stdout) and re.search(r"Tổ 2, khu Đồi .* đỏ +đúng", run.stdout)

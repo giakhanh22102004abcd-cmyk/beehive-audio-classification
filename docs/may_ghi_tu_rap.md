@@ -150,4 +150,4 @@ Mỗi giờ máy thức chừng sáu phút, ngủ năm mươi bốn phút. Cắm
 | Pin được bao lâu, hộp có chịu mưa không | Xem mục 7. Bật Wi-Fi mỗi giờ thì tốn thêm |
 | Mô hình có đúng với máy này không | Cùng loại bo và micro, nhưng gặp chiếc máy chưa từng nghe thì mô hình đã kém chắc hơn ([câu 3](phan_bien.md#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)). Vì vậy phải ghi tiếng lúc khỏe bằng chính chiếc máy này |
 
-*Tự kiểm:* `python -m pytest tests/test_may_ghi.py`; máy giả lập ở [`tests/esp32_gia.py`](../tests/esp32_gia.py). Ráp được một chiếc thật, xin mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) kèm tệp `nhat-ky.txt`: đó là thứ nhóm cần nhất.
+*Tự kiểm:* `python scripts/thu_tron_duong.py` chạy trọn đường từ micro tới tin nhắn trên máy của bạn; `python -m pytest tests/test_may_ghi.py`; máy giả lập ở [`may_ghi/gia_lap.py`](../may_ghi/gia_lap.py). Ráp được một chiếc thật, xin mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) kèm tệp `nhat-ky.txt`: đó là thứ nhóm cần nhất.
