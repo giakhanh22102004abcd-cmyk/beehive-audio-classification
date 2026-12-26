@@ -1,0 +1,87 @@
+# Thử máy ở một trại thật
+
+> **Mục tiêu:** biết đèn có giúp chọn đúng tổ cần mở ở một trại mới không, bằng một phép thử mà người ngoài kiểm lại được.\
+> **Điểm nhấn:** luật chấm nằm ở đây trước khi có số. Tới nay chưa trại nào được thử.
+
+Bốn tổ ở California cho 0,81, ba tổ ở Montréal cho 0,56, và cả hai đều là số chấm lại từ dữ liệu của người khác. Câu hỏi còn lại chỉ trại thật mới trả lời được: *đi theo đèn có hơn đi bừa không?* Trang này và lệnh [`field_report.py`](../scripts/field_report.py) là đồ nghề để trả lời.
+
+## 1. Luật chấm
+
+> **Mục tiêu:** chốt cách kết luận trước khi mở tổ đầu tiên.\
+> **Điểm nhấn:** so tổ đèn đỏ với tổ đèn xanh *bốc thăm*. Chỉ mở tổ đỏ thì không bao giờ biết máy bỏ sót bao nhiêu.
+
+| Điều | Luật |
+| --- | --- |
+| Câu hỏi | Mở một tổ đèn đỏ có dễ gặp chuyện ong chúa hơn mở một tổ đèn xanh không? |
+| Hai nhóm | Tổ đang đèn đỏ, và tổ đang đèn xanh do trang bốc thăm. Đèn vàng và đèn chưa sáng không tính |
+| Có vấn đề | Không thấy chúa và không có trứng, có mũ chúa, hoặc một lỗ có mấy trứng |
+| Ổn | Thấy chúa hoặc trứng mới |
+| Không tính | "Chưa rõ", hoặc chỉ ghi bệnh mà không nói chúa còn hay mất |
+| Mỗi tổ | Tính một lần trong 28 ngày, để một lần mất chúa không bị đếm hai lần |
+| Số lần mở | Định trước, mặc định 40 tổ đỏ và 40 tổ xanh. Chỉ chấm đúng chừng đó lần đầu tiên |
+| Lúc xem kết quả | Một lần, khi đã đủ số. Trước đó lệnh chấm không in tỉ lệ nào |
+| Kết luận | *Có ích* khi phép kiểm chính xác Fisher, một phía, cho p ≤ 0,05. Còn lại là *chưa thấy có ích* |
+
+Trại nào đã bắt đầu thì giữ nguyên luật này tới cuối. Đổi luật là bắt đầu lại từ số không.
+
+## 2. Cần mở bao nhiêu tổ
+
+> **Mục tiêu:** biết trước phải bỏ ra bao nhiêu công.\
+> **Điểm nhấn:** 40 lần mỗi nhóm là đủ khi cứ 10 tổ có 1 tổ gặp chuyện về chúa. Hiếm hơn thì phải mở nhiều hơn.
+
+| Trong 100 tổ, số tổ có vấn đề về chúa | Đèn đỏ đúng | Đèn xanh sót | Cần mỗi nhóm | Nếu đèn phân biệt chỉ bằng một nửa |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 49% | 10% | 19 | 84 |
+| 10 | 30% | 4% | 32 | 142 |
+| 5 | 17% | 2% | 56 | 263 |
+
+*Tính sao cho cứ 100 lần thử có ít nhất 80 lần thấy được khác biệt có thật. Hai cột giữa giả định đèn đúng như trên bốn tổ California; chưa ai biết điều đó còn đúng ở nơi khác hay không, và chính nó là điều phép thử này đo.*
+
+Nếu đèn chẳng nói lên gì, luật với 40 lần mỗi nhóm kết luận nhầm là "có ích" chừng 1 tới 3 trong 100 lần thử. Tính lại bảng: `python scripts/field_report.py --can-mo-bao-nhieu`.
+
+## 3. Làm từng bước
+
+> **Mục tiêu:** người ở trại làm được, không cần người kỹ thuật đứng cạnh.\
+> **Điểm nhấn:** số tổ xanh bốc thăm phải bằng số tổ đỏ, và điều đã thấy phải ghi ngay cạnh thùng.
+
+1. **Chốt trước.** Giống ong, số tổ, kiểu máy ghi, chỗ đặt máy, ngày bắt đầu, số lần mở mỗi nhóm. Viết vào một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) của kho: GitHub ghi giờ, người ngoài kiểm được.
+2. **Lập trại** trên trang, đặt máy, ghi tiếng lúc tổ khỏe ([hướng dẫn, mục 1 tới 4](huong_dan_nguoi_nuoi.md)).
+3. **Đưa cả thẻ nhớ vào** mỗi một, hai ngày: *Trại hôm nay*, bấm *Đưa bản ghi vào*.
+4. **Xếp lượt đi,** rồi bấm *Bốc thăm thêm một tổ đèn xanh* tới khi số tổ xanh bằng số tổ đỏ.
+5. **Mở, nhìn, ghi.** Nhìn đủ hai mặt các cầu, bấm điều đã thấy trước khi sang tổ khác. Có hai người thì một người giữ điện thoại, người mở tổ không được biết màu đèn.
+6. **Bấm Sao lưu sổ** mỗi tuần, và giữ lại thẻ nhớ. Sổ chỉ có số đo; muốn dạy lại máy thì phải có tiếng.
+
+## 4. Chấm
+
+> **Mục tiêu:** ai cầm tệp sổ cũng ra cùng một kết luận.\
+> **Điểm nhấn:** một lệnh, chỉ cần Python 3.8 trở lên.
+
+```bash
+python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
+```
+
+`--tu` là ngày bắt đầu đã chốt. Chưa đủ số thì lệnh chỉ nói còn thiếu bao nhiêu. Đủ rồi thì nó in ba dòng: đèn đỏ đúng bao nhiêu, đèn xanh sót bao nhiêu (kèm khoảng 95%), và phép kiểm. Nhiều trại thì đưa nhiều tệp cùng lúc.
+
+## 5. Những chỗ dễ tự lừa mình
+
+> **Mục tiêu:** thấy trước cái bẫy.\
+> **Điểm nhấn:** bẫy lớn nhất là chỉ mở những tổ mà máy đã chỉ.
+
+| Dễ sai | Tránh bằng cách |
+| --- | --- |
+| Chỉ mở tổ đỏ rồi khoe tỉ lệ đúng | Bốc thăm tổ xanh, bằng số tổ đỏ |
+| Xem số giữa chừng, dừng đúng lúc đẹp | Định số lần mở trước; lệnh chấm giấu tỉ lệ tới lúc đủ |
+| Đã biết đèn đỏ nên dễ "thấy" mất chúa | Ghi có trứng hay không, không ghi cảm giác; người mở không biết màu đèn |
+| Một tổ mất chúa bị mở năm lần, đếm thành năm lần đúng | Mỗi tổ một lần trong 28 ngày |
+| Tổ kêu lạ vì vừa bị mở hôm qua | Ghi lại mọi lần mở, kể cả lần không theo đèn |
+| Trộn ong nội với ong ngoại | Mỗi giống một sổ, chấm riêng |
+| Bắt chúa ra cho đủ số | Đó là thí nghiệm khác: chấm riêng, nói rõ là chúa bị bắt |
+
+## 6. Thử xong thì sao
+
+> **Mục tiêu:** kết quả dùng được, dù thắng hay thua.\
+> **Điểm nhấn:** thua cũng đăng.
+
+- Tệp sổ và kết luận được đưa lên kho, kể cả khi đèn không có ích.
+- Một trại chỉ nói cho trại đó, với cách đặt máy và giống ong ở đó.
+- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 24 phần phản biện](phan_bien.md#24-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.

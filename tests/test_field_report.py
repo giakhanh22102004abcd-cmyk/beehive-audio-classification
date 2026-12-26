@@ -1,0 +1,82 @@
+"""The verdict on the lamps at a real yard (scripts/field_report.py): its two tests, which openings count, and that nothing is told early."""
+
+from __future__ import annotations
+
+import json
+import random
+import re
+import subprocess
+import sys
+from datetime import datetime, timedelta
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+import field_report as F  # noqa: E402
+
+GUIDE = (ROOT / "docs" / "thu_o_trai.md").read_text(encoding="utf-8")
+
+
+def test_the_test_and_the_interval_are_the_usual_ones():
+    from scipy.stats import binomtest, fisher_exact
+
+    dice = random.Random(3)
+    for _ in range(200):
+        m, n = dice.randint(3, 60), dice.randint(3, 60)
+        a, b = dice.randint(0, m), dice.randint(0, n)
+        assert F.fisher(a, m, b, n) == pytest.approx(fisher_exact([[a, m - a], [b, n - b]], alternative="greater")[1], abs=1e-9)
+        ci = binomtest(a, m).proportion_ci(method="wilson")
+        assert F.wilson(a, m) == pytest.approx((ci.low, ci.high), abs=1e-9)
+
+
+def test_the_table_of_the_guide_is_the_one_the_script_works_out():
+    told = [tuple(int(x) for x in re.findall(r"\d+", row)) for row in GUIDE.splitlines() if re.match(r"\| \d+ \| \d+% ", row)]
+    assert told == [(round(r["rate"] * 100), round(r["red"] * 100), round(r["green"] * 100), r["n"], r["n_half"]) for r in F.plan()]
+    assert f"mặc định {F.WANTED} tổ đỏ và {F.WANTED} tổ xanh" in GUIDE and f"một lần trong {F.APART} ngày" in GUIDE
+    wrong = [F.power(F.WANTED, q, q) for q in (0.05, 0.10, 0.20, 0.30)]   # lamps that say nothing
+    assert "chừng 1 tới 3 trong 100 lần thử" in GUIDE and round(min(wrong) * 100) == 1 and round(max(wrong) * 100) == 3
+
+
+def opening(hive: str, day: int, lamp: str, found: str, lot: bool = False) -> dict:
+    return {"hive": hive, "t": datetime(2027, 1, 10, 8) + timedelta(days=day), "lamp": lamp, "lot": lot, "found": found}
+
+
+def test_only_fair_openings_count():
+    rows = [opening("a", 0, "alarm", "none"), opening("a", 5, "alarm", "none"), opening("a", 28, "ok", "queen", True),   # the same loss is not counted twice
+            opening("b", 0, "ok", "queen"), opening("c", 0, "ok", "laying", True), opening("d", 0, "watch", "none"), opening("e", 0, "none", "none"),
+            opening("f", 0, "alarm", "brood"), opening("g", 0, "alarm", "unsure"), opening("h", -3, "alarm", "none")]
+    kept, out = F.groups(rows, datetime(2027, 1, 10))
+    assert [r["hive"] for r in kept["red"]] == ["a"] and [r["hive"] for r in kept["green"]] == ["c", "a"]
+    assert list(out.values()) == [1, 2, 1, 2, 1]
+
+
+def yard(red: list[str], green: list[str]) -> dict:
+    """A notebook as the page saves it: every opening at a hive of its own."""
+    checks = [("alarm", f, False) for f in red] + [("ok", f, True) for f in green]
+    return {"app": "Nghe Tổ", "form": 1, "hives": {f"Khu A/Tổ {i + 1}": {"entries": [], "checks": [
+        {"t": (datetime(2027, 1, 10, 8) + timedelta(hours=i)).isoformat(timespec="minutes"), "st": st, "found": f, "score": 0.1, **({"pick": 1} if lot else {})}]} for i, (st, f, lot) in enumerate(checks)}}
+
+
+def told(tmp_path, book: dict, *more: str) -> str:
+    f = tmp_path / "so-trai-nghe-to-2027-03-01.json"
+    f.write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
+    done = subprocess.run([sys.executable, "-I", str(ROOT / "scripts" / "field_report.py"), str(f), *more], capture_output=True, text=True, encoding="utf-8", env={"PYTHONIOENCODING": "utf-8"})
+    assert done.returncode == 0, done.stderr
+    return done.stdout
+
+
+def test_nothing_is_told_before_there_is_enough(tmp_path):
+    out = told(tmp_path, yard(["none"] * 39, ["queen"] * 12))
+    assert "CHƯA CHẤM. Còn thiếu 1 lần tổ đèn đỏ và 28 lần tổ đèn xanh bốc thăm." in out
+    assert "%" not in out and "39 lần không" not in out   # not even how they turned out so far
+
+
+def test_the_first_openings_decide_and_later_ones_change_nothing(tmp_path):
+    red, green = ["none"] * 14 + ["queen"] * 26, ["laying"] * 2 + ["queen"] * 38
+    out = told(tmp_path, yard(red, green), "--tu", "2027-01-10")
+    assert "CÓ ÍCH ở trại này" in out and "14 trên 40, tức 35%" in out and "2 trên 40, tức 5%" in out
+    assert told(tmp_path, yard(red + ["queen"] * 30, green + ["none"] * 30), "--tu", "2027-01-10").split("Chấm 40")[1] == out.split("Chấm 40")[1]
+    out = told(tmp_path, yard(["none"] * 5 + ["queen"] * 35, green))
+    assert "CHƯA THẤY CÓ ÍCH ở trại này" in out
