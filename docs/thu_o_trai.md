@@ -46,7 +46,7 @@ Nếu đèn chẳng nói lên gì, luật với 40 lần mỗi nhóm kết luậ
 
 1. **Chốt trước.** Giống ong, số tổ, kiểu máy ghi, loại tệp, chỗ đặt máy, ngày bắt đầu, số lần mở mỗi nhóm. Máy ghi để mỗi giờ năm phút, lưu WAV, và giữ nguyên như vậy tới cuối. Viết vào một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) của kho: GitHub ghi giờ, người ngoài kiểm được.
 2. **Lập trại** trên trang, đặt máy, ghi tiếng lúc tổ khỏe ([hướng dẫn, mục 1 tới 4](huong_dan_nguoi_nuoi.md)).
-3. **Đưa cả thẻ nhớ vào** mỗi một, hai ngày: *Trại hôm nay*, bấm *Đưa bản ghi vào*.
+3. **Đưa cả thẻ nhớ vào** ngay trước mỗi lượt mở tổ, ít nhất mỗi tuần một lần: *Trại hôm nay*, bấm *Đưa bản ghi vào*. Đèn phải là đèn của hôm đó.
 4. **Xếp lượt đi,** rồi bấm *Bốc thăm thêm một tổ đèn xanh* tới khi số tổ xanh bằng số tổ đỏ.
 5. **Mở, nhìn, ghi.** Nhìn đủ hai mặt các cầu, bấm điều đã thấy trước khi sang tổ khác. Có hai người thì một người giữ điện thoại, người mở tổ không được biết màu đèn.
 6. **Bấm Sao lưu sổ** mỗi tuần, và giữ lại thẻ nhớ. Sổ chỉ có số đo; muốn dạy lại máy thì phải có tiếng.

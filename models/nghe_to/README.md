@@ -38,7 +38,7 @@
 4. Điểm thô là logit của "không phải có chúa". Trừ điểm trung bình của các bản ghi làm mốc.
 5. Lấy trung bình 24 giờ gần nhất, không tính bản ghi làm mốc, rồi so với hai vạch: 0,1201 là theo dõi, 0,2366 là báo động.
 
-Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ lạ không bị nhắc.
+Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ lạ không bị nhắc. Mức đó tính cả các phút bị lỗi của dữ liệu gốc; bỏ chúng đi thì còn 75% và 87%.
 
 **522 đặc trưng gồm những gì.** Mỗi đoạn 5 giây được đo riêng; một phút lấy trung bình của 12 đoạn và độ lệch chuẩn giữa 12 đoạn đó.
 

@@ -20,7 +20,7 @@ flowchart LR
 
 | Thứ | Yêu cầu | Ghi chú |
 | --- | --- | --- |
-| Máy ghi ở mỗi tổ | Mỗi giờ ghi 5 phút; lưu WAV hoặc FLAC, không có thì MP3 từ 128 kbps; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp. AudioMoth: *Sample rate* 16 kHz, *Sleep duration* 3300, *Recording duration* 300 |
+| Máy ghi ở mỗi tổ | Mỗi giờ ghi 5 phút; lưu WAV hoặc FLAC, không có thì MP3 từ 128 kbps; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp. AudioMoth: *Sample rate* 16 kHz, *Sleep duration* 3300, *Recording duration* 300. Micro trong tổ, máy ngoài vách: [hướng dẫn, mục 1](huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) |
 | Đường đưa tệp về | Thẻ nhớ, Wi-Fi, hay thư mục chia sẻ | Trạm chỉ cần thấy tệp nằm đúng thư mục |
 | Một máy tính | Python 3.11 và `requirements.txt` | Đã chạy trên Linux hai nhân: 29 bản ghi hết 7 giây. Chưa thử trên Raspberry Pi |
 | Điện thoại | Ứng dụng ntfy hoặc Telegram | Cả hai đều miễn phí |

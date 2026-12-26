@@ -154,6 +154,25 @@ export function start(app) {
           `<b style="left:${(((t - t0) / (t1 - t0)) * 100).toFixed(2)}%" data-t="${long}" data-s="${short}"${t > t0 + 0.72 * (t1 - t0) ? ' data-edge="r"' : ''}></b>`,
       )
       .join('');
+  /** The names over the bar: whole while they fit, then short, then short with the second one a row higher. */
+  let ruler;
+  function squeeze(track) {
+    ruler ??= document.createElement('canvas').getContext('2d');
+    const marks = $$('b', track).map((b) => ({ b, f: getComputedStyle(b, '::before') })),
+      meet = (key) => {
+        let end = -Infinity;
+        return marks.some(({ b, f }) => {
+          ruler.font = `${f.fontWeight} ${f.fontSize} ${f.fontFamily}`;
+          const x = (parseFloat(b.style.left) / 100) * track.clientWidth,
+            wide = ruler.measureText(b.dataset[key]).width + 6,
+            from = b.dataset.edge === 'r' ? x - wide : x,
+            hit = from < end + 5;
+          end = Math.max(x, from + wide);
+          return hit;
+        });
+      };
+    track.dataset.names = !meet('t') ? 'whole' : !meet('s') ? 'short' : 'rows';
+  }
   /** Why the lamp of a sample hive is not green at a moment, in the keeper's words; '' when it is. */
   function reasonAt(d, r) {
     if (r.day == null || !lit(r)) return '';
@@ -289,7 +308,7 @@ export function start(app) {
         s.hidden = i % step !== 0;
         s.style.display = i % step ? 'none' : '';
       });
-      track.classList.toggle('is-tight', w < 520);
+      squeeze(track);
     };
     thinDays();
     new ResizeObserver(thinDays).observe(track);
@@ -569,6 +588,7 @@ export function start(app) {
       range = $('[data-one-range]', box),
       log = $('[data-one-log]', box),
       rest = $('[data-one-rest]', box);
+    new ResizeObserver(() => squeeze(track)).observe(track);
     const words = (r) =>
       `<div class="fd-one__lamp" data-st="${r.state}"><i class="fd-lamp"></i><div><p>${esc(r.name)}</p><p class="fd-one__t">${esc(r.title)}</p></div></div>
       <dl class="fd-means">${r.reason ? `<div><dt>Vì sao</dt><dd>${esc(r.reason)}</dd></div>` : ''}<div><dt>Làm gì</dt><dd>${esc(r.how)}</dd></div></dl>`;
@@ -585,7 +605,7 @@ export function start(app) {
       for (let t = Math.ceil(t0 / DAY) * DAY; t <= t1; t += step)
         days += `<span style="left:clamp(21px, ${(((t - t0) / (t1 - t0)) * 100).toFixed(2)}%, 100% - 21px)">${stamp(t).slice(0, 5)}</span>`; // half a date in from either end
       html($('[data-one-days]', box), days);
-      track.classList.toggle('is-tight', track.clientWidth < 520);
+      squeeze(track);
       return [t0, t1];
     }
     function paint() {
@@ -1564,19 +1584,23 @@ export function start(app) {
     function draw() {
       const n = Number(get('n').value),
         m = Number(get('m').value),
-        r = Number(get('r').value);
+        r = Number(get('r').value),
+        c = Number(get('c').value);
       $('[data-lab-n-out]').textContent = n;
       $('[data-lab-m-out]').textContent = `${m} phút`;
       $('[data-lab-r-out]').textContent = `${r} lượt`;
+      $('[data-lab-c-out]').textContent = c ? `${h(c)} phút` : '0, có trạm';
       const full = (n * m * r) / 60,
-        some = (f) => (n * m * (1 + (r - 1) * f)) / 60,
+        some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60,
         a = Math.round(n * lo),
         b = Math.round(n * hi);
-      html(out, saved({ n, r, full, best: some(lo), worst: some(hi), a, b, h, span }));
+      html(out, saved({ n, r, c, full, best: some(lo), worst: some(hi), a, b, h, span }));
       key.textContent =
-        r > 1
-          ? `Trại ${n} tổ, mở ${r} lượt mỗi tháng: đỡ khoảng ${span(full - some(hi), full - some(lo))} giờ mỗi tháng.`
-          : 'Mỗi tháng chỉ mở một lượt thì không đỡ giờ nào; cái được là biết sớm hơn giữa hai lần mở.';
+        r < 2
+          ? 'Mỗi tháng chỉ mở một lượt thì không đỡ giờ nào; cái được là biết sớm hơn giữa hai lần mở.'
+          : full <= some(lo)
+            ? 'Công lấy thẻ ăn hết phần đỡ được. Để trạm ở trại tự lấy tiếng thì mới lợi.'
+            : `Trại ${n} tổ, mở ${r} lượt mỗi tháng: đỡ khoảng ${span(Math.max(0, full - some(hi)), full - some(lo))} giờ mỗi tháng.`;
       const each = Math.ceil(n / most),
         shown = Math.round(n / each),
         flagged = Math.round(shown * lo),
@@ -1591,7 +1615,7 @@ export function start(app) {
       yard.with(put);
       cap.innerHTML = `Một lượt: máy nhắc <b>${a === b ? a : `${a} đến ${b}`} tổ</b>, không phải mở cả ${n} tổ.${each > 1 ? ` Mỗi thùng trong hình là ${each} tổ.` : ''}`;
     }
-    for (const k of ['n', 'm', 'r']) get(k).addEventListener('input', draw);
+    for (const k of ['n', 'm', 'r', 'c']) get(k).addEventListener('input', draw);
     draw();
   }
 
@@ -1664,7 +1688,8 @@ export function start(app) {
 }
 
 /** The answer of the hours: what a month takes now, what it takes with the reminders, and what is left over. */
-export function saved({ n, r, full, best, worst, h, span }) {
-  const w = (x) => `${Math.max(1, (x / full) * 100).toFixed(1)}%`;
-  return `<p class="fd-save"><b>${r > 1 ? `${span(full - worst, full - best)} giờ` : '0 giờ'}</b><span>đỡ được mỗi tháng cho trại ${n} tổ</span></p><ul class="fd-bars"><li><p><span>Mở cả trại mọi lượt</span><b>${h(full)} giờ</b></p><div class="fd-bar"><i style="--w:100%"></i></div></li><li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc</span><b>${span(best, worst)} giờ</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(worst)}"></u><i style="--w:${w(best)}"></i></div></li></ul>`;
+export function saved({ n, r, c, full, best, worst, h, span }) {
+  const w = (x) => `${Math.min(100, Math.max(1, (x / full) * 100)).toFixed(1)}%`,
+    left = (x) => Math.max(0, full - x);
+  return `<p class="fd-save"><b>${r > 1 ? `${span(left(worst), left(best))} giờ` : '0 giờ'}</b><span>đỡ được mỗi tháng cho trại ${n} tổ</span></p><ul class="fd-bars"><li><p><span>Mở cả trại mọi lượt</span><b>${h(full)} giờ</b></p><div class="fd-bar"><i style="--w:100%"></i></div></li><li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc${c ? ', cộng công lấy thẻ' : ''}</span><b>${span(best, worst)} giờ</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(worst)}"></u><i style="--w:${w(best)}"></i></div></li></ul>`;
 }

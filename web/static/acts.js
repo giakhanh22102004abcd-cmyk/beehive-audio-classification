@@ -103,7 +103,7 @@ export const MOVES = [
     act: 'Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.',
     how: [
       'Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.',
-      'Đây là cầu có treo máy ghi: để dây chùng, đừng kéo căng.',
+      'Đây là cầu có gắn micro: để dây chùng, đừng kéo căng.',
     ],
     good: 'Cầu lên khỏi thùng mà hai mặt không chạm vào đâu.',
     bad: 'Nghiêng hay xoay khi cầu còn nằm trong thùng.',
@@ -145,7 +145,7 @@ export const MOVES = [
       'Ghi điều đã thấy trước khi rời tổ. Rửa dao bằng nước soda giặt nóng rồi mới sang tổ khác.',
     ],
     good: 'Không con nào kẹt dưới cầu hay ở mép nắp.',
-    bad: 'Đổi chỗ khung có máy ghi: tiếng sẽ khác đi, máy so không còn đúng.',
+    bad: 'Đổi chỗ khung có micro: tiếng sẽ khác đi, máy so không còn đúng.',
     pins: { bars: 'Thổi nhẹ ngang đầu cầu' },
     from: [GUELPH, UF, SRUC],
   },

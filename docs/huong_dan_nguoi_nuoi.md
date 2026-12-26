@@ -16,17 +16,19 @@
 
 ## 1. Đặt máy ghi
 
-> **Mục tiêu:** tổ nào cũng đặt cùng một cách.\
-> **Điểm nhấn:** đã đặt chỗ nào thì giữ nguyên chỗ đó; đổi chỗ là đổi tiếng.
+> **Mục tiêu:** tổ nào cũng đặt cùng một cách, và chỉ phải mở tổ một lần để đặt.\
+> **Điểm nhấn:** micro ở trong tổ, pin và thẻ nhớ ở ngoài vách. Đã đặt chỗ nào thì giữ nguyên chỗ đó.
 
-<img src="../web/static/hive/step-1.webp" width="560" alt="Máy ghi màu trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
+<img src="../web/static/hive/step-1.webp" width="560" alt="Micro trong vỏ trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
 
 1. Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV.
-2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác), lấy khung cầu nằm giữa thùng, chỗ ong nuôi con.
-3. Treo máy ở giữa khung, sát dưới thanh trên. Trả khung về đúng chỗ, đậy nắp như cũ.
+2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác). Gắn micro bọc lưới vào giữa khung cầu ở giữa thùng, chỗ ong nuôi con, sát dưới thanh trên.
+3. Luồn dây ra, để hộp pin và thẻ nhớ ngoài vách, chỗ khô. Về sau lấy thẻ, thay pin không phải mở tổ.
 
-✅ *Đúng khi:* Máy nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
-❌ *Hay sai:* Tháng sau đổi máy sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
+✅ *Đúng khi:* Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
+❌ *Hay sai:* Micro không bọc lưới: ong trét keo bịt mất. Tháng sau đổi sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
+
+**Chỉnh máy thế nào**
 
 | Trong máy ghi | Chọn | Vì sao |
 | --- | --- | --- |
@@ -34,7 +36,17 @@
 | Loại tệp | WAV hoặc FLAC. Không có thì MP3, M4A từ 128 kbps | Nén mạnh hơn nữa, đèn có thể đổi màu vì tệp chứ không vì tổ |
 | Sample rate (tần số lấy mẫu) | 16 kHz | Máy chỉ dùng phần tiếng dưới 4 kHz. Ghi cao hơn vẫn được, chỉ tốn thẻ: ở 16 kHz, thẻ 32 GB chứa hơn bốn tháng |
 
-Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên máy khác có thể kém chính xác hơn. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
+**Cần tìm những gì.** Nhóm chưa ráp thử bộ nào; bảng này gom từ [tài liệu](../reports/chung_cat/tai_lieu.md#27-micro-trong-tổ-máy-ngoài-vách-keo-ong-pin-và-thẻ-nhớ) để bạn biết phải hỏi mua thứ gì.
+
+| Thứ | Chọn loại | Vì sao |
+| --- | --- | --- |
+| Micro | Loại rời, có dây, như micro cài áo | Micro ở trong, máy ở ngoài thì lấy thẻ không phải mở tổ |
+| Vỏ micro | Khung gỗ nhỏ, hai mặt căng lưới thép mắt khoảng 3 mm | Ong trét keo và sáp lên vật lạ. Một nghiên cứu năm 2025 để micro trong vỏ như vậy, giữa khung cầu, ghi được 29 ngày |
+| Máy ghi | Có lỗ cắm micro, lưu WAV ra thẻ nhớ, đặt được lịch, như AudioMoth Dev | Máy ghi âm bỏ túi không có lịch cũng dùng được: để nó ghi một mạch, trang tự lấy năm phút của mỗi giờ |
+| Pin | Ba viên AA cho AudioMoth | Ghi liền được 224 giờ. Mỗi ngày ghi hai giờ thì được chừng ba tháng |
+| Thẻ nhớ | Hai thẻ 32 GB cho mỗi tổ | Rút thẻ này thì cắm ngay thẻ kia, không mất giờ nào |
+
+Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên máy khác có thể kém chính xác hơn. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
 
 ## 2. Ghi tiếng lúc tổ khỏe
 
@@ -59,7 +71,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 <img src="../web/static/hive/step-3.webp" width="560" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
 
 1. Để máy ghi cả ngày lẫn đêm, mỗi giờ một bản năm phút; ít nhất 8 bản mỗi ngày.
-2. Một, hai ngày một lần, [đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần); hoặc để [trạm ở trại](tram_o_trai.md) tự lấy.
+2. Trước mỗi lượt đi mở tổ, rút thẻ rồi [đưa cả thẻ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Mỗi tuần một lần là đủ; đưa vào thường hơn thì biết sớm hơn. Có [trạm ở trại](tram_o_trai.md) thì tiếng tự về, không phải rút thẻ.
 3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
 
 ✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
@@ -87,7 +99,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 
    Viết *To 1*, *Tổ 01* hay *to_1* đều được. Tên tệp cứ để như máy ghi đặt, miễn có ngày giờ. Máy ghi một mạch cả ngày thành một tệp WAV dài thì trang tự lấy năm phút của mỗi giờ.
 3. **Đưa cả thẻ vào.** Bấm **Đưa bản ghi vào** rồi chọn thư mục của thẻ, hoặc kéo thả vào trang. Trang cho xem nó hiểu thế nào: tổ nào, mấy bản, từ lúc nào đến lúc nào. Lần đầu thì đánh dấu những **tổ khỏe lúc bắt đầu ghi**.
-4. **Bấm Nghe.** Đèn từng tổ sáng dần lên. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua.
+4. **Bấm Nghe.** Trang nghe ngày mới nhất trước, nên đèn hôm nay của cả trại sáng lên sớm. Những ngày trước nghe sau, để biết tổ kêu lạ từ bao giờ; bận thì bấm Dừng. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua.
 5. **Nhiều tổ cùng đỏ thì bấm Xếp lượt đi.** Trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.
 
 ✅ *Đúng khi:* Trang ghi đúng số bản của từng tổ, tổ nào cũng sáng đèn.\
@@ -134,10 +146,10 @@ Trên trang, bấm **Mở ra xem** ở tổ đỏ rồi bấm **Mở tổ, từn
 | <img src="../web/static/hive/move-smoke.webp" width="300" alt="Bình khói đứng bên hông, thổi khói trắng vào cửa tổ"> | **2. Thổi khói cửa tổ**<br>Thổi nhẹ 2 đến 5 hơi vào cửa tổ, rồi chờ nửa phút.<br><br>Đứng bên hông, để vòi bình cách cửa tổ chừng một gang tay.<br>Đang làm mà ong bốc lên thì thổi thêm 2 đến 3 hơi, không hơn.<br><br>✅ *Đúng khi:* Ong ở cửa rút vào trong, tiếng ong dịu xuống.<br>❌ *Hay sai:* Khói nóng, có tàn lửa: ong cháy cánh. |
 | <img src="../web/static/hive/move-lid.webp" width="300" alt="Nắp ngoài đặt ngửa dưới đất, dao đang bẩy một góc nắp trong"> | **3. Mở hai lớp nắp**<br>Nhấc nắp ngoài, đặt ngửa xuống đất. Lùa mũi dao vào khe, bẩy nắp trong lên từng góc một.<br><br>Hé được một góc thì thổi một hơi khói vào rồi mới nhấc hẳn.<br>Nhìn mặt dưới nắp trong: có khi chúa bám ở đó. Để nắp trong cạnh thùng.<br><br>✅ *Đúng khi:* Nắp bong ra êm, thùng không rung.<br>❌ *Hay sai:* Giật mạnh: ong trét keo rất chắc, thùng rung là ong bốc lên. |
 | <img src="../web/static/hive/move-first.webp" width="300" alt="Cầu thứ hai được nhấc thẳng lên khỏi thùng, mũi tên chỉ đường đưa ra ngoài"> | **4. Lấy một cầu ra trước**<br>Tách cầu thứ hai tính từ phía bạn đứng, nhấc thẳng ra, dựng cạnh thùng. Có chỗ trống rồi mới đụng tới cầu giữa.<br><br>Dùng dao tách hai đầu cầu cho bong keo rồi mới nhấc.<br>Dựng đứng trên một đầu, tựa vào hông thùng, xa cửa tổ: chỉ hai góc chạm vào đâu nên ít đè ong.<br>Thùng có ván ngăn thì kéo ván ra 3-4 cm là đủ chỗ.<br><br>✅ *Đúng khi:* Trong thùng hở ra một khoảng rộng bằng một cầu.<br>❌ *Hay sai:* Nhấc cầu giữa khi thùng còn chật: hai mặt cầu quệt nhau, dập ong, có khi chết chúa. |
-| <img src="../web/static/hive/move-lift.webp" width="300" alt="Cầu giữa có máy ghi được nhấc thẳng lên, hai mũi tên chỉ lên ở hai đầu"> | **5. Nhấc cầu giữa**<br>Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.<br><br>Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.<br>Đây là cầu có treo máy ghi: để dây chùng, đừng kéo căng.<br><br>✅ *Đúng khi:* Cầu lên khỏi thùng mà hai mặt không chạm vào đâu.<br>❌ *Hay sai:* Nghiêng hay xoay khi cầu còn nằm trong thùng. |
+| <img src="../web/static/hive/move-lift.webp" width="300" alt="Cầu giữa có micro được nhấc thẳng lên, hai mũi tên chỉ lên ở hai đầu"> | **5. Nhấc cầu giữa**<br>Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.<br><br>Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.<br>Đây là cầu có gắn micro: để dây chùng, đừng kéo căng.<br><br>✅ *Đúng khi:* Cầu lên khỏi thùng mà hai mặt không chạm vào đâu.<br>❌ *Hay sai:* Nghiêng hay xoay khi cầu còn nằm trong thùng. |
 | <img src="../web/static/hive/move-sun.webp" width="300" alt="Cầu nghiêng ngay trên miệng thùng, vệt nắng rọi vào các lỗ"> | **6. Soi đáy lỗ tìm trứng**<br>Giữ cầu ngay trên miệng thùng. Để nắng chiếu qua vai bạn, nghiêng cầu tới khi nắng rọi tới đáy lỗ.<br><br>Tìm ở giữa cầu trước. Trứng là que trắng nhỏ xíu, dài hơn 1 mm, dính ở đáy lỗ.<br>Khó nhìn thì chụp ảnh rồi phóng to trên điện thoại.<br><br>✅ *Đúng khi:* Thấy rõ đáy lỗ, không còn bóng tối che.<br>❌ *Hay sai:* Đưa cầu ra ngoài miệng thùng: chúa rơi xuống cỏ là mất. Rơi vào thùng thì không sao. |
 | <img src="../web/static/hive/move-flip.webp" width="300" alt="Cầu dựng đứng, thanh trên thẳng đứng, mũi tên vòng tròn chỉ chiều xoay"> | **7. Lật xem mặt kia**<br>Dựng thanh trên thẳng đứng, xoay cầu như lật trang sách, rồi đưa thanh trên về ngang.<br><br>Mỗi mặt nhìn bốn chỗ: trứng, ong chúa, mũ chúa, nắp nhộng. Bước 3 chỉ từng chỗ.<br>Không thấy gì ở cầu này thì xem tiếp cầu bên, theo đúng thứ tự.<br><br>✅ *Đúng khi:* Từ đầu tới cuối mặt cầu vẫn đứng thẳng.<br>❌ *Hay sai:* Lật nằm ngang như bưng mâm: bánh tổ nặng mật dễ gãy. |
-| <img src="../web/static/hive/move-back.webp" width="300" alt="Các cầu đã về chỗ, bình khói thổi nhẹ ngang đầu cầu trước khi đậy nắp"> | **8. Trả lại như cũ**<br>Hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.<br><br>Đẩy các cầu sát lại, thổi một hơi khói nhẹ cho ong rút xuống, rồi đậy nắp.<br>Ghi điều đã thấy trước khi rời tổ. Rửa dao bằng nước soda giặt nóng rồi mới sang tổ khác.<br><br>✅ *Đúng khi:* Không con nào kẹt dưới cầu hay ở mép nắp.<br>❌ *Hay sai:* Đổi chỗ khung có máy ghi: tiếng sẽ khác đi, máy so không còn đúng. |
+| <img src="../web/static/hive/move-back.webp" width="300" alt="Các cầu đã về chỗ, bình khói thổi nhẹ ngang đầu cầu trước khi đậy nắp"> | **8. Trả lại như cũ**<br>Hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.<br><br>Đẩy các cầu sát lại, thổi một hơi khói nhẹ cho ong rút xuống, rồi đậy nắp.<br>Ghi điều đã thấy trước khi rời tổ. Rửa dao bằng nước soda giặt nóng rồi mới sang tổ khác.<br><br>✅ *Đúng khi:* Không con nào kẹt dưới cầu hay ở mép nắp.<br>❌ *Hay sai:* Đổi chỗ khung có micro: tiếng sẽ khác đi, máy so không còn đúng. |
 
 Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Culture](https://beeculture.com/?p=31708), [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [Đại học Florida](https://entnemdept.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/39,-July-2017,-Conducting-a-Hive-Inspection%5B1%5D.pdf), [Bee Culture](https://beeculture.com/off-the-wahl-beekeeping-3/), [Đại học Guelph](https://www.uoguelph.ca/oac/sites/uoguelph.ca.oac/files/Opening_Hives_HBRC_DT.txt), [Đơn vị Ong quốc gia Anh](https://www.sruc.ac.uk/media/r4mpseo1/bpg_2_handling_and_examining_with_healthy_comb_v8_layout_1.pdf).
 
@@ -373,7 +385,7 @@ Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có
 | --- | --- | --- |
 | Đèn đỏ nhưng chúa vẫn còn | Đổi chỗ máy ghi, trời mưa, vừa lấy mật | Ghi lại tiếng lúc khỏe |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
-| “Không nghe ong” | Máy ghi hỏng, hết pin, đặt xa bánh tổ | Nghe lại bản ghi |
+| “Không nghe ong”, hay tiếng nhỏ dần | Máy ghi hỏng, hết pin, micro xa bánh tổ, lưới bị ong trét keo | Nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |
 | Trang bỏ qua nhiều tệp | Đã có trong sổ, tệp hỏng, hoặc không rõ ghi lúc nào | Bấm dòng *Bỏ qua … tệp* để xem lý do từng tệp |
 | Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Bấm **Mở sổ đã lưu**, chọn tệp *Sao lưu sổ* gần nhất ([mục 4](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)) |
 

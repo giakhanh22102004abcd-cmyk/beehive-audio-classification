@@ -135,9 +135,12 @@ def test_the_phone_on_the_page_says_what_the_station_sends():
 
 def test_hours_saved_say_a_range_and_keep_the_monthly_round():
     out = build_page.labour(0.19, 0.49, hives=40, minutes=12, rounds=4)
-    assert out["LAB_KEY"] == "Trại 40 tổ, mở 4 lượt mỗi tháng: đỡ khoảng 12 đến 19 giờ mỗi tháng."
-    full, with_low, with_high = 32, 8 * (1 + 3 * 0.19), 8 * (1 + 3 * 0.49)
-    assert (round(full - with_high), round(full - with_low)) == (12, 19)
+    assert out["LAB_KEY"] == "Trại 40 tổ, mở 4 lượt mỗi tháng: đỡ khoảng 9,5 đến 17 giờ mỗi tháng."
+    cards = 40 * 4 / 60   # a minute a hive before every round
+    full, with_low, with_high = 32, 8 * (1 + 3 * 0.19) + cards, 8 * (1 + 3 * 0.49) + cards
+    assert (round(2 * (full - with_high)) / 2, round(full - with_low)) == (9.5, 17)
+    assert "12 đến 19 giờ" in build_page.labour(0.19, 0.49, card=0)["LAB_KEY"]   # a station that fetches the sound by itself
+    assert "đỡ khoảng 0 giờ" in build_page.labour(0.19, 0.49, minutes=4, card=3)["LAB_KEY"]   # cards can cost all that was saved
     text = re.sub(r"<[^>]+>", " ", PAGE)
     assert "lượt mở cả trại mỗi tháng vẫn phải giữ" in text and "để sót" in text
 
@@ -149,18 +152,18 @@ def test_the_sliders_count_like_the_page_was_built(tmp_path):
     low = 1 - json.loads((STATIC / "data" / "index.json").read_text(encoding="utf-8"))["model"]["measured"]["monitor"]["levels"]["watch"]["specificity"]
     high = build_page.flagged_at_new_farm()
     lo, hi = round(low * 100) / 100, round(high * 100) / 100  # the page hands whole per cents to the script
-    cases = [(40, 12, 4), (5, 4, 2), (290, 25, 8), (120, 10, 3)]
+    cases = [(40, 12, 4, 1), (5, 4, 2, 0), (290, 25, 8, 0.5), (120, 10, 3, 3), (30, 4, 4, 3)]
     (tmp_path / "go.mjs").write_text(
         "globalThis.matchMedia = () => ({ matches: false });\n"
         "const { saved } = await import('./field.mjs');\n"
         "const h = (x) => (x >= 10 ? String(Math.round(x)).replace(/\\B(?=(\\d{3})+$)/g, '.') : String(Math.round(x * 2) / 2).replace('.', ','));\n"
         "const span = (a, b) => (h(a) === h(b) ? h(a) : `${h(a)} đến ${h(b)}`);\n"
         f"const [lo, hi] = [{lo}, {hi}];\n"
-        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r]) => {{ const some = (f) => (n * m * (1 + (r - 1) * f)) / 60; return saved({{ n, r, full: (n * m * r) / 60, best: some(lo), worst: some(hi), h, span }}); }})));\n",
+        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r, c]) => {{ const some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60; return saved({{ n, r, c, full: (n * m * r) / 60, best: some(lo), worst: some(hi), h, span }}); }})));\n",
         encoding="utf-8")
     drawn = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
-    for (n, m, r), html in zip(cases, drawn):
-        built = build_page.labour(lo, hi, hives=n, minutes=m, rounds=r)["LAB_OUT"]
+    for (n, m, r, c), html in zip(cases, drawn):
+        built = build_page.labour(lo, hi, hives=n, minutes=m, rounds=r, card=c)["LAB_OUT"]
         widths = [[float(w) for w in re.findall(r"--w:([\d.]+)%", side)] for side in (html, built)]
         assert widths[0] == pytest.approx(widths[1], abs=0.11), (n, m, r)  # the last digit of a bar may round either way
         assert re.sub(r"--w:[\d.]+%|\s+", " ", html) == re.sub(r"--w:[\d.]+%|\s+", " ", built), (n, m, r)
@@ -188,7 +191,7 @@ def test_a_phone_can_read_the_calendar_file(tmp_path):
 
 def test_the_readme_quotes_the_page_and_the_station():
     readme, station = (ROOT / "README.md").read_text(encoding="utf-8"), (ROOT / "docs" / "tram_o_trai.md").read_text(encoding="utf-8")
-    least, most = re.search(r"đỡ khoảng (\d+) đến (\d+) giờ mỗi tháng", re.sub(r"<[^>]+>", " ", PAGE)).groups()
+    least, most = re.search(r"đỡ khoảng ([\d,]+) đến ([\d,]+) giờ mỗi tháng", re.sub(r"<[^>]+>", " ", PAGE)).groups()
     assert f"4 lượt mỗi tháng là {40 * 12 * 4 // 60} giờ" in readme and f"**{least} đến {most} giờ mỗi tháng**" in readme
     replay = [[c.strip() for c in line.strip("| ").split("|")] for line in station.split("\n") if re.match(r"\| S\d \|", line)]  # tests/test_station.py runs it again
     reminders, wrong = sum(int(r[4]) for r in replay), sum(int(r[5]) for r in replay)
@@ -283,7 +286,7 @@ def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
 
 def test_the_3d_hive_owns_up_to_being_a_drawing():
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PAGE))
-    assert "thùng, ong và máy ghi là mô hình minh họa" in text and "Nhóm chưa có máy ghi riêng" in text
+    assert "Thùng, ong và máy ghi là hình minh họa" in text and "Nhóm chưa có máy ghi riêng" in text
 
 
 def test_the_scene_can_be_rebuilt_from_the_repo():

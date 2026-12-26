@@ -88,22 +88,23 @@ def hours(x: float) -> str:
     return thousands(round(x)) if x >= 10 else f"{round(x * 2) / 2:g}".replace(".", ",")
 
 
-def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: int = 4) -> dict:
+def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: int = 4, card: float = 1) -> dict:
     """The hours a month at the values the page opens with. One round a month still opens every hive; the other
     rounds open only the hives that were flagged. ``low`` and ``high``: how often a calm hive is flagged for
-    nothing, at the four hives and at the new farm. web/static/field.js counts the same way as the sliders move."""
+    nothing, at the four hives and at the new farm. ``card``: minutes a hive to fetch its memory card before every
+    round, 0 with a station. web/static/field.js counts the same way as the sliders move."""
     full = hives * minutes * rounds / 60
-    best, worst = (hives * minutes * (1 + (rounds - 1) * f) / 60 for f in (low, high))
+    best, worst = (hives * (minutes * (1 + (rounds - 1) * f) + card * rounds) / 60 for f in (low, high))
 
     def span(a: float, b: float) -> str:
         return hours(a) if hours(a) == hours(b) else f"{hours(a)} đến {hours(b)}"
 
-    left = span(full - worst, full - best)
+    left = span(max(0, full - worst), max(0, full - best))
     out = (
         f'<p class="fd-save"><b>{left} giờ</b><span>đỡ được mỗi tháng cho trại {hives} tổ</span></p><ul class="fd-bars">'
         f'<li><p><span>Mở cả trại mọi lượt</span><b>{hours(full)} giờ</b></p><div class="fd-bar"><i style="--w:100%"></i></div></li>'
-        f'<li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc</span><b>{span(best, worst)} giờ</b></p>'
-        f'<div class="fd-bar fd-bar--with"><u style="--w:{worst / full * 100:.1f}%"></u><i style="--w:{best / full * 100:.1f}%"></i></div></li></ul>'
+        f'<li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc{", cộng công lấy thẻ" if card else ""}</span><b>{span(best, worst)} giờ</b></p>'
+        f'<div class="fd-bar fd-bar--with"><u style="--w:{min(100, worst / full * 100):.1f}%"></u><i style="--w:{min(100, best / full * 100):.1f}%"></i></div></li></ul>'
     )
     return {"LAB_KEY": f"Trại {hives} tổ, mở {rounds} lượt mỗi tháng: đỡ khoảng {left} giờ mỗi tháng.", "LAB_OUT": out, "LAB_LO": str(round(low * 100)), "LAB_HI": str(round(high * 100))}
 
@@ -429,6 +430,8 @@ def main(check: bool = False) -> int:
         "FARM_REC": thousands(farm["recordings"]),
         "FARM_SCORED": thousands(farm["scored"]),
         "CLEAN_HIVE": per100(float(table("round18_repeated_minutes.csv", split="hive", fitted_on="every minute", scored_on="without the repeats")["all"])),
+        "FALSE": per100(float(table("round20_minutes_per_hour.csv", minutes="as published, the repeated minute too")["lit_in_calm"])),
+        "CLEAN_FALSE": per100(float(table("round20_minutes_per_hour.csv", minutes="all real minutes")["lit_in_calm"])),
         "NOBEE_SPEC": per100(measured["bee"]["nobee_specificity"]),
         "DAY_HOURS": str(round(rules["monitor_hours"])),
         "MIN_REC": str(rules["monitor_min_recordings"]),

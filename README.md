@@ -39,7 +39,7 @@
 | 🟡 Vàng | Tiếng hơi lạ | Ghi âm thêm 1–2 ngày |
 | 🔴 Đỏ | Nghi ong chúa có vấn đề | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 
-1. **Đưa cả thẻ nhớ vào một lần.** Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào. Lần sau cứ đưa lại cả thẻ, bản đã nghe thì bỏ qua.
+1. **Đưa cả thẻ nhớ vào một lần.** Micro ở trong tổ, pin và thẻ ở hộp ngoài vách, nên lấy thẻ không phải mở tổ. Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào; nghe ngày mới nhất trước để đèn hôm nay sáng sớm.
 2. **Nhìn cả trại.** Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau.
 3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai.
 4. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại.
@@ -53,7 +53,7 @@
 
 ![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
-- **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **12 đến 19 giờ mỗi tháng**. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
+- **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **9,5 đến 17 giờ mỗi tháng**, đã trừ một phút lấy thẻ nhớ ở mỗi tổ mỗi lượt. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
 - **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
 - **Lời nhắc có đúng không?** Chạy lại luật của trạm, với hai vạch phát hành, trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
 
@@ -112,7 +112,7 @@ Từng phép thử: [câu 7 trong phần phản biện](docs/phan_bien.md#7-máy
 - **Dữ liệu.** Ba dòng đầu: 4 tổ ở California, tháng 6 và 7/2022, 118 giờ âm thanh, 1.184 giờ được chấm, trong đó 417 giờ có vấn đề, **2 đợt thay chúa**. Dòng cuối: 3 tổ ở Montréal, 1.315 bản ghi. Khoảng 95% lấy mẫu lại theo ngày.
 - **Vì sao 0,81 mà cũng là 0,59?** Mỗi đợt bắt chúa hai tổ cùng ngày. Giữ riêng một tổ thì tổ cùng ngày vẫn nằm trong phần học; giấu cả hai thì còn 0,59.
 - **Có mô hình nào điểm cao hơn không?** Có, trên bốn tổ này: 0,84. Đem ra trại mới, nó chỉ còn **0,47**, nên nhóm không dùng ([câu 15](docs/phan_bien.md#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng)).
-- **Dữ liệu gốc có lỗi không?** Có: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ chúng khi chấm thì 0,81 còn 0,78 ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
+- **Dữ liệu gốc có lỗi không?** Có: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ chúng khi chấm thì 0,81 còn 0,78, và đèn vàng hoặc đỏ sáng nhầm 25 thay vì 20 trong 100 giờ yên ổn ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không), [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 
 ## Hai mức nhắc
 

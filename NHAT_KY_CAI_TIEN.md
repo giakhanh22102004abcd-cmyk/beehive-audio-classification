@@ -59,6 +59,15 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Sửa một lời khuyên chưa đo (44).** Hướng dẫn từng bảo mỗi giờ ghi *một phút*, trong khi mọi con số đo trên khoảng năm phút. Đo ra: một phút được 0,74, năm phút 0,78; đỏ nhầm 18 so với 13 trong 100 giờ yên ổn. Nay mọi nơi viết năm phút, và tệp dài nhiều giờ cũng được nghe năm phút của mỗi giờ. Thêm [quy tắc 48](reports/chung_cat/quy_tac.md), lời giải ở [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ).
 - **Tệp nén (43).** Từ 128 kbit/s thì đèn như không nén; nén mạnh hơn thì đèn có thể đổi vì tệp chứ không vì tổ. Luật đọc kết quả lên GitHub trước khi có con số nào. Trang và trạm nay nhắc chỉnh lại máy ghi khi gặp tệp như vậy ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 
+**Rà lại như người sẽ đem đi lắp (tối muộn)**
+
+- **Lấy thẻ không phải mở tổ.** Trang từng vẽ cả máy ghi nằm trong khung mà không nói lấy thẻ ra sao; làm đúng như thế thì lấy thẻ một lần là mở tổ một lần. Nay viết rõ: micro bọc lưới ở trong, pin và thẻ nhớ ở hộp ngoài vách, kèm bảng cần tìm những gì ([hướng dẫn, mục 1](docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi)). Nhóm chưa ráp thử.
+- **Công đỡ được tính lại cho đủ.** Phần tính công trước đây quên công đi lấy thẻ. Trừ một phút mỗi tổ mỗi lượt, trại 40 tổ đỡ 9,5 đến 17 giờ mỗi tháng, không phải 12 đến 19.
+- **Đèn hôm nay sáng trước.** Đưa vào một thẻ nhiều ngày, trang nghe ngày mới nhất của mọi tổ trước rồi mới nghe ngược về; người vội bấm Dừng là đi được.
+- **Phút lặp làm đèn trông êm hơn thật.** Bỏ chúng ra thì trong 100 giờ yên ổn, đèn vàng hoặc đỏ sáng nhầm 25 giờ, không phải 20 ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
+- **Luật viết trước có đồng hồ của GitHub làm chứng,** thay cho giờ do máy nhóm tự ghi ([câu 17](docs/phan_bien.md#17-luật-ghi-trước-có-kiểm-chứng-được-không)).
+- **Màn hình thấp và máy tính bảng.** Máy tính xách tay có màn hình thấp thì hàng nút chọn góc nhìn đè lên hai nút chính của màn hình đầu; ở bề ngang 640–715 điểm ảnh, hai cột của sổ tổ lấn nhau. Đã sửa, rồi dò 21 cỡ màn hình: không còn nút nào bị che.
+
 **Trạm ở trại**
 
 - [`tram.py`](scripts/tram.py) nghe thư mục của mọi tổ, chấm bằng đúng mô hình phát hành rồi nhắn qua ntfy, Telegram hoặc một địa chỉ tự chọn. Đèn phải giữ màu ba bản ghi liền mới nhắn; máy ghi im quá 36 giờ cũng nhắn.

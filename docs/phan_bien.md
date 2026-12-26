@@ -134,10 +134,11 @@ Cách tìm lý do: chia 522 đặc trưng thành sáu dải tần và một nhó
 | AUROC từng phút | 0,64 | 0,63 | 0,71 | 0,66 |
 | AUROC của trung bình 24 giờ | 0,84 | 0,89 | 0,86 | 0,86 |
 
-Bốn điều phải nói kèm:
+Năm điều phải nói kèm:
 
 - **Một chỗ không đủ để kết luận.** Lấy riêng những đoạn 5 giây đáng ngờ nhất, chỉ 44 trên 100 đoạn đúng là lúc có vấn đề, trong khi chọn bừa đã được 35. Nghe cả ngày mới được 68.
 - **Lần nhầm cũng vì chính dải này.** Lý do cho biết máy dựa vào đâu, không chứng minh tổ đã mất chúa.
+- **Dải này cũng đổi theo giờ trong ngày.** Một nghiên cứu năm 2025 đoán được giờ ghi chủ yếu từ hai dải quanh 100–150 Hz và 300–500 Hz ([mục 27 của ghi chú tài liệu](../reports/chung_cat/tai_lieu.md#27-micro-trong-tổ-máy-ngoài-vách-keo-ong-pin-và-thẻ-nhớ)). Vì vậy kết luận phải theo trung bình 24 giờ, để giờ nào cũng góp mặt như nhau.
 - **Chưa có người chuyên môn nghe để gọi tên các tiếng này.** Trang không gọi chúng là "tiếng ong chúa" hay "tiếng ong thợ kêu".
 - **Cả bốn tổ này nhóm đã xem rất nhiều lần.** Số trong bảng mô tả dữ liệu đang có, không phải lời hứa ở trại khác.
 
@@ -272,19 +273,21 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 17. "Luật ghi trước" có kiểm chứng được không?
 
-**Với phép thử ở trại mới (vòng 15) và phép thử tệp nén (vòng 19) thì có dấu vết trên Git. Với các vòng khác thì không.** Đây là dấu vết của vòng 15:
+**Với phép thử ở trại mới (vòng 15) và phép thử tệp nén (vòng 19) thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
 
-| Giờ, ngày 14/12/2026 | Việc | Kiểm ở đâu |
+| Giờ Việt Nam | Việc | Kiểm ở đâu |
 | --- | --- | --- |
-| 21:46 | Ghi luật | [`a628215`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/a628215) |
-| 22:02 | Bổ sung phạm vi dữ liệu đã tải, không đổi luật | [`4711ecf`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/4711ecf) |
-| 22:07 | Tính xong điểm của mô hình | Chỉ có trong máy của nhóm |
+| 14/12, 21:46 | Luật của vòng 15 lên GitHub | [`a628215`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/a628215), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49313019790): 14:46 UTC |
+| 14/12, 22:03 | Bổ sung phạm vi dữ liệu đã tải, không đổi luật | [`4711ecf`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/4711ecf), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49316556931): 15:03 UTC |
+| 14/12, 22:07 | Tính xong điểm của mô hình | Chỉ có trong máy của nhóm. Kết quả lên kho ngày 25/12 |
+| 26/12, 17:38 | Luật của vòng 19 lên GitHub | [`2c6aa5a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/2c6aa5a), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51935847187): 10:38 UTC |
+| 26/12, 19:21 | Kết quả của vòng 19 lên GitHub | [`944b14c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/944b14c), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51947018414): 12:21 UTC |
 
-Kết quả được thêm vào kho ngày 25/12/2026. Giờ của commit do máy người viết ghi, nên đây là bằng chứng yếu hơn việc đăng ký trước ở một bên thứ ba.
+Dấu vết này chứng minh luật có trước lúc *công bố*. Nó không chứng minh nhóm chưa nhìn số ở nhà; muốn chắc tới mức đó thì phải đăng ký trước với một bên thứ ba.
 
 Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15 và vòng 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 
-*Tự kiểm:* mở hai commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py) bây giờ.
+*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py) và [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py) bây giờ.
 
 ### 18. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
 
@@ -306,6 +309,8 @@ Cũng vì lý do đó, 8 bản ghi mỗi ngày (0,76) trông tốt hơn 12 bản
 **Trên bốn tổ: mức theo dõi nhầm 19% số giờ yên ổn, mức báo động nhầm 11%. Con số này rất khác nhau giữa các tổ.** S3 bị nhắc nhầm 46% số giờ trước khi mất chúa; S1 chỉ 7%. Nhầm nhiều hơn vào buổi tối (27%) và khi trong tổ 25–32 °C (29%).
 
 Tính theo số lần thì dễ hình dung hơn: S1 và S4, hai tổ có hơn 300 giờ yên ổn, mỗi tổ bị nhắc nhầm khoảng **1,5 đợt một tuần**. S3 và S5 có quá ít giờ yên ổn (54 và 25) để tính theo tuần.
+
+**Ngoài đời chắc còn nhầm nhiều hơn một chút.** Các số trên tính cả những phút lặp có sẵn trong dữ liệu gốc ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)), thứ mà máy ghi thật không tạo ra. Bỏ chúng đi, vẫn hai vạch phát hành, thì trong 100 giờ yên ổn đèn vàng hoặc đỏ sáng nhầm 25 giờ thay vì 20, riêng đèn đỏ 13 thay vì 10 ([câu 24](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 
 ![Trong 100 giờ có vấn đề và 100 giờ yên ổn, máy nhắc bao nhiêu](../reports/figures/per_hundred.png)
 
@@ -370,15 +375,16 @@ Bước cuối cùng nhóm mới chạy trên máy gốc, chưa chạy lại tr�
 
 Bảng dưới bốc ngẫu nhiên một số phút trong mỗi bản ghi, bỏ các phút lặp, mỗi kiểu 200 lần, rồi chấm như sản phẩm trên tổ lạ với hai vạch phát hành:
 
-| Mỗi giờ nghe | AUROC (chín phần mười số lần bốc) | Đỏ trong 100 giờ có vấn đề | Đỏ nhầm trong 100 giờ yên ổn |
-| --- | --- | ---: | ---: |
-| 1 phút | 0,74 (0,63–0,83) | 44 | 18 |
-| 2 phút | 0,76 (0,68–0,83) | 42 | 15 |
-| 3 phút | 0,77 (0,73–0,81) | 41 | 13 |
-| 5 phút | 0,78 | 43 | 13 |
-| Như bộ dữ liệu, kể cả phút lặp | 0,81 | 38 | 10 |
+| Mỗi giờ nghe | AUROC (chín phần mười số lần bốc) | Vàng hoặc đỏ trong 100 giờ có vấn đề | Nhầm vàng hoặc đỏ trong 100 giờ yên ổn | Riêng đỏ nhầm |
+| --- | --- | ---: | ---: | ---: |
+| 1 phút | 0,74 (0,63–0,83) | 65 | 32 | 18 |
+| 2 phút | 0,76 (0,68–0,83) | 66 | 29 | 15 |
+| 3 phút | 0,77 (0,73–0,81) | 66 | 27 | 13 |
+| 5 phút | 0,78 | 63 | 25 | 13 |
+| Như bộ dữ liệu, kể cả phút lặp | 0,81 | 66 | 20 | 10 |
 
 - **Bớt giờ hại hơn bớt phút.** Vẫn 5 phút mỗi bản nhưng chỉ 12 bản một ngày thì còn 0,70, 8 bản thì 0,73.
+- **Ghi nhiều phút hơn không bắt được nhiều hơn, mà bớt nhầm đi:** giờ có vấn đề lúc nào cũng bắt được chừng 65, còn giờ nhầm giảm từ 32 xuống 25.
 - **Ghi một phút thì kết quả tùy phút đó là phút nào:** khoảng trong ngoặc rộng gấp đôi so với ghi ba phút.
 - **Chuyện này không giải thích được 0,56 ở Montréal.** Ở đó nhóm nghe hai phút mỗi giờ, và theo bảng trên thì việc ấy chỉ lấy đi khoảng 0,02.
 

@@ -283,7 +283,7 @@ export function start(app) {
     show(
       'built',
       `${top(fresh ? `Trại đã có ${list.length} tổ` : `Đã thêm ${list.length} tổ`)}
-      <ol class="fd-next"><li>Đặt máy ghi vào từng thùng. <a href="#dat-may">Xem ba bước</a></li><li>Ghi tiếng lúc tổ khỏe: vừa mở ra, thấy chúa và trứng mới.</li><li>Rút thẻ nhớ, đưa cả thẻ vào đây một lần.</li></ol>
+      <ol class="fd-next"><li>Đặt máy ghi vào từng thùng. <a href="#dat-may">Xem ba bước</a></li><li>Ghi tiếng lúc tổ khỏe: vừa mở ra, thấy chúa và trứng mới.</li><li>Rút thẻ nhớ ở hộp ngoài vách, đưa cả thẻ vào đây một lần.</li></ol>
       <div class="fd-card__do"><button type="button" class="hv-btn hv-btn--go" data-card-open="pick">Đưa bản ghi vào</button><button type="button" class="hv-btn" data-card-close>Để sau</button></div>`,
     );
   }
@@ -413,7 +413,26 @@ export function start(app) {
     /** How long hearing them takes: so many seconds for every minute of sound. */
     takes = (some) => {
       const s = ((sum(some, (x) => x.seconds) / 60) * (app.touch ? 1.6 : 0.5)) / app.lanes();
-      return s < 50 ? 'chưa tới một phút' : `chừng ${Math.max(1, Math.round(s / 60))} phút`;
+      return s < 50
+        ? 'chưa tới một phút'
+        : s < 5400
+          ? `chừng ${Math.max(1, Math.round(s / 60))} phút`
+          : `chừng ${Math.round(s / 3600)} giờ`;
+    },
+    /** A hive's new recordings: the healthy ones marked, and ``now`` on those its lamp of today rests on, the healthy sound and the last day. */
+    reckon = (g, some, entries) => {
+      const every = [...some, ...entries].map((x) => wall(x.t)),
+        // what the published numbers rest on too: the first hours of a hive known to be in order
+        well = g.well ? every.reduce((a, b) => Math.min(a, b), Infinity) + R.mark_hours * HOUR : -Infinity,
+        last = every.reduce((a, b) => Math.max(a, b), 0);
+      return {
+        well,
+        last,
+        mine: some.map((x) => {
+          const mark = x.mark || wall(x.t) < well;
+          return { ...x, mark, now: mark || wall(x.t) > last - 24 * HOUR };
+        }),
+      };
     };
   function check() {
     const list = ready(),
@@ -436,6 +455,12 @@ export function start(app) {
         blurred.length &&
           `${blurred.length} tệp không rõ ghi lúc nào: tên không có giờ, còn giờ của tệp là lúc chép. Đặt lại tên kiểu 20261226_060000.wav, hoặc đưa thẳng từ thẻ nhớ`,
       ].filter(Boolean);
+    const mine = list.flatMap((g) => reckon(g, news(g), hiveOf(g)?.entries || []).mine),
+      before = mine.filter((x) => !x.now),
+      time =
+        before.length && before.length < mine.length
+          ? `Đèn hôm nay sáng sau ${takes(mine.filter((x) => x.now))}. Những ngày trước nghe sau, mất ${takes(before)}, dừng lúc nào cũng được.`
+          : `Mất ${takes(mine)}, cứ để trang mở.`;
     const start_ = (g, i) =>
       !lacks(g)
         ? ''
@@ -466,11 +491,12 @@ export function start(app) {
       <ul>${plan.groups.map(row).join('')}</ul>
       ${filed ? `<p class="hv-hint">${filed} tệp không có giờ trong tên: lấy giờ của tệp.</p>` : ''}
       ${skipped.length ? `<details class="fd-card__skip"><summary>Bỏ qua ${known + bad + plan.odd + plan.fault.length + blurred.length} tệp</summary><ul>${skipped.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-      <div class="fd-card__do">${n ? `<button type="button" class="hv-btn hv-btn--go" data-card-run>Nghe ${n} bản ghi</button>` : ''}<button type="button" class="hv-btn" data-card-open="pick">Chọn lại</button>${n ? `<span class="hv-hint">Mất ${takes(list.flatMap(news))}, cứ để trang mở.</span>` : ''}</div>`,
+      <div class="fd-card__do">${n ? `<button type="button" class="hv-btn hv-btn--go" data-card-run>Nghe ${n} bản ghi</button>` : ''}<button type="button" class="hv-btn" data-card-open="pick">Chọn lại</button></div>
+      ${n ? `<p class="hv-hint">${time}</p>` : ''}`,
     );
   }
 
-  // ---- every recording heard
+  // ---- every recording heard: first what the lamps of today rest on, in every hive; then the days before, which tell since when
   async function run() {
     const list = ready();
     // a hive the notebook does not know yet gets its page first
@@ -485,18 +511,22 @@ export function start(app) {
       const h = made.get(g) || hiveOf(g),
         some = made.has(g) ? g.items : news(g);
       if (g.moved) h.zone = g.zone; // its notebook goes along, as at the station
-      let from = Infinity;
-      if (g.well) {
-        // what the published numbers rest on too: the first hours of a hive known to be in order
-        from = [...some, ...h.entries].reduce((t, x) => Math.min(t, wall(x.t)), Infinity);
-        for (const e of h.entries) if (wall(e.t) < from + R.mark_hours * HOUR) e.mark = true;
-      }
-      const mine = some.map((x) => ({ ...x, mark: x.mark || (!!g.well && wall(x.t) < from + R.mark_hours * HOUR) })),
-        last = [...some, ...h.entries].reduce((t, x) => Math.max(t, wall(x.t)), 0),
-        turn = { h, last, left: mine.length, marks: [], got: new Map(), heard: [] };
+      const { well, mine } = reckon(g, some, h.entries);
+      for (const e of h.entries) if (wall(e.t) < well) e.mark = true;
+      const turn = {
+        h,
+        left: mine.length,
+        need: mine.filter((x) => x.now).length,
+        marks: [],
+        got: new Map(),
+        heard: [],
+      };
       touched.push(turn);
       for (const x of mine.filter((q) => q.mark).concat(mine.filter((q) => !q.mark))) jobs.push({ x, turn });
     }
+    const past = jobs.filter(({ x }) => !x.now).sort((a, b) => (a.x.t < b.x.t ? 1 : -1)); // the nearest day first
+    jobs.splice(0, jobs.length, ...jobs.filter(({ x }) => x.now), ...past);
+    let need = jobs.length - past.length;
     const all = jobs.length,
       t0 = performance.now(),
       me = (going = { stop: false }),
@@ -510,7 +540,7 @@ export function start(app) {
       <p class="fd-card__n"><b data-n>0</b> trên ${all} bản ghi</p>
       <div class="fd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="0" aria-label="Số bản ghi đã nghe"><i style="--w:0%"></i></div>
       <p class="hv-hint" data-now>Bản đầu tiên mất vài giây.</p>
-      <ul class="fd-card__done" data-lamps aria-label="Đèn của những tổ đã nghe xong"></ul>`,
+      <ul class="fd-card__done" data-lamps aria-label="Đèn hôm nay của những tổ đã nghe xong"></ul>`,
     );
     const step = (turn) => {
       done++;
@@ -520,6 +550,13 @@ export function start(app) {
       bar.setAttribute('aria-valuenow', done);
       bar.firstElementChild.style.setProperty('--w', `${((done / all) * 100).toFixed(1)}%`);
       const left = ((performance.now() - t0) / done) * (all - done);
+      if (!need && past.length && !box.querySelector('[data-past]')) {
+        $('h3', box).textContent = 'Đèn hôm nay đã đủ';
+        $('.fd-card__n', box).insertAdjacentHTML(
+          'beforebegin',
+          '<p data-past>Đang nghe tiếp những ngày trước, để biết tổ kêu lạ từ bao giờ. Không cần chờ: bấm Dừng lúc nào cũng được.</p>',
+        );
+      }
       $('[data-now]', box).textContent =
         `${turn.h.name}${turn.h.zone ? `, ${turn.h.zone}` : ''}. ${done < 6 ? '' : left < 50e3 ? 'Còn chưa tới một phút.' : `Còn chừng ${Math.round(left / 60e3)} phút.`}`;
     };
@@ -537,7 +574,7 @@ export function start(app) {
           });
           turn.h.entries.push(entry);
           turn.heard.push(entry);
-          if (x.mark || wall(x.t) > turn.last - 24 * HOUR) {
+          if (x.now) {
             turn.got.set(entry.id, sound); // the ear needs no other
             app.siftSounds(turn.h, turn.got);
           }
@@ -552,8 +589,10 @@ export function start(app) {
             turn.h.bad = [...(turn.h.bad || []), noteOf(x)].slice(-200); // not offered again with the next card
           }
         }
+        turn.left--;
+        if (x.now) need--;
         step(turn);
-        if (!--turn.left) {
+        if (x.now && !--turn.need) {
           app.keepSounds(turn.h, turn.got);
           turn.got = null;
           await app.save(turn.h); // its lamp comes on in the yard
@@ -563,7 +602,7 @@ export function start(app) {
               'beforeend',
               `<li class="fd-chip" data-st="${app.stateOf(turn.h).state}"><i class="fd-lamp"></i>${esc(turn.h.name)}</li>`,
             );
-        }
+        } else if (!turn.need && turn.left % 24 === 0) app.save(turn.h); // the days before, a day at a time
       }
     };
     await Promise.all(Array.from({ length: app.lanes() }, lane));
@@ -600,8 +639,8 @@ export function start(app) {
       ].filter(Boolean);
     show(
       'done',
-      `${top(broken ? 'Chưa nghe hết' : me.stop ? 'Đã dừng' : 'Xong')}
-      <p>${broken ? 'Chưa tải được bộ phân tích. Kiểm tra mạng rồi đưa thẻ vào lại, bản nào nghe rồi sẽ được bỏ qua. ' : ''}<b>${heard} bản ghi</b> của ${touched.length} tổ đã vào sổ.${kept ? '' : ' Trình duyệt hết chỗ lưu: hãy bấm “Sao lưu sổ” ngay, trước khi đóng trang.'}</p>
+      `${top(broken ? 'Chưa nghe hết' : me.stop && need ? 'Đã dừng' : 'Xong')}
+      <p>${broken ? 'Chưa tải được bộ phân tích. Kiểm tra mạng rồi đưa thẻ vào lại, bản nào nghe rồi sẽ được bỏ qua. ' : ''}<b>${heard} bản ghi</b> của ${touched.length} tổ đã vào sổ.${kept ? '' : ' Trình duyệt hết chỗ lưu: hãy bấm “Sao lưu sổ” ngay, trước khi đóng trang.'}${me.stop && !need ? ` Còn ${all - done} bản của những ngày trước chưa nghe; lần sau đưa lại cả thẻ thì trang nghe tiếp.` : ''}</p>
       <ul class="fd-card__lamps">${words.join('')}</ul>
       ${surer.map((x) => `<p class="hv-msg" data-kind="warn">${x}</p>`).join('')}
       ${

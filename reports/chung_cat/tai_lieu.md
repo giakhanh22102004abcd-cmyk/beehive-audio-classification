@@ -5,7 +5,7 @@
 
 Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn, trừ khi mục đó ghi rõ. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
-## Đọc nhanh: 26 mục, mỗi mục một câu
+## Đọc nhanh: 27 mục, mỗi mục một câu
 
 > **Mục tiêu:** tìm đúng mục cần đọc.\
 > **Điểm nhấn:** đọc mục 12, 19 và 21 trước.
@@ -38,6 +38,7 @@ Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng b
 | [24](#24-tiếng-ong-khi-mất-chúa-và-khi-sắp-chia-đàn-kanelis-2023-ramsey-2020) | Tiếng ong khi mất chúa, khi sắp chia đàn | Vì sao mất chúa làm tiếng ong đổi, và vì sao một lát cắt không đủ |
 | [25](#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y) | Mở tổ nhìn gì: tài liệu cho người nuôi và thú y | Bốn chỗ cần nhìn, thấy gì thì làm gì; bệnh thì nhìn bằng mắt |
 | [26](#26-bộ-smart-bee-colony-monitor-được-ghi-thế-nào) | Bộ dữ liệu chính được ghi thế nào | Hai máy ghi cùng kiểu; tổ bị mở mỗi ngày lúc chờ nhận chúa |
+| [27](#27-micro-trong-tổ-máy-ngoài-vách-keo-ong-pin-và-thẻ-nhớ) | Lắp máy ghi ở tổ thật | Micro bọc lưới trong khung, máy ngoài vách; ba viên AA được chừng ba tháng |
 
 ## Chưng cất là gì, nói gọn
 
@@ -283,6 +284,23 @@ Dùng cho mục *Mở tổ* của trang và mục 6 đến 8 của [hướng d�
 
 - **Đọc tới đâu.** Trang Kaggle đọc phần mô tả qua công cụ tìm kiếm. Buổi phỏng vấn đọc qua bản tóm tắt tự động của bản chép lời, không nghe lại. Khớp với dữ liệu: hai tổ mỗi đợt mất chúa cùng một buổi chiều và nhận chúa mới cùng một giờ.
 - **Với Nghe Tổ.** Ba điều phải sửa lời: hai máy ghi là hai chiếc cùng kiểu, không phải hai loại; giờ "đàn đã nhận chúa" chỉ đúng tới khoảng một ngày; tiếng đàn bị quấy rầy lẫn vào phần có vấn đề. Mô hình và mọi con số giữ nguyên ([câu 5 phần phản biện](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
+
+### 27. Micro trong tổ, máy ngoài vách: keo ong, pin và thẻ nhớ
+
+[Książek và cộng sự, Sensors 2025](https://doi.org/10.3390/s25144424) ([toàn văn](https://pmc.ncbi.nlm.nih.gov/articles/PMC12298546/)) · [Terenzi và cộng sự, Veterinary Sciences 2020](https://doi.org/10.3390/vetsci7040168) · [Lapp và cộng sự, Sensors 2023](https://doi.org/10.3390/s23115254)
+
+| Điều tìm được | Nguồn |
+| --- | --- |
+| Micro để trong tổ phải được che khỏi keo ong và sáp, thường bằng vỏ hay lưới kim loại; chưa có chỗ đặt nào là chuẩn chung | Książek 2025 |
+| Một cách đã làm: vỏ gỗ giữa khung cầu có ong non, hai mặt lưới thép mắt 3,2 mm, bên trong là micro cài áo; máy ghi để ngoài | Książek 2025, một tổ, hơn 29 ngày |
+| Đoán giờ trong ngày từ tiếng ong: micro trong tổ đúng 98–99%, micro ngoài vách 61–62% (cùng một cách học đơn giản) | Książek 2025 |
+| Các cách đặt đã dùng: trên lồng chúa, trên khung trong lồng, trong khung riêng, trong vách có lưới, ngoài thùng | Terenzi 2020, bài tổng quan |
+| AudioMoth ghi liền không nghỉ bằng ba viên AA kiềm: 249 giờ ở 8 kHz, 224 giờ ở 16 kHz, 189 giờ ở 32 kHz, trong phòng 21,5 °C | Lapp 2023, bản mạch 1.1.0 |
+
+- **Đọc tới đâu.** Książek đọc toàn văn. Terenzi mới đọc phần nói về chỗ đặt micro. Bảng pin của Lapp đọc qua công cụ đọc trang, trên bản thảo đã được nhận đăng.
+- **Phép tính pin và thẻ.** Mỗi giờ năm phút là hai giờ một ngày: 224 giờ chia hai được 112 ngày. Máy vẫn tốn điện lúc nghỉ và trong tổ nóng hơn trong phòng, nên trang nói "chừng ba tháng". WAV 16 kHz, 16 bit, một kênh là 1,92 MB một phút, 230 MB một ngày; thẻ 32 GB chứa 138 ngày.
+- **Với Nghe Tổ.** Trang từng vẽ cả máy ghi nằm trong khung mà không nói lấy thẻ ra sao; làm đúng như thế thì mỗi lần lấy thẻ lại phải mở tổ. Nay phần hướng dẫn nói rõ: micro ở trong, pin và thẻ ở ngoài. Nhóm chưa ráp thử bộ nào.
+- **Một điều phải để ý.** Cũng bài 2025 thấy hai dải quan trọng nhất để đoán *giờ trong ngày* là quanh 100–150 Hz và 300–500 Hz. Dải thứ hai trùng với dải mà mô hình của Nghe Tổ dựa vào nhiều nhất (300–600 Hz). Đó là thêm một lý do để kết luận theo cả ngày, không theo một giờ.
 
 ## Rút ra cho Nghe Tổ
 

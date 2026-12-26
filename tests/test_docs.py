@@ -198,20 +198,25 @@ def test_how_long_to_record_is_told_as_measured():
     """Question 24, the operations page and the guide quote scripts/experiments/round20_minutes_per_hour.py."""
     table = {(r["recordings_a_day"], r["minutes"]): r for r in rows("round20_minutes_per_hour.csv")}
     answer, use, guide = part("docs/phan_bien.md", "### 24. "), part("docs/quan_ly_van_hanh.md", "## 2. "), part("docs/huong_dan_nguoi_nuoi.md", "## 1. ")
-    lamps = lambda r: [f"{100 * float(r[k]):.0f}" for k in ("red_in_trouble", "red_in_calm")]  # noqa: E731
+    lamps = lambda r: [f"{100 * float(r[k]):.0f}" for k in ("lit_in_trouble", "lit_in_calm", "red_in_calm")]  # noqa: E731
     for n in ("1", "2", "3", "5"):
         r = table["24", n]
         span = f" ({vn(r['auroc_p5'])}–{vn(r['auroc_p95'])})" if n != "5" else ""
         assert cells(answer, f"{n} phút") == [vn(r["auroc"]) + span, *lamps(r)]
         row = next(x for x in use.split("\n") if re.match(rf"\| \**{n} phút", x))
-        assert [c.strip(" *") for c in row.strip("| ").split("|")][1:3] == [vn(r["auroc"]), lamps(r)[1]]
+        assert [c.strip(" *") for c in row.strip("| ").split("|")][1:3] == [vn(r["auroc"]), lamps(r)[2]]
         assert f"{int(n) * 60 * 16000 * 2 * 24 / 1e6:.0f} MB" in row
     whole = table["24", "as published, the repeated minute too"]
     assert cells(answer, "Như bộ dữ liệu, kể cả phút lặp") == [vn(whole["auroc"]), *lamps(whole)]
     assert f"12 bản một ngày thì còn {vn(table['12', '5']['auroc'])}, 8 bản thì {vn(table['8', '5']['auroc'])}" in answer
-    five, one = (lamps(table["24", n])[1] for n in ("5", "1"))
+    five, one = (lamps(table["24", n])[2] for n in ("5", "1"))
     assert f"ghi 5 phút thì đỏ nhầm {five} giờ, ghi 1 phút thì {one} giờ" in guide
     assert f"đỏ nhầm {one} thay vì {five} trong 100 giờ yên ổn" in text("README.md")
+    clean, (_, lit, red) = lamps(table["24", "all real minutes"]), lamps(whole)   # what the fault of the source data hides
+    assert f"đèn vàng hoặc đỏ sáng nhầm {clean[1]} giờ thay vì {lit}, riêng đèn đỏ {clean[2]} thay vì {red}" in part("docs/phan_bien.md", "### 19. ")
+    for path in ("README.md", "web/static/index.html"):
+        assert f"đèn vàng hoặc đỏ sáng nhầm {clean[1]} thay vì {lit} trong 100 giờ yên ổn" in text(path)
+    assert f"thì còn {100 - int(clean[1])}% và {100 - int(clean[2])}%" in text("models/nghe_to/README.md")
 
 
 def test_every_page_gives_the_same_advice_on_recording():
