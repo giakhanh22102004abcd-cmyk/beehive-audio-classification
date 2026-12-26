@@ -349,7 +349,7 @@ def test_a_code_on_a_label_is_drawn_as_the_standard_says(tmp_path):
 
 def test_the_3d_hive_owns_up_to_being_a_drawing():
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PAGE))
-    assert "Thùng, ong và máy ghi là hình minh họa" in text and "Nhóm chưa có máy ghi riêng" in text
+    assert "Thùng, ong và máy ghi là hình minh họa" in text and "Máy trong hình là minh họa" in text and "mới có bản vẽ và chương trình, chưa ráp chiếc nào thật" in text
 
 
 def test_the_scene_can_be_rebuilt_from_the_repo():
