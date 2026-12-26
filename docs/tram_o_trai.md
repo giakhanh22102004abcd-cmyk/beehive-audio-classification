@@ -1,13 +1,14 @@
 # Trạm ở trại: máy tự nghe, tự nhắn
 
-> **Mục tiêu:** đặt máy ghi ở mọi tổ, rồi không ai phải bấm gì nữa; điện thoại tự nhận lời nhắc.\
+> **Mục tiêu:** đặt micro ở mọi tổ, rồi không ai phải bấm gì nữa; điện thoại tự nhận lời nhắc.\
 > **Điểm nhấn:** một máy tính nhỏ và một thư mục là đủ. Tin nhắn nói tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì; bấm vào tin là mở đúng tổ đó.
 
 ```mermaid
 flowchart LR
-  A["Máy ghi ở tổ 1"] --> F["Thư mục của trại<br/>mỗi khu, mỗi tổ một thư mục"]
-  B["Máy ghi ở tổ 2"] --> F
-  C["Máy ghi ở tổ n"] --> F
+  A["Micro ở tổ 1"] --> G["Máy tính nhỏ cạnh thùng<br/>scripts/ghi_tieng.py"]
+  B["Micro ở tổ 2"] --> G
+  C["Máy ghi tự đồng bộ<br/>ở tổ n"] --> F
+  G --> F["Thư mục của trại<br/>mỗi khu, mỗi tổ một thư mục"]
   F --> S["Trạm<br/>scripts/tram.py"]
   S --> P["Điện thoại<br/>ntfy hoặc Telegram"]
   S --> W["Trang Nghe Tổ<br/>trong mạng Wi-Fi của trại"]
@@ -16,13 +17,13 @@ flowchart LR
 ## 1. Cần những gì
 
 > **Mục tiêu:** chuẩn bị đủ trước khi ra trại.\
-> **Điểm nhấn:** không cần máy ghi riêng của Nghe Tổ; máy nào lưu được tệp âm thanh có ngày giờ trong tên đều dùng được.
+> **Điểm nhấn:** không cần máy ghi riêng của Nghe Tổ. Micro USB cắm vào một máy tính nhỏ là được; máy nào lưu được tệp âm thanh có ngày giờ trong tên cũng được.
 
 | Thứ | Yêu cầu | Ghi chú |
 | --- | --- | --- |
-| Máy ghi ở mỗi tổ | Mỗi giờ ghi 5 phút; lưu WAV hoặc FLAC, không có thì MP3 từ 128 kbps; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp. AudioMoth: *Sample rate* 16 kHz, *Sleep duration* 3300, *Recording duration* 300. Micro trong tổ, máy ngoài vách: [hướng dẫn, mục 1](huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) |
-| Đường đưa tệp về | Thẻ nhớ, Wi-Fi, hay thư mục chia sẻ | Trạm chỉ cần thấy tệp nằm đúng thư mục |
-| Một máy tính | Python 3.11 và `requirements.txt` | Đã chạy trên Linux hai nhân: 29 bản ghi hết 7 giây. Chưa thử trên Raspberry Pi |
+| Micro hoặc máy ghi ở mỗi tổ | Mỗi giờ ghi 5 phút; lưu WAV hoặc FLAC, không có thì MP3 từ 128 kbps; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp. AudioMoth: *Sample rate* 16 kHz, *Sleep duration* 3300, *Recording duration* 300. Micro trong tổ, máy ngoài vách: [hướng dẫn, mục 1](huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) |
+| Đường đưa tiếng về | Ba cách ở [mục 3](#3-đưa-tiếng-từ-tổ-về-trạm) | Trạm chỉ cần thấy tệp nằm đúng thư mục |
+| Một máy tính cho trạm | Python 3.11 và `requirements.txt` | Đã chạy trên Linux hai nhân: 29 bản ghi hết 7 giây. Chưa thử trên Raspberry Pi |
 | Điện thoại | Ứng dụng ntfy hoặc Telegram | Cả hai đều miễn phí |
 
 ## 2. Xếp thư mục
@@ -51,7 +52,40 @@ trai/
 - Máy ghi một mạch nhiều giờ vào một tệp: tệp dài hơn 30 phút thì trạm nghe năm phút đầu của mỗi giờ, cỡ bằng dữ liệu nhóm đã đo.
 - Máy AudioMoth thường ghi giờ quốc tế (UTC) và để lại ghi chú trong tệp WAV. Trạm đọc ghi chú đó rồi đổi sang giờ của máy tính; tên tệp giữ nguyên. Phần này mới thử trên tệp dựng theo đúng kiểu ghi chú ấy, chưa có máy thật để thử.
 
-## 3. Chạy
+## 3. Đưa tiếng từ tổ về trạm
+
+> **Mục tiêu:** tiếng tự về đúng thư mục của tổ, không ai phải đi lấy thẻ nhớ.\
+> **Điểm nhấn:** đừng bao giờ để lẫn micro của hai tổ. Máy so mỗi tổ với chính nó, nên lẫn micro là đèn sai mà không ai hay.
+
+| Cách | Cần gì | Công mỗi lượt | Đã thử tới đâu |
+| --- | --- | --- | --- |
+| **Micro cắm vào máy tính nhỏ** | Một máy tính có điện và Wi-Fi cho vài thùng kê gần nhau, mỗi thùng một micro USB | Không | Chương trình đã ghi trọn năm phút từ hai micro ảo phát lại tiếng ong thật. Chưa có micro thật, chưa ở trại |
+| **Máy ghi hay điện thoại cũ tự đồng bộ** | Máy ghi theo lịch và cất vào thư mục chia sẻ của trại | Không | Chưa thử |
+| **Thẻ nhớ** | Hai thẻ mỗi tổ, đổi cho nhau | Chừng một phút mỗi tổ | Không cần trạm: đưa thẻ [thẳng vào trang](huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Trạm coi 36 giờ không có tệp mới là máy hỏng nên sẽ nhắn thừa |
+
+**Lắp cách thứ nhất, bốn bước**
+
+1. Cài: `pip install sounddevice`; trên Linux thêm `sudo apt install libportaudio2`. Máy chỉ ghi mà không chạy trạm thì không cần thư viện nào khác.
+2. Cắm từng micro một, chạy `python scripts/ghi_tieng.py` để xem tên. Trên Linux, cột đầu là cổng USB, như `1-1.2`; dán nhãn tên tổ lên đúng cổng đó.
+3. Đặt micro vào tổ, nghe thử một phút trước khi rời thùng. Máy nói tiếng vào tốt không và có nghe ra tiếng ong không.
+4. Chạy thật. Mỗi giờ các micro cùng ghi năm phút, mỗi tổ một tệp.
+
+```bash
+python scripts/ghi_tieng.py                                       # xem tên các micro đang cắm
+python scripts/ghi_tieng.py D:/trai "Khu A/To 1=1-1.2" --thu      # nghe thử một phút, không cất vào sổ
+python scripts/ghi_tieng.py D:/trai "Khu A/To 1=1-1.2" "Khu A/To 2=1-1.3" --khoe
+```
+
+Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--khoe` chỉ thêm khi vừa mở tổ thấy chúa và trứng mới: mười hai bản đầu vào thư mục `khoe`, các bản sau vào thư mục của tổ.
+
+- **Gọi micro bằng cổng USB, hoặc bằng tên, đừng bằng số.** Khởi động lại máy thì số có thể đổi chỗ; cổng thì không. Hai tổ được gán cùng một micro thì chương trình không ghi tổ nào cả và nói rõ.
+- **Dây ngắn.** Cáp USB dài tối đa 5 m, nên một máy chỉ lo được vài thùng ở gần. Trại rộng thì mỗi cụm thùng một máy, cùng cất vào một thư mục chia sẻ.
+- **Giờ phải đúng.** Phần lớn máy Raspberry Pi không giữ giờ khi mất điện, bật lên mà không có mạng là sai giờ. Chương trình báo khi đồng hồ chạy lùi so với bản ghi trước.
+- **Máy tính xách tay thì tắt chế độ ngủ.** Máy ngủ là không ghi.
+- **Chỗ chứa.** Mỗi tổ 230 MB một ngày. Trại 40 tổ mỗi ngày chừng 9 GB, ổ 500 GB chứa được gần hai tháng.
+- **Micro nghe được cả tiếng người** đứng nói cạnh thùng. Báo trước cho người trong trại.
+
+## 4. Chạy trạm
 
 > **Mục tiêu:** có tin đầu tiên trên điện thoại trong mười phút.\
 > **Điểm nhấn:** thử một lần với `--mot-lan` trước, thấy đúng rồi mới để chạy liên tục.
@@ -75,7 +109,7 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 
 Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
 
-## 4. Trạm nhắn gì, khi nào
+## 5. Trạm nhắn gì, khi nào
 
 > **Mục tiêu:** đọc tin là đi được ngay, không phải mở máy tính.\
 > **Điểm nhấn:** đèn phải giữ một màu ba bản ghi liền thì trạm mới nhắn, nên số tin ít hơn hẳn số lần đèn đổi màu.
@@ -117,19 +151,20 @@ Cả bốn tổ mất chúa đều được nhắn, chậm nhất sau 45 giờ. 
 
 Con số ba bản ghi được chọn vì dễ giải thích, không phải vì thử nhiều số rồi lấy số đẹp nhất. Nó chỉ quyết định lúc nhắn, không đổi mô hình hay hai vạch.
 
-## 5. Để trạm tự chạy
+## 6. Để trạm tự chạy
 
 > **Mục tiêu:** mất điện, có điện lại là trạm tự nghe tiếp.\
 > **Điểm nhấn:** sổ được ghi theo kiểu thay cả tệp, nên cúp điện giữa chừng không làm hỏng sổ cũ.
 
 - **Windows:** mở Task Scheduler, tạo việc chạy khi đăng nhập, chương trình là `python`, tham số là `scripts\tram.py D:\trai`, thư mục bắt đầu là thư mục của kho này.
 - **Linux:** tạo một dịch vụ systemd chạy cùng lệnh, đặt `Restart=always` và khai báo biến môi trường trong tệp dịch vụ.
+- Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, bỏ `--khoe` đi sau ngày đầu.
 
-## 6. Giới hạn
+## 7. Giới hạn
 
 > **Mục tiêu:** biết trước chỗ nào trạm có thể sai.\
 > **Điểm nhấn:** trạm làm cho việc nhắc tự động, không làm cho mô hình chính xác hơn.
 
 - Độ đúng của đèn là độ đúng của mô hình: 81 trên 100 lần so ở tổ chưa từng nghe, 56 ở một trại lạ. Xem [câu hỏi phản biện](phan_bien.md).
 - Trang mở bằng `--web` không có mật khẩu: ai cùng mạng Wi-Fi đều xem được sổ và nghe được bản ghi của các tổ. Đừng mở cổng này ra Internet.
-- Trạm chưa được chạy dài ngày ở một trại thật. Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin gửi tới một máy chủ giả đứng thay ntfy, và [bộ kiểm thử](../tests/test_station.py) cho từng luật ở trên.
+- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin gửi tới một máy chủ giả đứng thay ntfy, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py)).

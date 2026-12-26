@@ -142,7 +142,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 
 Mở [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
 
-Cần API thì chạy `python web/server.py`; nhiều tổ có máy ghi tự động thì chạy `python scripts/tram.py D:/trai`. Cả hai cần `pip install -r requirements.txt` (Python 3.11); chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
+Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cần `pip install -r requirements.txt` (Python 3.11); chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
 
 ## Tự kiểm chứng
 

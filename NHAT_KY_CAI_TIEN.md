@@ -70,6 +70,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Trạm ở trại**
 
+- [`ghi_tieng.py`](scripts/ghi_tieng.py) ghi tiếng từ các micro cắm vào một máy tính nhỏ, mỗi giờ năm phút, cất đúng thư mục của tổ, nên không ai phải đi lấy thẻ. Micro được gọi bằng cổng USB để không lẫn hai tổ khi máy khởi động lại; có lệnh nghe thử một phút trước khi rời thùng. Đã ghi trọn năm phút từ hai micro ảo; chưa có micro thật ([mục 3](docs/tram_o_trai.md#3-đưa-tiếng-từ-tổ-về-trạm)).
 - [`tram.py`](scripts/tram.py) nghe thư mục của mọi tổ, chấm bằng đúng mô hình phát hành rồi nhắn qua ntfy, Telegram hoặc một địa chỉ tự chọn. Đèn phải giữ màu ba bản ghi liền mới nhắn; máy ghi im quá 36 giờ cũng nhắn.
 - Chạy lại luật nhắn tin trên bốn tổ thật: cả bốn tổ mất chúa đều được nhắn, chậm nhất sau 45 giờ; đổi lại, 6 trong 16 lời nhắc là nhầm.
 
