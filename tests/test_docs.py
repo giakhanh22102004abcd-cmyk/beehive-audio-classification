@@ -542,7 +542,7 @@ def test_model_card_names_the_files_it_describes():
         assert hashlib.sha256(data.replace(b"\r\n", b"\n") if file.endswith(".json") else data).hexdigest() in card
 
 
-@pytest.mark.parametrize("command", (["scripts/check_report.py"], ["web/build_page.py", "--check"]), ids=("report", "page"))
+@pytest.mark.parametrize("command", (["scripts/check_report.py"], ["web/build_page.py", "--check"], ["web/build_summary.py", "--check"]), ids=("report", "page", "one page to print"))
 def test_published_numbers_and_page_are_current(command, tmp_path):
     done = subprocess.run([sys.executable, "-I", "-S", str(ROOT / command[0]), *command[1:]], cwd=tmp_path, capture_output=True)
     assert done.returncode == 0, (done.stdout + done.stderr).decode("utf-8", "replace")[-1500:]

@@ -15,7 +15,7 @@
 | **Tự kiểm chứng** | [Một lệnh, 5 giây](#tự-kiểm-chứng): tính lại mọi con số chính từ điểm từng giờ. |
 | **Không dùng để** | Kết luận tổ khỏe, gọi tên bệnh, hoặc thay việc mở tổ. |
 
-**Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu).
+**Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu). **Cần một tờ để in** thì có [tóm tắt một trang](docs/tom-tat-mot-trang.pdf).
 
 **Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.0.0
 
@@ -202,6 +202,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | 30 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 53 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |

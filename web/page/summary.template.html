@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Nghe Tổ: tóm tắt một trang · @@PRINT@@</title>
+<link rel="stylesheet" href="css/base.css">
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; }
+  html { background: #fff; }
+  body { --ink: #111; --soft: #4a4a4a; --brown: #7a5c45; --line: #d5d0c9; --pale: #f4f1ec; --good: #13724b; --fair: #a35f00; --bad: #c22a10;
+    width: 210mm; height: 297mm; padding: 11mm 14mm 10mm; background: #fff; color: var(--ink); font: 400 10.2pt/1.4 var(--font-text); font-feature-settings: normal;
+    display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 4.6mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  h1 { font-size: 25pt; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
+  h2 { font-size: 13pt; font-weight: 600; line-height: 1.2; }
+  h2 small { font-size: 9.2pt; font-weight: 400; letter-spacing: 0; color: var(--soft); }
+  b { font-weight: 600; }
+  code { font: 500 9pt/1.3 var(--font-mono); }
+  .top { display: grid; grid-template-columns: 1fr 31mm 25mm; gap: 6mm; align-items: center; padding-bottom: 4mm; border-bottom: 0.5mm solid var(--ink); }
+  .top p { margin-top: 1.6mm; font-size: 12pt; line-height: 1.35; }
+  .top .who { margin-top: 2mm; font-size: 8.8pt; color: var(--soft); }
+  .top img { display: block; width: 31mm; height: 31mm; object-fit: contain; }
+  .code svg { display: block; width: 25mm; height: 25mm; }
+  .code span { display: block; margin-top: 0.6mm; font-size: 7.6pt; line-height: 1.25; text-align: center; color: var(--soft); }
+  .ask { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; align-items: start; }
+  .ask p { margin-top: 1.4mm; }
+  .big { display: grid; grid-template-columns: auto 1fr; gap: 0 4mm; align-items: center; padding: 3mm 4.6mm 3.2mm; border-radius: 3mm; background: var(--pale); }
+  .big strong { font-size: 34pt; font-weight: 600; line-height: 1; letter-spacing: -0.02em; }
+  .big h2 { grid-column: 1 / -1; margin-bottom: 1.2mm; }
+  .big span { font-size: 9.2pt; line-height: 1.35; }
+  .how { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .how ol { margin-top: 2mm; padding: 0; list-style: none; counter-reset: n; display: grid; gap: 1.7mm; }
+  .how li { position: relative; padding-left: 8.4mm; counter-increment: n; }
+  .how li::before { content: counter(n); position: absolute; left: 0; top: 0.2mm; width: 5.6mm; height: 5.6mm; border-radius: 50%; background: var(--ink); color: #fff; font: 600 9pt/5.8mm var(--font-text); text-align: center; }
+  .how svg { display: block; width: 100%; height: auto; overflow: visible; }
+  .how svg text { font: 400 8.2pt var(--font-text); fill: var(--soft); }
+  .how svg .on { font-weight: 600; fill: var(--ink); }
+  .rows { margin-top: 2mm; }
+  .row { display: grid; grid-template-columns: 58mm 1fr 47mm; gap: 5mm; align-items: center; padding: 1.5mm 0; border-top: 0.2mm solid var(--line); }
+  .row b { display: block; line-height: 1.25; }
+  .row > div > span { display: block; font-size: 8.8pt; line-height: 1.3; color: var(--soft); }
+  .plot { position: relative; height: 6.4mm; }
+  .plot::before { content: ""; position: absolute; left: var(--guess); top: -1.5mm; bottom: -1.5mm; border-left: 0.3mm dashed #8b867e; }
+  .plot i { position: absolute; left: var(--lo); width: calc(var(--hi) - var(--lo)); top: 2.5mm; height: 1.4mm; border-radius: 1mm; background: #cfc6bb; }
+  .plot u { position: absolute; left: calc(var(--v) - 1.7mm); top: 1.5mm; width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--c); }
+  .row[data-clear="yes"] { --c: var(--good); } .row[data-clear="part"] { --c: var(--fair); } .row[data-clear="no"] { --c: var(--bad); }
+  .row .read { display: grid; grid-template-columns: 13mm 1fr; align-items: center; }
+  .row .read strong { font-size: 15pt; font-weight: 600; }
+  .row .read b { color: var(--c); font-size: 9.6pt; }
+  .row .read div span { font-size: 8.8pt; line-height: 1.3; color: var(--soft); }
+  .axis { position: relative; height: 4mm; margin: 0.4mm 52mm 0 63mm; font-size: 8.2pt; color: var(--soft); }
+  .axis i { position: absolute; font-style: normal; transform: translateX(-50%); white-space: nowrap; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
+  .two ul { margin-top: 1.8mm; padding: 0; list-style: none; display: grid; gap: 1.6mm; }
+  .two li { padding-left: 4.2mm; position: relative; }
+  .two li::before { content: ""; position: absolute; left: 0.4mm; top: 1.9mm; width: 1.5mm; height: 1.5mm; padding: 0; border-radius: 50%; background: var(--brown); }
+  .end { padding-top: 2.6mm; border-top: 0.2mm solid var(--line); font-size: 9pt; line-height: 1.4; color: var(--soft); }
+  .end code { color: var(--ink); }
+</style>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>Nghe Tổ</h1>
+      <p>Nghe tiếng ong để biết tổ nào cần mở trước</p>
+      <p class="who">Đặng Gia Khánh, trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng</p>
+    </div>
+    <img src="hive/poster-s.webp" alt="Thùng ong mở nắp, cầu ong có gắn micro nhấc lên">
+    <div class="code" data-code></div>
+  </header>
+
+  <section class="ask">
+    <div>
+      <h2>Mục tiêu</h2>
+      <p>Giúp người nuôi ong <b>mở đúng tổ cần mở</b>, thay vì mở lần lượt mọi tổ để tìm tổ mất chúa. Máy nghe mỗi tổ cả ngày, so với lúc chính tổ đó còn khỏe, rồi nói bốn điều: tổ nào, nghi chuyện gì, vì sao, phải làm gì.</p>
+    </div>
+    <div class="big"><h2>Điểm nhấn</h2><strong>@@HIVE100@@</strong><span>trên 100 lần, máy xếp giờ có vấn đề cao hơn giờ yên ổn, ở tổ <b>chưa từng nghe</b>. Đoán mò được 50.</span></div>
+  </section>
+
+  <section class="how">
+    <div>
+      <h2>Cách làm</h2>
+      <ol>
+        <li><b>Nghe.</b> Mỗi phút âm thanh thành @@FEATURES@@ con số tả tiếng ong dao động ra sao. Hồi quy logistic và rừng ngẫu nhiên cùng chấm.</li>
+        <li><b>So với chính nó.</b> Trừ điểm của @@MARK_HOURS@@ giờ ghi lúc tổ còn khỏe.</li>
+        <li><b>Gộp cả ngày.</b> Lấy trung bình @@DAY_HOURS@@ giờ rồi đọc theo hai vạch.</li>
+      </ol>
+      <p style="margin-top:2mm">Hai bước sau đưa AUROC ở tổ lạ từ @@RAW@@ lên @@HIVE@@.</p>
+    </div>
+    <figure>@@CHART@@</figure>
+  </section>
+
+  <section>
+    <h2>Kết quả <small>AUROC: @@GUESS@@ là đoán mò, 1,00 là đúng hết. Thanh màu nhạt là khoảng 95%.</small></h2>
+    <div class="rows">@@ROWS@@</div>
+    <div class="axis">@@AXIS@@</div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>Vì sao tin được</h2>
+      <ul>
+        <li><b>Chấm trên thứ chưa từng nghe.</b> Giữ riêng cả tổ, cả máy ghi, cả đợt thay chúa, cả trại.</li>
+        <li><b>Luật viết trước.</b> @@RULED@@ vòng thử đẩy luật lên GitHub lấy giờ làm chứng rồi mới chạy. Cả @@TRIALS@@ lần thử đều công bố, kể cả lần thua.</li>
+        <li><b>Biết máy dựa vào đâu.</b> Trả riêng dải 300–600 Hz về như lúc khỏe thì @@BAND_OFF@@ trên 100 giờ đèn đỏ tắt.</li>
+        <li><b>So với cách đơn giản nhất.</b> Một con số, chọn mà không nhìn tổ đem chấm: tổ lạ @@BLIND_HIVE@@, kém mô hình; máy ghi lạ @@BLIND_DEVICE@@, ngang mô hình.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>Giới hạn</h2>
+      <ul>
+        <li><b>Ít dữ liệu.</b> @@HIVES@@ tổ, hai đợt bắt chúa, một nơi, một mùa hè. Ở trại khác chưa hơn đoán mò.</li>
+        <li><b>Chỉ nghe ra chuyện ong chúa.</b> Bệnh ấu trùng và ve phải nhìn bằng mắt.</li>
+        <li><b>Còn sót, còn nhầm.</b> Trong 100 giờ có vấn đề, đèn vàng hoặc đỏ sáng @@WATCH@@ giờ; trong 100 giờ yên ổn, sáng nhầm @@FALSE@@.</li>
+        <li><b>Chưa thử ngoài trại.</b> Chưa có người nuôi thật nào dùng, chưa đo trên ong nội. Mưa to, gió lớn làm đèn sai.</li>
+      </ul>
+    </div>
+  </section>
+
+  <footer class="end">Tự kiểm các con số chính, khoảng 5 giây: tải kho về rồi chạy <code>python scripts/check_report.py</code>. @@QUESTIONS@@ câu hỏi khó đã trả lời sẵn ở <b>docs/phan_bien.md</b>. Bản @@VERSION@@.</footer>
+</body>
+</html>

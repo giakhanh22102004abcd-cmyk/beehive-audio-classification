@@ -158,6 +158,7 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 | 09. Mô hình cho trình duyệt | `python scripts/09_web_model.py` | `web/static/model/` |
 | 10. Lý do của đèn | `python scripts/10_why.py` | `reports/why.json`, `reports/tables/why_bands.csv`, `web/static/data/why.json`. Thêm `--pieces` khi có âm thanh, để lấy lại các đoạn nghe |
 | Trang web | `python web/build_page.py` | `web/static/index.html`, `web/static/sw.js` |
+| Tờ tóm tắt để in | `python web/build_summary.py` (cần Playwright) | [`docs/tom-tat-mot-trang.pdf`](tom-tat-mot-trang.pdf) |
 | Thùng ong 3D, khi muốn đổi hình | `python web/scene/build.py` | `web/static/hive/`, xem [cách dựng](../web/scene/README.md) |
 
 **Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, bảy phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
