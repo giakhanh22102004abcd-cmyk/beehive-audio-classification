@@ -128,6 +128,8 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 rea
 | Browser and Python agree; documents match the tables | `python -m pytest` | `requirements.txt`, Node | about 1 minute |
 | The whole way from microphone to message, no hardware needed | `python scripts/thu_tron_duong.py` | `requirements.txt` | about 2 minutes |
 
+Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without an NVIDIA card, run the line at the top of [`requirements.txt`](requirements.txt) first; without it pip also fetches the NVIDIA libraries and takes 5.6 GB of disk.
+
 ## Read more
 
 > **Goal:** one page for each question.\

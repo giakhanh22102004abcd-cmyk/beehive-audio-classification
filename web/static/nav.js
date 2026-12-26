@@ -6,6 +6,18 @@ const bar = document.querySelector('[data-bar]');
 const menu = bar.querySelector('[data-menu]');
 const links = [...bar.querySelectorAll('.bar__links a')];
 const TITLE = { keeper: document.title, tech: 'Nghe Tổ: phần kỹ thuật' };
+let waiting = 0; // the keeper's own hives that must be opened
+
+const entitle = () => {
+  document.title = (waiting ? `(${waiting}) ` : '') + TITLE[html.dataset.show];
+};
+/** The number of hives to open stands on the tab, and on the icon of the home screen where the phone allows it. */
+export function call(n) {
+  if (n === waiting) return;
+  waiting = n;
+  entitle();
+  (n ? navigator.setAppBadge?.(n) : navigator.clearAppBadge?.())?.catch(() => {}); // a phone that shows no number: nothing is lost
+}
 
 const targetOf = (hash) => {
   try {
@@ -23,7 +35,7 @@ export function show(part) {
     if (a.dataset.to === html.dataset.show) a.setAttribute('aria-current', 'true');
     else a.removeAttribute('aria-current');
   }
-  document.title = TITLE[html.dataset.show];
+  entitle();
 }
 
 // A place asked for keeps its spot while the charts above it are still being drawn, until the reader moves the page.

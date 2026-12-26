@@ -168,6 +168,8 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Trọn đường từ micro tới tin nhắn, không cần phần cứng | `python scripts/thu_tron_duong.py` | `requirements.txt` | khoảng 2 phút |
 | Toàn bộ, từ âm thanh gốc | [các bước 01 đến 10](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu) | 23 GB âm thanh, GPU nếu chạy cả mạng sâu | nhiều giờ |
 
+Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux không có card NVIDIA, đầu tệp [`requirements.txt`](requirements.txt) có một dòng nên chạy trước; bỏ qua thì pip tải cả phần cho card NVIDIA, chiếm 5,6 GB đĩa.
+
 ## Giới hạn
 
 > **Mục tiêu:** dùng đúng chỗ.\

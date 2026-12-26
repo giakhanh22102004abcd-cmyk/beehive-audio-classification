@@ -417,10 +417,12 @@ def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844), (320, 568)], ids=["máy tính", "điện thoại", "điện thoại nhỏ"])
 def test_a_keeper_with_hives_of_his_own_meets_his_day_first(visitor, tmp_path, size):
     """He opens the page again: which hives, and where, stands above everything else, in the words of the list below. A newcomer never sees that line."""
-    page = visitor(size)
-    line = page.locator(".fd-mine")
+    page = visitor(size, extra="navigator.setAppBadge = async (n) => { window.badge = n; }; navigator.clearAppBadge = async () => { window.badge = 0; };")
+    line, name = page.locator(".fd-mine"), page.title()
     expect(line).to_be_hidden()
     lamps = open_notebook(page, tmp_path)
+    red = sum(s["lamp"] == "alarm" for s in lamps.values())
+    assert red and (page.title(), page.evaluate("window.badge")) == (f"({red}) {name}", red)     # on the tab, and on the icon of the home screen
     page.evaluate("localStorage.setItem('nghe-to:nang', 'on')")
     for after in ("off", "on"):                                       # the dark ground is looked at second
         page.goto("about:blank")

@@ -143,7 +143,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 | Cách | Hợp với ai | Làm gì |
 | --- | --- | --- |
-| Dòng đầu trang | Ai đã lập trại | Không phải làm gì. Vừa mở trang là thấy mấy tổ cần mở, tổ nào, ở khu nào. Bấm **Mở tổ nào trước** để đọc lý do |
+| Dòng đầu trang | Ai đã lập trại | Không phải làm gì. Vừa mở trang là thấy mấy tổ cần mở, tổ nào, ở khu nào. Bấm **Mở tổ nào trước** để đọc lý do. Số tổ cần mở cũng hiện trên tên thẻ trình duyệt; trên biểu tượng ở màn hình chính thì tùy điện thoại, nhóm chưa thử trên máy thật |
 | Thông báo trên điện thoại | Tự ghi, tự thêm bản ghi | Mục **Thông báo**, bấm **Bật thông báo**. Chỉ báo khi trang đang mở |
 | Hẹn giờ mở một tổ | Sợ quên tổ đang đỏ | Mục **Trại hôm nay**, bấm **Hẹn giờ mở** dưới tên tổ rồi thêm vào lịch |
 | Gửi qua Zalo hay tin nhắn | Một người xem máy, người khác ở trại | Mục **Trại hôm nay**, bấm **Gửi danh sách** |

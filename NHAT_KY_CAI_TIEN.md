@@ -40,7 +40,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Đỡ phải tìm, đỡ phải nhớ**
 
-- **Mở trang là thấy ngay việc của hôm nay.** Trước đây người đã lập trại mở lại trang thì gặp tổ ví dụ của nhóm trước, còn danh sách trại mình nằm dưới hơn hai màn hình điện thoại. Nay dòng đầu trang nói luôn mấy tổ cần mở, tổ nào, ở khu nào, kèm một nút tới danh sách có lý do ([ảnh](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc)). Người mới vào lần đầu không thấy dòng này.
+- **Mở trang là thấy ngay việc của hôm nay.** Trước đây người đã lập trại mở lại trang thì gặp tổ ví dụ của nhóm trước, còn danh sách trại mình nằm dưới hơn hai màn hình điện thoại. Nay dòng đầu trang nói luôn mấy tổ cần mở, tổ nào, ở khu nào, kèm một nút tới danh sách có lý do ([ảnh](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc)). Người mới vào lần đầu không thấy dòng này. Số tổ cần mở cũng hiện trên tên thẻ trình duyệt, và trên biểu tượng ở màn hình chính nếu điện thoại cho phép (phần này chưa thử trên điện thoại thật).
 - **Trang tự đếm lịch mở định kỳ.** Ở hơn mười chỗ, trang và tài liệu dặn "đèn xanh vẫn phải mở định kỳ", mà không chỗ nào giúp giữ lịch đó. Nay tổ nào lâu chưa mở thì hiện ra ở một mục riêng, kèm số ngày, và xếp được luôn vào lượt đi, sau các tổ đỏ. Số ngày do người nuôi chọn.
 
 **Dùng được ở trại lớn**
@@ -63,6 +63,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Mở được mà không phải cài gì**
 
+- **Làm lại đúng theo README trên một bản tải mới.** Tải kho từ GitHub, dựng môi trường trống, chạy đủ các lệnh của [phần tự kiểm chứng](README.md#tự-kiểm-chứng). Lộ một chỗ: trên Linux, cài theo mặc định chiếm 5,6 GB đĩa, phần lớn là thư viện cho card NVIDIA mà các lệnh đó không dùng tới. Nay `requirements.txt` mở đầu bằng dòng cài bản nhẹ, và GitHub cài đúng bằng dòng đó mỗi lần đẩy lên.
 - Trên Windows, bấm đúp `mo-trang.cmd` là trang mở. Trước đây phải cài Python rồi gõ lệnh, người nuôi ong khó qua được bước này. Tệp dùng thứ có sẵn trong Windows, chỉ cho chính máy đó vào, và không đưa ra tệp nào ngoài trang. Mỗi lần đẩy lên, một máy Windows thật của GitHub bấm thử, so từng tệp của trang rồi mở bằng Edge ([bộ thử](tests/test_launcher.py)).
 
 ## 26/12/2026

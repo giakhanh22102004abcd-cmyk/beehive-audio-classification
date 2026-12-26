@@ -1060,7 +1060,7 @@ export function start(app) {
       } catch {
         /* no storage: the line comes in a moment later */
       }
-      if (!on) return;
+      if (!on) return app.call(0);
       const line = $('.fd-mine'),
         some = (test) => mine.filter(test),
         must = some((r) => r.due).concat(some((r) => r.state === 'alarm' && !r.due)),
@@ -1068,6 +1068,7 @@ export function start(app) {
         where = new Map(),
         last = Math.max(0, ...mine.map((r) => (r.hive.entries.length ? wall(r.hive.entries.at(-1).t) : 0)));
       for (const r of say.slice(0, 6)) where.set(r.zone, [...(where.get(r.zone) || []), r.name]);
+      app.call(must.length);
       $('.fd-lamp', line).dataset.st = must.length
         ? 'alarm'
         : say.length

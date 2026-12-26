@@ -149,6 +149,14 @@ def test_the_seven_minutes_point_at_things_that_are_there():
     assert f"Còn {asked - 4} câu nữa" in tour and others <= {str(asked - 4)}, others
 
 
+def test_github_installs_the_way_the_reader_is_told():
+    """The line at the top of requirements.txt for a computer without an NVIDIA card is the one GitHub runs on every push."""
+    listed = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    line = re.search(r"^#\s+(pip install torch==\S+ .+)$", listed, re.M).group(1)
+    assert line in (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    assert all(re.search(rf"^{re.escape(package)}$", listed, re.M) for package in re.findall(r"torch\w*==[\d.]+", line))
+
+
 def test_shift_test_of_the_critical_questions():
     page, saved = text("docs/phan_bien.md"), rows("round14_claims_placebo.csv")
     for split, name in (("hive", "Giữ riêng từng tổ"), ("device", "Giữ riêng máy ghi"), ("cohort", "Giữ riêng cả đợt")):

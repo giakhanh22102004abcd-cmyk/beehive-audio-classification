@@ -14,7 +14,7 @@ const { AudioError, SAMPLE_RATE, analyze, monitor, npMean, parseWav, readModel, 
   await import(at(D.files.engine));
 const W = await import(at(D.files.reason));
 const B = await import(at(D.files.book));
-const { go } = await import(at(D.files.nav));
+const { go, call } = await import(at(D.files.nav));
 const WS = Math.round(D.first.analysis.window_seconds || 5); // seconds in one window of a recording
 const root = document.documentElement;
 const server = root.dataset.server === 'on';
@@ -1802,6 +1802,7 @@ const shared = {
   $,
   $$,
   go,
+  call,
   esc,
   num,
   stamp,
