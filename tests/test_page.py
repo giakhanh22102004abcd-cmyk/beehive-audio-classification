@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -100,6 +101,20 @@ def day_of(sample: dict) -> dict:
     h = next(x for x in DATA["hives"] if x["id"] == sample["hive"])
     heard = [{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"]) if m or t <= sample["time"]]
     return monitor(heard, DATA["rules"])
+
+
+def test_a_lamp_goes_green_again_by_itself_after_a_new_queen():
+    """Question 28 and the keeper's cards: how long the lamp stays lit once the colony has accepted its new queen."""
+    rules, days = DATA["rules"], {}
+    for h in json.loads((STATIC / "data" / "hives.json").read_text(encoding="utf-8"))["hives"]:
+        series = {s["t"]: s for s in monitor([{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"])], rules)["series"]}
+        after = [t for t, st in zip(h["t"], h["status"]) if st == 3 and t in series]
+        if after:
+            began = datetime.fromisoformat(after[0])
+            lit = [t for t in after if series[t]["level"] != "queenright" and series[t]["recordings"] >= rules["monitor_min_recordings"] and (datetime.fromisoformat(t) - began).days < 7]
+            days[h["id"]] = (len(lit), (datetime.fromisoformat(lit[-1]) - began).days + 1 if lit else 0)
+    assert days["S5"] == (0, 0) and days["S1"] == (9, 4) and days["S4"][1] == 5, days
+    assert "ở S5 đèn xanh luôn; ở S1 đèn chỉ sáng lại 9 giờ trong bốn ngày đầu; ở S4 đèn còn sáng tới ngày thứ năm" in (ROOT / "docs" / "phan_bien.md").read_text(encoding="utf-8")
 
 
 def test_the_page_and_the_station_close_a_list_with_the_same_words():

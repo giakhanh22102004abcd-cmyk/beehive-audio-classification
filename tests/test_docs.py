@@ -13,7 +13,6 @@ import subprocess
 import sys
 import unicodedata
 import urllib.parse
-from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -350,21 +349,6 @@ def test_the_healthy_sound_stays_and_the_reason_is_told_as_measured():
     for path in ("web/static/visit.js", "web/static/acts.js", "docs/huong_dan_nguoi_nuoi.md"):
         assert "bỏ sót nhiều hơn" in text(path) or "tắt ở nhiều giờ tổ đang có vấn đề hơn" in text(path), path
         assert not re.search(r"[Gg]hi lại tiếng lúc khỏe(?! \(bước 2\))|làm tiếng lúc khỏe mới", text(path)), path
-
-
-def test_a_lamp_goes_green_again_by_itself_after_a_new_queen():
-    """Question 28 and the keeper's cards: how long the lamp stays lit once the colony has accepted its new queen."""
-    from beehive.inference import monitor
-    rules, days = json.loads(text("models/nghe_to/card.json"))["rules"], {}
-    for h in json.loads(text("web/static/data/hives.json"))["hives"]:
-        series = {s["t"]: s for s in monitor([{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"])], rules)["series"]}
-        after = [t for t, st in zip(h["t"], h["status"]) if st == 3 and t in series]
-        if after:
-            began = datetime.fromisoformat(after[0])
-            lit = [t for t in after if series[t]["level"] != "queenright" and series[t]["recordings"] >= rules["monitor_min_recordings"] and (datetime.fromisoformat(t) - began).days < 7]
-            days[h["id"]] = (len(lit), (datetime.fromisoformat(lit[-1]) - began).days + 1 if lit else 0)
-    assert days["S5"] == (0, 0) and days["S1"] == (9, 4) and days["S4"][1] == 5, days
-    assert "ở S5 đèn xanh luôn; ở S1 đèn chỉ sáng lại 9 giờ trong bốn ngày đầu; ở S4 đèn còn sáng tới ngày thứ năm" in part("docs/phan_bien.md", "### 28. ")
 
 
 def test_reminders_table_of_the_readme():
