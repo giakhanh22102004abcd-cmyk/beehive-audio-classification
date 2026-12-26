@@ -1,9 +1,43 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 11 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15 và 17 đem mô hình ra một trại khác.
+> **Điểm nhấn:** 12 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
+
+## Vòng 18 (lần 42), 26/12/2026: một phần sáu số phút là một đoạn lặp lại
+
+> **Mục tiêu:** biết lỗi có sẵn trong dữ liệu gốc làm con số công bố sai bao nhiêu.\
+> **Điểm nhấn:** bỏ các phút lỗi rồi học lại, tổ lạ nhích từ 0,81 lên **0,90**, nhưng trại mới vẫn **0,57**. Mô hình không đổi.
+
+Tệp: `scripts/experiments/round18_repeated_minutes.py`, luật ở đầu tệp. Luật nằm riêng trong commit `f7c12cc`, trước commit có kết quả; hai commit lên GitHub cùng một lần, nên người ngoài kiểm được thứ tự, không kiểm được giờ. Bảng: `round18_repeated_minutes.csv` (bốn tổ), `round18_repeated_minutes_urban.csv` (trại mới), điểm từng bản ghi: `round18_repeated_minutes_urban_scores.csv`.
+
+**Lỗi là gì.** Một bản ghi theo giờ của SBCM dài khoảng 304 giây, được cắt thành các tệp 60 giây. Tệp cuối chỉ còn 4,2 giây và bị lặp lại cho đủ một phút. Sóng âm của 1.135 trong 7.100 phút lặp lại đúng sau 4,224 giây. Mã của nhóm không lặp tín hiệu ở đâu cả, nên lỗi đến từ bộ dữ liệu.
+
+**Trên bốn tổ (AUROC của điểm ngày, đã thấy trước khi viết luật nên không quyết định gì).**
+
+| Học trên | Chấm trên | Tổ lạ | Máy ghi lạ | Đợt lạ |
+| --- | --- | ---: | ---: | ---: |
+| Mọi phút (bản phát hành) | Mọi phút | 0,811 | 0,691 | 0,594 |
+| Mọi phút | Bỏ phút lặp | 0,780 | 0,639 | 0,604 |
+| Bỏ phút lặp | Mọi phút | 0,900 | 0,733 | 0,567 |
+| Bỏ phút lặp | Bỏ phút lặp | 0,896 | 0,731 | 0,558 |
+
+**Ở trại mới (một lần chấm).**
+
+| Phép đo | Học lại, bỏ phút lặp | Mô hình phát hành | Hiệu (khoảng 95%) |
+| --- | --- | --- | --- |
+| **Cả ba tổ, chấm như sản phẩm** | 0,57 (0,46 đến 0,71) | 0,56 | +0,00 (−0,03 đến +0,03) |
+| Trong tổ 3690 | 0,97 (0,90 đến 1,00) | 0,99 | −0,02 (−0,08 đến +0,01) |
+| Trong tổ 3693 | 0,32 (0,12 đến 0,65) | 0,27 | +0,04 (−0,03 đến +0,14) |
+| Trung bình trong tổ | 0,49 | 0,47 | +0,02 |
+
+**Đọc kết quả.**
+
+1. Theo luật ghi trước (nhánh C3): phép đo này chưa cho biết được. Khoảng của số chính vẫn trùm qua 0,5.
+2. Tăng 0,09 trên bốn tổ mà không tăng gì ở Montréal. Đây là lần thứ hai (sau vòng 17) số đẹp trên bốn tổ không mang ra ngoài được.
+3. Con số 0,81 đã công bố được giữ nguyên: nó là điểm của đúng mô hình đang phát hành, trên đúng dữ liệu đã dùng. Bỏ các phút lặp lúc chấm thì mô hình đó đạt 0,78, nằm trong khoảng 0,70 đến 0,91.
+4. Lần học lại sau, khi có thêm sự kiện mới, phải bỏ các phút này trước (quy tắc 47).
 
 ## Vòng 17 (lần 41), 25/12/2026: đem ứng viên sáng nhất ra trại mới
 

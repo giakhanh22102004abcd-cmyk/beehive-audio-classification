@@ -1,9 +1,9 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 41 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 42 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
-## Đọc nhanh: 41 lần thử trả lời bảy câu hỏi
+## Đọc nhanh: 42 lần thử trả lời bảy câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -16,7 +16,7 @@
 | Gộp thành kết luận ra sao? | 7, 14, 15, 28, 29 | Trừ mốc của chính tổ rồi lấy trung bình 24 giờ: từ 0,60 lên 0,81 trên tổ lạ |
 | Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
-| Đem sang trại khác thì sao? | 18, 38, 41 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47 |
+| Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
 
 ## Cách đọc số
 
@@ -77,6 +77,7 @@
 | 39 | Cột chỉ chứa nhiễu làm tròn trong bộ đặc trưng, `spread:mfcc_mean_0` (vòng 16, quy tắc 44): bỏ đi rồi học lại. Kèm phép thử lưu đặc trưng ở 16 bit | Tổ lạ 0,811 thành 0,821; máy ghi lạ 0,691 thành 0,698; đợt lạ 0,594 thành 0,594. Đặc trưng 16 bit: 0,814 / 0,703 / 0,589 | Ảnh hưởng nhiều nhất 0,012, dưới mức nhiễu 0,03 (quy tắc 4) | Không đổi mô hình; bỏ cột này khi có phiên bản đặc trưng sau |
 | 40 | Đọc lại cả 15 mô hình của lần 10 bằng thước đo của sản phẩm (mốc riêng, 24 giờ), trên cả ba phép thử, thêm câu kiểm mùa: đầu mùa so với cuối mùa, đều yên ổn. Không học mô hình nào | CNN14 + rừng ngẫu nhiên: 0,84 / 0,77 / 0,80 trên tổ, máy ghi, đợt lạ; câu yếu nhất 0,59. Mô hình phát hành: 0,81 / 0,69 / 0,59; câu yếu nhất 0,58. Câu kiểm mùa trên tổ lạ (lý tưởng 0,50): mô hình phát hành 0,64; CNN14 + rừng 0,55; ba mô hình cây trên màu âm 0,83 đến 0,97 | Lần 5 và 10 chấm từng bản ghi nên bỏ sót một ứng viên. Nó được tìm thấy sau khi nhìn số, giữa 15 mô hình, nên trên bốn tổ này nó chỉ là giả thuyết | Đem ra trại mới chấm đúng một lần (lần 41) |
 | 41 | Chấm ứng viên của lần 40 ở trại mới UrBAN, đúng một lần, luật ghi ở đầu tệp trước khi chấm (vòng 17). Cùng bản ghi, nhãn, mốc và cách gộp như lần 38 | Cả ba tổ 0,467 [0,360; 0,580], mô hình phát hành 0,565, hiệu −0,098 [−0,248; +0,022]. Trong từng tổ: 3690 0,566; 3693 0,375; 6 0,009. Từng bản ghi, không mốc: 0,515 | Mô hình trông đẹp nhất trên bốn tổ rơi xuống dưới mức đoán mò ở trại khác. Xếp hạng trên bốn tổ này không cho biết mô hình nào tốt hơn ở nơi mới | Đóng ứng viên theo luật ghi trước; không đổi mô hình; quy tắc 45 và 46 |
+| 42 | Lỗi có sẵn trong dữ liệu gốc: 1.135 trong 7.100 phút của SBCM là một đoạn 4,2 giây lặp lại cho đủ một phút (vòng 18). Học lại công thức phát hành khi bỏ các phút đó; chấm ở UrBAN đúng một lần, luật ghi ở đầu tệp trước khi chấm | Tổ lạ 0,811 thành 0,900; máy ghi lạ 0,691 thành 0,733; đợt lạ 0,594 thành 0,567. Ở trại mới: 0,566 [0,459; 0,714], mô hình phát hành 0,565, hiệu +0,001 [−0,034; +0,033]; trung bình trong tổ 0,488 so với 0,470 | Số trên bốn tổ nhích lên nhiều, số ở trại mới đứng yên: phần tăng không mang được ra ngoài. Đặc trưng "chênh lệch giữa các đoạn" gần bằng 0 ở các phút này, không tổ sống nào như vậy | Theo luật ghi trước: phép đo chưa cho biết được. Không đổi mô hình; quy tắc 47 |
 
 ## Đính chính ngày 25/12/2026
 
@@ -183,5 +184,6 @@ Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kag
 | 39. Vòng 16 | `round16_noise_column.py` | `round16_noise_column.csv` |
 | 40. Đọc lại cả vườn mô hình | `season_check.py` | `season_check.csv` |
 | 41. Vòng 17 | `round17_shelf_candidate.py` | `round17_shelf_candidate*.csv` |
+| 42. Vòng 18 | `round18_repeated_minutes.py` | `round18_repeated_minutes*.csv` |
 
 Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

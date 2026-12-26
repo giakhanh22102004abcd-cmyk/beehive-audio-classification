@@ -1,7 +1,7 @@
 # Bộ quy tắc: những việc không được làm
 
 > **Mục tiêu:** mỗi sai lầm chỉ mắc một lần.\
-> **Điểm nhấn:** 46 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
+> **Điểm nhấn:** 47 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
 
 Đọc trước khi đổi bất cứ thứ gì trong khâu huấn luyện. "Lần N" là dòng N trong [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng); "vòng N" có chi tiết trong [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
@@ -96,6 +96,7 @@
 - **44. Không để một cột bằng 0 theo cách tính trong bộ đặc trưng.** MFCC c0 sau khi trừ mức bằng 0, chỉ còn nhiễu làm tròn (độ lệch chuẩn cỡ 1e-6); StandardScaler phóng nó thành cột phương sai 1, và nhiễu đó khác theo máy ghi. Vòng 13 đã bỏ nó khỏi công thức SVM. Công thức đang xuất vẫn chứa `spread:mfcc_mean_0`: lần 39 đo được ảnh hưởng nhiều nhất 0,012, dưới mức nhiễu, nên không đổi mô hình chỉ vì điều này; bỏ cột đó khi có phiên bản đặc trưng sau.
 - **45. Không gọi một mô hình là "tốt nhất" khi mới xem nó trên bốn tổ này.** Lần 40 và 41: CNN14 với rừng ngẫu nhiên hơn mô hình phát hành ở cả ba phép thử (0,84 / 0,77 / 0,80 so với 0,81 / 0,69 / 0,59), rồi ở trại mới chỉ đạt 0,47, dưới mức đoán mò. Thứ hạng trên bốn tổ không mang được sang nơi khác.
 - **46. Không bỏ một mô hình khi chưa chấm nó bằng thước đo của sản phẩm.** Lần 5 và 10 chấm từng bản ghi, không mốc, nên bỏ sót một ứng viên suốt hai tuần. Mọi mô hình đem ra so phải có đủ ba phép thử, hai câu hỏi và câu kiểm mùa, trong cùng một bảng (`season_check.csv`).
+- **47. Không học trên một bộ dữ liệu khi chưa tìm đoạn lặp trong đó.** Lần 42: 1.135 trong 7.100 phút của SBCM là một đoạn 4,2 giây lặp lại, lỗi có sẵn từ nguồn, lọt qua 41 lần thử vì không ai nhìn phổ của phút cuối. Trước khi học: tính tự tương quan của từng tệp, và xem những tệp mà các đoạn 5 giây giống hệt nhau.
 
 **Đọc lại các quy tắc 26, 27 và 32.** Lý do của quy tắc 26, 27 và 32 dựa một phần vào chênh lệch trên Bulić, mà vòng 12 cho thấy nằm trong nhiễu của bộ đó. Các quyết định vẫn giữ, vì vòng 8 và vòng 10 cũng đã hỏng điều kiện lấy mẫu lại trên SBCM (83,7% và 82%, cần 90%), nhưng câu "hỏng ở trại ngoài" trong ba quy tắc đó chỉ còn là quan sát, không phải bằng chứng. Riêng quy tắc 27 đổi vế sau: mọi lần đổi mô hình vẫn phải qua một trại ngoài, nhưng Bulić chỉ dùng được làm phép thử khói (không sụp xuống dưới 0,5); trại ngoài dùng để phân xử phải có cùng tổ ở hai trạng thái qua nhiều ngày (quy tắc 30), như UrBAN.
 
