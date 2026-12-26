@@ -11,6 +11,8 @@ brood disease or mites, which it has never heard; the page shows the keeper how 
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from datetime import datetime
 
 WORDS = {   # colour of the lamp: (what is suspected, what to do)
@@ -20,6 +22,7 @@ WORDS = {   # colour of the lamp: (what is suspected, what to do)
 }
 FAR = ((1.5, "khác nhiều"), (1.0, "khác rõ"), (0.0, "hơi khác"))   # from how many times the red line on; the last is amber's
 MAYBE = "Máy có thể nhầm. Mở tổ mới biết chắc."
+WORD = {"": "Tổ", "to": "Tổ", "hive": "Tổ", "thung": "Thùng", "dan": "Đàn"}   # how a numbered hive is called, by what its folder says
 
 
 def how_far(score: float, red: float) -> str:
@@ -48,6 +51,21 @@ def lit_for(series: list[dict], least: int) -> int:
 
 def first(text: str) -> str:
     return text[:1].upper() + text[1:]
+
+
+def key_of(name: str) -> str:
+    """Letters and digits alone, without accents or case: 'Tổ số 03', 'To 3' and 'to_3' are one hive."""
+    plain = "".join(c for c in unicodedata.normalize("NFD", name.replace("đ", "d").replace("Đ", "D")) if not unicodedata.combining(c))
+    plain = re.sub(r"[^a-z0-9]+", " ", plain.lower()).strip()
+    return re.sub(r"(^|\D)0+(?=\d)", r"\1", re.sub(r"^to so ", "to ", plain)).replace(" ", "")
+
+
+def nice(name: str) -> str:
+    """A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a' is 'Khu A'; any other name stays as it is.
+    The page names the hives of a memory card by the same rule (web/static/book.js)."""
+    plain = re.sub(r"[_\s]+", " ", name).strip()
+    hive, zone = re.fullmatch(r"(to|hive|thung|dan|)(\d{1,4})", key_of(plain)), re.fullmatch(r"khu([a-z0-9]{1,3})", key_of(plain))
+    return f"{WORD[hive[1]]} {hive[2]}" if hive else f"Khu {zone[1].upper()}" if zone else plain
 
 
 def named(name: str, zone: str = "") -> str:

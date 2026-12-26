@@ -20,7 +20,7 @@ flowchart LR
 
 | Thứ | Yêu cầu | Ghi chú |
 | --- | --- | --- |
-| Máy ghi ở mỗi tổ | Lưu WAV, FLAC, OGG hoặc MP3; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp |
+| Máy ghi ở mỗi tổ | Mỗi giờ ghi 5 phút; lưu WAV hoặc FLAC, không có thì MP3 từ 128 kbps; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp. AudioMoth: *Sample rate* 16 kHz, *Sleep duration* 3300, *Recording duration* 300 |
 | Đường đưa tệp về | Thẻ nhớ, Wi-Fi, hay thư mục chia sẻ | Trạm chỉ cần thấy tệp nằm đúng thư mục |
 | Một máy tính | Python 3.11 và `requirements.txt` | Đã chạy trên Linux hai nhân: 29 bản ghi hết 7 giây. Chưa thử trên Raspberry Pi |
 | Điện thoại | Ứng dụng ntfy hoặc Telegram | Cả hai đều miễn phí |
@@ -45,10 +45,10 @@ trai/
   so-tram.json                    sổ của trạm, tự tạo
 ```
 
-- Tên thư mục là tên sẽ hiện trong tin nhắn: *To 1, khu A*. Đặt sao cho người ở trại nhận ra ngay.
+- Tin nhắn gọi tổ theo tên thư mục: thư mục `To 1` thì tin viết *Tổ 1, khu A*; tên riêng như `thùng vàng` giữ nguyên. Trang cũng đọc tên theo đúng cách đó.
 - Trại nhỏ không chia khu thì bỏ bớt một tầng: để thẳng `trai/To 1/`.
 - Dời tổ sang khu khác thì kéo cả thư mục của tổ sang khu mới. Sổ của tổ đi theo, không phải nghe lại từ đầu.
-- Máy ghi một mạch nhiều giờ vào một tệp: tệp dài hơn 30 phút thì trạm chỉ nghe một phút của mỗi giờ, đúng cách dữ liệu của nhóm được ghi.
+- Máy ghi một mạch nhiều giờ vào một tệp: tệp dài hơn 30 phút thì trạm nghe năm phút đầu của mỗi giờ, cỡ bằng dữ liệu nhóm đã đo.
 - Máy AudioMoth thường ghi giờ quốc tế (UTC) và để lại ghi chú trong tệp WAV. Trạm đọc ghi chú đó rồi đổi sang giờ của máy tính; tên tệp giữ nguyên. Phần này mới thử trên tệp dựng theo đúng kiểu ghi chú ấy, chưa có máy thật để thử.
 
 ## 3. Chạy
@@ -83,7 +83,7 @@ Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào s�
 Một tin thật, trạm vừa nghe xong mười hai bản ghi của một tổ mất chúa:
 
 ```text
-To 1, khu A: ong chúa có vấn đề
+Tổ 1, khu A: ong chúa có vấn đề
 Vì sao: 4 giờ nay đàn kêu khác nhiều so với lúc khỏe.
 Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa.
 Nghe thử: tệp 20261225_235429.ogg, giây 5 đến 10.
@@ -94,11 +94,11 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 
 | Tin | Khi nào |
 | --- | --- |
-| **To 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
-| **To 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |
-| **To 4, khu A: đèn đã xanh lại** | Đèn xanh ba bản ghi liền sau khi đã nhắc |
-| **To 5, khu B: không có bản ghi** | Quá 36 giờ không có tệp mới. Hết pin không được trông giống tổ yên ổn |
-| **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do |
+| **Tổ 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
+| **Tổ 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |
+| **Tổ 4, khu A: đèn đã xanh lại** | Đèn xanh ba bản ghi liền sau khi đã nhắc |
+| **Tổ 5, khu B: không có bản ghi** | Quá 36 giờ không có tệp mới. Hết pin không được trông giống tổ yên ổn |
+| **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do. Tổ nào ghi bằng tệp nén mạnh quá thì có thêm dòng nhắc chỉnh lại máy ghi |
 
 Trạm chỉ nhắn chuyện ong chúa. Nó chưa nghe ra bệnh ấu trùng hay ve, nên không có tin nào nói tổ bị bệnh.
 

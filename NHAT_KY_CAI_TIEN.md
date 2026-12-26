@@ -1,13 +1,13 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 42 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 44 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Không đổi mô hình |
+| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -47,7 +47,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Cả thẻ nhớ trong một lần.** Trang đọc tên thư mục ra tổ và khu, đọc tên tệp ra giờ ghi, cho xem trước nó hiểu thế nào rồi mới nghe; bản đã có trong sổ thì bỏ qua. *Lập trại* khai một lượt mấy chục tổ. Thử với thẻ 122 tệp cố ý để lẫn tệp hỏng, tệp trùng, tệp không rõ giờ.
 - **Sổ không còn mất theo trình duyệt.** *Sao lưu sổ* ra một tệp, mở lại ở máy khác; trang mở được cả sổ của trạm.
-- **Máy ghi chạy một mạch và máy AudioMoth.** Tệp dài nhiều giờ thì lấy một phút của mỗi giờ; giờ quốc tế trong tệp AudioMoth được đổi sang giờ tại chỗ. Trang và trạm dùng cùng luật, [kiểm thử](tests/test_farm.py) so hai bên trên cùng tệp.
+- **Máy ghi chạy một mạch và máy AudioMoth.** Tệp dài nhiều giờ thì lấy năm phút của mỗi giờ; giờ quốc tế trong tệp AudioMoth được đổi sang giờ tại chỗ. Trang và trạm dùng cùng luật, [kiểm thử](tests/test_farm.py) so hai bên trên cùng tệp.
 - **Luật chấm ở trại thật, viết trước khi có số.** [Thử máy ở một trại thật](docs/thu_o_trai.md): so tổ đèn đỏ với tổ đèn xanh *bốc thăm*, định số lần mở trước, xem kết quả một lần. Lệnh [`field_report.py`](scripts/field_report.py) chấm từ tệp sổ và giấu tỉ lệ tới lúc đủ số.
 - **Sửa một chỗ trang và trạm nói khác nhau.** Bản ghi "không có tiếng ong" trước đây trang vẫn cộng vào trung bình ngày, trạm thì không. Nay cả hai cùng bỏ ra.
 
@@ -55,6 +55,9 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Máy nghe thấy gì.** [`10_why.py`](scripts/10_why.py): dải 300–600 Hz góp nhiều nhất ở cả 160 giờ báo đúng. Nghe 5 giây thì chưa đủ để kết luận, nghe cả ngày mới đủ. Lời giải ở [câu 7 phần phản biện](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa).
 - **Lỗi có sẵn trong dữ liệu gốc (42).** Cứ sáu phút của SBCM có một phút là 4,2 giây lặp lại. Bỏ chúng rồi học lại thì 0,90 trên tổ lạ, nhưng vẫn 0,57 ở trại mới. Mô hình không đổi, thêm [quy tắc 47](reports/chung_cat/quy_tac.md).
+
+- **Sửa một lời khuyên chưa đo (44).** Hướng dẫn từng bảo mỗi giờ ghi *một phút*, trong khi mọi con số đo trên khoảng năm phút. Đo ra: một phút được 0,74, năm phút 0,78; đỏ nhầm 18 so với 13 trong 100 giờ yên ổn. Nay mọi nơi viết năm phút, và tệp dài nhiều giờ cũng được nghe năm phút của mỗi giờ. Thêm [quy tắc 48](reports/chung_cat/quy_tac.md), lời giải ở [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ).
+- **Tệp nén (43).** Từ 128 kbit/s thì đèn như không nén; nén mạnh hơn thì đèn có thể đổi vì tệp chứ không vì tổ. Luật đọc kết quả lên GitHub trước khi có con số nào. Trang và trạm nay nhắc chỉnh lại máy ghi khi gặp tệp như vậy ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 
 **Trạm ở trại**
 

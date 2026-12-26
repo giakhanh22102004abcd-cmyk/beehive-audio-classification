@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 24 câu khó
+# Hỏi và đáp phản biện: 26 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Điều gì đổi kết luận](#24-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Điều gì đổi kết luận](#26-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
 
 ## Phép đo có đúng không
 
@@ -262,7 +262,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 16. Thử nhiều lần thì có phải chỉ công bố lần đẹp nhất?
 
-**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 42 lần thử đều được công bố.**
+**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 44 lần thử đều được công bố.**
 
 - Nhóm so 24 cấu hình, chọn bằng kiểm định lồng nhau: tổ đem chấm không tham gia bước chọn. Tính cả bước chọn, điểm là **0,77**, thấp hơn 0,81. Con số 0,77 mới là giá trị của *cả quy trình*.
 - Vòng tìm kiếm rộng hơn, 41 cấu hình, đạt 0,84 chung nhưng câu mất chúa tụt còn 0,71, nên bị loại.
@@ -272,7 +272,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 17. "Luật ghi trước" có kiểm chứng được không?
 
-**Với phép thử mô hình phát hành ở trại mới (vòng 15) thì có dấu vết trên Git. Với các vòng khác thì không.**
+**Với phép thử ở trại mới (vòng 15) và phép thử tệp nén (vòng 19) thì có dấu vết trên Git. Với các vòng khác thì không.** Đây là dấu vết của vòng 15:
 
 | Giờ, ngày 14/12/2026 | Việc | Kiểm ở đâu |
 | --- | --- | --- |
@@ -282,7 +282,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 Kết quả được thêm vào kho ngày 25/12/2026. Giờ của commit do máy người viết ghi, nên đây là bằng chứng yếu hơn việc đăng ký trước ở một bên thứ ba.
 
-Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là cách của vòng 15: đẩy luật lên trước.
+Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15 và vòng 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 
 *Tự kiểm:* mở hai commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py) bây giờ.
 
@@ -345,7 +345,10 @@ Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có n�
 
 **Có. Trên 40 bản ghi thử, hai bên cho cùng kết luận và cùng nhãn từng đoạn 5 giây; xác suất lệch nhau nhiều nhất 0,007.** Toàn bộ phần lệch đến từ một cột đặc trưng chỉ chứa nhiễu làm tròn (`spread:mfcc_mean_0`). Bỏ hẳn cột đó rồi học lại, điểm đổi tối đa 0,01, nằm trong mức nhiễu.
 
-*Tự kiểm:* [`tests/test_browser_engine.py`](../tests/test_browser_engine.py), [`round16_noise_column.csv`](../reports/tables/round16_noise_column.csv).
+- **Trang và trạm cũng đọc một thẻ nhớ giống nhau.** Cùng một thẻ 122 tệp, có tệp dài hai giờ và tệp ghi theo giờ quốc tế, hai bên ra cùng tổ, cùng giờ cho cả 114 bản ghi chung; điểm lệch nhiều nhất 0,01.
+- **Đưa chính bản ghi mẫu của trang vào lại thì số khác, vì hai lẽ.** Trang chấm bản mẫu bằng bản mô hình *chưa từng nghe tổ đó*, còn tệp của bạn thì bằng bản phát hành, đã học cả bốn tổ. Và tệp mẫu là bản OGG nén cho nhẹ: cùng một mô hình, điểm lệch 0,09 (trung vị của 29 bản), nhiều nhất 0,45 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
+
+*Tự kiểm:* [`tests/test_browser_engine.py`](../tests/test_browser_engine.py), [`tests/test_farm.py`](../tests/test_farm.py), [`round16_noise_column.csv`](../reports/tables/round16_noise_column.csv); số cuối ở đầu tệp [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py).
 
 ### 23. Người khác chạy lại có ra đúng số không?
 
@@ -361,7 +364,54 @@ Bước cuối cùng nhóm mới chạy trên máy gốc, chưa chạy lại tr�
 
 *Tự kiểm:* hai lệnh đầu trong bảng cũng tự chạy trên GitHub sau mỗi lần đẩy lên: [kết quả các lần chạy](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml).
 
-### 24. Điều gì sẽ làm nhóm đổi kết luận?
+### 24. Mỗi giờ ghi bao lâu thì đủ?
+
+**Năm phút, ít nhất hai. Và ghi đủ mọi giờ quan trọng hơn ghi lâu.** Con số 0,81 đo trên bản ghi dài khoảng năm phút mỗi giờ. Hướng dẫn của nhóm từng viết "mỗi giờ một phút", một lời khuyên chưa hề được đo; nhóm chỉ nhận ra khi phép thử tệp nén ở câu sau dùng mỗi giờ một phút và ra 0,70.
+
+Bảng dưới bốc ngẫu nhiên một số phút trong mỗi bản ghi, bỏ các phút lặp, mỗi kiểu 200 lần, rồi chấm như sản phẩm trên tổ lạ với hai vạch phát hành:
+
+| Mỗi giờ nghe | AUROC (chín phần mười số lần bốc) | Đỏ trong 100 giờ có vấn đề | Đỏ nhầm trong 100 giờ yên ổn |
+| --- | --- | ---: | ---: |
+| 1 phút | 0,74 (0,63–0,83) | 44 | 18 |
+| 2 phút | 0,76 (0,68–0,83) | 42 | 15 |
+| 3 phút | 0,77 (0,73–0,81) | 41 | 13 |
+| 5 phút | 0,78 | 43 | 13 |
+| Như bộ dữ liệu, kể cả phút lặp | 0,81 | 38 | 10 |
+
+- **Bớt giờ hại hơn bớt phút.** Vẫn 5 phút mỗi bản nhưng chỉ 12 bản một ngày thì còn 0,70, 8 bản thì 0,73.
+- **Ghi một phút thì kết quả tùy phút đó là phút nào:** khoảng trong ngoặc rộng gấp đôi so với ghi ba phút.
+- **Chuyện này không giải thích được 0,56 ở Montréal.** Ở đó nhóm nghe hai phút mỗi giờ, và theo bảng trên thì việc ấy chỉ lấy đi khoảng 0,02.
+
+Phép đo này được viết sau khi đã thấy vài con số đầu, nên nó chỉ sửa lời khuyên, không đổi mô hình hay hai vạch. Tệp dài nhiều giờ nay cũng được nghe năm phút của mỗi giờ thay vì một.
+
+*Tự kiểm:* [`round20_minutes_per_hour.csv`](../reports/tables/round20_minutes_per_hour.csv); [`round20_minutes_per_hour.py`](../scripts/experiments/round20_minutes_per_hour.py) chạy lại được trong nửa phút, không cần âm thanh.
+
+### 25. Máy ghi lưu tệp nén (MP3, M4A) thì đèn còn đúng không?
+
+**Từ 128 kbit/s thì như WAV. Nén mạnh hơn thì đèn có thể đổi màu vì tệp chứ không vì tổ.** Mọi con số của dự án đo trên tiếng không nén, nên nhóm đo riêng chuyện này. Luật đọc kết quả lên GitHub trước khi có con số nào: commit [`2c6aa5a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/2c6aa5a), đẩy lên lúc 17:38 ngày 26/12/2026.
+
+Phút đầu của 1.222 bản ghi được lưu ra từng loại tệp rồi đọc lại. *Đổi đèn* là số giờ, trong 100 giờ, đèn khác với khi không nén.
+
+| Loại tệp | Nén từ đầu: AUROC | đổi đèn | Đổi giữa chừng: AUROC | đổi đèn | Đọc là |
+| --- | ---: | ---: | ---: | ---: | --- |
+| WAV 44,1 kHz (đối chứng) | −0,006 | 2 | −0,001 | 5 | Như không nén |
+| M4A 128 kbit/s | −0,005 | 2 | −0,006 | 5 | Như không nén |
+| MP3 128 kbit/s | −0,002 | 2 | −0,005 | 5 | Như không nén |
+| MP3 64 kbit/s | −0,005 | 3 | −0,008 | 6 | Như không nén |
+| M4A 64 kbit/s | +0,003 | 3 | −0,020 | 5 | Đừng đổi giữa chừng |
+| MP3 32 kbit/s | −0,013 | 5 | −0,093 | 32 | Đừng đổi giữa chừng |
+| Opus 32 kbit/s, kiểu tin nhắn thoại | +0,007 | 24 | −0,127 | 35 | Không dùng |
+| OGG 8 kHz, kiểu bản mẫu của trang | −0,029 | 13 | +0,023 | 8 | Không dùng |
+
+- **Đổi loại tệp giữa chừng hại hơn nén từ đầu,** vì mốc của tổ vẫn là tiếng của loại tệp cũ.
+- **Sao trang nhắc từ dưới 128 mà không phải dưới 64?** Luật ghi trước đọc được hai cách, nhóm lấy cách chặt hơn. Tiếng trong kho chỉ tới 4 kHz nên dễ nén hơn tệp thật: trên 200 bản ghi 16 kHz của trại Montréal, M4A 64 làm điểm lệch 0,058, M4A 128 chỉ 0,013.
+- **Giới hạn:** phép so này nghe mỗi giờ một phút và dùng tệp một kênh. Tệp hai kênh phải chia số kbit đó cho cả hai.
+
+Bản mẫu trên trang chỉ để nghe; điểm của chúng tính từ tiếng gốc.
+
+*Tự kiểm:* [`round19_compressed_files.csv`](../reports/tables/round19_compressed_files.csv), [`round19_compressed_files_urban.csv`](../reports/tables/round19_compressed_files_urban.csv); luật ở đầu tệp [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py).
+
+### 26. Điều gì sẽ làm nhóm đổi kết luận?
 
 **Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues). Cách làm từ lúc đặt máy tới lúc chấm nằm ở [thử máy ở một trại thật](thu_o_trai.md).
 

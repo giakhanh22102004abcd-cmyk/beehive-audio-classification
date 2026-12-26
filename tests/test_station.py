@@ -117,6 +117,16 @@ def test_a_red_message_says_the_four_things_and_where_to_listen(yard):
     assert entries[-1]["at"][2] == 10
 
 
+def test_the_morning_letter_names_the_hives_whose_files_were_pressed(yard):
+    s = station(yard, [])
+    s.scan()
+    assert "nén" not in s.letter()   # sound kept whole says nothing about files
+    assert {e["dur"] for h in s.book["hives"].values() for e in h["entries"]} == {1.0}   # what the page needs to tell for itself
+    for e in s.book["hives"]["Tổ 4"]["entries"]:
+        e.update(file="a.mp3", size=240_000, dur=60.0)   # 32 kbit/s
+    assert "Tệp nén mạnh quá, đèn kém chắc: Tổ 4. Đặt máy ghi lưu tệp WAV" in s.letter()
+
+
 def test_a_hive_in_a_zone_is_named_with_it_and_a_tap_leads_to_it(tmp_path):
     fill(tmp_path, "Khu B/Tổ 7", [0.2] * 2 + [0.9] * 12)
     fill(tmp_path, "Khu B/Tổ 8", [0.2] * 12)

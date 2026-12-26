@@ -260,6 +260,7 @@ export function sharesAt(entries, ms) {
 
 /** The machine's map over the small picture of a recording: one square a band and a window, as strong as what it
  *  added, and the strongest one framed (of one ``band`` when asked). That picture has 64 Mel bands; ROWS says where each region starts. */
+export const MAPPED = 72; // windows: a longer recording than six minutes has no map
 const ROWS = [0, 2, 7, 15, 31, 50, 64].map((v) => (v / 64) * 100);
 export function mapOf(why, windows, band = null) {
   const all = (why?.squares || []).flatMap((row, i) =>
@@ -274,7 +275,7 @@ export function mapOf(why, windows, band = null) {
     box = (i, g) =>
       `left:${((windows[i].start / end) * 100).toFixed(2)}%;width:${(((windows[i].end - windows[i].start) / end) * 100).toFixed(2)}%;bottom:${ROWS[g].toFixed(1)}%;height:${(ROWS[g + 1] - ROWS[g]).toFixed(1)}%`;
   let html = '';
-  if (windows.length <= 60)
+  if (windows.length <= MAPPED)
     why.squares.forEach((row, i) =>
       row.slice(0, WHOLE).forEach((v, g) => {
         if (v > most * 0.08 && !windows[i].silent) html += `<i style="${box(i, g)};--v:${(v / most).toFixed(2)}"></i>`;

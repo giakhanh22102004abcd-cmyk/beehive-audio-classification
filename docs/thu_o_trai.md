@@ -44,7 +44,7 @@ Nếu đèn chẳng nói lên gì, luật với 40 lần mỗi nhóm kết luậ
 > **Mục tiêu:** người ở trại làm được, không cần người kỹ thuật đứng cạnh.\
 > **Điểm nhấn:** số tổ xanh bốc thăm phải bằng số tổ đỏ, và điều đã thấy phải ghi ngay cạnh thùng.
 
-1. **Chốt trước.** Giống ong, số tổ, kiểu máy ghi, chỗ đặt máy, ngày bắt đầu, số lần mở mỗi nhóm. Viết vào một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) của kho: GitHub ghi giờ, người ngoài kiểm được.
+1. **Chốt trước.** Giống ong, số tổ, kiểu máy ghi, loại tệp, chỗ đặt máy, ngày bắt đầu, số lần mở mỗi nhóm. Máy ghi để mỗi giờ năm phút, lưu WAV, và giữ nguyên như vậy tới cuối. Viết vào một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) của kho: GitHub ghi giờ, người ngoài kiểm được.
 2. **Lập trại** trên trang, đặt máy, ghi tiếng lúc tổ khỏe ([hướng dẫn, mục 1 tới 4](huong_dan_nguoi_nuoi.md)).
 3. **Đưa cả thẻ nhớ vào** mỗi một, hai ngày: *Trại hôm nay*, bấm *Đưa bản ghi vào*.
 4. **Xếp lượt đi,** rồi bấm *Bốc thăm thêm một tổ đèn xanh* tới khi số tổ xanh bằng số tổ đỏ.
@@ -84,4 +84,4 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 
 - Tệp sổ và kết luận được đưa lên kho, kể cả khi đèn không có ích.
 - Một trại chỉ nói cho trại đó, với cách đặt máy và giống ong ở đó.
-- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 24 phần phản biện](phan_bien.md#24-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.
+- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 26 phần phản biện](phan_bien.md#26-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.

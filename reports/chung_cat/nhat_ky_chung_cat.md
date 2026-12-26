@@ -1,11 +1,71 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 12 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác.
+> **Điểm nhấn:** 14 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 và 20 đo cách ghi âm.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 20 (lần 44), 26/12/2026: mỗi giờ nghe mấy phút
+
+> **Mục tiêu:** đo chính lời khuyên "mỗi giờ ghi một phút" mà hướng dẫn đã đưa cho người nuôi.\
+> **Điểm nhấn:** lời khuyên đó sai. Một phút mỗi giờ được **0,74** và đỏ nhầm 18 trong 100 giờ yên ổn; năm phút được **0,78** và 13.
+
+Tệp: `scripts/experiments/round20_minutes_per_hour.py`. Bảng: `round20_minutes_per_hour.csv`; điểm từng phút: `round20_minutes_per_hour_scores.csv`. Không học mô hình mới: chấm bằng công thức phát hành, giữ riêng từng tổ, học trên mọi phút như bản phát hành.
+
+**Vì sao có vòng này.** Đối chứng của vòng 19 chỉ dùng phút đầu của mỗi bản ghi và ra 0,70, trong khi cả bản ghi cho 0,81. Trước khi viết tệp, nhóm đã thấy: từng phút một (0,66 đến 0,82), hai đến năm phút đầu (0,78 đến 0,80), và 200 lần bốc một phút (trung bình 0,74). Vì vậy vòng này không nhận hay bỏ gì; nó chỉ đo lời khuyên cho đàng hoàng.
+
+**Cách đo.** Mỗi bản ghi bốc ngẫu nhiên 1, 2, 3 hoặc 5 phút, không bao giờ lấy phút lặp; mỗi ngày giữ mọi giờ, cách một giờ, hoặc cách hai giờ. Trung bình xác suất, trừ mốc của tổ, trung bình 24 giờ, hai vạch phát hành. Mỗi kiểu 200 lần bốc; trong ngoặc là khoảng chứa chín phần mười số lần.
+
+| Bản ghi mỗi ngày | Phút mỗi bản | AUROC | Đỏ khi có vấn đề | Đỏ khi yên ổn |
+| ---: | --- | --- | ---: | ---: |
+| 24 | như bộ dữ liệu, kể cả phút lặp | 0,811 | 38% | 10% |
+| 24 | mọi phút thật | 0,780 | 43% | 13% |
+| 24 | 1 | 0,739 (0,63 đến 0,83) | 44% | 18% |
+| 24 | 2 | 0,758 (0,68 đến 0,83) | 42% | 15% |
+| 24 | 3 | 0,773 (0,73 đến 0,81) | 41% | 13% |
+| 24 | 5 | 0,780 | 43% | 13% |
+| 12 | 1 | 0,680 (0,56 đến 0,81) | 45% | 25% |
+| 12 | 5 | 0,701 (0,70 đến 0,70) | 36% | 20% |
+| 8 | 1 | 0,685 (0,52 đến 0,82) | 46% | 24% |
+| 8 | 5 | 0,726 (0,61 đến 0,79) | 45% | 16% |
+
+**Đọc kết quả.**
+
+1. Nhiều phút hơn thì chắc hơn: trung bình nhích lên từng chút, còn khoảng may rủi hẹp đi nhanh.
+2. Bớt giờ hại hơn bớt phút: 24 bản một phút vẫn hơn 12 bản năm phút.
+3. Mọi nơi trong kho viết "mỗi giờ một phút" nay viết "mỗi giờ năm phút". Trang và trạm lấy năm phút của mỗi giờ từ tệp dài, thay vì một (quy tắc 48).
+4. Giới hạn: vẫn là bốn tổ. Sáu phút của một bản ghi liền nhau, nên bảng này không nói được ghi rải (ví dụ 5 lần một phút) có hơn ghi liền năm phút hay không.
+
+## Vòng 19 (lần 43), 26/12/2026: tệp nén có làm đèn đổi màu không
+
+> **Mục tiêu:** biết máy ghi lưu MP3, M4A thì đèn còn đúng không, vì mọi con số đều đo trên tiếng không nén.\
+> **Điểm nhấn:** từ 128 kbit/s thì như không nén. Nén mạnh hơn, nhất là đổi loại tệp giữa chừng, thì đèn đổi vì tệp.
+
+Tệp: `scripts/experiments/round19_compressed_files.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`2c6aa5a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/2c6aa5a), đẩy lên lúc 17:38, trước khi có con số nào. Bảng: `round19_compressed_files.csv`, `round19_compressed_files_urban.csv`; điểm từng phút: hai tệp `_scores.csv`.
+
+**Cách đo.** Phút đầu của mỗi bản ghi (1.222 phút, 8 kHz) được lưu ra từng loại tệp rồi đọc lại, chấm bằng công thức phát hành học trên ba tổ kia. *Từ đầu*: mọi bản ghi đều nén, kể cả lúc khỏe. *Giữa chừng*: tiếng lúc khỏe không nén, sau đó mới nén. Không nén, mỗi giờ một phút: AUROC 0,696.
+
+| Loại tệp | Điểm lệch (trung vị) | Từ đầu: AUROC đổi | Đổi đèn | Giữa chừng: AUROC đổi | Đổi đèn | Kết luận |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| WAV 44,1 kHz (đối chứng) | 0,030 | −0,006 | 1,9% | −0,001 | 5,2% | K1 |
+| M4A 128 | 0,031 | −0,005 | 1,9% | −0,006 | 4,8% | K1 |
+| MP3 128 | 0,030 | −0,002 | 1,7% | −0,005 | 5,0% | K1 |
+| MP3 64 | 0,034 | −0,005 | 2,6% | −0,008 | 5,7% | K1 |
+| M4A 64 | 0,043 | +0,003 | 3,5% | −0,020 | 4,7% | K2, sát mức |
+| MP3 32 | 0,143 | −0,013 | 5,0% | −0,093 | 32,2% | K2 |
+| Opus 32 | 0,287 | +0,007 | 23,6% | −0,127 | 34,8% | K3 |
+| OGG Vorbis 8 kHz | 0,087 | −0,029 | 13,1% | +0,023 | 7,6% | K3 |
+
+Trên 200 bản ghi 16 kHz của UrBAN, điểm lệch (trung vị): WAV 0,002; M4A 128 0,013; MP3 128 0,010; MP3 64 0,029; M4A 64 0,058; OGG 0,098; Opus 0,204; MP3 32 0,274. Tệp thật có nhiều tiếng trên 4 kHz hơn nên nén hại hơn bảng trên.
+
+**Đọc kết quả.**
+
+1. Luật nói trang cảnh báo dưới mức kbit thấp nhất mà M4A và MP3 cùng "qua K1". Câu đó đọc được hai cách: K1 chỉ xét dùng từ đầu (thì mức là 64), hay phải là loại "như WAV" (thì là 128, vì M4A 64 thuộc K2). Nhóm lấy cách chặt hơn, 128, và ghi ra đây để ai cũng thấy chỗ luật viết chưa kín. Phép đo trên UrBAN cũng nghiêng về phía đó.
+2. Tệp đặt 128 kbit/s thật ra nặng 113 đến 137 kbit/s, nên trang và trạm chỉ nhắc khi dưới 109.
+3. Tin nhắn thoại (Opus) và bản nén 32 kbit/s không dùng để theo dõi tổ.
+4. Không đổi mô hình hay hai vạch (luật K4).
 
 ## Vòng 18 (lần 42), 26/12/2026: một phần sáu số phút là một đoạn lặp lại
 

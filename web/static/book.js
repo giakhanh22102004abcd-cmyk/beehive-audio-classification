@@ -38,6 +38,15 @@ export const lastNumber = (hives) => Math.max(0, ...hives.map((h) => Number(/(\d
 /** A moment as the clock on this machine's wall shows it: the way a notebook writes its times. */
 export const localTime = (ms) => new Date(ms - new Date(ms).getTimezoneOffset() * 60e3).toISOString().slice(0, 16);
 
+// ---------------------------------------------------------------- sound that was pressed
+/** Kilobits a second of a recording kept small (MP3, M4A, OGG); null for sound kept whole, and where the notebook does not say. */
+export const rateOf = (e) =>
+  e.size > 0 && e.dur > 0 && !/\.(wav|flac)$/i.test(e.file || '') ? (e.size * 8) / e.dur / 1000 : null;
+const ENOUGH = 128; // below this a lamp may change colour by the file alone (reports/tables/round19_compressed_files.csv)
+/** Pressed too hard to be sure of the lamp. Files set to 128 really held 113 to 137 when they were weighed, hence the margin. */
+export const pressed = (e) => rateOf(e) != null && rateOf(e) < 0.85 * ENOUGH;
+export const KEEP_WHOLE = `Đặt máy ghi lưu tệp WAV, hoặc MP3, M4A từ ${ENOUGH} kbps.`;
+
 // ---------------------------------------------------------------- room
 /** All but the last recordings give up what is only needed to look closely at one of them. */
 export function thin(h, recent = RECENT) {

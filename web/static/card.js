@@ -14,7 +14,8 @@ const NOISE =
 const MOST = 20000, // files of one card
   HEAVY = 80e6, // bytes: a compressed file past this opens to more sound than a phone can hold
   LONG = 30 * 60, // seconds the engine hears in one go (engine.js)
-  PIECE = 60, // of a longer WAV file: one minute of every hour
+  PIECE = 5 * 60, // of a longer WAV file: the first five minutes of every hour, about as much as the measurements had
+  LEAST = 60, // and nothing shorter than this at its end
   HOUR = 3600e3;
 
 // ---------------------------------------------------------------- when
@@ -70,6 +71,12 @@ export async function aboutOf(file, { localTime }) {
     out.head = headOf(start, file.size);
   }
   return { ...out, long: (out.head?.seconds || 0) > LONG };
+}
+/** The pieces of a long file that are heard: where each begins, and its length, in seconds. */
+export function piecesOf(seconds) {
+  const out = [];
+  for (let s = 0; s + LEAST <= seconds; s += 3600) out.push([s, Math.min(PIECE, seconds - s)]);
+  return out;
 }
 /** ``seconds`` of a WAV file from ``from`` on, as a file of its own; the rest is never read. */
 export function cut(file, head, from, seconds) {
@@ -355,19 +362,22 @@ export function start(app) {
           continue;
         }
         const { t, how, head, long } = await aboutOf(file, B),
-          x = { file, path, name: file.name, size: file.size, t: t ?? local(file.lastModified), how };
+          // how long it sounds; of a file whose head does not say, a guess from its size
+          seconds = head?.seconds ?? Math.min(LONG, file.size / (/\.flac$/i.test(file.name) ? 50e3 : 16e3)),
+          x = { file, path, name: file.name, size: file.size, t: t ?? local(file.lastModified), how, seconds };
         if (!long) {
           items.push(x);
           continue;
         }
-        // a recorder that never stops: one minute of every hour, as the measurements were made
+        // a recorder that never stops: a piece of every hour
         const begin = Date.parse(`${t ?? local(file.lastModified - head.seconds * 1000)}Z`);
-        for (let s = 0; s + PIECE <= head.seconds; s += 3600)
+        for (const [s, n] of piecesOf(head.seconds))
           items.push({
             ...x,
             t: iso(new Date(begin + s * 1000)),
             how: 'name',
-            blob: () => cut(file, head, s, PIECE),
+            seconds: n,
+            blob: () => cut(file, head, s, n),
           });
       }
     };
@@ -400,8 +410,9 @@ export function start(app) {
       const t = list.map((x) => x.t).sort();
       return t.length ? `${stamp(t[0])}${t.length > 1 ? ` đến ${stamp(t.at(-1))}` : ''}` : '';
     },
-    minutes = (n) => {
-      const s = (n * (app.touch ? 2.2 : 0.7)) / app.lanes();
+    /** How long hearing them takes: so many seconds for every minute of sound. */
+    takes = (some) => {
+      const s = ((sum(some, (x) => x.seconds) / 60) * (app.touch ? 1.6 : 0.5)) / app.lanes();
       return s < 50 ? 'chưa tới một phút' : `chừng ${Math.max(1, Math.round(s / 60))} phút`;
     };
   function check() {
@@ -455,7 +466,7 @@ export function start(app) {
       <ul>${plan.groups.map(row).join('')}</ul>
       ${filed ? `<p class="hv-hint">${filed} tệp không có giờ trong tên: lấy giờ của tệp.</p>` : ''}
       ${skipped.length ? `<details class="fd-card__skip"><summary>Bỏ qua ${known + bad + plan.odd + plan.fault.length + blurred.length} tệp</summary><ul>${skipped.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-      <div class="fd-card__do">${n ? `<button type="button" class="hv-btn hv-btn--go" data-card-run>Nghe ${n} bản ghi</button>` : ''}<button type="button" class="hv-btn" data-card-open="pick">Chọn lại</button>${n ? `<span class="hv-hint">Mất ${minutes(n)}, cứ để trang mở.</span>` : ''}</div>`,
+      <div class="fd-card__do">${n ? `<button type="button" class="hv-btn hv-btn--go" data-card-run>Nghe ${n} bản ghi</button>` : ''}<button type="button" class="hv-btn" data-card-open="pick">Chọn lại</button>${n ? `<span class="hv-hint">Mất ${takes(list.flatMap(news))}, cứ để trang mở.</span>` : ''}</div>`,
     );
   }
 
@@ -482,7 +493,7 @@ export function start(app) {
       }
       const mine = some.map((x) => ({ ...x, mark: x.mark || (!!g.well && wall(x.t) < from + R.mark_hours * HOUR) })),
         last = [...some, ...h.entries].reduce((t, x) => Math.max(t, wall(x.t)), 0),
-        turn = { h, last, left: mine.length, marks: [], got: new Map() };
+        turn = { h, last, left: mine.length, marks: [], got: new Map(), heard: [] };
       touched.push(turn);
       for (const x of mine.filter((q) => q.mark).concat(mine.filter((q) => !q.mark))) jobs.push({ x, turn });
     }
@@ -525,7 +536,11 @@ export function start(app) {
             size: x.size,
           });
           turn.h.entries.push(entry);
-          if (x.mark || wall(x.t) > turn.last - 24 * HOUR) turn.got.set(entry.id, sound); // the ear needs no other
+          turn.heard.push(entry);
+          if (x.mark || wall(x.t) > turn.last - 24 * HOUR) {
+            turn.got.set(entry.id, sound); // the ear needs no other
+            app.siftSounds(turn.h, turn.got);
+          }
         })();
         if (x.mark) turn.marks.push(work.catch(() => {}));
         try {
@@ -572,11 +587,23 @@ export function start(app) {
         lamp.none &&
           `<li data-st="none"><i class="fd-lamp"></i><b>${lamp.none} tổ</b> chưa sáng đèn: thiếu bản ghi hoặc thiếu tiếng lúc khỏe</li>`,
       ].filter(Boolean);
+    // what would make these lamps surer: longer recordings, and files that are not pressed so hard
+    const got = touched.flatMap((t) => t.heard),
+      length = got.map((e) => e.dur || 0).sort((a, b) => a - b)[got.length >> 1] || 0,
+      hard = touched.filter((t) => t.heard.some(B.pressed)),
+      surer = [
+        length > 0 &&
+          length < 110 &&
+          `Bản ghi chỉ dài chừng ${Math.round(length)} giây. Đặt máy ghi năm phút mỗi giờ thì đèn chắc hơn.`,
+        hard.length &&
+          `Tệp của ${hard.length} tổ bị nén mạnh quá (${Math.round(B.rateOf(hard[0].heard.find(B.pressed)))} kbps), đèn kém chắc. ${B.KEEP_WHOLE}`,
+      ].filter(Boolean);
     show(
       'done',
       `${top(broken ? 'Chưa nghe hết' : me.stop ? 'Đã dừng' : 'Xong')}
       <p>${broken ? 'Chưa tải được bộ phân tích. Kiểm tra mạng rồi đưa thẻ vào lại, bản nào nghe rồi sẽ được bỏ qua. ' : ''}<b>${heard} bản ghi</b> của ${touched.length} tổ đã vào sổ.${kept ? '' : ' Trình duyệt hết chỗ lưu: hãy bấm “Sao lưu sổ” ngay, trước khi đóng trang.'}</p>
       <ul class="fd-card__lamps">${words.join('')}</ul>
+      ${surer.map((x) => `<p class="hv-msg" data-kind="warn">${x}</p>`).join('')}
       ${
         faults.length
           ? `<details class="fd-card__skip"><summary>${faults.length} tệp không nghe được</summary><ul>${faults

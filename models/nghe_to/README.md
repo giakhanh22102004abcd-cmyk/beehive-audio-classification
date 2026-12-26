@@ -5,7 +5,7 @@
 
 | Nhìn nhanh | Trong một câu |
 | --- | --- |
-| **Vào** | Âm thanh trong tổ, ghi đều mỗi giờ, mỗi bản ghi từ một phút; giờ ghi; 12 giờ đầu được đánh dấu là lúc tổ còn ổn |
+| **Vào** | Âm thanh trong tổ, mỗi giờ một bản khoảng năm phút, không nén hoặc nén từ 128 kbit/s; giờ ghi; 12 giờ đầu được đánh dấu là lúc tổ còn ổn |
 | **Ra** | Một trong ba mức mỗi ngày: Ổn, Theo dõi, Báo động, kèm điểm và lý do chưa chắc |
 | **Học từ** | 4 tổ, 7.100 đoạn một phút, 118 giờ, California 2022; 1.135 đoạn trong đó [bị lỗi từ nguồn](#dữ-liệu-học) |
 | **Nghe gì khi báo đỏ** | Dải 300–600 Hz: trả riêng dải này về như lúc khỏe thì 97 trên 100 giờ đỏ tắt |

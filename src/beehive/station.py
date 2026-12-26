@@ -8,7 +8,7 @@ yard in one folder per zone (a yard without zones leaves that level out):
 
 ``Station.scan`` reads what is new, scores it with the shipped model, keeps the hive's notebook in
 ``trai/so-tram.json`` and returns the messages it sent. Of a recorder that never stops, and writes hours into one file, it
-hears the first minute of every hour, which is how the measurements were made. The page reads a memory card by the same
+hears the first five minutes of every hour, about as much as the measurements had. The page reads a memory card by the same
 rules (web/static/card.js). The verdict of a hive is ``inference.monitor``:
 the same daily mean, mark and two lines that the published numbers measure. Only three things are added here,
 and all three are about messages, not about the model:
@@ -47,7 +47,8 @@ SOUNDS = (".wav", ".flac", ".ogg", ".mp3")
 STEADY = 3          # recordings in a row with one colour before the keeper is told
 QUIET_HOURS = 36    # no recording for this long: look at the recorder
 COPYING = 20        # seconds: a file this fresh may still be on its way from the card
-MINUTE, HOUR = 60, 3600   # seconds: of a file too long to be heard whole, one minute of every hour
+PIECE, LEAST, HOUR = 300, 60, 3600   # seconds: of a file too long to be heard whole, five minutes of every hour; its last piece at least one
+ENOUGH = 128        # kbit/s: a file pressed harder may change the lamp by itself (reports/tables/round19_compressed_files.csv)
 LAMP = {"queenright": "ok", "watch": "watch", "alarm": "alarm"}
 RANK = {"ok": 0, "none": 0, "watch": 1, "alarm": 2}
 STAMP = re.compile(r"(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)[ T_-]*(\d\d)[-_:.h]?(\d\d)")
@@ -89,13 +90,13 @@ def length_of(path: Path) -> float:
         return 0.0
 
 
-def minute_of(path: Path, start: int) -> tuple:
-    """One minute of a long file, from ``start`` seconds on: samples and rate."""
+def piece_of(path: Path, start: int) -> tuple:
+    """Five minutes of a long file, from ``start`` seconds on: samples and rate."""
     import soundfile as sf
 
     try:
         rate = sf.info(str(path)).samplerate
-        y, _ = sf.read(str(path), start=start * rate, frames=MINUTE * rate, dtype="float32", always_2d=True)
+        y, _ = sf.read(str(path), start=start * rate, frames=PIECE * rate, dtype="float32", always_2d=True)
     except Exception as exc:
         raise AudioError("Không đọc được tệp âm thanh. Hãy dùng WAV, FLAC, OGG hoặc MP3.") from exc
     if not len(y):
@@ -191,10 +192,24 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
             "hear": where_to_listen(entries, v) if lit else "", "band": sentence(v["why"]) if lit and v.get("why") else ""}
 
 
+def pressed(e: dict) -> bool:
+    """A recording pressed too hard to be sure of the lamp, by the rule of the page (web/static/book.js): files set to 128 kbit/s
+    really held 113 to 137 when they were weighed, hence the margin. Sound kept whole, and an old notebook that does not say, are not."""
+    if not e.get("size") or not e.get("dur") or Path(e.get("file", "")).suffix.lower() in (".wav", ".flac"):
+        return False
+    return e["size"] * 8 / e["dur"] / 1000 < 0.85 * ENOUGH
+
+
+def pressed_now(entries: list[dict]) -> bool:
+    """Does the lamp rest on such a file: a healthy recording, or one of the last day?"""
+    after = max((datetime.fromisoformat(e["t"]) for e in entries), default=datetime.min + timedelta(days=1)) - timedelta(hours=24)
+    return any(pressed(e) for e in entries if e["mark"] or datetime.fromisoformat(e["t"]) > after)
+
+
 def place(key: str) -> tuple[str, str]:
-    """Name and zone of a hive from its key: 'Khu A/To 1' is ('To 1', 'Khu A')."""
+    """Name and zone of a hive from its key, as a keeper would write them: 'khu a/To_01' is ('Tổ 1', 'Khu A')."""
     zone, _, name = key.rpartition("/")
-    return name, zone
+    return keeper.nice(name), keeper.nice(zone)
 
 
 def said(colour: str, state: dict) -> tuple[str, str]:
@@ -257,8 +272,8 @@ class Station:
             return [self.entry({"t": began.isoformat(timespec="minutes"), **note}, lambda: decode(path.read_bytes()))]
         if not STAMP.search(path.stem):
             began -= timedelta(seconds=long)   # the file's own date is when the recorder closed it
-        return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, lambda s=s: minute_of(path, s))
-                for s in range(0, int(long) - MINUTE + 1, HOUR)]
+        return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, lambda s=s: piece_of(path, s))
+                for s in range(0, int(long) - LEAST + 1, HOUR)]
 
     def entry(self, entry: dict, sound: Callable[[], tuple]) -> dict:
         """What the model says of one sound. One that cannot be read is written down as such and not tried again."""
@@ -268,7 +283,7 @@ class Station:
         except AudioError as fault:
             return {**entry, "score_raw": None, "fault": str(fault)}
         v, why = a["verdict"], a.get("why")
-        entry |= {"score_raw": None if v["status"] == "nobee" else v["score_raw"], "status": v["status"]}
+        entry |= {"score_raw": None if v["status"] == "nobee" else v["score_raw"], "status": v["status"], "dur": round(len(samples) / rate, 1)}
         if why:   # what each band added, and the second at which it spoke loudest
             entry |= {"parts": why["parts"], "at": [int(a["windows"][max(range(len(why["squares"])), key=lambda i: why["squares"][i][g])]["start"]) for g in range(len(why["parts"]))]}
         return entry
@@ -332,6 +347,9 @@ class Station:
             lines.append(f"Chưa đủ bản ghi: {names('none')}.")
         if by["ok"]:
             lines.append(f"Chưa cần mở: {names('ok')}.")
+        hard = [place(key)[0] for key, h in self.book["hives"].items() if pressed_now(h["entries"])]
+        if hard:
+            lines.append(f"Tệp nén mạnh quá, đèn kém chắc: {', '.join(hard)}. Đặt máy ghi lưu tệp WAV, hoặc MP3 từ {ENOUGH} kbps.")
         return "\n".join([*lines, keeper.MAYBE])
 
     def deliver(self, messages: list[dict]) -> list[dict]:
@@ -365,10 +383,10 @@ def flash(series: list[dict], least: int) -> list[tuple[str, str]]:
 
 def for_page(yard: Path) -> list[dict]:
     """The yard as the web page keeps a notebook: name and zone; time, score, mark and shares of every recording, and
-    the second at which each band spoke loudest; ``from`` is where in a long file that minute begins."""
+    the second at which each band spoke loudest; ``from`` is where in a long file that piece begins."""
     return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], "entries": [
         {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
-         **{k: e[k] for k in ("parts", "at", "from") if e.get(k) is not None}}
+         **{k: e[k] for k in ("size", "dur", "parts", "at", "from") if e.get(k) is not None}}
         for e in h["entries"] if e["score_raw"] is not None]} for key, h in sorted(read_book(yard)["hives"].items())]
 
 

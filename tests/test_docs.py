@@ -190,6 +190,60 @@ def test_fault_of_the_source_data_is_told_as_measured():
         assert cells(log, row)[1:] == [vn(next(r for r in rows("round18_repeated_minutes.csv") if (r["fitted_on"], r["scored_on"], r["split"]) == (*key, k))["all"], 3) for k in hard]
 
 
+def signed(x, digits: int = 3) -> str:
+    return f"{float(x):+.{digits}f}".replace(".", ",").replace("-", "−")
+
+
+def test_how_long_to_record_is_told_as_measured():
+    """Question 24, the operations page and the guide quote scripts/experiments/round20_minutes_per_hour.py."""
+    table = {(r["recordings_a_day"], r["minutes"]): r for r in rows("round20_minutes_per_hour.csv")}
+    answer, use, guide = part("docs/phan_bien.md", "### 24. "), part("docs/quan_ly_van_hanh.md", "## 2. "), part("docs/huong_dan_nguoi_nuoi.md", "## 1. ")
+    lamps = lambda r: [f"{100 * float(r[k]):.0f}" for k in ("red_in_trouble", "red_in_calm")]  # noqa: E731
+    for n in ("1", "2", "3", "5"):
+        r = table["24", n]
+        span = f" ({vn(r['auroc_p5'])}–{vn(r['auroc_p95'])})" if n != "5" else ""
+        assert cells(answer, f"{n} phút") == [vn(r["auroc"]) + span, *lamps(r)]
+        row = next(x for x in use.split("\n") if re.match(rf"\| \**{n} phút", x))
+        assert [c.strip(" *") for c in row.strip("| ").split("|")][1:3] == [vn(r["auroc"]), lamps(r)[1]]
+        assert f"{int(n) * 60 * 16000 * 2 * 24 / 1e6:.0f} MB" in row
+    whole = table["24", "as published, the repeated minute too"]
+    assert cells(answer, "Như bộ dữ liệu, kể cả phút lặp") == [vn(whole["auroc"]), *lamps(whole)]
+    assert f"12 bản một ngày thì còn {vn(table['12', '5']['auroc'])}, 8 bản thì {vn(table['8', '5']['auroc'])}" in answer
+    five, one = (lamps(table["24", n])[1] for n in ("5", "1"))
+    assert f"ghi 5 phút thì đỏ nhầm {five} giờ, ghi 1 phút thì {one} giờ" in guide
+    assert f"đỏ nhầm {one} thay vì {five} trong 100 giờ yên ổn" in text("README.md")
+
+
+def test_every_page_gives_the_same_advice_on_recording():
+    """Five minutes of every hour, sound that is kept whole: said alike wherever a keeper reads it, and done alike with a long file."""
+    page = text("web/page/index.template.html")
+    for where in (page, part("docs/huong_dan_nguoi_nuoi.md", "## 1. "), part("docs/quan_ly_van_hanh.md", "## 2. ")):
+        assert re.search(r"mỗi giờ (ghi )?năm phút", where, re.I) and "WAV" in where
+    for path in ("web/page/index.template.html", "docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "docs/quan_ly_van_hanh.md", "README.md"):
+        assert not re.search(r"một phút (của )?mỗi giờ|mỗi giờ một (phút|bản dài một phút)", text(path)), path
+    assert "PIECE = 5 * 60," in text("web/static/card.js") and "PIECE, LEAST, HOUR = 300, 60, 3600" in text("src/beehive/station.py")
+
+
+def test_compressed_files_are_told_as_measured():
+    """Question 25 and the log of round 19 quote scripts/experiments/round19_compressed_files.py."""
+    answer, log = part("docs/phan_bien.md", "### 25. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 19")
+    table = {(r["format"], r["use"]): r for r in rows("round19_compressed_files.csv")}
+    names = {"wav44": ("WAV 44,1 kHz (đối chứng)",) * 2, "m4a128": ("M4A 128 kbit/s", "M4A 128"), "mp3_128": ("MP3 128 kbit/s", "MP3 128"), "mp3_64": ("MP3 64 kbit/s", "MP3 64"),
+             "m4a64": ("M4A 64 kbit/s", "M4A 64"), "mp3_32": ("MP3 32 kbit/s", "MP3 32"), "opus32": ("Opus 32 kbit/s, kiểu tin nhắn thoại", "Opus 32"), "vorbis8": ("OGG 8 kHz, kiểu bản mẫu của trang", "OGG Vorbis 8 kHz")}
+    assert set(names) == {f for f, _ in table}
+    for f, (short, long) in names.items():
+        first, later = table[f, "start"], table[f, "later"]
+        good = [r["as_good_as_wav"] == "True" for r in (first, later)]
+        verdict, code = ("Như không nén", "K1") if all(good) else ("Đừng đổi giữa chừng", "K2") if good[0] else ("Không dùng", "K3")
+        lamps = [100 * float(r["other_lamp"]) for r in (first, later)]
+        assert cells(answer, short) == [signed(first["auroc_change"]), f"{lamps[0]:.0f}", signed(later["auroc_change"]), f"{lamps[1]:.0f}", verdict], f
+        got = cells(log, long)
+        assert got[:-1] == [vn(first["score_moves_median"], 3), signed(first["auroc_change"]), f"{vn(lamps[0], 1)}%", signed(later["auroc_change"]), f"{vn(lamps[1], 1)}%"] and got[-1].startswith(code), f
+    farm = {r["format"]: vn(r["score_moves_median"], 3) for r in rows("round19_compressed_files_urban.csv")}
+    assert f"M4A 64 làm điểm lệch {farm['m4a64']}, M4A 128 chỉ {farm['m4a128']}" in answer
+    assert (f"WAV {farm['wav44']}; M4A 128 {farm['m4a128']}; MP3 128 {farm['mp3_128']}; MP3 64 {farm['mp3_64']}; M4A 64 {farm['m4a64']}; OGG {farm['vorbis8']}; Opus {farm['opus32']}; MP3 32 {farm['mp3_32']}.") in log
+
+
 def test_reminders_table_of_the_readme():
     readme, block = text("README.md"), json.loads(text("reports/final.json"))["protocols"]["hive"]
     for watch, alarm in zip(block["watch"]["replay"], block["replay"]):

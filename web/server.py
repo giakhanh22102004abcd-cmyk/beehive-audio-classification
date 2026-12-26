@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
-from beehive.station import for_page, minute_of, sound_of  # noqa: E402
+from beehive.station import for_page, piece_of, sound_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -182,7 +182,7 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
     @app.get("/api/yard/{hive:path}/{file}")
     def yard_sound(hive: str, file: str, giay: int | None = None):
         """One recording of the station, to listen to; only files written in its notebook are served. A hive in a zone is 'Khu A/To 1'.
-        ``giay``: only the minute that begins at that second, of a file that runs for hours."""
+        ``giay``: only the five minutes that begin at that second, of a file that runs for hours."""
         folder = os.environ.get("NGHE_TO_TRAI")
         path = sound_of(Path(folder), hive, file) if folder else None
         if path is None:
@@ -190,7 +190,7 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
         if giay is None:
             return FileResponse(path)
         try:
-            y, rate = minute_of(path, max(0, giay))
+            y, rate = piece_of(path, max(0, giay))
         except AudioError as exc:
             raise HTTPException(404, str(exc)) from exc
         out = io.BytesIO()

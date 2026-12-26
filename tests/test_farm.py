@@ -3,6 +3,7 @@ grows, moves to another machine and comes back whole. Node runs the page's code;
 
 from __future__ import annotations
 
+import csv
 import io
 import json
 import os
@@ -18,8 +19,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from beehive import keeper
 from beehive.inference import monitor
-from beehive.station import MARK_FOLDER, Station, clock_of, place, recorded_at
+from beehive.station import ENOUGH, MARK_FOLDER, Station, clock_of, place, pressed, pressed_now, recorded_at
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "web" / "static"
@@ -68,6 +70,7 @@ def test_one_hive_has_one_name(js):
     got = js("""return { same: job.same.map((g) => new Set(g.map((x) => B.keyOf(B.nice(x)))).size), other: job.other.map(([a, b]) => B.sameName(a, b)),
                 nice: Object.fromEntries(Object.keys(job.nice).map((k) => [k, B.nice(k)])) };""", {"same": same, "other": other, "nice": nice})
     assert got == {"same": [1] * len(same), "other": [False] * len(other), "nice": nice}
+    assert {k: keeper.nice(k) for k in nice} == nice and [len({keeper.key_of(keeper.nice(x)) for x in g}) for g in same] == [1] * len(same)   # the station's messages use the same names
 
 
 def moth(path: Path, clock: str) -> Path:
@@ -111,7 +114,7 @@ def test_the_page_and_the_station_see_the_same_hives(js, tmp_path):
     s = Station(tmp_path, type("Ear", (), {"card": {}})(), now=lambda: datetime.now() + timedelta(days=1))
     station = sorted((*place(key), mark) for key, folder in s.folders().items() for _, mark in s.files(folder))
     page = js("return job.map((f) => C.placeOf(`the nho/${f}`, [], B));", files)
-    assert sorted((p["hive"].replace("Tổ", "To"), p["zone"], p["mark"]) for p in page) == station
+    assert sorted((p["hive"], p["zone"], p["mark"]) for p in page) == station
     assert MARK_FOLDER == "khoe"
 
 
@@ -158,16 +161,17 @@ def test_a_card_is_sorted_by_hive_and_nothing_is_heard_twice(js):
 
 
 # ---------------------------------------------------------------- a recorder that never stops
-def test_a_long_file_gives_one_minute_of_every_hour(js, tmp_path):
-    rate, hours = 200, 2.5   # so slow a rate only keeps the file small
-    y = np.round(np.sin(np.arange(int(hours * 3600 * rate)) / 50) * 9000).astype(np.int16)
+def test_a_long_file_gives_five_minutes_of_every_hour(js, tmp_path):
+    rate, long = 200, 2 * 3600 + 100   # so slow a rate only keeps the file small
+    y = np.round(np.sin(np.arange(long * rate) / 50) * 9000).astype(np.int16)
     f = tmp_path / "20261225_220000.wav"
     sf.write(f, np.stack([y, y], 1), rate, subtype="PCM_16")
     cuts = js("""const bytes = fs.readFileSync(job), file = new Blob([bytes]), head = C.headOf(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + 4096), bytes.length);
                  const out = [];
-                 for (let s = 0; s + 60 <= head.seconds; s += 3600) { const w = E.parseWav(await C.cut(file, head, s, 60).arrayBuffer()); out.push({ s, rate: w.rate, n: w.samples.length, some: [...w.samples.subarray(0, 40)] }); }
-                 return { seconds: head.seconds, out };""", str(f))
-    assert cuts["seconds"] == hours * 3600 and [c["s"] for c in cuts["out"]] == [0, 3600, 7200]
+                 for (const [s, n] of C.piecesOf(head.seconds)) { const w = E.parseWav(await C.cut(file, head, s, n).arrayBuffer()); out.push({ s, rate: w.rate, n: w.samples.length, some: [...w.samples.subarray(0, 40)] }); }
+                 return { seconds: head.seconds, out, short: C.piecesOf(2 * 3600 + 59) };""", str(f))
+    assert cuts["seconds"] == long and [(c["s"], c["n"] / rate) for c in cuts["out"]] == [(0, 300), (3600, 300), (7200, 100)]
+    assert cuts["short"] == [[0, 300], [3600, 300]]   # less than a minute at the end is left out
 
     class Ear:
         card = {"rules": RULES}
@@ -183,8 +187,8 @@ def test_a_long_file_gives_one_minute_of_every_hour(js, tmp_path):
         assert (c["rate"], c["n"]) == (sr, len(samples)) and np.allclose(c["some"], samples[:40], atol=1e-7)
 
 
-def test_the_server_plays_the_very_minute_that_was_heard(tmp_path, monkeypatch):
-    """The page asks the station for ``?giay=`` of a long file and gets that minute alone, not hours of sound."""
+def test_the_server_plays_the_very_piece_that_was_heard(tmp_path, monkeypatch):
+    """The page asks the station for ``?giay=`` of a long file and gets those five minutes alone, not hours of sound."""
     pytest.importorskip("httpx")
     from fastapi.testclient import TestClient
 
@@ -212,9 +216,28 @@ def test_the_server_plays_the_very_minute_that_was_heard(tmp_path, monkeypatch):
     whole, part = ask("/api/yard/Khu A/To 1/20261225_220000.wav"), ask("/api/yard/Khu A/To 1/20261225_220000.wav?giay=3600")
     assert (whole.status_code, part.status_code, len(whole.content)) == (200, 200, f.stat().st_size)
     y, sr = sf.read(io.BytesIO(part.content), dtype="int16")
-    assert (sr, len(y)) == (rate, 60 * rate) and abs(int(y[0]) - 6000) <= 1 and abs(int(y[-1]) - 6000) <= 1
+    assert (sr, len(y)) == (rate, 300 * rate) and abs(int(y[0]) - 6000) <= 1 and abs(int(y[-1]) - 6400) <= 1
     assert ask("/api/yard/Khu A/To 1/20261225_220000.wav?giay=99999").status_code == 404
     assert ask("/api/yard/Khu A/To 1/khac.wav?giay=0").status_code == 404
+
+
+# ---------------------------------------------------------------- files that were pressed
+def test_the_page_and_the_station_doubt_the_same_files(js):
+    """Below the lowest bit rate at which M4A and MP3 both did as well as WAV (round 19) a lamp is doubted, by the same line on both sides."""
+    with (ROOT / "reports" / "tables" / "round19_compressed_files.csv").open(encoding="utf-8", newline="") as f:
+        good: dict = {}
+        for r in csv.DictReader(f):
+            good.setdefault(r["format"], []).append(r["as_good_as_wav"] == "True")
+    rates = {128: ("m4a128", "mp3_128"), 64: ("m4a64", "mp3_64")}
+    assert ENOUGH == min(kbps for kbps, both in rates.items() if all(all(good[f]) for f in both))
+    assert f"ENOUGH = {ENOUGH};" in (STATIC / "book.js").read_text(encoding="utf-8")
+    minute = lambda kbps: round(kbps * 1000 * 60 / 8)  # noqa: E731
+    files = [("a.mp3", minute(128), 60), ("a.m4a", minute(113.4), 60), ("a.mp3", minute(64), 60), ("a.ogg", minute(32), 60), ("a.OPUS", minute(32), 60),
+             ("a.wav", minute(64), 60), ("a.FLAC", minute(64), 60), ("a.mp3", minute(64), None), ("a.mp3", None, 60)]
+    notes = [{"file": f, "size": size, "dur": dur, "mark": False, "t": "2026-12-26T06:00"} for f, size, dur in files]
+    assert js("return job.map((e) => B.pressed(e));", notes) == [pressed(e) for e in notes] == [False, False, True, True, True, False, False, False, False]
+    old = {**notes[2], "t": "2026-12-20T06:00"}
+    assert [pressed_now(x) for x in ([], [old, notes[0]], [{**old, "mark": True}, notes[0]], [notes[0], notes[2]])] == [False, False, True, True]   # only the healthy sound and the last day count
 
 
 # ---------------------------------------------------------------- a notebook that grows, moves and comes back

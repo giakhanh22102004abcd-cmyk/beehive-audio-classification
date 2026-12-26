@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 42 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 44 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 42 lần thử trả lời bảy câu hỏi
+## Đọc nhanh: 44 lần thử trả lời tám câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -19,6 +19,7 @@
 | Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
 | Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
+| Ghi âm thế nào cho đèn chắc? | 14, 43, 44 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại |
 
 ## Cách đọc số
 
@@ -80,6 +81,8 @@
 | 40 | Đọc lại cả 15 mô hình của lần 10 bằng thước đo của sản phẩm (mốc riêng, 24 giờ), trên cả ba phép thử, thêm câu kiểm mùa: đầu mùa so với cuối mùa, đều yên ổn. Không học mô hình nào | CNN14 + rừng ngẫu nhiên: 0,84 / 0,77 / 0,80 trên tổ, máy ghi, đợt lạ; câu yếu nhất 0,59. Mô hình phát hành: 0,81 / 0,69 / 0,59; câu yếu nhất 0,58. Câu kiểm mùa trên tổ lạ (lý tưởng 0,50): mô hình phát hành 0,64; CNN14 + rừng 0,55; ba mô hình cây trên màu âm 0,83 đến 0,97 | Lần 5 và 10 chấm từng bản ghi nên bỏ sót một ứng viên. Nó được tìm thấy sau khi nhìn số, giữa 15 mô hình, nên trên bốn tổ này nó chỉ là giả thuyết | Đem ra trại mới chấm đúng một lần (lần 41) |
 | 41 | Chấm ứng viên của lần 40 ở trại mới UrBAN, đúng một lần, luật ghi ở đầu tệp trước khi chấm (vòng 17). Cùng bản ghi, nhãn, mốc và cách gộp như lần 38 | Cả ba tổ 0,467 [0,360; 0,580], mô hình phát hành 0,565, hiệu −0,098 [−0,248; +0,022]. Trong từng tổ: 3690 0,566; 3693 0,375; 6 0,009. Từng bản ghi, không mốc: 0,515 | Mô hình trông đẹp nhất trên bốn tổ rơi xuống dưới mức đoán mò ở trại khác. Xếp hạng trên bốn tổ này không cho biết mô hình nào tốt hơn ở nơi mới | Đóng ứng viên theo luật ghi trước; không đổi mô hình; quy tắc 45 và 46 |
 | 42 | Lỗi có sẵn trong dữ liệu gốc: 1.135 trong 7.100 phút của SBCM là một đoạn 4,2 giây lặp lại cho đủ một phút (vòng 18). Học lại công thức phát hành khi bỏ các phút đó; chấm ở UrBAN đúng một lần, luật ghi ở đầu tệp trước khi chấm | Tổ lạ 0,811 thành 0,900; máy ghi lạ 0,691 thành 0,733; đợt lạ 0,594 thành 0,567. Ở trại mới: 0,566 [0,459; 0,714], mô hình phát hành 0,565, hiệu +0,001 [−0,034; +0,033]; trung bình trong tổ 0,488 so với 0,470 | Số trên bốn tổ nhích lên nhiều, số ở trại mới đứng yên: phần tăng không mang được ra ngoài. Đặc trưng "chênh lệch giữa các đoạn" gần bằng 0 ở các phút này, không tổ sống nào như vậy | Theo luật ghi trước: phép đo chưa cho biết được. Không đổi mô hình; quy tắc 47 |
+| 43 | Tệp nén có làm đèn đổi màu không (vòng 19): phút đầu của 1.222 bản ghi SBCM, lưu ra 8 loại tệp rồi đọc lại, chấm như sản phẩm bằng bản chưa nghe tổ đó. Luật lên GitHub trước khi có con số nào | Không nén, mỗi giờ một phút: 0,696. M4A 128, MP3 128 và MP3 64 kbit/s: AUROC giảm nhiều nhất 0,008, nhiều nhất 6% số giờ đổi đèn, ngang WAV 44,1 kHz (đối chứng). M4A 64: dùng từ đầu thì được, đổi giữa chừng giảm 0,020. MP3 32: đổi giữa chừng giảm 0,093, 32% số giờ đổi đèn. Opus 32 (tin nhắn thoại): 24% số giờ đổi đèn. OGG 8 kHz: giảm 0,029, 13% số giờ đổi đèn | Nén từ 128 kbit/s thì như không nén. Nén mạnh hơn, và nhất là đổi loại tệp giữa chừng, thì đèn đổi vì tệp | Theo luật ghi trước: không đổi mô hình; trang và trạm nhắc khi gặp tệp dưới 128 kbit/s, tài liệu đặt WAV và FLAC lên đầu |
+| 44 | Mỗi giờ cần nghe mấy phút (vòng 20): bốc ngẫu nhiên 1 đến 5 phút của mỗi bản ghi, bỏ phút lặp, với 24, 12 hoặc 8 bản ghi mỗi ngày, mỗi kiểu 200 lần; công thức phát hành, giữ riêng từng tổ. Phép đo mô tả, viết sau khi đã thấy vài con số đầu | 24 bản mỗi ngày: 1 phút 0,739 (chín phần mười số lần bốc từ 0,63 đến 0,83), 2 phút 0,758, 3 phút 0,773, 5 phút 0,780; như bộ dữ liệu, kể cả phút lặp: 0,811. Đỏ nhầm khi tổ yên ổn: 18% với 1 phút, 13% với 5 phút. Vẫn 5 phút mà 12 bản mỗi ngày: 0,701; 8 bản: 0,726 | Bớt giờ hại hơn bớt phút; một phút mỗi giờ thì kết quả tùy phút nào. Hướng dẫn trước đó bảo "mỗi giờ một phút" mà chưa đo | Không đổi mô hình. Sửa lời khuyên thành mỗi giờ năm phút, ít nhất hai; tệp dài nhiều giờ cũng được nghe năm phút của mỗi giờ; quy tắc 48 |
 
 ## Đính chính ngày 25/12/2026
 
@@ -187,5 +190,7 @@ Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kag
 | 40. Đọc lại cả vườn mô hình | `season_check.py` | `season_check.csv` |
 | 41. Vòng 17 | `round17_shelf_candidate.py` | `round17_shelf_candidate*.csv` |
 | 42. Vòng 18 | `round18_repeated_minutes.py` | `round18_repeated_minutes*.csv` |
+| 43. Vòng 19 | `round19_compressed_files.py` | `round19_compressed_files*.csv` |
+| 44. Vòng 20 | `round20_minutes_per_hour.py` | `round20_minutes_per_hour*.csv` |
 
 Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

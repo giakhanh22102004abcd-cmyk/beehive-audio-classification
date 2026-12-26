@@ -21,12 +21,18 @@
 
 <img src="../web/static/hive/step-1.webp" width="560" alt="Máy ghi màu trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
 
-1. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác), lấy khung cầu nằm giữa thùng, chỗ ong nuôi con.
-2. Treo máy ở giữa khung, sát dưới thanh trên.
-3. Trả khung về đúng chỗ, đậy nắp như cũ.
+1. Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV.
+2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác), lấy khung cầu nằm giữa thùng, chỗ ong nuôi con.
+3. Treo máy ở giữa khung, sát dưới thanh trên. Trả khung về đúng chỗ, đậy nắp như cũ.
 
 ✅ *Đúng khi:* Máy nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
-❌ *Hay sai:* Tháng sau đổi máy sang khung khác: tiếng đổi theo, máy so không còn đúng.
+❌ *Hay sai:* Tháng sau đổi máy sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
+
+| Trong máy ghi | Chọn | Vì sao |
+| --- | --- | --- |
+| Lịch ghi | Mỗi giờ 5 phút, cả ngày lẫn đêm | Trong 100 giờ tổ yên ổn, ghi 5 phút thì đỏ nhầm 13 giờ, ghi 1 phút thì 18 giờ |
+| Loại tệp | WAV hoặc FLAC. Không có thì MP3, M4A từ 128 kbps | Nén mạnh hơn nữa, đèn có thể đổi màu vì tệp chứ không vì tổ |
+| Sample rate (tần số lấy mẫu) | 16 kHz | Máy chỉ dùng phần tiếng dưới 4 kHz. Ghi cao hơn vẫn được, chỉ tốn thẻ: ở 16 kHz, thẻ 32 GB chứa hơn bốn tháng |
 
 Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên máy khác có thể kém chính xác hơn. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
 
@@ -39,7 +45,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 
 1. Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
 2. Đậy nắp, chờ ong yên lại.
-3. Ghi ít nhất 3 bản, mỗi bản một phút. Tốt nhất là mỗi giờ một bản, đủ 12 giờ.
+3. Ghi ít nhất 3 bản; tốt nhất là mỗi giờ một bản, đủ 12 giờ.
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
@@ -52,12 +58,12 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 
 <img src="../web/static/hive/step-3.webp" width="560" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
 
-1. Ghi mỗi giờ một bản dài một phút; ít nhất 8 bản mỗi ngày.
+1. Để máy ghi cả ngày lẫn đêm, mỗi giờ một bản năm phút; ít nhất 8 bản mỗi ngày.
 2. Một, hai ngày một lần, [đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần); hoặc để [trạm ở trại](tram_o_trai.md) tự lấy.
 3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
 
 ✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
-❌ *Hay sai:* Chỉ ghi dồn vào một buổi: tiếng ong đổi theo giờ trong ngày, máy dễ nhầm.
+❌ *Hay sai:* Ghi dồn vào một buổi, hoặc mỗi giờ chỉ một phút: đèn hay đỏ nhầm hơn.
 
 ## 4. Lập trại, đưa cả thẻ nhớ vào một lần
 
@@ -79,7 +85,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
      To 3/
    ```
 
-   Viết *To 1*, *Tổ 01* hay *to_1* đều được. Tên tệp cứ để như máy ghi đặt, miễn có ngày giờ. Máy ghi một mạch cả ngày thành một tệp WAV dài thì trang tự lấy một phút của mỗi giờ.
+   Viết *To 1*, *Tổ 01* hay *to_1* đều được. Tên tệp cứ để như máy ghi đặt, miễn có ngày giờ. Máy ghi một mạch cả ngày thành một tệp WAV dài thì trang tự lấy năm phút của mỗi giờ.
 3. **Đưa cả thẻ vào.** Bấm **Đưa bản ghi vào** rồi chọn thư mục của thẻ, hoặc kéo thả vào trang. Trang cho xem nó hiểu thế nào: tổ nào, mấy bản, từ lúc nào đến lúc nào. Lần đầu thì đánh dấu những **tổ khỏe lúc bắt đầu ghi**.
 4. **Bấm Nghe.** Đèn từng tổ sáng dần lên. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua.
 5. **Nhiều tổ cùng đỏ thì bấm Xếp lượt đi.** Trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.

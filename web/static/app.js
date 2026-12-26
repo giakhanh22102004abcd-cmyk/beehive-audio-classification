@@ -78,6 +78,11 @@ const mmss = (s) => `${Math.floor(s / 60)}:${pad2(Math.floor(s % 60))}`;
 // ---------------------------------------------------------------- the day's verdict, in the browser
 const monitorLocal = (entries, rules = R) => monitor(entries, rules, D.monitor);
 
+/** Of the recordings a hive's lamp rests on now, the healthy ones and those of its last day, one that was pressed too hard. */
+function pressedOf(h) {
+  const last = (h?.entries || []).reduce((a, e) => Math.max(a, wall(e.t) || 0), 0);
+  return h?.entries.find((e) => (e.mark || wall(e.t) > last - 24 * 3600e3) && B.pressed(e)) || null;
+}
 // every close-call flag in plain words
 const dayFlag = (k, mon) =>
   ({
@@ -280,7 +285,7 @@ function toEntry(a, { t, mark, file, size }) {
     n: a.n_windows,
     ws: a.window_seconds,
     parts: a.why?.parts,
-    q: a.why && a.n_windows <= 60 ? a.why.squares : undefined, // why: the shares, and the map of the minute
+    q: a.why && a.n_windows <= W.MAPPED ? a.why.squares : undefined, // why: the shares, and the map of the minutes
     v: a.verdict,
     m: a.mark,
     s: { used: a.sensors.used, values: a.sensors.values, notes: a.sensors.notes },
@@ -316,6 +321,7 @@ function fromEntry(e) {
     why: e.parts && e.q ? { parts: e.parts, squares: e.q } : null,
     picture: pictures.get(e.id) || null,
     file: e.file,
+    pressed: B.pressed(e) ? B.rateOf(e) : null,
   };
 }
 
@@ -554,7 +560,12 @@ function analysisHTML(a, meta) {
   const ws = Math.round(a.window_seconds || WS);
   const counts = { ok: 0, alarm: 0, none: 0 };
   for (const w of a.windows) counts[cellKey(w)]++;
-  const flags = (v.close_call || []).map((k) => `<li>${esc(oneFlag(k, a))}</li>`).join('');
+  const flags = [
+    ...(v.close_call || []).map((k) => oneFlag(k, a)),
+    ...(a.pressed ? [`Tệp nén ${Math.round(a.pressed)} kbps: điểm có thể lệch vì tệp. ${B.KEEP_WHOLE}`] : []),
+  ]
+    .map((x) => `<li>${esc(x)}</li>`)
+    .join('');
   const scored = v.score != null && v.threshold != null;
   const scale = scored ? meter(v.score, [{ v: v.threshold, name: 'ngưỡng' }], own ? -1.5 : 0, own ? 2 : 1, 'điểm') : '';
   const cells = a.windows
@@ -572,7 +583,7 @@ function analysisHTML(a, meta) {
     ${meta.day ? `<p class="hv-log hv-log--day" data-st="${meta.day.st}"><span>Đèn của tổ, tính cả 24 giờ</span><b><i class="fd-lamp"></i>${LIGHT[meta.day.st]}${meta.day.score != null ? `, điểm ngày ${num(meta.day.score)}` : ''}</b></p>` : ''}
     ${meta.log ? `<p class="hv-log"><span>Sổ nuôi ghi</span><b>${esc(meta.log)}</b></p><p class="hv-ref">Kết luận dưới đây chỉ của riêng phút này, do bản Nghe Tổ chưa từng nghe tổ ${esc(meta.hive)} đưa ra. Đèn của tổ dựa vào cả ngày, nên hai bên có lúc khác nhau.</p>` : ''}
     <div class="hv-verdict" data-st="${st}">
-      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[v.status] || SHORT[v.status] || esc(v.status)}</span>${v.confident ? '' : '<span class="hv-chip hv-chip--plain">Chưa chắc</span>'}</div>
+      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[v.status] || SHORT[v.status] || esc(v.status)}</span>${v.confident && !a.pressed ? '' : '<span class="hv-chip hv-chip--plain">Chưa chắc</span>'}</div>
       <p class="hv-verdict__title">${esc(v.title)}</p>
       <p class="hv-verdict__why">${esc(v.meaning)}</p>
       <p class="hv-verdict__act">${esc(v.action)}</p>
@@ -709,8 +720,17 @@ const shelf = (() => {
       q.onerror = () => ok(null);
     });
   };
+  /** A large file is kept as the model hears it, about 8,000 samples a second: a fraction of its room. */
+  const small = async (blob) => {
+    if (blob.size < 6e6) return blob;
+    const { y, rate } = await W.decode(await blob.arrayBuffer());
+    return wavOf([y], Math.round(rate));
+  };
   return {
-    put: (h, kind, x) => (x.blob.size > 12e6 ? null : run('readwrite', (s) => s.put(x, `${h}:${kind}`))),
+    put: async (h, kind, x) => {
+      const blob = await small(x.blob).catch(() => null);
+      return blob && blob.size < 12e6 ? run('readwrite', (s) => s.put({ ...x, blob }, `${h}:${kind}`)) : null;
+    },
     get: (h, kind) => run('readonly', (s) => s.get(`${h}:${kind}`)),
     drop: (h, kind) => run('readwrite', (s) => s.delete(`${h}:${kind}`)),
   };
@@ -753,6 +773,15 @@ async function keepSounds(h, got) {
       'ro',
       day.reduce((a, b) => (b.parts[g] > a.parts[g] ? b : a)),
     );
+}
+/** While a whole card is heard: of the day's sounds only those ``keepSounds`` can still choose stay in memory, the newest and the loudest of every band. */
+function siftSounds(h, got) {
+  const day = byTimeDesc(h).filter((e) => !e.mark && got.has(e.id)),
+    told = day.filter((e) => e.parts),
+    stay = new Set([day[0]?.id]);
+  if (told.length)
+    told[0].parts.forEach((_, g) => stay.add(told.reduce((a, b) => (b.parts[g] > a.parts[g] ? b : a)).id));
+  for (const e of day) if (!stay.has(e.id)) got.delete(e.id);
 }
 /** The band of sound the hive's day rests on most; before there is a day, the one the report found to lead (300-600 Hz). */
 function bandOf(h) {
@@ -915,14 +944,20 @@ async function renderDay() {
   if (run !== dayRun) return;
   const st = KEY[mon.status] || 'none';
   const judged = LEVELS.includes(mon.status);
-  const flags = mon.close_call.map((k) => `<li>${esc(dayFlag(k, mon))}</li>`).join('');
+  const hard = d ? null : pressedOf(h),
+    flags = [
+      ...mon.close_call.map((k) => dayFlag(k, mon)),
+      ...(hard ? [`Có tệp nén ${Math.round(B.rateOf(hard))} kbps. ${B.KEEP_WHOLE}`] : []),
+    ]
+      .map((x) => `<li>${esc(x)}</li>`)
+      .join('');
   // under a sample's slider every wording lies in the same place, unseen but for one: nothing below moves as it is dragged
   const words = (key) =>
     d
       ? `<span>${esc(mon[key])}</span>${LEVELS.map((k) => `<span aria-hidden="true">${esc(D.monitor[k][key])}</span>`).join('')}`
       : esc(mon[key]);
   dayVerdict.innerHTML = `<div class="hv-verdict" data-st="${st}">
-      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[mon.status] || SHORT[mon.status]}</span>${judged && !mon.confident ? '<span class="hv-chip hv-chip--plain">Chưa chắc</span>' : ''}<span class="hv-verdict__for">${h ? esc(h.name) : 'Chưa có tổ nào'}</span></div>
+      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[mon.status] || SHORT[mon.status]}</span>${judged && (hard || !mon.confident) ? '<span class="hv-chip hv-chip--plain">Chưa chắc</span>' : ''}<span class="hv-verdict__for">${h ? esc(h.name) : 'Chưa có tổ nào'}</span></div>
       <p class="hv-verdict__title${d ? ' hv-still' : ''}">${words('title')}</p>
       <p class="hv-verdict__act${d ? ' hv-still' : ''}">${words('action')}</p>
     </div>`;
@@ -1784,6 +1819,8 @@ const shared = {
   hear,
   addHives,
   keepSounds,
+  siftSounds,
+  pressedOf,
   settle,
   listening: () => false, // card.js knows better once it is here
   takeCard() {},

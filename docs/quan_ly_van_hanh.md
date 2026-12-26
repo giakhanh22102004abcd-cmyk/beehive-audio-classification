@@ -34,7 +34,7 @@ Cập nhật 26/12/2026, cho mô hình 2.0.0.
 | Đèn của trạm hiện trên trang | Không | Có, khi đặt `NGHE_TO_TRAI` là thư mục của trại |
 | Đưa lên mạng | GitHub Pages hoặc bất kỳ nơi nào chứa tệp tĩnh | Phải chặn `/api/stats` và `/api/trace` trước |
 
-**Sổ của người nuôi** nằm trong trình duyệt (IndexedDB `nghe-to-so`, mỗi tổ một ngăn), không rời khỏi máy. Mỗi tổ giữ đủ chi tiết của 48 bản ghi mới nhất; bản cũ hơn chỉ giữ giờ ghi, điểm và bảy phần của điểm, đủ để tính lại mọi màu đèn. *Sao lưu sổ* ghi cả trại ra một tệp JSON có cùng khung với sổ của trạm, nên trang mở được cả hai loại; khi mở, từng trường được kiểm lại, thứ lạ bị bỏ. Tệp không chứa âm thanh.
+**Sổ của người nuôi** nằm trong trình duyệt (IndexedDB `nghe-to-so`, mỗi tổ một ngăn), không rời khỏi máy. Mỗi tổ giữ đủ chi tiết của 48 bản ghi mới nhất; bản cũ hơn chỉ giữ giờ ghi, điểm và bảy phần của điểm, đủ để tính lại mọi màu đèn. *Sao lưu sổ* ghi cả trại ra một tệp JSON có cùng khung với sổ của trạm, nên trang mở được cả hai loại; khi mở, từng trường được kiểm lại, thứ lạ bị bỏ. Tệp không chứa âm thanh. Thử với 40 tổ trong 60 ngày, mỗi giờ một bản (57.600 bản ghi): tệp nặng 12 MB, mở lại trang mất chừng một giây trên máy tính hai nhân.
 
 **Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 7 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
 
@@ -42,18 +42,29 @@ Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hìn
 
 ## 2. Giới hạn đầu vào
 
-> **Mục tiêu:** biết trước tệp nào sẽ bị từ chối.\
-> **Điểm nhấn:** ghi ít nhất một phút, đều mỗi giờ, cùng một chỗ đặt máy.
+> **Mục tiêu:** biết trước tệp nào sẽ bị từ chối, và chỉnh máy ghi thế nào cho đèn chắc nhất.\
+> **Điểm nhấn:** mỗi giờ năm phút, tệp WAV, cùng một chỗ đặt máy.
 
 | Giới hạn | Trang tĩnh | Có máy chủ |
 | --- | --- | --- |
 | Định dạng | WAV luôn được; FLAC, OGG, MP3, M4A tùy trình duyệt | WAV, FLAC, OGG, MP3 |
 | Dung lượng | Tùy bộ nhớ của máy | 200 MB |
-| Độ dài | 1 giây tới 30 phút; tệp WAV dài hơn thì lấy một phút của mỗi giờ | 1 giây tới 30 phút |
+| Độ dài | 1 giây tới 30 phút; tệp WAV dài hơn thì lấy năm phút đầu của mỗi giờ | 1 giây tới 30 phút |
 | Tần số lấy mẫu | Bất kỳ, tự đổi về 8 kHz | Như bên trái |
 | Số bản ghi | Mỗi lần tối đa 20.000 tệp; sổ tùy bộ nhớ của trình duyệt | 5.000 mỗi lần gộp |
 
 Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng Việt, nói rõ phải làm gì.
+
+**Ghi bao lâu.** Đo trên bốn tổ, chấm bằng bản chưa nghe tổ đó ([câu 24 phần phản biện](phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)):
+
+| Mỗi giờ ghi | AUROC tổ lạ | Đỏ nhầm trong 100 giờ yên ổn | Dung lượng một tổ mỗi ngày (WAV 16 kHz, một kênh) |
+| --- | ---: | ---: | ---: |
+| 1 phút | 0,74 | 18 | 46 MB |
+| 2 phút | 0,76 | 15 | 92 MB |
+| 3 phút | 0,77 | 13 | 138 MB |
+| **5 phút** | **0,78** | **13** | 230 MB |
+
+**Loại tệp.** WAV và FLAC giữ nguyên tiếng. MP3 và M4A từ 128 kbit/s cho đèn như WAV; nén mạnh hơn thì đèn có thể đổi vì tệp, nên trang và trạm nhắc chỉnh lại máy ghi ([câu 25](phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)). Chọn loại nào thì giữ loại đó từ lúc ghi tiếng lúc khỏe. Nút *Thu âm* của trang ghi thẳng ra WAV.
 
 ## 3. API
 
@@ -68,7 +79,7 @@ Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng 
 | `GET /api/stats?days=7` | | Các con số theo dõi ở mục 4 |
 | `GET /api/trace/<mã>` | | Dòng truy vết của một lần phân tích |
 | `GET /api/yard` | | Đèn mới nhất của mọi tổ mà [trạm](tram_o_trai.md) đang nghe: khu, lý do, chỗ nên nghe |
-| `GET /api/yard/<khu>/<tổ>/<tệp>` | Có thể kèm `?giay=` để lấy một phút của tệp dài | Một bản ghi của trạm để nghe trên trang; chỉ trả tệp có trong sổ của trạm |
+| `GET /api/yard/<khu>/<tổ>/<tệp>` | Có thể kèm `?giay=` để lấy năm phút của tệp dài | Một bản ghi của trạm để nghe trên trang; chỉ trả tệp có trong sổ của trạm |
 
 Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên trang.
 

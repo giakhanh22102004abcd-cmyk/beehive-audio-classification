@@ -743,19 +743,21 @@ export function start(app) {
         ms: wall(x.t),
         state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
       })),
-      since = sinceOf(line, lit);
+      since = sinceOf(line, lit),
+      doubt = app.pressedOf(h)
+        ? `tệp ghi bị nén mạnh quá. ${app.B.KEEP_WHOLE}`
+        : mon.confident
+          ? ''
+          : mon.mark_recordings < R.mark_min_recordings
+            ? `tiếng lúc khỏe mới có ${mon.mark_recordings} bản.`
+            : 'mới lệch vừa tới mức báo.';
     return {
       state,
       mon,
       checked,
       since,
       reason: lit({ state }) ? reasonOf(mon.score, since) : '',
-      words: [
-        first(DO[state][0]),
-        mon.confident
-          ? DO[state][1]
-          : `${DO[state][1]} Chưa chắc lắm: ${mon.mark_recordings < R.mark_min_recordings ? `tiếng lúc khỏe mới có ${mon.mark_recordings} bản` : 'mới lệch vừa tới mức báo'}.`,
-      ],
+      words: [first(DO[state][0]), doubt ? `${DO[state][1]} Chưa chắc lắm: ${doubt}` : DO[state][1]],
     };
   }
   /** The phone reads aloud where it has a Vietnamese voice: for wet hands and tired eyes. */
