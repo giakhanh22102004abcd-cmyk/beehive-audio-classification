@@ -29,6 +29,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Máy ghi tự chỉnh âm lượng (49).** Nhiều máy tự vặn to vặn nhỏ, mà mô hình lại nghe độ đều của tiếng. Dựng một máy như vậy bằng máy tính rồi cho cả bộ bản ghi đi qua: đèn đổi màu ở 9 trong 100 giờ, luật cho phép 10. Người nuôi không phải làm gì thêm ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Dấu hiệu để trang tự nhận ra loại máy này thì không đạt, nên không đưa vào.
 - **Tiếng lúc khỏe dùng được bao lâu.** Chưa ai hỏi, và dữ liệu chỉ trả lời tới ngày thứ 30: tới đó đèn vẫn đúng như trước. Nay README, hướng dẫn và sổ của tổ nói rõ giới hạn này ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 
+**Tính ra tiền**
+
+- **Gắn máy có đáng tiền không.** Trang tính được số giờ đỡ, nhưng chưa ai đổi số giờ ấy ra tiền máy. Nay có: kéo thanh tiền công, trang trả lời máy giá bao nhiêu thì đáng. Với 30.000 đồng một giờ, riêng công đỡ được trong hai năm chỉ đủ một máy 170.000 đến 300.000 đồng, trong khi máy mua sẵn giá 2,3 triệu. Vậy lời khuyên đổi: thử một hai máy trước, đừng mua cho cả trại ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
+
 **Dùng được lúc đang đeo găng**
 
 - *Đọc to* nay là một chế độ. Trước đây đọc xong một động tác là im, phải mò lại đúng cái nút nhỏ dưới chân trang. Nay bật một lần ở góc hình; bấm *Tiếp* tới đâu máy đọc tới đó, qua cả bốn chỗ cần nhìn và phiếu việc phải làm. Các nút phải bấm to thành 72 điểm ảnh.

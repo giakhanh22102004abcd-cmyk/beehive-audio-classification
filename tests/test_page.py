@@ -165,6 +165,22 @@ def test_hours_saved_say_a_range_and_keep_the_monthly_round():
     assert "lượt mở cả trại mỗi tháng vẫn phải giữ" in text and "để sót" in text
 
 
+def test_the_price_worth_paying_comes_from_those_hours():
+    """Forty hives, twelve minutes, four rounds, a minute a card, 30,000 dong an hour, two years: the page, question 30 and the shops' prices agree."""
+    out = build_page.labour(0.19, 0.49)
+    a_year = [12 * (12 * 4 - 12 * (1 + 3 * f) - 4) / 60 for f in (0.49, 0.19)]   # hours saved at one hive
+    assert [round(x, 1) for x in a_year] == [2.9, 5.0] and [round(x * 2 * 30, -1) for x in a_year] == [170, 300]
+    assert out["PAY_SUM"] == "170.000 đến 300.000 đồng"
+    rows = re.findall(r"<span>(.*?)</span><b>(.*?)</b>", out["PAY_BARS"])
+    assert rows == [("Linh kiện chính để tự ráp, 220.000 đồng", "78 đến 100%"), ("Máy AudioMoth Dev mua sẵn, 2,3 triệu đồng", "7 đến 13%")]
+    answer = (ROOT / "docs" / "phan_bien.md").read_text(encoding="utf-8").split("### 30. ")[1].split("### 31. ")[0]
+    prices = json.loads(build_page.PRICES.read_text(encoding="utf-8"))
+    shops = [part["url"] for r in prices["recorders"] for part in r["parts"]]
+    for words in ("2,9 đến 5,0 giờ", out["PAY_SUM"], "220.000 đồng", "2,3 triệu đồng", "78 đến 100%", "7 đến 13%", out["PAY_DAY"], *shops):
+        assert words in answer, words
+    assert out["PAY_SUM"] in PAGE and "Đàn cứu được nhờ biết sớm cũng chưa tính" in PAGE
+
+
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")
 def test_the_sliders_count_like_the_page_was_built(tmp_path):
     """The same answer twice: written into the page by Python, and drawn again in the browser by field.js."""
@@ -172,21 +188,25 @@ def test_the_sliders_count_like_the_page_was_built(tmp_path):
     low = 1 - json.loads((STATIC / "data" / "index.json").read_text(encoding="utf-8"))["model"]["measured"]["monitor"]["levels"]["watch"]["specificity"]
     high = build_page.flagged_at_new_farm()
     lo, hi = round(low * 100) / 100, round(high * 100) / 100  # the page hands whole per cents to the script
-    cases = [(40, 12, 4, 1), (5, 4, 2, 0), (290, 25, 8, 0.5), (120, 10, 3, 3), (30, 4, 4, 3)]
+    cases = [(40, 12, 4, 1, 30), (5, 4, 2, 0, 15), (290, 25, 8, 0.5, 100), (120, 10, 3, 3, 45), (30, 4, 4, 3, 60), (60, 20, 1, 0, 30)]
     (tmp_path / "go.mjs").write_text(
         "globalThis.matchMedia = () => ({ matches: false });\n"
-        "const { saved } = await import('./field.mjs');\n"
+        "const { saved, worth } = await import('./field.mjs');\n"
         "const h = (x) => (x >= 10 ? String(Math.round(x)).replace(/\\B(?=(\\d{3})+$)/g, '.') : String(Math.round(x * 2) / 2).replace('.', ','));\n"
         "const span = (a, b) => (h(a) === h(b) ? h(a) : `${h(a)} đến ${h(b)}`);\n"
         f"const [lo, hi] = [{lo}, {hi}];\n"
-        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r, c]) => {{ const some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60; return saved({{ n, r, c, full: (n * m * r) / 60, best: some(lo), worst: some(hi), h, span }}); }})));\n",
+        f"const kits = {json.dumps(build_page.recorders(), ensure_ascii=False)};\n"
+        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r, c, wage]) => {{ const some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60, had = {{ n, r, full: (n * m * r) / 60, best: some(lo), worst: some(hi) }}; return [saved({{ ...had, c, h, span }}), worth({{ ...had, wage, kits }})]; }})));\n",
         encoding="utf-8")
     drawn = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
-    for (n, m, r, c), html in zip(cases, drawn):
-        built = build_page.labour(lo, hi, hives=n, minutes=m, rounds=r, card=c)["LAB_OUT"]
-        widths = [[float(w) for w in re.findall(r"--w:([\d.]+)%", side)] for side in (html, built)]
-        assert widths[0] == pytest.approx(widths[1], abs=0.11), (n, m, r)  # the last digit of a bar may round either way
-        assert re.sub(r"--w:[\d.]+%|\s+", " ", html) == re.sub(r"--w:[\d.]+%|\s+", " ", built), (n, m, r)
+    assert len(drawn) == len(cases)
+    for (n, m, r, c, wage), (hours, money) in zip(cases, drawn):
+        built = build_page.labour(lo, hi, hives=n, minutes=m, rounds=r, card=c, wage=wage)
+        assert money["sum"] == built["PAY_SUM"], (n, m, r, c, wage)
+        for html, ours in ((hours, built["LAB_OUT"]), (money["bars"], built["PAY_BARS"])):
+            widths = [[float(w) for w in re.findall(r"--w:([\d.]+)%", side)] for side in (html, ours)]
+            assert widths[0] == pytest.approx(widths[1], abs=0.11), (n, m, r)  # the last digit of a bar may round either way
+            assert re.sub(r"--w:[\d.]+%|\s+", " ", html) == re.sub(r"--w:[\d.]+%|\s+", " ", ours), (n, m, r)
 
 
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")

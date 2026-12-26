@@ -51,7 +51,7 @@ Tệp: `scripts/experiments/round28_known_number.py`, luật ở đầu tệp, l
 | --- | ---: | ---: | ---: | ---: |
 | Hơn mô hình (khoảng 95%) | 0,046 (−0,04 đến 0,13) | 0,166 (0,04 đến 0,29) | 0,262 (0,13 đến 0,39) | −0,064 (−0,33 đến 0,24) |
 
-**Quyết định theo luật.** P1 đòi không kém quá 0,03 ở cả bốn phép; ở Montréal nó kém 0,064, nên P1 không đạt. Theo P4, trại mới đầu tiên có ngày mất chúa ghi rõ sẽ được chấm bằng cả con số này ([câu 30 phần phản biện](../../docs/phan_bien.md#30-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mô hình giữ nguyên.
+**Quyết định theo luật.** P1 đòi không kém quá 0,03 ở cả bốn phép; ở Montréal nó kém 0,064, nên P1 không đạt. Theo P4, trại mới đầu tiên có ngày mất chúa ghi rõ sẽ được chấm bằng cả con số này ([câu 31 phần phản biện](../../docs/phan_bien.md#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mô hình giữ nguyên.
 
 ## Vòng 27 (lần 51), 27/12/2026: một con số có thay được cả mô hình không
 

@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 30 câu khó
+# Hỏi và đáp phản biện: 31 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Điều gì đổi kết luận](#30-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
 
 ## Phép đo có đúng không
 
@@ -171,7 +171,7 @@ Năm điều phải nói kèm:
 - **Hàng cuối bỏ phần nhìn đi.** Mỗi tổ được chấm bằng con số chọn trên các tổ còn lại, trong 24 con số: sáu dải tần, bốn cách đo. Ở tổ lạ nó kém mô hình 0,14 (khoảng 95%: 0,02 đến 0,27). Mô hình cũng được chọn giữa 24 cấu hình; tính cả bước chọn đó thì nó được 0,77 ([câu 16](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất)), vẫn hơn. Vậy riêng việc nhìn trước đã thổi điểm của con số đơn giản lên 0,19.
 - **Chỗ mô hình chưa hơn.** Gặp máy ghi lạ hay đợt thay chúa lạ, 522 số không hơn một số chọn mù. Ở Montréal không cách nào hơn đoán mò.
 
-Trại đầu tiên có ngày mất chúa ghi rõ sẽ được chấm bằng cả hai cách, và nếu con số đơn giản không kém thì nhóm dùng nó ([câu 30](#30-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)).
+Trại đầu tiên có ngày mất chúa ghi rõ sẽ được chấm bằng cả hai cách, và nếu con số đơn giản không kém thì nhóm dùng nó ([câu 31](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)).
 
 *Tự kiểm:* `python scripts/10_why.py` (khoảng hai phút, không cần âm thanh); [`why.json`](../reports/why.json), [`why_bands.csv`](../reports/tables/why_bands.csv); mã ở [`explain.py`](../src/beehive/explain.py). Một con số so với mô hình: `python scripts/experiments/round29_number_chosen_blind.py` (dưới một phút, không cần âm thanh), [`round29_number_chosen_blind.csv`](../reports/tables/round29_number_chosen_blind.csv), [`round28_known_number.csv`](../reports/tables/round28_known_number.csv), [`round29_noise.csv`](../reports/tables/round29_noise.csv).
 
@@ -553,7 +553,27 @@ Phút đầu của 1.222 bản ghi, kể cả lúc tổ khỏe, đi qua một m�
 
 *Tự kiểm:* `python scripts/experiments/round25_automatic_volume.py` (vài giây, không cần âm thanh); [`round25_automatic_volume.csv`](../reports/tables/round25_automatic_volume.csv), [`round25_verdict.csv`](../reports/tables/round25_verdict.csv). Luật ở đầu tệp [`round25_automatic_volume.py`](../scripts/experiments/round25_automatic_volume.py).
 
-### 30. Điều gì sẽ làm nhóm đổi kết luận?
+### 30. Gắn máy cho mọi tổ thì có đáng tiền không?
+
+**Nếu chỉ kể công đỡ được: đáng khi máy dưới khoảng 170.000 đến 300.000 đồng một tổ, không đáng với máy mua sẵn hơn hai triệu.** Phần có thể đáng giá hơn nhiều là đàn cứu được nhờ biết sớm, nhưng nhóm chưa đo được.
+
+| Tính cho một tổ | Con số | Lấy ở đâu |
+| --- | ---: | --- |
+| Công đỡ được trong một năm | 2,9 đến 5,0 giờ | Phép tính trên [trang](../web/static/index.html), mục "Tiết kiệm bao nhiêu công": mỗi lần mở 12 phút, 4 lượt một tháng, đều quanh năm, trừ một phút lấy thẻ mỗi lượt |
+| Tiền công một giờ | 30.000 đồng | Nhóm đặt, kéo được trên trang. Từ 1/1/2027 lương tối thiểu là 19.400 đến 27.400 đồng một giờ, tùy vùng ([Nghị định 399/2026/NĐ-CP](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/399_2026_nd-cp_02112026_6-signed.signed.pdf)) |
+| Công ấy đáng, sau hai năm | **170.000 đến 300.000 đồng** | Nhân hai dòng trên |
+| Linh kiện chính để tự ráp | 220.000 đồng | [Bo ESP32](https://hshop.vn/kit-rf-thu-phat-wifi-ble-esp32-nodemcu-32s-ch340-ai-thinker) 175.000 đồng, [micro INMP441](https://hshop.vn/cam-bien-am-thanh-inmp441-i2s-omnidirectional-microphone) 45.000 đồng: cùng loại với hai máy đã ghi ra dữ liệu học |
+| Máy mua sẵn AudioMoth Dev | 2,3 triệu đồng | [89,99 đô la](https://groupgets.com/collections/all/products/audiomoth-dev), đổi theo [26.100 đồng một đô la](https://www.qdnd.vn/kinh-te/tin-tuc/ty-gia-usd-hom-nay-26-12-dong-usd-khep-lai-tuan-giao-dich-voi-trien-vong-tich-cuc-1070644), giá Vietcombank bán ra ngày 26/12/2026 |
+
+Sau hai năm, tiền công trả được 78 đến 100% tiền linh kiện, nhưng chỉ 7 đến 13% tiền máy mua sẵn. Cả hai giá đều chưa có thẻ nhớ, pin, hộp, tiền gửi và công lắp, nên thật ra còn kém hơn thế. Hai năm là mốc nhóm chọn. Giá xem ngày 27/12/2026.
+
+- **Vì vậy** nhóm không khuyên mua máy hai triệu cho từng tổ chỉ để đỡ công. Vài máy như thế đáng mua cho việc khác: [thử ở một trại thật](thu_o_trai.md).
+- **Muốn gắn cả trại thì máy phải rẻ.** Bộ tự ráp là hướng đi, nhưng kho này chưa có bản vẽ hay chương trình cho nó, và gặp máy ghi lạ thì mô hình kém chắc hơn ([câu 3](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).
+- **Cái chưa tính được.** Ở Hưng Yên, một đàn cho [1,2 đến 2,5 triệu đồng một năm](https://baomoi.com/nang-tam-gia-tri-tu-nghe-nuoi-ong-c55772085.epi). Giữ được một đàn đáng hơn toàn bộ công đỡ được ở tổ đó trong hai năm. Nhưng máy giữ được bao nhiêu đàn thì phải đếm ở trại thật, và nhóm chưa có con số nào.
+
+*Tự kiểm:* giá, nơi bán và ngày xem nằm trong [`web/page/prices.json`](../web/page/prices.json); phép tính là hàm `labour` trong [`web/build_page.py`](../web/build_page.py), kéo thử ngay trên trang.
+
+### 31. Điều gì sẽ làm nhóm đổi kết luận?
 
 **Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues). Cách làm từ lúc đặt máy tới lúc chấm nằm ở [thử máy ở một trại thật](thu_o_trai.md).
 

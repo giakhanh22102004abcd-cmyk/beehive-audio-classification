@@ -55,6 +55,7 @@
 ![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa đang được đọc to với nút bấm cỡ lớn, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **9,5 đến 17 giờ mỗi tháng**, đã trừ một phút lấy thẻ nhớ ở mỗi tổ mỗi lượt. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
+- **Có đáng tiền mua máy không?** Tính 30.000 đồng một giờ công, sau hai năm số giờ ấy đáng 170.000 đến 300.000 đồng một tổ: gần đủ tiền linh kiện để tự ráp (220.000 đồng), nhưng mới bằng 7 đến 13% một máy mua sẵn (2,3 triệu đồng). Đàn cứu được nhờ biết sớm chưa tính, vì chưa đo ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
 - **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
 - **Lời nhắc có đúng không?** Chạy lại luật của trạm, với hai vạch phát hành, trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
 
@@ -187,7 +188,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [30 câu phản biện](docs/phan_bien.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [31 câu phản biện](docs/phan_bien.md) |
 | **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 52 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
@@ -201,7 +202,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Đặt máy, đưa thẻ nhớ vào, đọc đèn, mở tổ nhìn chỗ nào | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
-| 30 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 31 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 53 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |

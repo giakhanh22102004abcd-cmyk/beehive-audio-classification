@@ -4,7 +4,8 @@
 
 Reads web/static/data/index.json, hives.json, new_farm.json and the sample analyses in
 web/static/data/samples/ (all written by scripts/07_web_data.py), four tables of reports/tables/,
-and counts the trials and the rules in the two logs under reports/. Nothing on the page is typed by hand: every number, every
+the prices of web/page/prices.json (with the shop and the day each was read), and counts the trials
+and the rules in the two logs under reports/. Nothing on the page is typed by hand: every number, every
 chart and every drawn window in the template is a token filled from those files, so rerunning the
 pipeline and this script keeps the page honest. A token the script does not fill stops the build.
 
@@ -22,7 +23,7 @@ import re
 import sys
 from datetime import datetime, timedelta
 from functools import lru_cache
-from math import fsum
+from math import floor, fsum
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from beehive.keeper import FAR, WORDS, named, reason  # noqa: E402  the same words as the station's messages
 
 TEMPLATE = ROOT / "web" / "page" / "index.template.html"
+PRICES = TEMPLATE.parent / "prices.json"
 STATIC = ROOT / "web" / "static"
 DATA = STATIC / "data"
 OUT = STATIC / "index.html"
@@ -40,7 +42,7 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "TECH_IDS"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "DATA", "TECH_IDS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
@@ -88,11 +90,32 @@ def hours(x: float) -> str:
     return thousands(round(x)) if x >= 10 else f"{round(x * 2) / 2:g}".replace(".", ",")
 
 
-def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: int = 4, card: float = 1) -> dict:
+PAY_YEARS = 2   # within how long the hours saved should have paid for a recorder: a choice of this project
+
+
+def recorders() -> list[tuple[str, float]]:
+    """What one hive's recorder costs, in thousands of dong: web/page/prices.json, as read in the shops."""
+    p = json.loads(PRICES.read_text(encoding="utf-8"))
+    return [(r["name"], round(sum(x["dong"] if "dong" in x else x["dollar"] * p["dollar"]["dong"] for x in r["parts"]) / 1000)) for r in p["recorders"]]
+
+
+def dong(low: float, high: float | None = None) -> str:
+    """Money given in thousands of dong, as the page rounds it: to ten thousand below a million, then to a hundred thousand."""
+    def one(k: float) -> tuple[str, str]:
+        if k < 995:
+            return (f"{floor(k / 10 + 0.5) * 10}.000" if k >= 5 else "0"), "đồng"
+        return f"{floor(k / 100 + 0.5) / 10:g}".replace(".", ","), "triệu đồng"
+
+    (a, unit), (b, last) = one(low), one(low if high is None else high)
+    return f"{b} {last}" if (a, unit) == (b, last) else f"{a} đến {b} {last}" if unit == last else f"{a} {unit} đến {b} {last}"
+
+
+def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: int = 4, card: float = 1, wage: float = 30) -> dict:
     """The hours a month at the values the page opens with. One round a month still opens every hive; the other
     rounds open only the hives that were flagged. ``low`` and ``high``: how often a calm hive is flagged for
     nothing, at the four hives and at the new farm. ``card``: minutes a hive to fetch its memory card before every
-    round, 0 with a station. web/static/field.js counts the same way as the sliders move."""
+    round, 0 with a station. ``wage``: thousands of dong an hour, which turns the hours into the price of a recorder
+    they can pay for. web/static/field.js counts the same way as the sliders move."""
     full = hives * minutes * rounds / 60
     best, worst = (hives * (minutes * (1 + (rounds - 1) * f) + card * rounds) / 60 for f in (low, high))
 
@@ -106,7 +129,20 @@ def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: 
         f'<li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc{", cộng công lấy thẻ" if card else ""}</span><b>{span(best, worst)} giờ</b></p>'
         f'<div class="fd-bar fd-bar--with"><u style="--w:{min(100, worst / full * 100):.1f}%"></u><i style="--w:{min(100, best / full * 100):.1f}%"></i></div></li></ul>'
     )
-    return {"LAB_KEY": f"Trại {hives} tổ, mở {rounds} lượt mỗi tháng: đỡ khoảng {left} giờ mỗi tháng.", "LAB_OUT": out, "LAB_LO": str(round(low * 100)), "LAB_HI": str(round(high * 100))}
+    worth = [max(0, full - x) / hives * 12 * PAY_YEARS * wage for x in (worst, best)]   # what those hours are worth at one hive after that time
+
+    def paid(price: float) -> str:
+        a, b = (min(100, floor(x / price * 100 + 0.5)) for x in worth)
+        return "trả hết" if a == 100 else f"{b}%" if a == b else f"{a} đến {b}%"
+
+    bars = "".join(
+        f'<li><p><span>{name}, {dong(price)}</span><b>{paid(price)}</b></p><div class="fd-bar fd-bar--with">'
+        f'<u style="--w:{min(100, worth[1] / price * 100):.1f}%"></u><i style="--w:{min(100, worth[0] / price * 100):.1f}%"></i></div></li>'
+        for name, price in recorders()
+    )
+    pay = {"PAY_SUM": dong(*worth), "PAY_BARS": bars, "PAY_KITS": json.dumps(recorders(), ensure_ascii=False), "PAY_WAGE": f"{wage:g}", "PAY_WAGE_OUT": dong(wage),
+           "PAY_DAY": datetime.fromisoformat(json.loads(PRICES.read_text(encoding="utf-8"))["read"]).strftime("%d/%m/%Y")}
+    return {**pay, "LAB_KEY": f"Trại {hives} tổ, mở {rounds} lượt mỗi tháng: đỡ khoảng {left} giờ mỗi tháng.", "LAB_OUT": out, "LAB_LO": str(round(low * 100)), "LAB_HI": str(round(high * 100))}
 
 
 ZONES = ("Khu A", "Khu B", "Khu C")

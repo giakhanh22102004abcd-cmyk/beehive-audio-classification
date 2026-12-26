@@ -390,11 +390,23 @@
             <label class="fd-dial"><span>Phút lấy thẻ nhớ ở một tổ, mỗi lượt</span><strong data-lab-c-out>1</strong><input type="range" min="0" max="3" step="0.5" value="1" data-lab-c></label>
           </div>
           <div class="fd-lab__out" data-lab-out aria-live="polite">@@LAB_OUT@@</div>
-          <p class="hv-hint">Cách tính: mỗi tháng vẫn mở cả trại một lượt, các lượt còn lại chỉ mở tổ được nhắc. Tổ yên ổn bị nhắc nhầm @@LAB_LO@@% số giờ ở bốn tổ lạ, @@LAB_HI@@% ở trại lạ, nên kết quả là một khoảng. Mười hai phút một tổ và một lượt mỗi 7–10 ngày lấy theo <a href="https://entnemdept.ifas.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/Time-Commitment-Associated-with-Keeping-Bees---American-Bee-Journal.pdf">Đại học Florida</a>; một phút lấy thẻ là nhóm ước chừng, có <a href="@@REPO@@/blob/main/docs/tram_o_trai.md">trạm</a> tự lấy tiếng thì kéo về 0. Chưa tính tiền máy ghi và công lắp.</p>
+          <p class="hv-hint">Cách tính: mỗi tháng vẫn mở cả trại một lượt, các lượt còn lại chỉ mở tổ được nhắc. Tổ yên ổn bị nhắc nhầm @@LAB_LO@@% số giờ ở bốn tổ lạ, @@LAB_HI@@% ở trại lạ, nên kết quả là một khoảng. Mười hai phút một tổ và một lượt mỗi 7–10 ngày lấy theo <a href="https://entnemdept.ifas.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/Time-Commitment-Associated-with-Keeping-Bees---American-Bee-Journal.pdf">Đại học Florida</a>; một phút lấy thẻ là nhóm ước chừng, có <a href="@@REPO@@/blob/main/docs/tram_o_trai.md">trạm</a> tự lấy tiếng thì kéo về 0.</p>
         </div>
         <div class="fd-yard fd-yard--many" data-lab3d tabindex="0" role="group" aria-label="Mô hình 3D của cả trại: mỗi thùng một máy ghi, thùng có đèn nổi là thùng được nhắc mở trong một lượt">
           <img class="fd-yard__poster" src="hive/yard.webp@@HIVE_V@@" width="1200" height="900" alt="Một trại bốn mươi thùng ong nhìn từ trên cao, vài thùng có đèn đỏ hay đèn vàng nổi lên trên" loading="lazy">
           <p class="fd-yard__cap" data-lab-cap></p>
+        </div>
+      </div>
+      <div class="fd-pay ui ui-panel" data-pay data-kits='@@PAY_KITS@@'>
+        <div class="fd-pay__ask">
+          <h3>Đáng mua máy giá bao nhiêu</h3>
+          <label class="fd-dial"><span>Tiền công một giờ ở chỗ bạn</span><strong data-lab-w-out>@@PAY_WAGE_OUT@@</strong><input type="range" min="15" max="100" step="5" value="@@PAY_WAGE@@" data-lab-w></label>
+          <p class="fd-save" aria-live="polite"><b data-pay-sum>@@PAY_SUM@@</b><span>là tiền máy cho một tổ mà riêng tiền công trả hết trong hai năm</span></p>
+        </div>
+        <div class="fd-pay__two">
+          <p class="fd-pay__sub">Sau hai năm, tiền công trả được bao nhiêu phần tiền máy</p>
+          <ul class="fd-bars" data-pay-bars>@@PAY_BARS@@</ul>
+          <p class="hv-hint">Chưa tính thẻ nhớ, pin, hộp, tiền gửi và công lắp. Đàn cứu được nhờ biết sớm cũng chưa tính, vì nhóm chưa đo được. Giá xem ngày @@PAY_DAY@@: <a href="@@REPO@@/blob/main/docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không">nguồn và cách tính</a>.</p>
         </div>
       </div>
       <p class="note">Tiết kiệm công không có nghĩa là thôi mở tổ. Cứ 100 giờ tổ có vấn đề, máy nhắc được @@WATCH_SENS@@ giờ và để sót @@WATCH_MISS@@ giờ, nên lượt mở cả trại mỗi tháng vẫn phải giữ.</p>

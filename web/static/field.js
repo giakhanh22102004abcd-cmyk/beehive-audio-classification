@@ -1596,6 +1596,7 @@ export function start(app) {
       key = $('[data-lab-key]'),
       cap = $('[data-lab-cap]'),
       host = $('[data-lab3d]'),
+      kits = JSON.parse($('[data-pay]').dataset.kits),
       most = touch ? 60 : 150;
     let hives = [];
     const yard = lazy3d(host, (S) => S.mountYard(host, { base, tag, hives, max: most, el: 0.62, az: 0.5, bees: 0 })),
@@ -1609,16 +1610,21 @@ export function start(app) {
       const n = Number(get('n').value),
         m = Number(get('m').value),
         r = Number(get('r').value),
-        c = Number(get('c').value);
+        c = Number(get('c').value),
+        wage = Number(get('w').value);
       $('[data-lab-n-out]').textContent = n;
       $('[data-lab-m-out]').textContent = `${m} phút`;
       $('[data-lab-r-out]').textContent = `${r} lượt`;
       $('[data-lab-c-out]').textContent = c ? `${h(c)} phút` : '0, có trạm';
+      $('[data-lab-w-out]').textContent = dong(wage);
       const full = (n * m * r) / 60,
         some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60,
         a = Math.round(n * lo),
         b = Math.round(n * hi);
       html(out, saved({ n, r, c, full, best: some(lo), worst: some(hi), a, b, h, span }));
+      const pay = worth({ n, full, best: some(lo), worst: some(hi), wage, kits });
+      $('[data-pay-sum]').textContent = pay.sum;
+      html($('[data-pay-bars]'), pay.bars);
       key.textContent =
         r < 2
           ? 'Mỗi tháng chỉ mở một lượt thì không đỡ giờ nào; cái được là biết sớm hơn giữa hai lần mở.'
@@ -1639,7 +1645,7 @@ export function start(app) {
       yard.with(put);
       cap.innerHTML = `Một lượt: máy nhắc <b>${a === b ? a : `${a} đến ${b}`} tổ</b>, không phải mở cả ${n} tổ.${each > 1 ? ` Mỗi thùng trong hình là ${each} tổ.` : ''}`;
     }
-    for (const k of ['n', 'm', 'r', 'c']) get(k).addEventListener('input', draw);
+    for (const k of ['n', 'm', 'r', 'c', 'w']) get(k).addEventListener('input', draw);
     draw();
   }
 
@@ -1719,4 +1725,34 @@ export function saved({ n, r, c, full, best, worst, h, span }) {
   const w = (x) => `${Math.min(100, Math.max(1, (x / full) * 100)).toFixed(1)}%`,
     left = (x) => Math.max(0, full - x);
   return `<p class="fd-save"><b>${r > 1 ? `${span(left(worst), left(best))} giờ` : '0 giờ'}</b><span>đỡ được mỗi tháng cho trại ${n} tổ</span></p><ul class="fd-bars"><li><p><span>Mở cả trại mọi lượt</span><b>${h(full)} giờ</b></p><div class="fd-bar"><i style="--w:100%"></i></div></li><li><p><span>Một lượt cả trại, còn lại mở theo lời nhắc${c ? ', cộng công lấy thẻ' : ''}</span><b>${span(best, worst)} giờ</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(worst)}"></u><i style="--w:${w(best)}"></i></div></li></ul>`;
+}
+
+/** Money given in thousands of dong, as the page rounds it: to ten thousand below a million, then to a hundred thousand. */
+export function dong(low, high = low) {
+  const one = (k) =>
+      k < 995
+        ? [k >= 5 ? `${Math.floor(k / 10 + 0.5) * 10}.000` : '0', 'đồng']
+        : [String(Math.floor(k / 100 + 0.5) / 10).replace('.', ','), 'triệu đồng'],
+    [a, unit] = one(low),
+    [b, last] = one(high);
+  return a === b && unit === last
+    ? `${b} ${last}`
+    : unit === last
+      ? `${a} đến ${b} ${last}`
+      : `${a} ${unit} đến ${b} ${last}`;
+}
+
+/** What the hours of two years are worth at one hive, and how much of the price of each recorder they pay for. */
+export function worth({ n, full, best, worst, wage, kits }) {
+  const two = [worst, best].map((x) => (Math.max(0, full - x) / n) * 12 * 2 * wage),
+    w = (x, price) => `${Math.min(100, (x / price) * 100).toFixed(1)}%`;
+  return {
+    sum: dong(...two),
+    bars: kits
+      .map(([name, price]) => {
+        const [a, b] = two.map((x) => Math.min(100, Math.floor((x / price) * 100 + 0.5)));
+        return `<li><p><span>${name}, ${dong(price)}</span><b>${a === 100 ? 'trả hết' : a === b ? `${b}%` : `${a} đến ${b}%`}</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(two[1], price)}"></u><i style="--w:${w(two[0], price)}"></i></div></li>`;
+      })
+      .join(''),
+  };
 }

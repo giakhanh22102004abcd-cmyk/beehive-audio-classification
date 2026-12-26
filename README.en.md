@@ -132,7 +132,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 rea
 
 | To learn | Open (in Vietnamese) |
 | --- | --- |
-| 30 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| 31 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
 | 53 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |

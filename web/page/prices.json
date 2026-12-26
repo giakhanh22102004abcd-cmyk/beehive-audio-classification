@@ -1,0 +1,36 @@
+{
+  "read": "2026-12-27",
+  "dollar": {
+    "dong": 26100,
+    "of": "2026-12-26",
+    "rate": "Vietcombank, bán ra",
+    "url": "https://www.qdnd.vn/kinh-te/tin-tuc/ty-gia-usd-hom-nay-26-12-dong-usd-khep-lai-tuan-giao-dich-voi-trien-vong-tich-cuc-1070644"
+  },
+  "recorders": [
+    {
+      "name": "Linh kiện chính để tự ráp",
+      "parts": [
+        {
+          "name": "Bo ESP32 NodeMCU-32S",
+          "dong": 175000,
+          "url": "https://hshop.vn/kit-rf-thu-phat-wifi-ble-esp32-nodemcu-32s-ch340-ai-thinker"
+        },
+        {
+          "name": "Micro INMP441",
+          "dong": 45000,
+          "url": "https://hshop.vn/cam-bien-am-thanh-inmp441-i2s-omnidirectional-microphone"
+        }
+      ]
+    },
+    {
+      "name": "Máy AudioMoth Dev mua sẵn",
+      "parts": [
+        {
+          "name": "AudioMoth Dev",
+          "dollar": 89.99,
+          "url": "https://groupgets.com/collections/all/products/audiomoth-dev"
+        }
+      ]
+    }
+  ]
+}
