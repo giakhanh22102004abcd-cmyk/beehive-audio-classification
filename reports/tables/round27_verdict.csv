@@ -1,0 +1,4 @@
+number,hive_behind,device_behind,cohort_behind,farm_behind,enough
+unsteady,0.0379,-0.0822,-0.1787,0.1106,False
+restless,0.3453,0.0164,0.0559,-0.0293,False
+rhythm,0.2315,0.2701,0.0149,0.1023,False

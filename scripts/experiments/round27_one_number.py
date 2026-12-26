@@ -24,9 +24,10 @@ RULES, FIXED BEFORE ANY OF THESE NUMBERS WAS SEEN (2026-12-27).
      goes into the queue of ideas for the day on which a model may be changed (rule 40). The shipped model stays.
   O3 If O1 fails, question 7 says by how much the best number falls short in each of the four tests, and where it does not.
   O4 The hives one by one and the intervals are reported and decide nothing. No fourth number is tried after this.
-One run.
+One run. (27/12/2026, 01:18: that run printed the numbers but left out the intervals O4 asks for. They were added after it, by the
+bootstrap over days that every published interval uses; no number of the first run moved.)
 
-    python scripts/experiments/round27_one_number.py           # a few seconds; Montréal needs the windows kept by round 22 (audio)
+    python scripts/experiments/round27_one_number.py           # a minute; Montréal needs the windows kept by round 22 (audio)
     python scripts/experiments/round27_one_number.py nothing   # only: do the model's own scores give the published numbers?
 """
 
@@ -83,78 +84,113 @@ def by_day(rec: pd.DataFrame, raw: np.ndarray) -> np.ndarray:
     return smooth_by_hive(rec, raw - healthy, SMOOTH_HOURS)
 
 
-def california(raw: np.ndarray, rec: pd.DataFrame, split: str, turn: bool) -> tuple[float, dict[str, float]]:
-    """AUROC of the day's score, all hives together and inside each; the direction is that of the hives not being scored."""
+def california(raw: np.ndarray, rec: pd.DataFrame, split: str, turn: bool) -> tuple[float, dict[str, float], np.ndarray]:
+    """AUROC of the day's score, all hives together and inside each, and the score; the direction is that of the hives not being scored."""
     day, y, use = by_day(rec, raw), rec["y_alarm"].to_numpy(), ~rec["baseline"].to_numpy()
     if turn:
         for g in rec[split].unique():
             here = (rec[split] == g).to_numpy()
             if auroc(y[use & ~here], day[use & ~here]) < 0.5:
                 day = np.where(here, -day, day)
-    return auroc(y[use], day[use]), {h: auroc(y[use & (rec["hive"] == h)], day[use & (rec["hive"] == h)]) for h in sorted(rec["hive"].unique())}
+    return auroc(y[use], day[use]), {h: auroc(y[use & (rec["hive"] == h)], day[use & (rec["hive"] == h)]) for h in sorted(rec["hive"].unique())}, day
 
 
-def main() -> None:
+def spread(days: np.ndarray, y: np.ndarray, new: np.ndarray, old: np.ndarray) -> dict[str, float]:
+    """95 % intervals of one score and of its lead over another: whole days are drawn, as for every published interval."""
+    from beehive.evaluation import bootstrap_ci
+
+    lead = lambda y, a, b: auroc(y, a) - auroc(y, b)  # noqa: E731
+    (lo, hi), (dlo, dhi) = bootstrap_ci(auroc, days, y, new, n=1000), bootstrap_ci(lead, days, y, new, old, n=1000)
+    return {"auroc": auroc(y, new), "ci_low": lo, "ci_high": hi, "lead": lead(y, new, old), "lead_low": dlo, "lead_high": dhi}
+
+
+def montreal(farm: pd.DataFrame, raw: np.ndarray) -> tuple[float, float, pd.DataFrame]:
+    """The same at the farm in Montréal, with the marks and the days of round 15: all hives, the mean inside a hive, and the hours."""
     import round17_shelf_candidate as r17
-    from beehive.experiment import baseline_mask
-    from check_training import load
 
+    t = r17.daily(farm, raw)
+    t = t[t["label"].isin(["QL", "QR", "NQ"]) & ~t["is_mark"]].assign(y=lambda d: (d["label"] == "QL").astype(int))
+    return auroc(t["y"], t["new_day"]), float(np.mean([auroc(g["y"], g["new_day"]) for _, g in t.groupby("hive")])), t
+
+
+def model() -> dict:
+    """The model's own scores in the place of a number must give back what is published; what they give is what a number is held against."""
     report = json.loads((ROOT / "reports" / "final.json").read_text(encoding="utf-8"))
     published = {k: report["protocols"][k]["contrasts"]["all"]["auroc"] for k in SPLITS}
     farm = pd.read_csv(TABLES / "round15_urban_recordings.csv", parse_dates=["time"])
     published["farm"] = float(pd.read_csv(TABLES / "round15_urban_summary.csv")["auroc"].iloc[0])
-
-    def montreal(raw: np.ndarray) -> tuple[float, float]:
-        t = r17.daily(farm, raw)
-        t = t[t["label"].isin(["QL", "QR", "NQ"]) & ~t["is_mark"]]
-        inside = [auroc((g["label"] == "QL").astype(int), g["new_day"]) for _, g in t.groupby("hive")]
-        return auroc((t["label"] == "QL").astype(int), t["new_day"]), float(np.mean(inside))
-
-    # the model's own scores in the place of a number must give back what is published
+    day: dict[str, np.ndarray] = {}
     for split in SPLITS:
         own = pd.read_csv(ROOT / "reports" / "predictions" / f"final_{split}.csv", parse_dates=["time"])
-        a, _ = california(own["score_raw"].to_numpy(), own, split, False)
+        a, _, day[split] = california(own["score_raw"].to_numpy(), own, split, False)
         print(f"model, {split:7s} {a:.4f}   published {published[split]:.4f}")
         assert abs(a - published[split]) < 0.002
-    a, _ = montreal(farm["score_raw"].to_numpy())
+    a, inside, there = montreal(farm, farm["score_raw"].to_numpy())
     print(f"model, farm    {a:.4f}   published {published['farm']:.4f}")
     assert abs(a - published["farm"]) < 0.002
-    if sys.argv[1:] == ["nothing"]:
-        return
+    return {"published": published, "farm": farm, "day": day, "farm_inside": inside, "farm_hours": there}
 
-    # the three numbers: the mean of the windows of a minute is the first half of its clip vector; "motion" keeps its columns in order
-    from beehive.features import clip_columns
 
-    x, table = load()
-    at = {c: i for i, c in enumerate(clip_columns("motion"))}
-    cols = columns()
+def recordings() -> pd.DataFrame:
+    from beehive.experiment import baseline_mask
+
     rec = pd.read_csv(ROOT / "reports" / "predictions" / "final_hive.csv", parse_dates=["time"])
     assert (baseline_mask(rec) == rec["baseline"].to_numpy()).all()
-    value = {k: pd.Series(x[:, [at[c] for c in cols[k]]].mean(1)).groupby(table["recording"].to_numpy()).mean().loc[rec["recording"]].to_numpy() for k in NUMBERS}
-    windows = DATA / "tmp" / "round22_urban_windows.npy"
-    if windows.is_file():
-        w = np.load(windows, mmap_mode="r")
-        farm[["hive", "time"]].assign(**{k: np.asarray(w[:, :, cols[k]]).mean((1, 2)) for k in NUMBERS}).to_csv(FARM, index=False, float_format="%.5f", lineterminator="\n")
-    kept = pd.read_csv(FARM)
+    return rec
 
-    rows = [{"number": "model", **published, "farm_inside": montreal(farm["score_raw"].to_numpy())[1], **{f"hive_{h}": v for h, v in california(rec["score_raw"].to_numpy(), rec, "hive", False)[1].items()}}]
-    for k in NUMBERS:
+
+def hourly(rec: pd.DataFrame, table: pd.DataFrame, minutes: np.ndarray) -> np.ndarray:
+    """One number per recording of ``rec``: the mean over its minutes."""
+    return pd.Series(minutes).groupby(table["recording"].to_numpy()).mean().reindex(rec["recording"]).to_numpy()
+
+
+def judge(m: dict, rec: pd.DataFrame, value: dict[str, np.ndarray], there: pd.DataFrame, stem: str) -> pd.DataFrame:
+    """The table of the four tests, the intervals and the verdict for every number in ``value`` (California) and ``there`` (Montréal)."""
+    rows = [{"number": "model", **m["published"], "farm_inside": m["farm_inside"], **{f"hive_{h}": v for h, v in california(rec["score_raw"].to_numpy(), rec, "hive", False)[1].items()}}]
+    y, use, intervals = rec["y_alarm"].to_numpy(), ~rec["baseline"].to_numpy(), []
+    for k in value:
         got = {s: california(value[k], rec, s, True) for s in SPLITS}
-        day, y, use = by_day(rec, value[k]), rec["y_alarm"].to_numpy(), ~rec["baseline"].to_numpy()
-        sign = 1 if auroc(y[use], day[use]) >= 0.5 else -1
-        pooled, inside = montreal(sign * kept[k].to_numpy())
+        sign = 1 if auroc(y[use], by_day(rec, value[k])[use]) >= 0.5 else -1
+        pooled, inside, hours = montreal(m["farm"], sign * there[k].to_numpy())
+        intervals += [{"number": k, "test": s, **spread(rec["day"].to_numpy()[use], y[use], got[s][2][use], m["day"][s][use])} for s in SPLITS]
+        assert (hours[["hive", "time"]].to_numpy() == m["farm_hours"][["hive", "time"]].to_numpy()).all()
+        days = (hours["hive"] + hours["day"].astype(str)).to_numpy()
+        intervals.append({"number": k, "test": "farm", **spread(days, hours["y"].to_numpy(), hours["new_day"].to_numpy(), m["farm_hours"]["new_day"].to_numpy())})
         rows.append({"number": k, "more_means": "trouble" if sign > 0 else "calm", **{s: got[s][0] for s in SPLITS}, "farm": pooled, "farm_inside": inside, **{f"hive_{h}": v for h, v in got["hive"][1].items()}})
     out = pd.DataFrame(rows)[["number", "more_means", *SPLITS, "farm", "farm_inside", *[f"hive_{h}" for h in ("S1", "S3", "S4", "S5")]]]
-    out.to_csv(TABLES / "round27_one_number.csv", index=False, float_format="%.4f", lineterminator="\n")
+    out.to_csv(TABLES / f"{stem}.csv", index=False, float_format="%.4f", lineterminator="\n")
     print("\n" + out.round(3).to_string(index=False))
+
+    spreads = pd.DataFrame(intervals)
+    spreads.to_csv(TABLES / f"{stem.split('_')[0]}_intervals.csv", index=False, float_format="%.4f", lineterminator="\n")
+    print("\n" + spreads.round(3).to_string(index=False))
 
     tests = [*SPLITS, "farm"]
     short = out.set_index("number")[tests]
-    verdict = pd.DataFrame([{"number": k, **{f"{t}_behind": short.loc["model", t] - short.loc[k, t] for t in tests}} for k in NUMBERS])
+    verdict = pd.DataFrame([{"number": k, **{f"{t}_behind": short.loc["model", t] - short.loc[k, t] for t in tests}} for k in value])
     verdict["enough"] = (verdict[[f"{t}_behind" for t in tests]] <= NOISE).all(axis=1)
-    verdict.to_csv(TABLES / "round27_verdict.csv", index=False, float_format="%.4f", lineterminator="\n")
+    verdict.to_csv(TABLES / f"{stem.split('_')[0]}_verdict.csv", index=False, float_format="%.4f", lineterminator="\n")
     print("\n" + verdict.round(3).to_string(index=False))
     print("\none number " + ("is enough here" if verdict["enough"].any() else "is not enough"))
+    return verdict
+
+
+def main() -> None:
+    from beehive.features import clip_columns
+    from check_training import load
+
+    m = model()
+    if sys.argv[1:] == ["nothing"]:
+        return
+    # the mean of the windows of a minute is the first half of its clip vector; "motion" keeps its columns in order
+    x, table = load()
+    at, cols, rec = {c: i for i, c in enumerate(clip_columns("motion"))}, columns(), recordings()
+    value = {k: hourly(rec, table, x[:, [at[c] for c in cols[k]]].mean(1)) for k in NUMBERS}
+    windows = DATA / "tmp" / "round22_urban_windows.npy"
+    if windows.is_file():
+        w = np.load(windows, mmap_mode="r")
+        m["farm"][["hive", "time"]].assign(**{k: np.asarray(w[:, :, cols[k]]).mean((1, 2)) for k in NUMBERS}).to_csv(FARM, index=False, float_format="%.5f", lineterminator="\n")
+    judge(m, rec, value, pd.read_csv(FARM), "round27_one_number")
 
 
 if __name__ == "__main__":
