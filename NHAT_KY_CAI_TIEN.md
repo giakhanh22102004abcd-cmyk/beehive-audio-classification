@@ -32,6 +32,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 **Tính ra tiền**
 
 - **Gắn máy có đáng tiền không.** Trang tính được số giờ đỡ, nhưng chưa ai đổi số giờ ấy ra tiền máy. Nay có: kéo thanh tiền công, trang trả lời máy giá bao nhiêu thì đáng. Với 30.000 đồng một giờ, riêng công đỡ được trong hai năm chỉ đủ một máy 170.000 đến 300.000 đồng, trong khi máy mua sẵn giá 2,3 triệu. Vậy lời khuyên đổi: thử một hai máy trước, đừng mua cho cả trại ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
+- **Vì vậy viết luôn một máy ghi giá rẻ.** Bốn mạch hết 307.000 đồng, cùng loại bo và micro với hai máy đã ghi ra dữ liệu học. Kho nay có [sơ đồ nối dây, chương trình và cách thử](docs/may_ghi_tu_rap.md). Chương trình chạy trọn một tuần trong máy giả lập, không mất giờ nào, không lệch mẫu nào; quên thẻ, tuột dây, mất điện đều tự chạy tiếp. Chưa ráp chiếc nào thật.
 
 **Dùng được lúc đang đeo găng**
 

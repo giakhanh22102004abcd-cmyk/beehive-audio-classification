@@ -96,7 +96,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **It needs regular recordings.** A single minute reaches an AUROC of 0.64; going from 24 to 4 recordings a day lowers it from 0.81 to 0.66.
 - **Partly luck.** A recorder that starts a few seconds earlier or later changes the lamp in 18 of 100 hours at one minute per hour; at five minutes per hour the estimate is 10.
 - **Rain and wind mislead the lamp.** Computer-made rain, as loud as the bees and laid over the real recordings for six hours, changes the lamp in 53 of 100 hours; wind changes it in 16. Wait for 24 dry hours before trusting a lamp; in weeks of rain, open the hives on schedule. There is no recording of real rain to test with.
-- **Not tried in the field.** No real beekeeper has used it, it has not been measured on *Apis cerana*, there is no recorder of our own, and no veterinarian has reviewed the part on diseases. Recorders that set their own volume were tried by computer only, where they did no harm. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
+- **Not tried in the field.** No real beekeeper has used it, it has not been measured on *Apis cerana*, our [low-cost recorder](docs/may_ghi_tu_rap.md) has only run on a simulated board, and no veterinarian has reviewed the part on diseases. Recorders that set their own volume were tried by computer only, where they did no harm. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
 
 ## Try it
 
@@ -140,6 +140,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 rea
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |
 | How to place the microphone, read the lamps and open a hive | [Guide for beekeepers](docs/huong_dan_nguoi_nuoi.md) |
 | How one small computer listens to a whole yard | [Yard station](docs/tram_o_trai.md) |
+| How to build a low-cost recorder: parts, wiring, program | [Recorder you can build](docs/may_ghi_tu_rap.md) |
 
 ## Data and licences
 

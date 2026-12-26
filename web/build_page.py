@@ -94,9 +94,10 @@ PAY_YEARS = 2   # within how long the hours saved should have paid for a recorde
 
 
 def recorders() -> list[tuple[str, float]]:
-    """What one hive's recorder costs, in thousands of dong: web/page/prices.json, as read in the shops."""
+    """What one hive's recorder costs, in words and in thousands of dong: web/page/prices.json, as read in the shops."""
     p = json.loads(PRICES.read_text(encoding="utf-8"))
-    return [(r["name"], round(sum(x["dong"] if "dong" in x else x["dollar"] * p["dollar"]["dong"] for x in r["parts"]) / 1000)) for r in p["recorders"]]
+    sums = [(r["name"], round(sum(x["dong"] if "dong" in x else x["dollar"] * p["dollar"]["dong"] for x in r["parts"]) / 1000)) for r in p["recorders"]]
+    return [(f"{name}, {k}.000 đồng" if k < 1000 else f"{name}, {dong(k)}", k) for name, k in sums]
 
 
 def dong(low: float, high: float | None = None) -> str:
@@ -136,7 +137,7 @@ def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: 
         return "trả hết" if a == 100 else f"{b}%" if a == b else f"{a} đến {b}%"
 
     bars = "".join(
-        f'<li><p><span>{name}, {dong(price)}</span><b>{paid(price)}</b></p><div class="fd-bar fd-bar--with">'
+        f'<li><p><span>{name}</span><b>{paid(price)}</b></p><div class="fd-bar fd-bar--with">'
         f'<u style="--w:{min(100, worth[1] / price * 100):.1f}%"></u><i style="--w:{min(100, worth[0] / price * 100):.1f}%"></i></div></li>'
         for name, price in recorders()
     )

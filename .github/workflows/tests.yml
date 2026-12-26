@@ -100,7 +100,7 @@ jobs:
           pip install torch==2.5.1 torchaudio==2.5.1 torchvision==0.20.1 --index-url https://download.pytorch.org/whl/cpu
           grep -vE '^(torch|torchaudio|torchvision)==' requirements.txt > req-ci.txt
           pip install -r req-ci.txt
-          sudo apt-get update && sudo apt-get install -y libsndfile1
+          sudo apt-get update && sudo apt-get install -y libsndfile1 micropython
       - name: Chạy kiểm thử (dữ liệu giả lập, không tải bộ dữ liệu nào)
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"

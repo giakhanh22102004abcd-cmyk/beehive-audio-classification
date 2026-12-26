@@ -45,7 +45,7 @@
 | --- | --- | --- |
 | Micro | Loại rời, có dây, như micro cài áo | Micro ở trong, máy ở ngoài thì lấy thẻ không phải mở tổ |
 | Vỏ micro | Khung gỗ nhỏ, hai mặt căng lưới thép mắt khoảng 3 mm | Ong trét keo và sáp lên vật lạ. Một nghiên cứu năm 2025 để micro trong vỏ như vậy, giữa khung cầu, ghi được 29 ngày |
-| Máy ghi | Có lỗ cắm micro, lưu WAV ra thẻ nhớ, đặt được lịch, như AudioMoth Dev | Máy ghi âm bỏ túi không có lịch cũng dùng được: để nó ghi một mạch, trang tự lấy năm phút của mỗi giờ |
+| Máy ghi | Có lỗ cắm micro, lưu WAV ra thẻ nhớ, đặt được lịch, như AudioMoth Dev | Máy ghi âm bỏ túi không có lịch cũng dùng được: để nó ghi một mạch, trang tự lấy năm phút của mỗi giờ. Biết hàn mạch thì có [bộ tự ráp](may_ghi_tu_rap.md) giá rẻ, chưa thử ngoài trại |
 | Pin | Ba viên AA cho AudioMoth | Ghi liền được 224 giờ. Mỗi ngày ghi hai giờ thì được chừng ba tháng |
 | Thẻ nhớ | Hai thẻ 32 GB cho mỗi tổ | Rút thẻ này thì cắm ngay thẻ kia, không mất giờ nào |
 

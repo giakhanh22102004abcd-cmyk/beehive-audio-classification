@@ -1,0 +1,7 @@
+# Nghe Tổ: cài đặt máy ghi. Sửa bằng Notepad, lưu vào thẻ nhớ, cắm thẻ vào máy rồi mới bật điện.
+to   = To 1
+khu  = Khu A
+gio  = 2026-12-27 06:30
+khoe = 1
+phut = 5
+tang = 4

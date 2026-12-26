@@ -1751,7 +1751,7 @@ export function worth({ n, full, best, worst, wage, kits }) {
     bars: kits
       .map(([name, price]) => {
         const [a, b] = two.map((x) => Math.min(100, Math.floor((x / price) * 100 + 0.5)));
-        return `<li><p><span>${name}, ${dong(price)}</span><b>${a === 100 ? 'trả hết' : a === b ? `${b}%` : `${a} đến ${b}%`}</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(two[1], price)}"></u><i style="--w:${w(two[0], price)}"></i></div></li>`;
+        return `<li><p><span>${name}</span><b>${a === 100 ? 'trả hết' : a === b ? `${b}%` : `${a} đến ${b}%`}</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(two[1], price)}"></u><i style="--w:${w(two[0], price)}"></i></div></li>`;
       })
       .join(''),
   };

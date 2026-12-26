@@ -562,13 +562,13 @@ Phút đầu của 1.222 bản ghi, kể cả lúc tổ khỏe, đi qua một m�
 | Công đỡ được trong một năm | 2,9 đến 5,0 giờ | Phép tính trên [trang](../web/static/index.html), mục "Tiết kiệm bao nhiêu công": mỗi lần mở 12 phút, 4 lượt một tháng, đều quanh năm, trừ một phút lấy thẻ mỗi lượt |
 | Tiền công một giờ | 30.000 đồng | Nhóm đặt, kéo được trên trang. Từ 1/1/2027 lương tối thiểu là 19.400 đến 27.400 đồng một giờ, tùy vùng ([Nghị định 399/2026/NĐ-CP](https://datafiles.chinhphu.vn/cpp/files/vbpq/2026/11/399_2026_nd-cp_02112026_6-signed.signed.pdf)) |
 | Công ấy đáng, sau hai năm | **170.000 đến 300.000 đồng** | Nhân hai dòng trên |
-| Linh kiện chính để tự ráp | 220.000 đồng | [Bo ESP32](https://hshop.vn/kit-rf-thu-phat-wifi-ble-esp32-nodemcu-32s-ch340-ai-thinker) 175.000 đồng, [micro INMP441](https://hshop.vn/cam-bien-am-thanh-inmp441-i2s-omnidirectional-microphone) 45.000 đồng: cùng loại với hai máy đã ghi ra dữ liệu học |
+| Bốn mạch để [tự ráp một máy ghi](may_ghi_tu_rap.md) | 307.000 đồng | [Bo ESP32](https://hshop.vn/kit-rf-thu-phat-wifi-ble-esp32-nodemcu-32s-ch340-ai-thinker) 175.000, [micro INMP441](https://hshop.vn/cam-bien-am-thanh-inmp441-i2s-omnidirectional-microphone) 45.000, [đồng hồ](https://dientu24hvn.com/san-pham/module-thoi-gian-thuc-rtc-ds3231/) 75.000, [khe thẻ](https://nshopvn.com/product/mach-ghi-doc-the-micro-sd) 12.000 |
 | Máy mua sẵn AudioMoth Dev | 2,3 triệu đồng | [89,99 đô la](https://groupgets.com/collections/all/products/audiomoth-dev), đổi theo [26.100 đồng một đô la](https://www.qdnd.vn/kinh-te/tin-tuc/ty-gia-usd-hom-nay-26-12-dong-usd-khep-lai-tuan-giao-dich-voi-trien-vong-tich-cuc-1070644), giá Vietcombank bán ra ngày 26/12/2026 |
 
-Sau hai năm, tiền công trả được 78 đến 100% tiền linh kiện, nhưng chỉ 7 đến 13% tiền máy mua sẵn. Cả hai giá đều chưa có thẻ nhớ, pin, hộp, tiền gửi và công lắp, nên thật ra còn kém hơn thế. Hai năm là mốc nhóm chọn. Giá xem ngày 27/12/2026.
+Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự ráp, nhưng chỉ 7 đến 13% tiền máy mua sẵn. Cả hai giá đều chưa có thẻ nhớ, nguồn, hộp, tiền gửi và công lắp, nên thật ra còn kém hơn thế. Hai năm là mốc nhóm chọn. Giá xem ngày 27/12/2026.
 
 - **Vì vậy** nhóm không khuyên mua máy hai triệu cho từng tổ chỉ để đỡ công. Vài máy như thế đáng mua cho việc khác: [thử ở một trại thật](thu_o_trai.md).
-- **Muốn gắn cả trại thì máy phải rẻ.** Bộ tự ráp là hướng đi, nhưng kho này chưa có bản vẽ hay chương trình cho nó, và gặp máy ghi lạ thì mô hình kém chắc hơn ([câu 3](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).
+- **Muốn gắn cả trại thì máy phải rẻ.** Bộ tự ráp là hướng đi: kho đã có [sơ đồ nối dây và chương trình](may_ghi_tu_rap.md), chạy trọn một tuần trong máy giả lập, nhưng chưa ráp chiếc nào thật. Gặp chiếc máy chưa từng nghe thì mô hình cũng kém chắc hơn ([câu 3](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).
 - **Cái chưa tính được.** Ở Hưng Yên, một đàn cho [1,2 đến 2,5 triệu đồng một năm](https://baomoi.com/nang-tam-gia-tri-tu-nghe-nuoi-ong-c55772085.epi). Giữ được một đàn đáng hơn toàn bộ công đỡ được ở tổ đó trong hai năm. Nhưng máy giữ được bao nhiêu đàn thì phải đếm ở trại thật, và nhóm chưa có con số nào.
 
 *Tự kiểm:* giá, nơi bán và ngày xem nằm trong [`web/page/prices.json`](../web/page/prices.json); phép tính là hàm `labour` trong [`web/build_page.py`](../web/build_page.py), kéo thử ngay trên trang.

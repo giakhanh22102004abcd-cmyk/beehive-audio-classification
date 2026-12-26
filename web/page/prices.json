@@ -8,7 +8,7 @@
   },
   "recorders": [
     {
-      "name": "Linh kiện chính để tự ráp",
+      "name": "Linh kiện để tự ráp",
       "parts": [
         {
           "name": "Bo ESP32 NodeMCU-32S",
@@ -19,6 +19,16 @@
           "name": "Micro INMP441",
           "dong": 45000,
           "url": "https://hshop.vn/cam-bien-am-thanh-inmp441-i2s-omnidirectional-microphone"
+        },
+        {
+          "name": "Đồng hồ DS3231 kèm pin",
+          "dong": 75000,
+          "url": "https://dientu24hvn.com/san-pham/module-thoi-gian-thuc-rtc-ds3231/"
+        },
+        {
+          "name": "Khe thẻ microSD",
+          "dong": 12000,
+          "url": "https://nshopvn.com/product/mach-ghi-doc-the-micro-sd"
         }
       ]
     },

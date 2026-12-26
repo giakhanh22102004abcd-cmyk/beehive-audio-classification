@@ -55,7 +55,7 @@
 ![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa đang được đọc to với nút bấm cỡ lớn, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **9,5 đến 17 giờ mỗi tháng**, đã trừ một phút lấy thẻ nhớ ở mỗi tổ mỗi lượt. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
-- **Có đáng tiền mua máy không?** Tính 30.000 đồng một giờ công, sau hai năm số giờ ấy đáng 170.000 đến 300.000 đồng một tổ: gần đủ tiền linh kiện để tự ráp (220.000 đồng), nhưng mới bằng 7 đến 13% một máy mua sẵn (2,3 triệu đồng). Đàn cứu được nhờ biết sớm chưa tính, vì chưa đo ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
+- **Có đáng tiền mua máy không?** Tính 30.000 đồng một giờ công, sau hai năm số giờ ấy đáng 170.000 đến 300.000 đồng một tổ: bằng 56 đến 98% tiền bốn mạch để [tự ráp một máy ghi](docs/may_ghi_tu_rap.md) (307.000 đồng), nhưng mới bằng 7 đến 13% một máy mua sẵn (2,3 triệu đồng). Cả hai chưa có thẻ nhớ, nguồn và hộp. Đàn cứu được nhờ biết sớm chưa tính, vì chưa đo ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
 - **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
 - **Lời nhắc có đúng không?** Chạy lại luật của trạm, với hai vạch phát hành, trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
 
@@ -177,7 +177,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 - **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 - **Một phần là may rủi.** Máy ghi bắt đầu sớm hay muộn vài giây cũng đủ đổi màu đèn: 18 trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn 10 nếu ghi năm phút. Chín phần mười số giờ ấy trang đã ghi "Chưa chắc lắm" ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
 - **Mưa to, gió lớn làm đèn sai.** Nhóm phủ tiếng mưa, tiếng gió do máy tính dựng lên bản ghi thật: sáu giờ mưa to ngang tiếng ong làm 53 trong 100 giờ đổi màu đèn, gió thì 16. Chờ đủ 24 giờ khô ráo rồi hãy tin đèn; mưa nhiều ngày liền thì mở theo lịch. Chưa có bản ghi mưa thật nào để thử ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
-- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, chưa đo trên ong nội (*Apis cerana*), chưa có máy ghi riêng, chưa có cán bộ thú y xem lại phần nhìn bệnh. Máy ghi tự chỉnh âm lượng mới thử bằng máy tính, và không hại ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
+- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, chưa đo trên ong nội (*Apis cerana*), [máy ghi tự ráp](docs/may_ghi_tu_rap.md) mới chạy trong máy giả lập, chưa có cán bộ thú y xem lại phần nhìn bệnh. Máy ghi tự chỉnh âm lượng mới thử bằng máy tính, và không hại ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
 
 ## Năng lực thể hiện qua dự án
 
@@ -201,6 +201,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | --- | --- |
 | Đặt máy, đưa thẻ nhớ vào, đọc đèn, mở tổ nhìn chỗ nào | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
+| Tự ráp một máy ghi giá rẻ: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | 31 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |

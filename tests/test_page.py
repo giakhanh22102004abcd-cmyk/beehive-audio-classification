@@ -172,13 +172,18 @@ def test_the_price_worth_paying_comes_from_those_hours():
     assert [round(x, 1) for x in a_year] == [2.9, 5.0] and [round(x * 2 * 30, -1) for x in a_year] == [170, 300]
     assert out["PAY_SUM"] == "170.000 đến 300.000 đồng"
     rows = re.findall(r"<span>(.*?)</span><b>(.*?)</b>", out["PAY_BARS"])
-    assert rows == [("Linh kiện chính để tự ráp, 220.000 đồng", "78 đến 100%"), ("Máy AudioMoth Dev mua sẵn, 2,3 triệu đồng", "7 đến 13%")]
+    assert rows == [("Linh kiện để tự ráp, 307.000 đồng", "56 đến 98%"), ("Máy AudioMoth Dev mua sẵn, 2,3 triệu đồng", "7 đến 13%")]
     answer = (ROOT / "docs" / "phan_bien.md").read_text(encoding="utf-8").split("### 30. ")[1].split("### 31. ")[0]
     prices = json.loads(build_page.PRICES.read_text(encoding="utf-8"))
     shops = [part["url"] for r in prices["recorders"] for part in r["parts"]]
-    for words in ("2,9 đến 5,0 giờ", out["PAY_SUM"], "220.000 đồng", "2,3 triệu đồng", "78 đến 100%", "7 đến 13%", out["PAY_DAY"], *shops):
+    for words in ("2,9 đến 5,0 giờ", out["PAY_SUM"], "307.000 đồng", "2,3 triệu đồng", "56 đến 98%", "7 đến 13%", out["PAY_DAY"], *shops):
         assert words in answer, words
     assert out["PAY_SUM"] in PAGE and "Đàn cứu được nhờ biết sớm cũng chưa tính" in PAGE
+    list_ = (ROOT / "docs" / "may_ghi_tu_rap.md").read_text(encoding="utf-8")
+    parts = prices["recorders"][0]["parts"]
+    assert sum(x["dong"] for x in parts) == 307_000 and "307.000 đồng một tổ" in list_
+    for x in parts:
+        assert f"[{x['dong'] // 1000}.000 đồng]({x['url']})" in list_, x["name"]
 
 
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")

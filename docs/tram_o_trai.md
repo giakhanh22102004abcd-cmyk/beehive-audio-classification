@@ -65,7 +65,7 @@ trai/
 | --- | --- | --- | --- |
 | **Micro cắm vào máy tính nhỏ** | Một máy tính có điện và Wi-Fi cho vài thùng kê gần nhau, mỗi thùng một micro USB | Không | Chương trình đã ghi trọn năm phút từ hai micro ảo phát lại tiếng ong thật. Chưa có micro thật, chưa ở trại |
 | **Máy ghi hay điện thoại cũ tự đồng bộ** | Máy ghi theo lịch và cất vào thư mục chia sẻ của trại | Không | Chưa thử |
-| **Thẻ nhớ** | Hai thẻ mỗi tổ, đổi cho nhau | Chừng một phút mỗi tổ | Không cần trạm: đưa thẻ [thẳng vào trang](huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Trạm coi 36 giờ không có tệp mới là máy hỏng nên sẽ nhắn thừa |
+| **Thẻ nhớ** | Hai thẻ mỗi tổ, đổi cho nhau; máy ghi nào cũng được, kể cả [bộ tự ráp](may_ghi_tu_rap.md) | Chừng một phút mỗi tổ | Không cần trạm: đưa thẻ [thẳng vào trang](huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Trạm coi 36 giờ không có tệp mới là máy hỏng nên sẽ nhắn thừa |
 
 **Lắp cách thứ nhất, bốn bước**
 
