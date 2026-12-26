@@ -411,10 +411,13 @@
   }
   .hv-seg {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: auto auto;
     gap: 6px;
     padding: 8px;
     border-bottom: 1px solid var(--u-line);
+  }
+  .ui .hv-seg .hv-btn {
+    padding-inline: 8px;
   }
   .app__pane + .app__pane {
     border-left: 0;
@@ -596,6 +599,18 @@
   grid-template-areas: "a chip" "b b";
   grid-template-columns: minmax(0, 1fr) auto;
   background: none;
+}
+/* a narrow list, on a phone or a tablet: the two buttons go under the name, so nothing runs over the hour */
+@container pane (max-width: 359px) {
+  .hv-entry {
+    grid-template-columns: auto auto minmax(0, 1fr);
+    padding: 0 14px 11px;
+  }
+  .ui .hv-entry .hv-row {
+    grid-column: 1 / -1;
+    padding-inline: 0;
+    padding-bottom: 3px;
+  }
 }
 .hv-none {
   padding: 16px 14px;

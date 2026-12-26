@@ -182,6 +182,115 @@ def test_the_test_above_sees_a_covered_button(visitor):
     assert any("Xem trại hôm nay" in x for x in seen["out"]) and any("of 390" in x for x in seen["wide"])
 
 
+# ---------------------------------------------------------------- does anything touch what it should not
+TOO_CLOSE = """() => {
+  const style = (e) => getComputedStyle(e), out = new Set();
+  const seen = (e) => e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && !e.closest('svg, canvas, [aria-hidden=true]');
+  const name = (e) => (e.innerText || e.getAttribute('aria-label') || e.value || e.className || e.tagName).toString().trim().replace(/\\s+/g, ' ').slice(0, 40);
+  const drawn = (e) => !!e.closest('.fd-yard, .fd-visit__scene, .fd-hero__scene, .fd-why__band'); // names that lie over a picture on purpose
+  const layer = (e) => { for (let x = e; x; x = x.parentElement) if (/fixed|sticky/.test(style(x).position)) return x; return null; }; // what stays in place while a list slides under it
+  const inside = (e, r) => { // what is left of a rectangle in every box that cuts it off
+    let { left, top, right, bottom } = r;
+    for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
+      if (style(x).overflowX === 'visible' && style(x).overflowY === 'visible') continue;
+      const q = x.getBoundingClientRect();
+      left = Math.max(left, q.left); top = Math.max(top, q.top); right = Math.min(right, q.right); bottom = Math.min(bottom, q.bottom);
+    }
+    return right - left > 1 && bottom - top > 1 ? { left, top, right, bottom } : null;
+  };
+  const cage = (e) => { // the first box around it that hides what sticks out and does not slide sideways
+    for (let x = e.parentElement; x && x !== document.body; x = x.parentElement) {
+      if (/auto|scroll/.test(style(x).overflowX)) return null;
+      if (/hidden|clip/.test(style(x).overflowX)) return x;
+    }
+    return null;
+  };
+
+  // the letters of every line, from a little above the middle to a little below it: not the empty part of the line
+  const words = [], walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  while (walk.nextNode()) {
+    const n = walk.currentNode, e = n.parentElement, range = document.createRange();
+    if (!n.data.trim() || /^(SCRIPT|STYLE|NOSCRIPT|OPTION)$/.test(e.tagName) || !seen(e) || drawn(e)) continue;
+    range.selectNodeContents(n);
+    const size = parseFloat(style(e).fontSize), said = n.data.trim().replace(/\\s+/g, ' ').slice(0, 40), c = cage(e), edge = c?.getBoundingClientRect(), on = layer(e);
+    for (const line of range.getClientRects()) {
+      const r = line.width > 1 && inside(e, line), mid = (line.top + line.bottom) / 2;
+      if (!r) continue;
+      if (c && style(e).textOverflow !== 'ellipsis' && (line.right > edge.right + 1.5 || line.left < edge.left - 1.5)) out.add(`“${said}” is cut off by the edge of its box`);
+      words.push({ n, e, on, said, left: r.left, right: r.right, top: Math.max(r.top, mid - size * 0.42), bottom: Math.min(r.bottom, mid + size * 0.46) });
+    }
+  }
+  const boxes = [];
+  for (const e of document.querySelectorAll('main *')) {
+    if (/^(IMG|OPTION|CANVAS)$/.test(e.tagName) || !seen(e) || drawn(e)) continue;
+    const s = style(e), line = parseFloat(s.borderTopWidth) > 0 && parseFloat(s.borderBottomWidth) > 0 && !/, 0\\)|transparent/.test(s.borderBottomColor), r = e.getBoundingClientRect();
+    if ((!line && /, 0\\)|transparent/.test(s.backgroundColor)) || r.width < 12 || r.height < 12) continue;
+    const c = inside(e, r);
+    if (c) boxes.push({ e, on: layer(e), ...c });
+  }
+  const shared = (a, b) => Math.min(a.right, b.right) - Math.max(a.left, b.left);
+  for (const w of words) {
+    for (const b of boxes) {
+      if (b.on !== w.on) continue;
+      const gap = Math.max(w.top - b.bottom, b.top - w.bottom); // below nought: the two overlap
+      if (gap < 4 && shared(w, b) > 5 && !b.e.contains(w.e) && !w.e.contains(b.e)) out.add(`“${w.said}” is ${Math.round(gap)} px from the box “${name(b.e)}”`);
+    }
+    for (const o of words) if (o.n !== w.n && o.on === w.on && shared(w, o) > 2 && Math.min(w.bottom, o.bottom) - Math.max(w.top, o.top) > 2) out.add(`“${w.said}” runs over “${o.said}”`);
+  }
+  for (const e of document.querySelectorAll('main :is(button, input, select, .hv-chip)')) {
+    const c = seen(e) && !drawn(e) && cage(e), r = e.getBoundingClientRect(), q = c && c.getBoundingClientRect();
+    if (c && r.width < q.width * 0.92 && Math.min(q.right - r.right, r.left - q.left) < 3.5 && !e.closest('.fd-visit h3, .hv-list')) out.add(`the button “${name(e)}” touches the edge of its card`);
+  }
+  return [...out];
+}"""
+EVERYTHING = "body * { content-visibility: visible !important }"   # parts far from the screen are not laid out otherwise
+
+
+def close_ones(page) -> list[str]:
+    page.evaluate("document.querySelectorAll('main details').forEach((d) => { d.open = true; })")
+    page.wait_for_timeout(120)
+    return page.evaluate(TOO_CLOSE)
+
+
+@pytest.mark.parametrize("size", [(320, 568), (390, 844), (768, 1024), (1024, 768), (1440, 900)], ids=lambda s: f"{s[0]}")
+def test_words_keep_their_distance_in_every_state_of_the_page(visitor, tmp_path, size):
+    pytest.importorskip("numpy")
+    page = visitor(size)
+    page.add_style_tag(content=EVERYTHING)
+    press = lambda what: page.evaluate("(s) => [...document.querySelectorAll(s)].find((e) => e.checkVisibility())?.click()", what)  # noqa: E731
+    found = {"trại ví dụ": close_ones(page)}
+    press("[data-today-walk]")
+    found["lượt đi"] = close_ones(page)
+    press("[data-today-rows] button[data-visit-go]")
+    for step, choices in (("2", [f"[data-move='{i}']" for i in range(8)]), ("3", ["[data-place='eggs']", "[data-place='sick']"]), ("4", ["[data-find='none']", "[data-find='cells']"])):
+        press(f"[data-visit] h3 [data-step-go='{step}']")
+        for one in choices:
+            press(one)
+            found[f"mở tổ, bước {step}, {one}"] = close_ones(page)
+    open_notebook(page, tmp_path)
+    found["trại của tôi"] = close_ones(page)
+    page.evaluate("location.hash = '#ket-qua'")
+    page.wait_for_function("document.querySelector('#ket-qua')?.checkVisibility()")
+    found["kỹ thuật"] = close_ones(page)
+    press("[data-view-btn='list']")
+    found["kỹ thuật, danh sách"] = close_ones(page)
+    assert not {k: v for k, v in found.items() if v}
+
+
+def test_the_test_above_sees_all_four_faults(visitor):
+    page = visitor((390, 844), "#ket-qua")
+    page.add_style_tag(content=EVERYTHING + """
+      .limits li:first-child { overflow: hidden } .limits li:first-child h4 { white-space: nowrap; font-size: 40px }
+      .limits li:last-child p { margin-top: -30px !important }
+      .hv-seg { padding: 0 !important }""")
+    seen = " ".join(close_ones(page))
+    assert [kind for kind in ("runs over", "is cut off", "touches the edge") if kind not in seen] == []
+    page = visitor((390, 844))
+    page.add_style_tag(content=EVERYTHING + ".fd-walk__top label { margin-bottom: 0 !important }")
+    page.locator("[data-today-walk]:visible").first.click()
+    assert any("Mang theo mũ lưới" in x and "px from the box" in x for x in close_ones(page))
+
+
 @pytest.mark.parametrize("sun", [False, True], ids=["nền tối", "ngoài nắng"])
 @pytest.mark.parametrize("part", ["", "#ky-thuat"], ids=["người nuôi", "kỹ thuật"])
 @pytest.mark.parametrize("size", [(390, 844), (1366, 768)], ids=["điện thoại", "máy tính"])

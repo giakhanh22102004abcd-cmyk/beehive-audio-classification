@@ -173,7 +173,7 @@ pip install -e ".[web,dev,browser]" && python -m playwright install --with-deps 
 python -m pytest tests/test_in_browser.py
 ```
 
-[Bộ thử này](../tests/test_in_browser.py) mở trang ở bảy cỡ màn hình, từ điện thoại nhỏ tới màn hình lớn, và báo khi có nút bị che hay chữ tràn ra ngoài. Nó đi trọn một lượt mở tổ, đưa cả thẻ nhớ vào, tắt mạng rồi làm lại, bấm vào tin của trạm, xoay hình 3D. Lần nào nó cũng xem trang có lỗi ngầm không và có gọi ra ngoài không: âm thanh của người dùng không được rời máy. GitHub chạy lại ở mỗi lần đẩy lên. Để biết bộ thử có bắt được lỗi thật, nhóm cố ý làm hỏng trang sáu kiểu; cả sáu đều bị bắt.
+[Bộ thử này](../tests/test_in_browser.py) mở trang ở bảy cỡ màn hình, từ điện thoại nhỏ tới màn hình lớn, và báo khi có nút bị che hay chữ tràn ra ngoài. Ở năm bề ngang, nó đo cả khoảng cách giữa chữ và khung trong từng trạng thái của trang: chữ đè chữ, chữ dính khung, chữ bị cắt, nút chạm mép. Nó đi trọn một lượt mở tổ, đưa cả thẻ nhớ vào, tắt mạng rồi làm lại, bấm vào tin của trạm, xoay hình 3D. Lần nào nó cũng xem trang có lỗi ngầm không và có gọi ra ngoài không: âm thanh của người dùng không được rời máy. GitHub chạy lại ở mỗi lần đẩy lên. Để biết bộ thử có bắt được lỗi thật, nhóm cố ý làm hỏng trang sáu kiểu; cả sáu đều bị bắt.
 
 **Tệp bấm đúp trên Windows** gồm `mo-trang.cmd` và [`mo_trang.ps1`](../web/mo_trang.ps1), viết cho PowerShell 5.1 có sẵn trong Windows 10 và 11. Nó chỉ nghe ở `127.0.0.1` và chỉ đưa ra tệp trong `web/static/`. [Bộ thử riêng](../tests/test_launcher.py) chạy trên một máy Windows của GitHub ở mỗi lần đẩy lên: so từng tệp, xin thử tệp ngoài trang, bấm hai lần, cổng đang bận, rồi mở trang bằng Edge.
 

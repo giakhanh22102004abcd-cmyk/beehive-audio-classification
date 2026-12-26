@@ -9,7 +9,7 @@
 | **Goal** | Help a beekeeper open the hive that needs opening, instead of opening every hive in turn. |
 | **Highlight** | Given one troubled hour and one calm hour of a hive it has never heard, the model ranks them correctly **81** times in 100. In another requeening round and on another farm it is **no better than guessing** (50). |
 | **What it hears** | Queen problems only: a lost queen, or a new queen that the colony has not accepted yet. Brood diseases and mites have to be looked for by eye. |
-| **Try it** | [The page](#try-it) runs entirely in the browser; no sound leaves the computer. |
+| **Try it** | [The page](#try-it) runs entirely in the browser; no sound leaves the computer. On Windows a double click opens it. |
 | **Check it** | [One command, 5 seconds](#check-it-yourself): every headline number is worked out again from the hourly scores. |
 | **Not for** | Declaring a hive healthy, naming a disease, or replacing an inspection. |
 
@@ -37,7 +37,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 
 - **A whole memory card at once.** The microphone sits inside the hive, the battery and the card in a box outside, so changing a card does not open the hive. The page reads folder and file names to learn which hive, zone and hour a recording belongs to.
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
-- **Step by step.** Eight movements for opening a hive are shown in 3D, followed by seven cards for what may be found.
+- **Step by step.** Eight movements for opening a hive are shown in 3D, followed by seven cards for what may be found. With gloves on, the phone reads each movement aloud.
 - **Messages on the phone.** A small computer in the yard can record all hives through its microphones, listen and write to the phone by itself. This has not run in a real yard yet.
 
 ## Goals and status

@@ -33,8 +33,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - *Đọc to* nay là một chế độ. Trước đây đọc xong một động tác là im, phải mò lại đúng cái nút nhỏ dưới chân trang. Nay bật một lần ở góc hình; bấm *Tiếp* tới đâu máy đọc tới đó, qua cả bốn chỗ cần nhìn và phiếu việc phải làm. Các nút phải bấm to thành 72 điểm ảnh.
 
-**Nhìn giống thật hơn**
+**Nhìn rõ hơn, giống thật hơn**
 
+- Trên máy tính bảng, danh sách bản ghi có chữ đè lên nhau, và ô giờ của lượt đi dính vào dòng chữ bên dưới. Đã sửa. Từ nay GitHub tự đo khoảng cách giữa chữ và khung ở năm bề ngang màn hình, trong từng trạng thái của trang ([bộ thử](tests/test_in_browser.py)).
+- Ảnh và phim ngắn trong README chụp lại theo trang bây giờ.
 - Bóng cây trong hình trại nay có hình lá, mọc thành chùm, nắng lọt qua giữa. Trước đây là những hình thoi to, nhìn gần thấy giả.
 
 **Mở được mà không phải cài gì**

@@ -41,7 +41,7 @@
 
 1. **Đưa cả thẻ nhớ vào một lần.** Micro ở trong tổ, pin và thẻ ở hộp ngoài vách, nên lấy thẻ không phải mở tổ. Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào; nghe ngày mới nhất trước để đèn hôm nay sáng sớm.
 2. **Nhìn cả trại.** Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau.
-3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai.
+3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai. Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
 4. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại.
 5. **Nhận tin trên điện thoại.** Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
 6. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy.
@@ -52,7 +52,7 @@
 
 ![Mục Mở tổ, động tác 6 trong 8: cầu ong nghiêng trên miệng thùng cho nắng rọi vào đáy lỗ, bên cạnh ghi việc phải làm, đúng khi nào và lỗi hay gặp](assets/screenshots/mo-to.jpg)
 
-![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
+![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa đang được đọc to với nút bấm cỡ lớn, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **9,5 đến 17 giờ mỗi tháng**, đã trừ một phút lấy thẻ nhớ ở mỗi tổ mỗi lượt. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
 - **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
