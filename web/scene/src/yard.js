@@ -404,15 +404,26 @@ export async function mountYard(
   }
 
   // ---- fruit trees stand just outside the picture: only their dappled shade falls on the yard
-  const leaf = new BufferGeometry().setAttribute(
+  const rim = [
+      [0, -1],
+      [0.24, -0.56],
+      [0.34, -0.06],
+      [0.22, 0.5],
+      [0, 1],
+      [-0.22, 0.5],
+      [-0.34, -0.06],
+      [-0.24, -0.56],
+    ], // a leaf, once round
+    leaf = new BufferGeometry().setAttribute(
       'position',
-      new BufferAttribute(new Float32Array([0, 0, -1, 0.42, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 1, -0.42, 0, 0]), 3),
+      new BufferAttribute(new Float32Array(rim.flatMap(([x, y]) => [x, 0, y])), 3),
     ),
     shade = new InstancedMesh(
       leaf,
       new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide }),
-      touchy ? 1800 : 5400,
+      touchy ? 3600 : 15000,
     );
+  leaf.setIndex(rim.slice(2).flatMap((_, i) => [0, i + 1, i + 2]));
   shade.castShadow = true;
   shade.frustumCulled = false;
   group.add(shade);
@@ -427,14 +438,25 @@ export async function mountYard(
         [0.1, -1.18, 0.5],
         [0.3, 1.2, 0.42],
       ],
-      off = [high * (1.55 / 2.35), high * (1.75 / 2.35)]; // the shade falls where the light comes from the crown
+      off = [high * (1.55 / 2.35), high * (1.75 / 2.35)], // the shade falls where the light comes from the crown
+      twigs = crowns.flatMap(([x, y, w]) =>
+        Array.from({ length: 34 }, () => {
+          const a = r() * TAU,
+            q = Math.sqrt(r()) * w * reach;
+          return [
+            x * reach + off[0] + Math.cos(a) * q,
+            y * reach + off[1] + Math.sin(a) * q,
+            (0.06 + 0.1 * r()) * reach,
+          ];
+        }),
+      ); // leaves hang in bunches, and the sun comes through between them
     for (let i = 0; i < shade.count; i++) {
-      const [x, y, w] = crowns[i % crowns.length],
+      const [x, y, w] = twigs[i % twigs.length],
         a = r() * TAU,
-        q = Math.sqrt(r()) * w * reach,
-        k = (0.03 + 0.03 * r()) * clamp(reach / 2.6, 0.8, 1.8);
+        q = Math.pow(r(), 0.7) * w,
+        k = (0.018 + 0.02 * r()) * clamp(reach / 2.6, 0.8, 1.8);
       M.compose(
-        P.set(x * reach + off[0] + Math.cos(a) * q, high * (0.94 + 0.12 * r()), y * reach + off[1] + Math.sin(a) * q),
+        P.set(x + Math.cos(a) * q, high * (0.9 + 0.2 * r()), y + Math.sin(a) * q),
         Q.setFromAxisAngle(A.set(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), r() * TAU),
         S.set(k, k, k),
       );
