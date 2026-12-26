@@ -1,0 +1,418 @@
+"""The page in a real browser, used as a keeper uses it. The other tests read the page; these open it, press its buttons and look.
+
+    pip install -e ".[dev,browser]" && python -m playwright install --with-deps chromium
+    (cd web && npm install)                      # axe-core, the rules of accessibility
+    python -m pytest tests/test_in_browser.py
+
+Without Playwright they are skipped. GitHub runs them at every push with ``TRANG_THAT=1`` (.github/workflows/tests.yml): there
+a missing tool is a failure, so nobody takes a skipped test for a good page.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import shutil
+import sys
+import threading
+from datetime import datetime, timedelta
+from functools import partial
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+MUST = os.environ.get("TRANG_THAT") == "1"
+try:
+    from playwright.sync_api import expect, sync_playwright
+except ImportError:
+    if MUST:
+        raise
+    pytest.skip("Playwright is not installed", allow_module_level=True)
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+STATIC, AXE = ROOT / "web" / "static", ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
+RULES = json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8"))["rules"]
+NOW = datetime(2026, 12, 26, 16, 20)
+SIZES = {"điện thoại nhỏ": (320, 568), "điện thoại": (390, 844), "điện thoại nằm ngang": (844, 390), "máy tính bảng": (820, 1180),
+         "máy tính bảng nằm ngang": (1024, 768), "máy tính xách tay": (1366, 641), "màn hình lớn": (1920, 945)}
+# a browser without a graphics card gets a still picture of the hive; this lets the slow software one pass for a card, to see the scene itself
+CARD = """for (const P of [WebGL2RenderingContext, WebGLRenderingContext]) {
+  const ask = P.prototype.getParameter;
+  P.prototype.getParameter = function (n) { return n === 37446 ? 'ANGLE (NVIDIA GeForce)' : ask.call(this, n); };
+}"""
+
+
+# ---------------------------------------------------------------- the page and its visitor
+class Quiet(SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+    def end_headers(self):
+        self.send_header("Cache-Control", "no-store")   # so that without a network only the page's own offline copy can answer
+        super().end_headers()
+
+
+@pytest.fixture(scope="session")
+def address():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(STATIC)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}/"
+    server.shutdown()
+
+
+@pytest.fixture(scope="session")
+def chromium():
+    with sync_playwright() as p:
+        try:
+            browser = p.chromium.launch(args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"])
+        except Exception as fault:
+            if MUST or "playwright install" not in str(fault):
+                raise
+            pytest.skip("no browser yet: python -m playwright install chromium")
+        yield browser
+        browser.close()
+
+
+@pytest.fixture
+def visitor(chromium, address):
+    """Opens the page at a size. Whatever a test does, at its end the page has logged no error, missed no file and called no other site."""
+    pages, contexts = [], []
+
+    def come(size=(390, 844), at="", card=False, workers="block", start=address):
+        small = size[0] < 900 or size[1] < 500
+        c = chromium.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=small, has_touch=small, locale="vi-VN",
+                                 timezone_id="Asia/Ho_Chi_Minh", reduced_motion="reduce", service_workers=workers)
+        contexts.append(c)
+        if card:
+            c.add_init_script(CARD)
+        page = c.new_page()
+        page.faults = []
+        page.on("pageerror", lambda e: page.faults.append(f"error: {e}"))
+        page.on("console", lambda m: m.type == "error" and page.faults.append(f"console: {m.text} {m.location.get('url', '')}"))
+        page.on("response", lambda r: r.status >= 400 and page.faults.append(f"{r.status}: {r.url}"))
+        page.on("request", lambda r: r.url.startswith(("http:", "https:")) and not r.url.startswith(start) and page.faults.append(f"another site: {r.url}"))
+        page.clock.set_fixed_time(f"{NOW.isoformat()}+07:00")
+        page.goto(start + at)
+        page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
+        pages.append(page)
+        return page
+
+    yield come
+    faults = [f for page in pages for f in page.faults]
+    for c in contexts:
+        c.close()
+    assert not faults
+
+
+# ---------------------------------------------------------------- can everything be seen and pressed
+COVERED = """async () => {
+  const out = [], low = innerWidth < 1024 ? 0.76 : 0.5; // on a phone the scene stays at the top: look at the lower part of the screen
+  const name = (e) => (e.innerText || e.getAttribute('aria-label') || e.value || e.className || e.tagName).toString().trim().replace(/\\s+/g, ' ').slice(0, 50);
+  const scrolls = (b) => /auto|scroll/.test(getComputedStyle(b).overflowY) && b.scrollHeight > b.clientHeight + 2;
+  for (const e of document.querySelectorAll('header a, header button, main a[href], main button, main input:not([type=hidden]), main select, main summary')) {
+    const s = getComputedStyle(e), box = e.getBoundingClientRect(), folded = e.closest('details:not([open])');
+    if (box.width < 2 || box.height < 2 || s.visibility === 'hidden' || +s.opacity < 0.05 || s.pointerEvents === 'none') continue;
+    if (e.closest('[hidden], [aria-hidden=true], [inert]') || (folded && !e.closest('summary'))) continue;
+    for (let b = e.parentElement; b && b !== document.body; b = b.parentElement)
+      if (scrolls(b)) b.scrollTop += e.getBoundingClientRect().top - b.getBoundingClientRect().top - b.clientHeight / 2 + box.height / 2;
+    const r = e.getBoundingClientRect();
+    let cut = false; // out of sight in a box that slides sideways: it comes into sight by sliding
+    for (let b = e.parentElement; b && b !== document.body; b = b.parentElement) {
+      const x = b.getBoundingClientRect(), o = getComputedStyle(b);
+      if ((o.overflowX !== 'visible' || o.overflowY !== 'visible') && (r.bottom <= x.top + 1 || r.top >= x.bottom - 1 || r.right <= x.left + 1 || r.left >= x.right - 1)) cut = true;
+    }
+    if (cut) continue;
+    if (!e.closest('header')) scrollTo(0, Math.max(0, r.top + scrollY - innerHeight * low + r.height / 2));
+    await new Promise(requestAnimationFrame);
+    const q = [...e.getClientRects()].find((x) => x.width > 1 && x.height > 1);
+    if (!q) continue;
+    let bad = 0, by = '';
+    for (const [a, b] of [[0.5, 0.5], [0.12, 0.5], [0.88, 0.5], [0.5, 0.15], [0.5, 0.85]]) {
+      const x = q.left + q.width * a, y = q.top + q.height * b;
+      if (y < 0 || y >= innerHeight) continue;
+      const t = document.elementFromPoint(x, y);
+      if (t && (e.contains(t) || t.contains(e) || t.closest('label')?.contains(e) || (e.id && t.closest(`label[for="${e.id}"]`)))) continue;
+      bad++;
+      by ||= t ? name(t) : 'the edge of the window';
+    }
+    if (bad) out.push(`“${name(e)}” is covered by “${by}” at ${bad} of 5 points`);
+  }
+  // words and pictures that stick out of the window, where nothing slides sideways to bring them in
+  const wide = [], W = document.documentElement.clientWidth; // not innerWidth: a phone zooms out until the widest thing fits
+  for (const e of document.querySelectorAll('main *')) {
+    const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) || /^(IMG|BUTTON|INPUT|SELECT|CANVAS|TABLE)$/.test(e.tagName), s = getComputedStyle(e);
+    if (!own || !e.offsetParent || s.visibility === 'hidden' || e.closest('[aria-hidden=true], [hidden], details:not([open]) > :not(summary)')) continue;
+    const r = e.getBoundingClientRect();
+    if (r.width < 2 || (r.right <= W + 1 && r.left >= -1)) continue;
+    let slides = false;
+    for (let b = e.parentElement; b && b.tagName !== 'MAIN'; b = b.parentElement) if (getComputedStyle(b).overflowX !== 'visible') slides = true;
+    if (!slides) wide.push(`“${name(e)}” reaches from ${Math.round(r.left)} to ${Math.round(r.right)} of ${W}`);
+  }
+  scrollTo(0, 0);
+  if (document.documentElement.scrollWidth > W || innerWidth > W + 20) wide.push(`the page is ${Math.max(document.documentElement.scrollWidth, innerWidth)} px wide, the window ${W}`);
+  return { out, wide };
+}"""
+
+
+@pytest.mark.parametrize("part", ["", "#ky-thuat"], ids=["người nuôi", "kỹ thuật"])
+@pytest.mark.parametrize("size", SIZES.values(), ids=SIZES)
+def test_everything_fits_and_nothing_is_covered(visitor, size, part):
+    page = visitor(size, part)
+    page.wait_for_load_state("networkidle")
+    seen = page.evaluate(COVERED)
+    assert not seen["wide"] and not seen["out"]
+
+
+def test_the_test_above_sees_a_covered_button(visitor):
+    """A check that never fails proves nothing: here a sheet lies over the first button, and a table is wider than the phone."""
+    page = visitor((390, 844))
+    page.evaluate("""() => {
+      const b = document.querySelector('.fd-hero .btn--go'), r = b.getBoundingClientRect(), d = document.createElement('div');
+      d.style.cssText = `position:absolute;z-index:99;left:${r.left}px;top:${r.top + scrollY}px;width:${r.width}px;height:${r.height}px`;
+      document.body.append(d);
+      const w = document.createElement('div'); w.style.width = '700px'; w.textContent = 'x'; document.querySelector('main').append(w);
+    }""")
+    seen = page.evaluate(COVERED)
+    assert any("Xem trại hôm nay" in x for x in seen["out"]) and any("of 390" in x for x in seen["wide"])
+
+
+@pytest.mark.parametrize("sun", [False, True], ids=["nền tối", "ngoài nắng"])
+@pytest.mark.parametrize("part", ["", "#ky-thuat"], ids=["người nuôi", "kỹ thuật"])
+@pytest.mark.parametrize("size", [(390, 844), (1366, 768)], ids=["điện thoại", "máy tính"])
+def test_the_rules_of_accessibility_hold(visitor, size, part, sun):
+    if not AXE.is_file():
+        assert not MUST, f"{AXE} is missing"
+        pytest.skip("axe-core is not installed")
+    page = visitor(size, part)
+    if sun:
+        page.click("[data-sun]")
+    page.wait_for_load_state("networkidle")
+    page.evaluate(AXE.read_text(encoding="utf-8"))
+    found = page.evaluate("() => axe.run(document, { resultTypes: ['violations'] })")["violations"]
+    assert not [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in found]
+
+
+# ---------------------------------------------------------------- the round of a keeper
+def words(page, where: str) -> str:
+    return re.sub(r"\s+", " ", page.locator(where).first.inner_text())
+
+
+@pytest.mark.parametrize("size", [(390, 844), (1366, 768)], ids=["điện thoại", "máy tính"])
+def test_a_keeper_goes_from_the_red_hive_to_what_must_be_done(visitor, size):
+    page = visitor(size)
+    page.locator("[data-today-rows] [data-visit-go]").first.click()
+    box = page.locator("[data-visit]")
+    expect(box).to_contain_text("Vì sao")
+    page.locator("[data-visit] [data-step-go='2']:visible").first.click()
+    for n in range(2, 9):
+        page.locator(".fd-act__go .hv-btn--go").click()
+        expect(page.locator(f"[data-move='{n - 1}'][aria-current='step']")).to_be_attached()
+    page.locator(".fd-act__go [data-step-go='3']").click()
+    page.locator("[data-visit] .fd-visit__do [data-step-go='4']:visible").click()
+    page.locator("[data-find='none']:visible").click()
+    expect(box).to_contain_text("Cho một cầu có trứng")
+    expect(box).to_contain_text("mở xem lại")
+
+
+def notebook(name: str, now: datetime = NOW) -> tuple[dict, dict]:
+    """Three real hives as a saved notebook whose last recording is an hour old, and the lamp that Python gives each of them."""
+    from beehive.station import lamp_of
+
+    hives, lamps = {}, {}
+    real = {h["id"]: h for h in json.loads((STATIC / "data" / "hives.json").read_text(encoding="utf-8"))["hives"]}
+    for key, (id, last) in {"Khu A/Tổ 1": ("S1", "2022-07-10"), "Khu A/Tổ 2": ("S4", "2022-06-27"), "Khu B/Tổ 3": ("S3", "2022-06-10")}.items():
+        h = real[id]
+        end = next(i for i, t in enumerate(h["t"]) if t >= last)
+        shift = now - timedelta(hours=1) - datetime.fromisoformat(h["t"][end])
+        entries = [{"t": (datetime.fromisoformat(t) + shift).isoformat(timespec="minutes"), "mark": bool(m), "file": "", "score_raw": z}
+                   for t, m, z in list(zip(h["t"], h["baseline"], h["hourly"]))[: end + 1]]
+        hives[key], lamps[key] = {"id": id, "entries": entries, "checks": []}, lamp_of(entries, RULES, now)
+    return {"app": "Nghe Tổ", "form": 1, "made": now.isoformat(timespec="minutes"), "model": name, "hives": hives}, lamps
+
+
+def open_notebook(page, tmp_path) -> dict:
+    book, lamps = notebook("thử")
+    (tmp_path / "so-trai-thu.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
+    page.click("[data-farm='own']")
+    with page.expect_file_chooser() as chooser:
+        page.locator("[data-book-open]:visible").click()
+    chooser.value.set_files(tmp_path / "so-trai-thu.json")
+    expect(page.locator("[data-today-msg]")).to_contain_text("Đã mở sổ")
+    return lamps
+
+
+def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
+    pytest.importorskip("numpy")
+    page = visitor((1366, 768))
+    lamps = open_notebook(page, tmp_path)
+    assert {s["lamp"] for s in lamps.values()} == {"alarm", "ok"}
+    shown = page.evaluate("""async () => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), E = await import(new URL(D.files.engine, document.baseURI)), B = await import(new URL(D.files.book, document.baseURI));
+      return (await B.load()).hives.map((h) => { const v = E.monitor(h.entries, D.rules); return [`${h.zone}/${h.name}`, v.status, v.score, v.recordings]; });
+    }""")
+    name = {"alarm": "alarm", "ok": "queenright", "watch": "watch"}
+    assert sorted(map(tuple, shown)) == sorted((k, name[s["lamp"]], s["score"], s["recordings"]) for k, s in lamps.items())
+    rows = [" ".join(r.split()) for r in page.locator("[data-today-rows] > li").all_inner_texts()]
+    for key, lamp in lamps.items():
+        mine = [r for r in rows if key.split("/")[1] in r and "Mở ra xem" in r]
+        assert len(mine) == (lamp["lamp"] == "alarm")
+        assert all(lamp["why"].split(" so với")[0] in r for r in mine)   # and why, in the station's own words
+
+
+def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
+    """After an inspection the page keeps the first healthy sound (docs/phan_bien.md, question 28); only another microphone starts again."""
+    page = visitor((390, 844))
+    open_notebook(page, tmp_path)
+    page.locator("[data-today-rows] [data-visit-go]").first.click()
+    page.locator("[data-visit] h3 [data-step-go='4']").click()
+    page.locator("[data-find='queen']:visible").click()
+    page.locator("[data-find-save]").click()
+    expect(page.locator("[data-visit]")).to_contain_text("Đèn vẫn so với tiếng lúc khỏe ban đầu")
+    page.wait_for_timeout(400)
+    page.reload()
+    page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
+    page.click("[data-farm='own']")
+    page.locator("[data-today-rows] [data-open-book]").first.click()
+    own = page.locator("[data-lampday]")
+    expect(own).to_contain_text("thấy chúa hoặc trứng mới")
+    expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("12 bản")
+    own.locator("summary").click()
+    own.locator("[data-one-micro='ask']").click()
+    own.locator("[data-one-micro='yes']").click()
+    expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("0 bản")
+    expect(own).to_contain_text("Ghi tiếng lúc khỏe")
+
+
+def memory_card(tmp_path: Path) -> Path:
+    """Three recordings of a healthy day and eight of today, all of them real, and a file that is none."""
+    folder, samples = tmp_path / "the nho" / "Khu A" / "To 1", STATIC / "samples"
+    (folder / "khoe").mkdir(parents=True)
+    for k in range(3):
+        shutil.copy(samples / "s4-queenright0-1.ogg", folder / "khoe" / f"{NOW - timedelta(days=5, hours=k):%Y%m%d_%H%M%S}.ogg")
+    for k in range(8):
+        shutil.copy(samples / "s4-queenless1-1.ogg", folder / f"{NOW - timedelta(hours=k + 1):%Y%m%d_%H%M%S}.ogg")
+    (folder / "ghi chu.txt").write_text("không phải bản ghi", encoding="utf-8")
+    return tmp_path / "the nho"
+
+
+def put_in(page, card: Path) -> None:
+    page.locator("[data-card-go='pick']:visible").first.click()
+    with page.expect_file_chooser() as chooser:
+        page.click("[data-card-folder]")
+    chooser.value.set_files(card)
+
+
+def heard(page) -> None:
+    page.locator("[data-card-run]").click(timeout=60_000)
+    page.wait_for_selector("[data-card-stop]", state="detached", timeout=240_000)
+    page.locator("[data-card] [data-card-close]:visible").last.click()
+
+
+def what_the_notebook_holds(page) -> list:
+    """The first hive: zone, name, recordings in all, healthy ones, those of the last day, and the lamp."""
+    return page.evaluate("""async () => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), E = await import(new URL(D.files.engine, document.baseURI)), B = await import(new URL(D.files.book, document.baseURI));
+      const [h] = (await B.load()).hives, v = E.monitor(h.entries, D.rules);
+      return [h.zone, h.name, h.entries.length, h.entries.filter((e) => e.mark).length, v.recordings, v.status];
+    }""")
+
+
+def test_a_whole_memory_card_goes_in_at_once(visitor, tmp_path):
+    """Real recordings under a recorder's own names, in folders as the guide asks for; the second time nothing is heard again."""
+    card = memory_card(tmp_path)
+    page = visitor((390, 844))
+    page.click("[data-farm='own']")
+    put_in(page, card)
+    heard(page)
+    zone, name, entries, marks, recordings, status = what_the_notebook_holds(page)
+    assert (zone, name, entries, marks, recordings) == ("Khu A", "Tổ 1", 11, 3, 8) and status in ("queenright", "watch", "alarm")
+    put_in(page, card)
+    expect(page.locator("[data-card]")).to_contain_text("đã có trong sổ", timeout=60_000)
+    assert page.locator("[data-card-run]").count() == 0 or page.locator("[data-card-run]").is_disabled()
+
+
+def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, monkeypatch):
+    """From the recorder's folder to the phone: the station hears two hives and writes about one; the link in its message opens that one."""
+    for needed in ("fastapi", "uvicorn", "soundfile"):
+        if not MUST:
+            pytest.importorskip(needed)
+    import socket
+    import time
+
+    import uvicorn
+
+    sys.path[:0] = [str(ROOT), str(ROOT / "web")]
+    import server
+    from beehive.station import Station
+    from beehive.trace import Tracer
+    from tests import test_station
+
+    monkeypatch.setattr(test_station, "NOW", NOW)
+    test_station.fill(tmp_path, "Khu A/To 1", [0.2] * 14, last=NOW)
+    test_station.fill(tmp_path, "Khu B/To 2", [0.2] * 2 + [0.9] * 12, last=NOW)
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    sent: list = []
+    Station(tmp_path, test_station.Reasoning(), {"phone": sent.append}, now=lambda: NOW, morning=None, page=f"http://127.0.0.1:{port}").scan()
+    assert [m["title"] for m in sent] == ["Tổ 2, khu B: ong chúa có vấn đề"]
+    monkeypatch.setenv("NGHE_TO_TRAI", str(tmp_path))
+    model = SimpleNamespace(card=json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8")))   # nothing is heard here, only read
+    app = uvicorn.Server(uvicorn.Config(server.create_app(lambda: model, STATIC, Tracer(tmp_path / "vet")), port=port, log_level="error"))
+    thread = threading.Thread(target=app.run, daemon=True)
+    thread.start()
+    while not app.started:
+        time.sleep(0.05)
+    try:
+        start = f"http://127.0.0.1:{port}/"
+        page = visitor((390, 844), start=start, at=sent[0]["link"].removeprefix(start))
+        visit = page.locator("[data-visit]")
+        expect(visit).to_contain_text("Tổ 2, khu B", timeout=20_000)
+        expect(visit).to_contain_text("Ong chúa có vấn đề")
+        with page.expect_response(lambda r: "/api/yard/" in r.url and r.url.endswith(".wav")) as sound:   # and its recording can be heard there
+            visit.locator("[data-voice='now'] button").click()
+        assert sound.value.status == 200
+        page.click("[data-farm='own']")
+        assert "Tổ 1" not in page.locator("[data-today-rows]").inner_text()
+    finally:
+        app.should_exit = True
+        thread.join(10)
+
+
+# ---------------------------------------------------------------- without a network, and with a graphics card
+def test_a_yard_without_a_network_can_do_all_of_it(visitor, tmp_path):
+    """Opened once at home; in the yard, with no signal, the page opens, hears a whole card and lights the lamp."""
+    card = memory_card(tmp_path)
+    page = visitor((390, 844), workers="allow")
+    page.evaluate("async () => { await navigator.serviceWorker.ready; }")
+    page.reload()
+    page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=60_000)
+    page.context.set_offline(True)
+    page.reload()
+    page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
+    page.click("[data-farm='own']")
+    put_in(page, card)
+    heard(page)
+    assert what_the_notebook_holds(page)[2] == 11
+    expect(page.locator("[data-visit]")).to_contain_text("Tổ 1, khu A")   # and the hive can be opened, movement by movement
+    page.locator("[data-visit] h3 [data-step-go='2']").click()
+    expect(page.locator(".fd-act__go .hv-btn--go")).to_be_visible()
+    page.faults[:] = [f for f in page.faults if "/samples/" not in f]   # the sounds of the example yard are not kept for the road
+    page.context.set_offline(False)
+
+
+def test_the_hive_stands_there_in_three_dimensions(visitor):
+    """With a graphics card the still picture gives way to the scene; its three signs show, and pressing one turns the hive."""
+    page = visitor((1024, 700), card=True)
+    canvas = page.locator("[data-hive3d] canvas")
+    canvas.wait_for(state="visible", timeout=90_000)
+    expect(page.locator("[data-mark3d='recorder'] span")).to_be_visible(timeout=60_000)
+    before = canvas.screenshot()
+    page.locator(".fd-views [data-go3d='queen']").click()
+    page.wait_for_timeout(2500)
+    after = canvas.screenshot()
+    assert before != after and min(len(before), len(after)) > 40_000   # a picture with a hive in it does not press into a few bytes

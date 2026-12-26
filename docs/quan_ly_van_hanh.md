@@ -166,6 +166,15 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 
 **Sửa mã trang** (`web/static/*.js`, `web/static/css/`, `web/scene/src/`) thì soi lại bằng `cd web && npm install && npm run lint`: ESLint tìm lỗi, Prettier giữ một kiểu viết. GitHub chạy lại lệnh này ở mỗi lần đẩy lên. Trang không cần Node để chạy.
 
+**Rồi dùng thử trang như người nuôi,** bằng một trình duyệt thật do máy điều khiển, khoảng một phút rưỡi:
+
+```bash
+pip install -e ".[web,dev,browser]" && python -m playwright install --with-deps chromium
+python -m pytest tests/test_in_browser.py
+```
+
+[Bộ thử này](../tests/test_in_browser.py) mở trang ở bảy cỡ màn hình, từ điện thoại nhỏ tới màn hình lớn, và báo khi có nút bị che hay chữ tràn ra ngoài. Nó đi trọn một lượt mở tổ, đưa cả thẻ nhớ vào, tắt mạng rồi làm lại, bấm vào tin của trạm, xoay hình 3D. Lần nào nó cũng xem trang có lỗi ngầm không và có gọi ra ngoài không: âm thanh của người dùng không được rời máy. GitHub chạy lại ở mỗi lần đẩy lên. Để biết bộ thử có bắt được lỗi thật, nhóm cố ý làm hỏng trang sáu kiểu; cả sáu đều bị bắt.
+
 **Sửa mã Python** thì soi lại bằng `pip install -e ".[dev]"`, rồi `ruff check .` và `mypy`: lệnh trước tìm lỗi, lệnh sau xem kiểu dữ liệu có khớp từ đầu tới cuối không. GitHub cũng chạy lại cả hai.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.

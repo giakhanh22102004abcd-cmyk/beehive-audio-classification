@@ -30,6 +30,7 @@ web = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.12"]
 figures = ["matplotlib>=3.9", "pillow>=10.4"]
 experiments = ["timm>=1.0", "xgboost>=3.0", "requests>=2.31", "h5py>=3.11"]
 dev = ["pytest>=8.2", "httpx>=0.28", "ruff==0.16.9", "mypy==2.5.0"]
+browser = ["playwright==1.63.0"]
 
 [project.urls]
 Repository = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
