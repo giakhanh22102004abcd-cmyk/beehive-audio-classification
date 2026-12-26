@@ -7,7 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Đọc to từng động tác cho người đeo găng. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ |
+| [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Máy ghi tự ráp 307.000 đồng, tự gửi về trạm; một lệnh chạy trọn đường từ micro tới tin nhắn, chưa ráp chiếc nào thật. Riêng tiền công chưa đủ bù một máy mua sẵn. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
@@ -20,7 +20,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 ## 27/12/2026
 
 > **Mục tiêu:** bớt những chỗ làm người nuôi ong bỏ cuộc: mở trang, đeo găng, chọn máy ghi.\
-> **Điểm nhấn:** trên Windows bấm đúp là mở, không phải cài gì. Không đổi mô hình.
+> **Điểm nhấn:** trên Windows bấm đúp là mở, không phải cài gì; từ micro tới tin nhắn chạy trọn bằng một lệnh. Không đổi mô hình.
 
 **Đo thêm**
 
@@ -35,6 +35,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Vì vậy viết luôn một máy ghi giá rẻ.** Bốn mạch hết 307.000 đồng, cùng loại bo và micro với hai máy đã ghi ra dữ liệu học. Kho nay có [sơ đồ nối dây, chương trình và cách thử](docs/may_ghi_tu_rap.md). Chương trình chạy trọn một tuần trong máy giả lập, không mất giờ nào, không lệch mẫu nào; quên thẻ, tuột dây, mất điện đều tự chạy tiếp. Chưa ráp chiếc nào thật.
 - **Nối nó với trạm.** Trại có Wi-Fi thì máy ghi tự gửi bản ghi về trạm và lấy giờ của trạm, không ai phải đi lấy thẻ. Đã thử trọn đường: tiếng ong thật vào micro giả, qua mạng, tới trạm và mô hình thật, ra tin nhắn đúng tổ đúng khu. Rớt mạng thì gửi bù. Ai cũng chạy lại được bằng một lệnh, không cần phần cứng: `python scripts/thu_tron_duong.py`.
 - **Phép thử đó bắt được một lỗi cũ.** Khu tên ngắn như *Khu Đồi*, *Khu Ao* bị trang và tin nhắn viết thành *Khu DOI*, *Khu AO*, vì máy tưởng đó là mã khu. Đã sửa ở cả hai nơi.
+
+- **Khâu nào đã thử, khâu nào chưa.** Phần kỹ thuật của trang nay mở đầu bằng [một dải năm khâu](README.md#mục-tiêu-và-đã-tới-đâu): nghe, gửi, so, nhắn, mở tổ. Dưới mỗi khâu ghi phần đã thử và phần chưa, để người chấm khỏi phải tự gom từ nhiều trang.
 
 **Dùng được lúc đang đeo găng**
 

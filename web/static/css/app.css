@@ -941,6 +941,139 @@
 }
 
 /* ---- how the score is made: three rules, each with its evidence under it */
+/* from the microphone to the message: five links, and how far each one was tried */
+.chain {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px;
+  padding: 0;
+  list-style: none;
+}
+.chain > li {
+  position: relative;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+.chain > li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 80px;
+  right: -18px;
+  width: 9px;
+  height: 9px;
+  border: solid var(--muted);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+}
+.chain__pic {
+  display: grid;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 14px;
+  background: var(--surface);
+  place-items: center;
+}
+.chain__pic > :is(img, svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.chain__pic--phone {
+  padding: 14px;
+  background: linear-gradient(160deg, #3d4a35, #1e261c);
+}
+.chain__msg {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 18px;
+  background: rgb(28 27 25 / 82%);
+  color: #f5f1e8;
+  font-size: 15px;
+  line-height: 1.35;
+}
+.chain__msg b {
+  font-weight: 600;
+}
+.chain__msg em {
+  font-style: normal;
+}
+.chain__pic--line .red {
+  fill: color-mix(in oklab, var(--st-alarm) 34%, transparent);
+}
+.chain__pic--line .amber {
+  fill: color-mix(in oklab, var(--st-watch) 30%, transparent);
+}
+.chain__pic--line .day {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 2.6;
+  stroke-linejoin: round;
+}
+.chain__pic--line .cut {
+  stroke: var(--soft);
+  stroke-width: 1.2;
+  stroke-dasharray: 4 4;
+}
+.chain__pic--line text {
+  fill: var(--ink);
+  font-size: 15.5px;
+}
+.chain__say {
+  display: grid;
+  grid-template-rows: auto auto auto;
+  align-content: start;
+}
+.chain__say h3 {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.chain__say p {
+  color: var(--soft);
+  line-height: 1.45;
+}
+.chain__say dl {
+  margin-top: 14px;
+  font-size: 15.5px;
+  line-height: 1.45;
+}
+.chain__say dt {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  padding-top: 11px;
+  border-top: 1px solid var(--line);
+  font-weight: 600;
+}
+.chain__say dt::before {
+  content: "";
+  flex: none;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--muted);
+  border-radius: 50%;
+}
+.chain__say dt[data-done]::before {
+  content: "✓";
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: var(--st-ok);
+  color: #111;
+  font: 700 12px/1 var(--font-text);
+}
+html[data-sun="on"] .chain__say dt[data-done]::before {
+  color: #fff;
+}
+.chain__say dd {
+  padding: 3px 0 12px;
+  color: var(--soft);
+}
 .rules {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -1066,6 +1199,18 @@
   .rules {
     grid-template-columns: minmax(0, 1fr);
     max-width: 640px;
+  }
+  .chain {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    max-width: 760px;
+  }
+  .chain > li {
+    grid-template-columns: minmax(118px, 34%) minmax(0, 1fr);
+    gap: 18px;
+  }
+  .chain > li:not(:last-child)::after {
+    content: none;
   }
 }
 
@@ -1587,6 +1732,18 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
   }
 }
 @media (max-width: 767px) {
+  /* a thumbnail this small keeps only what can be read */
+  .chain__pic--phone {
+    padding: 8px;
+  }
+  .chain__msg {
+    gap: 8px;
+    padding: 10px;
+  }
+  .chain__msg em,
+  .chain__pic--line :is(text, .cut) {
+    display: none;
+  }
   .fd-why__a,
   .fd-why__b {
     padding: 16px;

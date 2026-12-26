@@ -21,7 +21,7 @@
 <link rel="preload" href="fonts/epilogue-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/epilogue-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/base.css?v=0e88744c94">
-<link rel="stylesheet" href="css/app.css?v=d46e5e5935">
+<link rel="stylesheet" href="css/app.css?v=3fb60b9691">
 <link rel="stylesheet" href="css/field.css?v=901094968d">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -30,7 +30,7 @@
 (() => {
   const html = document.documentElement;
   try { if (localStorage.getItem('nghe-to:nang') === 'on') html.dataset.sun = 'on'; } catch { /* no storage: the dark ground */ }
-  html.dataset.show = ["ky-thuat", "ky-thuat-h", "tieu-chi", "ket-qua", "ket-qua-h", "vi-sao", "vi-sao-h", "soi", "soi-h", "vi-du", "nhat-ky", "gioi-han", "gioi-han-h", "muc-tieu"].includes(decodeURIComponent(location.hash.slice(1))) ? 'tech' : 'keeper';
+  html.dataset.show = ["ky-thuat", "ky-thuat-h", "tron-duong", "tieu-chi", "ket-qua", "ket-qua-h", "vi-sao", "vi-sao-h", "soi", "soi-h", "vi-du", "nhat-ky", "gioi-han", "gioi-han-h", "muc-tieu"].includes(decodeURIComponent(location.hash.slice(1))) ? 'tech' : 'keeper';
 })();
 </script>
 </head>
@@ -423,6 +423,36 @@
           <div><dt>Điểm nhấn</dt><dd>So tổ với chính nó và gộp cả ngày đưa số lần xếp đúng ở tổ lạ từ 60 lên 81 trên 100.</dd></div>
         </dl>
       </header>
+      <h3 class="sec__sub" id="tron-duong" aria-level="2">Từ micro tới tin nhắn, mỗi khâu đã thử tới đâu</h3>
+      <ol class="chain">
+        <li>
+          <div class="chain__pic"><img src="hive/step-1.webp?v=ff300f9b78" width="1200" height="900" alt="" loading="lazy"></div>
+          <div class="chain__say"><h3>1. Nghe</h3><p>Micro giữa khung cầu, mỗi giờ ghi năm phút.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Bảy ngày trên bo giả lập, không mất giờ nào.</dd><dt>Chưa</dt><dd><a href="https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/main/docs/may_ghi_tu_rap.md">Máy tự ráp</a> chưa ráp chiếc nào thật.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic"><img src="hive/step-2.webp?v=ff300f9b78" width="1200" height="900" alt="" loading="lazy"></div>
+          <div class="chain__say"><h3>2. Gửi</h3><p>Qua Wi-Fi, hoặc đưa cả thẻ nhớ vào trang.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Mất mạng thì gửi bù, không trùng bản nào.</dd><dt>Chưa</dt><dd>Wi-Fi ngoài bãi. Mới gửi trong một máy tính.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic chain__pic--line"><svg viewBox="0 0 240 180" role="img" aria-label="Điểm ngày của tổ S4 đi qua vạch vàng rồi vạch đỏ sau khi bắt chúa ra"><path class="red" d="M0 0H240V73.0H0z"/><path class="amber" d="M0 73.0H240V108.0H0z"/><path class="cut" d="M72.2 0V180"/><path class="day" d="M0.0 134.7L4.1 147.3L8.3 150.3L12.4 147.6L16.6 152.7L20.7 150.9L24.8 156.0L29.0 146.7L33.1 141.0L37.3 134.7L41.5 131.1L45.6 129.0L49.8 118.8L53.9 127.5L58.0 135.0L62.2 140.7L66.3 141.9L72.2 132.0L76.3 112.5L80.4 117.0L84.5 111.3L88.7 105.3L92.8 93.3L96.9 90.3L101.1 93.6L105.2 85.8L109.4 84.6L113.5 85.8L117.6 73.2L121.8 78.6L125.9 73.2L130.1 78.9L134.2 75.3L138.4 79.5L142.5 81.3L146.6 81.9L150.8 88.8L155.0 78.9L159.2 66.0L163.3 67.5L167.4 51.0L171.5 50.4L175.7 48.0L179.8 51.3L183.9 49.8L188.1 45.9L192.2 42.3L196.4 52.2L200.5 50.1L204.6 52.2L208.7 45.0L212.9 44.4L217.1 39.0L221.2 47.7L225.3 45.9L229.5 48.9L233.6 45.0L237.8 48.9"/><text x="79.2" y="168">bắt chúa ra</text></svg></div>
+          <div class="chain__say"><h3>3. So</h3><p>So với lúc chính tổ đó khỏe, gộp cả ngày.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Cứ 100 lần so thì xếp đúng 81 ở tổ lạ, 69 ở máy ghi lạ.</dd><dt>Chưa đạt</dt><dd>Đợt thay chúa lạ 59, trại lạ 56: chưa hơn đoán mò.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic chain__pic--phone"><p class="chain__msg" data-st="alarm"><i class="fd-lamp"></i><b>Tổ 6, khu A<em>: ong chúa có vấn đề</em></b></p></div>
+          <div class="chain__say"><h3>4. Nhắn</h3><p>Tổ nào, khu nào, vì sao, phải làm gì.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Tin đi đủ bốn ý, bấm vào là mở đúng tổ.</dd><dt>Chưa</dt><dd>Gửi tới điện thoại thật. Mới gửi tới một máy chủ giả.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic"><img src="hive/move-lift.webp?v=ff300f9b78" width="900" height="920" alt="" loading="lazy"></div>
+          <div class="chain__say"><h3>5. Mở tổ</h3><p>Tám động tác làm mẫu, thấy gì thì làm gì.</p>
+          <dl><dt data-done>Đã có</dt><dd>Mỗi việc phải làm đều dẫn nguồn.</dd><dt>Chưa</dt><dd>Người nuôi thật dùng, cán bộ thú y xem lại.</dd></dl></div>
+        </li>
+      </ol>
+      <p class="note">Chạy lại bốn khâu đầu trên máy của bạn, không cần phần cứng, khoảng hai phút: <code>python scripts/thu_tron_duong.py</code> (<a href="https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/main/scripts/thu_tron_duong.py">xem mã</a>).</p>
+      <h3 class="sec__sub" aria-level="2">Cách tính, ba luật</h3>
       <ol class="rules" id="tieu-chi">
         <li>
           <h3 aria-level="2">So tổ với chính nó</h3>

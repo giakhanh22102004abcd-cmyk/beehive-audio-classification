@@ -39,6 +39,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
 - **Step by step.** Eight movements for opening a hive are shown in 3D, followed by seven cards for what may be found. With gloves on, the phone reads each movement aloud.
 - **Messages on the phone.** A small computer in the yard can record all hives through its microphones, listen and write to the phone by itself. This has not run in a real yard yet.
+- **Is it worth the money?** At 30,000 VND an hour, the labour saved in two years is worth 170,000 to 300,000 VND a hive. That is 56 to 98% of the four circuit boards of a [recorder built by hand](docs/may_ghi_tu_rap.md) (307,000 VND) and 7 to 13% of a bought one (2.3 million VND), so try one or two hives first.
 
 ## Goals and status
 
@@ -124,6 +125,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 rea
 | The first three trials, trained again | `python scripts/check_training.py` | `requirements.txt` | about 3 minutes |
 | Why a lamp is red | `python scripts/10_why.py` | `requirements.txt` | about 2 minutes |
 | Browser and Python agree; documents match the tables | `python -m pytest` | `requirements.txt`, Node | about 1 minute |
+| The whole way from microphone to message, no hardware needed | `python scripts/thu_tron_duong.py` | `requirements.txt` | about 2 minutes |
 
 ## Read more
 

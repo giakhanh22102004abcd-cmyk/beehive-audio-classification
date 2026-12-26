@@ -42,7 +42,7 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "DATA", "TECH_IDS"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "DAY_LINE", "DATA", "TECH_IDS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
@@ -199,7 +199,7 @@ def yard_words(rows: list[dict], rules: dict) -> dict:
     (t, b), (t2, b2) = card(first), card(second)
     return {"YARD_N": str(len(rows)), "YARD_OK": str(len(green)), "YARD_MISS": str(missed),
             "BOARD_KEY": f"Ở trại ví dụ này, máy báo mở {len(red)} tổ thì {right} tổ có vấn đề thật, và để sót {missed} tổ.",
-            "PHONE_T": t, "PHONE_B": b, "PHONE_T2": t2, "PHONE_B2": b2}
+            "PHONE_T": t, "PHONE_WHO": t.split(": ")[0], "PHONE_WHAT": t.split(": ")[1], "PHONE_B": b, "PHONE_T2": t2, "PHONE_B2": b2}
 
 
 def flagged_at_new_farm() -> float:
@@ -271,6 +271,22 @@ def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:
     number = ("Không", "Một", "Hai", "Ba", "Bốn", "Năm", "Sáu", "Bảy")
     count = {k: sum(done == k for done, _, _ in rows) for k in words}
     return items, f"{number[count['yes']]} việc đã đạt, {number[count['part']].lower()} việc đạt một phần, {number[count['no']].lower()} việc chưa đạt"
+
+
+def day_line(hive: dict, rules: dict) -> str:
+    """The real days of one hive as a small picture: its 24-hour score, the two lines, the hour the queen was taken out."""
+    taken = datetime.fromisoformat(next(e["t"] for e in hive["events"] if e["kind"] == "queen_removed"))
+    day = [((datetime.fromisoformat(t) - taken).total_seconds() / 3600, v) for t, v in list(zip(hive["t"], hive["score"]))[hive["baseline_hours"]:]]
+    day = [(h, v) for h, v in day if h <= 40]
+    left, lo, hi, w, h = day[0][0], -0.12, 0.48, 240, 180
+    x = lambda t: (t - left) / (40 - left) * w  # noqa: E731
+    y = lambda v: h - (v - lo) / (hi - lo) * h  # noqa: E731
+    watch, alarm = y(rules["monitor_watch"]), y(rules["monitor_threshold"])
+    line = "L".join(f"{x(t):.1f} {y(v):.1f}" for t, v in day)
+    return (f'<svg viewBox="0 0 {w} {h}" role="img" aria-label="Điểm ngày của tổ {hive["id"]} đi qua vạch vàng rồi vạch đỏ sau khi bắt chúa ra">'
+            f'<path class="red" d="M0 0H{w}V{alarm:.1f}H0z"/><path class="amber" d="M0 {alarm:.1f}H{w}V{watch:.1f}H0z"/>'
+            f'<path class="cut" d="M{x(0):.1f} 0V{h}"/><path class="day" d="M{line}"/>'
+            f'<text x="{x(0) + 7:.1f}" y="{h - 12}">bắt chúa ra</text></svg>')
 
 
 def results(trials: list[tuple[str, str, float, float, float, float | None]]) -> tuple[str, str]:
@@ -461,6 +477,9 @@ def main(check: bool = False) -> int:
         "RESULTS_AXIS": result_axis,
         "DIARY_KEY": diary_key(hives),
         "FARM": per100(farm["auroc"]),
+        "DEVICE": per100(recorder["auroc"]),
+        "COHORT": per100(cohort["auroc"]),
+        "DAY_LINE": day_line(next(h for h in hives if h["id"] == HERO_HIVE), rules),
         "FARM_LO": per100(farm["ci"][0]),
         "FARM_HI": per100(farm["ci"][1]),
         "FARM_HIVES": str(farm["hives"]),

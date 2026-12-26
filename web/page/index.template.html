@@ -423,6 +423,36 @@
           <div><dt>Điểm nhấn</dt><dd>So tổ với chính nó và gộp cả ngày đưa số lần xếp đúng ở tổ lạ từ @@AUROC_RAW@@ lên @@AUROC_ALL@@ trên 100.</dd></div>
         </dl>
       </header>
+      <h3 class="sec__sub" id="tron-duong" aria-level="2">Từ micro tới tin nhắn, mỗi khâu đã thử tới đâu</h3>
+      <ol class="chain">
+        <li>
+          <div class="chain__pic"><img src="hive/step-1.webp@@HIVE_V@@" width="1200" height="900" alt="" loading="lazy"></div>
+          <div class="chain__say"><h3>1. Nghe</h3><p>Micro giữa khung cầu, mỗi giờ ghi năm phút.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Bảy ngày trên bo giả lập, không mất giờ nào.</dd><dt>Chưa</dt><dd><a href="@@REPO@@/blob/main/docs/may_ghi_tu_rap.md">Máy tự ráp</a> chưa ráp chiếc nào thật.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic"><img src="hive/step-2.webp@@HIVE_V@@" width="1200" height="900" alt="" loading="lazy"></div>
+          <div class="chain__say"><h3>2. Gửi</h3><p>Qua Wi-Fi, hoặc đưa cả thẻ nhớ vào trang.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Mất mạng thì gửi bù, không trùng bản nào.</dd><dt>Chưa</dt><dd>Wi-Fi ngoài bãi. Mới gửi trong một máy tính.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic chain__pic--line">@@DAY_LINE@@</div>
+          <div class="chain__say"><h3>3. So</h3><p>So với lúc chính tổ đó khỏe, gộp cả ngày.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Cứ 100 lần so thì xếp đúng @@AUROC_ALL@@ ở tổ lạ, @@DEVICE@@ ở máy ghi lạ.</dd><dt>Chưa đạt</dt><dd>Đợt thay chúa lạ @@COHORT@@, trại lạ @@FARM@@: chưa hơn đoán mò.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic chain__pic--phone"><p class="chain__msg" data-st="alarm"><i class="fd-lamp"></i><b>@@PHONE_WHO@@<em>: @@PHONE_WHAT@@</em></b></p></div>
+          <div class="chain__say"><h3>4. Nhắn</h3><p>Tổ nào, khu nào, vì sao, phải làm gì.</p>
+          <dl><dt data-done>Đã thử</dt><dd>Tin đi đủ bốn ý, bấm vào là mở đúng tổ.</dd><dt>Chưa</dt><dd>Gửi tới điện thoại thật. Mới gửi tới một máy chủ giả.</dd></dl></div>
+        </li>
+        <li>
+          <div class="chain__pic"><img src="hive/move-lift.webp@@HIVE_V@@" width="900" height="920" alt="" loading="lazy"></div>
+          <div class="chain__say"><h3>5. Mở tổ</h3><p>Tám động tác làm mẫu, thấy gì thì làm gì.</p>
+          <dl><dt data-done>Đã có</dt><dd>Mỗi việc phải làm đều dẫn nguồn.</dd><dt>Chưa</dt><dd>Người nuôi thật dùng, cán bộ thú y xem lại.</dd></dl></div>
+        </li>
+      </ol>
+      <p class="note">Chạy lại bốn khâu đầu trên máy của bạn, không cần phần cứng, khoảng hai phút: <code>python scripts/thu_tron_duong.py</code> (<a href="@@REPO@@/blob/main/scripts/thu_tron_duong.py">xem mã</a>).</p>
+      <h3 class="sec__sub" aria-level="2">Cách tính, ba luật</h3>
       <ol class="rules" id="tieu-chi">
         <li>
           <h3 aria-level="2">So tổ với chính nó</h3>

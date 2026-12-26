@@ -145,6 +145,8 @@ def test_the_phone_on_the_page_says_what_the_station_sends():
     rows = {y["n"]: y for y in DATA["yard"]["hives"]}
     cards = re.findall(r'<div class="fd-phone__card" data-st="(\w+)">.*?<b>(.*?)</b>.*?</p>(.*?)</div></div>', PAGE, re.S)
     assert [c[0] for c in cards] == ["alarm", "watch"]
+    drawn = re.search(r'<p class="chain__msg"[^>]*>.*?<b>(.*?)</b></p>', PAGE).group(1)
+    assert re.sub(r"</?em>", "", drawn) == cards[0][1]          # the strip of the whole system shows the same message
     for lamp, title, body in cards:
         y = rows[int(re.search(r"Tổ (\d+)", title).group(1))]
         why = keeper.reason(y["score"], y["since"], DATA["rules"]["monitor_threshold"])

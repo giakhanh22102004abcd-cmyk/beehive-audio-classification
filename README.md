@@ -78,6 +78,10 @@
 
 *AUROC: lấy một giờ có vấn đề và một giờ yên ổn, máy xếp đúng bao nhiêu lần; 0,50 là đoán mò, 1,00 là đúng hết. Ở dòng 1 đến 3, "đạt" nghĩa là khoảng 95% nằm trên 0,50 và điểm bám đúng ngày bắt chúa thật hơn là các ngày dịch đi ([câu 3](docs/phan_bien.md#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).*
 
+![Năm khâu nối nhau: nghe, gửi, so, nhắn, mở tổ; dưới mỗi khâu ghi phần đã thử và phần chưa. Còn thiếu: ráp máy ghi thật, Wi-Fi ngoài bãi, đúng ở đợt thay chúa lạ và trại lạ, nhắn tới điện thoại thật, người nuôi thật dùng](assets/screenshots/tron-duong.jpg)
+
+*Chạy lại bốn khâu đầu trên máy của bạn, không cần phần cứng, khoảng hai phút: `python scripts/thu_tron_duong.py`.*
+
 ## Cách hoạt động
 
 > **Mục tiêu:** hiểu vì sao máy nhắc hoặc không nhắc.\
