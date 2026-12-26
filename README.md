@@ -168,7 +168,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 - **Chỉ nghe ra chuyện ong chúa.** Máy chưa học bệnh ấu trùng hay ve, và chưa tách được mất chúa với chúa mới chưa được nhận.
 - **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 - **Một phần là may rủi.** Máy ghi bắt đầu sớm hay muộn vài giây cũng đủ đổi màu đèn: 18 trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn 10 nếu ghi năm phút. Chín phần mười số giờ ấy trang đã ghi "Chưa chắc lắm" ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
-- **Mưa to, gió lớn làm đèn sai.** Nhóm phủ tiếng mưa, tiếng gió do máy tính dựng lên bản ghi thật: sáu giờ mưa to ngang tiếng ong làm 53 trong 100 giờ đổi màu đèn, gió thì 16. Chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Chưa có bản ghi mưa thật nào để thử ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
+- **Mưa to, gió lớn làm đèn sai.** Nhóm phủ tiếng mưa, tiếng gió do máy tính dựng lên bản ghi thật: sáu giờ mưa to ngang tiếng ong làm 53 trong 100 giờ đổi màu đèn, gió thì 16. Chờ đủ 24 giờ khô ráo rồi hãy tin đèn; mưa nhiều ngày liền thì mở theo lịch. Chưa có bản ghi mưa thật nào để thử ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
 - **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, chưa đo trên ong nội (*Apis cerana*), chưa có máy ghi riêng, chưa có cán bộ thú y xem lại phần nhìn bệnh. Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
 
 ## Năng lực thể hiện qua dự án
@@ -196,7 +196,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | 29 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 47 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 48 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

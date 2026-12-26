@@ -1,7 +1,7 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 47 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 48 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
@@ -62,6 +62,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Mưa to, gió lớn (46).** Dữ liệu ghi vào mùa khô nên trước nay không ai nhắc tới mưa. Phủ tiếng mưa dựng bằng máy tính lên bản ghi thật: sáu giờ mưa đổi màu đèn ở 53 trong 100 giờ, gió ở 16. Hướng dẫn, trang và tin nhắn nay bảo chờ đủ 24 giờ khô ráo. Một luật cho máy tự bỏ bản ghi mưa gió đã thử cùng lúc và không đạt ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
 - **Lấy tiếng lúc khỏe mới (47).** Trang từng mời người nuôi làm việc này mỗi khi mở tổ thấy ổn. Cho bốn tổ chạy lại thì đèn tắt ở 52 giờ đang có vấn đề, đổi lấy 18 giờ bớt nhầm. Đã gỡ lời mời, sửa hướng dẫn, thêm [quy tắc 50](reports/chung_cat/quy_tac.md) ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
+
+- **Biết giờ mưa rồi bỏ các bản ghi đó (48).** Mùa mưa thì lấy đâu ra 24 giờ khô, nên nhóm thử cách này ngay trong đêm. Đạt ba trong bốn điều của luật viết trước, thiếu một: sau sáu giờ mưa đèn vẫn khác ở 23 trong 100 giờ. Không đưa vào sản phẩm; hướng dẫn nói thẳng: mưa nhiều ngày liền thì mở theo lịch.
 
 **Rà lại như người sẽ đem đi lắp (tối muộn)**
 

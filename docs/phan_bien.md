@@ -267,7 +267,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 16. Thử nhiều lần thì có phải chỉ công bố lần đẹp nhất?
 
-**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 47 lần thử đều được công bố.**
+**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 48 lần thử đều được công bố.**
 
 - Nhóm so 24 cấu hình, chọn bằng kiểm định lồng nhau: tổ đem chấm không tham gia bước chọn. Tính cả bước chọn, điểm là **0,77**, thấp hơn 0,81. Con số 0,77 mới là giá trị của *cả quy trình*.
 - Vòng tìm kiếm rộng hơn, 41 cấu hình, đạt 0,84 chung nhưng câu mất chúa tụt còn 0,71, nên bị loại.
@@ -277,7 +277,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 17. "Luật ghi trước" có kiểm chứng được không?
 
-**Với phép thử ở trại mới (vòng 15), tệp nén (vòng 19), giây bắt đầu (vòng 21), mưa gió (vòng 22) và tiếng lúc khỏe mới (vòng 23) thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
+**Với phép thử ở trại mới (vòng 15), tệp nén (vòng 19), giây bắt đầu (vòng 21), mưa gió (vòng 22, 24) và tiếng lúc khỏe mới (vòng 23) thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
 
 | Giờ Việt Nam | Việc | Kiểm ở đâu |
 | --- | --- | --- |
@@ -288,12 +288,13 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 | 26/12, 19:21 | Kết quả của vòng 19 lên GitHub | [`944b14c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/944b14c), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51947018414): 12:21 UTC |
 | 26/12, 20:49 | Luật của vòng 21 lên GitHub; kết quả lên sau, trong cùng buổi tối | [`0df8459`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/0df8459), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51956730874): 13:49 UTC |
 | 26/12, 22:29 | Luật của vòng 22 và 23 lên GitHub; kết quả lên sau, trong cùng đêm | [`3fe7259`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3fe7259), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51968353457): 15:29 UTC |
+| 26/12, 23:37 | Luật của vòng 24 lên GitHub; kết quả lên sau, trong cùng đêm | [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51976433640): 16:37 UTC |
 
 Dấu vết này chứng minh luật có trước lúc *công bố*. Nó không chứng minh nhóm chưa nhìn số ở nhà; muốn chắc tới mức đó thì phải đăng ký trước với một bên thứ ba.
 
-Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15, 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), 21 ([câu 26](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), 22 ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)) và 23 ([câu 28](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
+Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15, 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), 21 ([câu 26](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), 22 và 24 ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), và 23 ([câu 28](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 
-*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py), [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py), [`round21_first_second.py`](../scripts/experiments/round21_first_second.py), [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py) và [`round23_healthy_sound_again.py`](../scripts/experiments/round23_healthy_sound_again.py) bây giờ.
+*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py), [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py), [`round21_first_second.py`](../scripts/experiments/round21_first_second.py), [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py), [`round23_healthy_sound_again.py`](../scripts/experiments/round23_healthy_sound_again.py) và [`round24_known_rain.py`](../scripts/experiments/round24_known_rain.py) bây giờ.
 
 ### 18. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
 
@@ -472,9 +473,11 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc khô ráo, khi mưa gió to
 
 - **Vì vậy hướng dẫn nay nói:** vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn, và đừng ghi tiếng lúc khỏe trong mưa gió. Đèn là trung bình 24 giờ, nên tạnh đủ một ngày là đợt mưa ra hết khỏi phép tính.
 - **Đã thử cho máy tự bỏ bản ghi có mưa gió; không đạt.** Cách thử: so tiếng rít (2400–4000 Hz) và tiếng ù (50–150 Hz) với lúc tổ khỏe, vượt mức thường thì bỏ. Sáu giờ mưa vẫn còn đổi đèn ở 16 trong 100 giờ, và ngay lúc khô ráo cách này cũng làm 8 trong 100 giờ đổi đèn, trong khi luật cho phép 2.
+- **Biết trước giờ mưa rồi bỏ những bản ghi đó thì sao?** Cũng không đạt (vòng 24, luật lên GitHub trước: [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda)). Sau sáu giờ mưa, đèn khác màu hoặc tắt ở 23 trong 100 giờ, luật cho phép 10. Có một điểm đáng giữ lại: giả sử ngày nào cũng mưa từ 14 tới 18 giờ và bỏ hết các bản ghi đó, trạm vẫn nhắn đủ cả bốn lần mất chúa, muộn thêm nhiều nhất 5 giờ. Nhưng luật đã viết là phải đạt đủ bốn điều, nên sản phẩm chưa làm việc này.
+- **Mưa hết ngày này qua ngày khác thì làm gì?** Lúc đó không có 24 giờ khô nào để chờ: đừng dựa vào đèn, mở tổ theo lịch định kỳ.
 - **Mưa thật nặng hơn hay nhẹ hơn?** Chưa biết. Micro nằm giữa các cầu, dưới nắp thùng, nên có thể nghe mưa nhỏ hơn nhiều. Khi mưa gió nhỏ hơn tiếng ong 10 dB thì gió chỉ còn đổi 6 trong 100 giờ, mưa vẫn 42.
 
-*Tự kiểm:* `python scripts/experiments/round22_rain_and_wind.py` (không cần âm thanh, đọc điểm đã lưu); [`round22_verdict.csv`](../reports/tables/round22_verdict.csv), [`round22_rain_and_wind.csv`](../reports/tables/round22_rain_and_wind.csv). Luật ở đầu tệp [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py).
+*Tự kiểm:* `python scripts/experiments/round22_rain_and_wind.py` và `python scripts/experiments/round24_known_rain.py` (không cần âm thanh, đọc điểm đã lưu); [`round22_verdict.csv`](../reports/tables/round22_verdict.csv), [`round22_rain_and_wind.csv`](../reports/tables/round22_rain_and_wind.csv), [`round24_verdict.csv`](../reports/tables/round24_verdict.csv). Luật ở đầu tệp [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py).
 
 ### 28. Mở tổ thấy khỏe, có nên lấy tiếng mới làm chuẩn không?
 

@@ -322,6 +322,24 @@ def test_rain_and_wind_are_told_as_measured():
     assert f"ở chừng {dry} trong 100 giờ" in part("docs/huong_dan_nguoi_nuoi.md", "## 2. ") and "24 giờ khô ráo" in part("docs/huong_dan_nguoi_nuoi.md", "## 3. ")
 
 
+def test_known_rain_is_told_as_measured():
+    """Round 24: three of its four rules held, so nothing went into the product, and nobody says otherwise."""
+    answer, log = part("docs/phan_bien.md", "### 27. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 24")
+    spells = {(r["way"], r["spell_h"], r["after_h"]): 100 * (float(r["other_colour"]) + float(r["gone_dark"])) for r in rows("round24_spells.csv")}
+    for way, hours in (("W1", "3"), ("W1", "6"), ("W1", "12"), ("W2", "6")):
+        assert cells(log, f"{way}, mưa {hours} giờ") == [f"{vn(spells[way, hours, k], 1)}%" for k in ("0", "6", "12", "18")]
+    seasons = {(r["way"], r["rain"]): r for r in rows("round24_seasons.csv")}
+    for label, key in (("Khô ráo", ("W1", "dry")), ("W1, 14 đến 18 giờ", ("W1", "14:00-18:00")), ("W2, 14 đến 18 giờ", ("W2", "14:00-18:00")),
+                       ("W1, 13 đến 21 giờ", ("W1", "13:00-21:00")), ("W2, 13 đến 21 giờ", ("W2", "13:00-21:00"))):
+        r = seasons[key]
+        assert cells(log, label) == [vn(r["auroc"], 3), f"{r['reminders']}, nhầm {r['wrong']}", r["losses_told"], f"{vn(r['slowest_h'], 1)} giờ"], label
+    found = {(r["way"], r["rule"][0]): r for r in rows("round24_verdict.csv")}
+    assert {k: r["kept"] for k, r in found.items()} == {(w, k): str(k != "a") for w in ("W1", "W2") for k in "abcd"}
+    assert f"khác màu hoặc tắt ở {100 * float(found['W1', 'a']['found']):.0f} trong 100 giờ" in answer and f"muộn thêm nhiều nhất {float(found['W1', 'c']['found']):.0f} giờ" in answer
+    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/static/index.html", "README.md"):
+        assert re.search(r"theo lịch", text(path)), path
+
+
 def test_the_healthy_sound_stays_and_the_reason_is_told_as_measured():
     """Question 28 and everything that quotes round 23: a new healthy sound after an inspection harms, so nothing offers it."""
     answer, log = part("docs/phan_bien.md", "### 28. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 23")

@@ -73,7 +73,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 1. Để máy ghi cả ngày lẫn đêm, mỗi giờ một bản năm phút; ít nhất 8 bản mỗi ngày.
 2. Trước mỗi lượt đi mở tổ, rút thẻ rồi [đưa cả thẻ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Mỗi tuần một lần là đủ; đưa vào thường hơn thì biết sớm hơn. Có [trạm ở trại](tram_o_trai.md) thì tiếng tự về, không phải rút thẻ.
 3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
-4. Vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Trong phép thử, sáu giờ mưa to đổi màu đèn ở quá nửa số giờ ([câu 27 phần phản biện](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
+4. Vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Mưa hết ngày này qua ngày khác thì đừng dựa vào đèn: mở tổ theo lịch định kỳ. Trong phép thử, sáu giờ mưa to đổi màu đèn ở quá nửa số giờ ([câu 27 phần phản biện](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
 
 ✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
 ❌ *Hay sai:* Ghi dồn vào một buổi, hoặc mỗi giờ chỉ một phút: đèn hay đỏ nhầm hơn.

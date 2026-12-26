@@ -1,0 +1,9 @@
+way,rule,found,at_most,kept
+W1,a) worst share after 6 hours of rain,0.2253,0.1000,False
+W1,b) AUROC lost with rain every afternoon,0.0112,0.0200,True
+W1,"c) a loss told later, hours",4.9314,12.0000,True
+W1,d) more wrong reminders,-2.0000,2.0000,True
+W2,a) worst share after 6 hours of rain,0.2306,0.1000,False
+W2,b) AUROC lost with rain every afternoon,0.0110,0.0200,True
+W2,"c) a loss told later, hours",9.8672,12.0000,True
+W2,d) more wrong reminders,-2.0000,2.0000,True

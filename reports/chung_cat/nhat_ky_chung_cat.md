@@ -1,11 +1,50 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 17 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 23 đo cách ghi âm và cách dùng.
+> **Điểm nhấn:** 18 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 24 đo cách ghi âm và cách dùng.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 24 (lần 48), 26/12/2026: biết giờ mưa rồi bỏ những bản ghi đó
+
+> **Mục tiêu:** tìm cách dùng đèn trong mùa mưa, khi không bao giờ có đủ 24 giờ khô để chờ.\
+> **Điểm nhấn:** đạt ba trong bốn điều của luật viết trước, nên **không** đưa vào sản phẩm. Sau sáu giờ mưa, đèn vẫn khác màu hoặc tắt ở **22,5%** số giờ; luật cho phép 10%.
+
+Tệp: `scripts/experiments/round24_known_rain.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda), đẩy lên lúc 23:37, trước khi có con số nào. Bảng: `round24_spells.csv`, `round24_seasons.csv`, `round24_verdict.csv`.
+
+**Vì sao có vòng này.** Vòng 22 cho thấy mưa làm hỏng đèn, và máy không tự nghe ra mưa đủ chắc. Nhưng người nuôi thì biết trời mưa lúc nào, dịch vụ thời tiết cũng biết. Câu hỏi là: bỏ hẳn những bản ghi lúc mưa thì phần còn lại có đủ không.
+
+**Cách đo.** Bốn tổ SBCM, từng giờ một, điểm đã công bố của bản chưa nghe tổ đó. Mưa chỉ là một danh sách giờ; bản ghi trong giờ đó coi như không có. *W1:* trung bình 24 giờ trước bản ghi cuối còn được tính, đúng như trạm làm khi thiếu bản ghi. *W2:* lùi thêm cho đủ 24 giờ khô, nhiều nhất 48 giờ.
+
+| Một đợt mưa, đèn khác màu hoặc tắt | Lúc vừa tạnh | 6 giờ sau | 12 giờ sau | 18 giờ sau |
+| --- | ---: | ---: | ---: | ---: |
+| W1, mưa 3 giờ | 15,0% | 10,2% | 8,8% | 8,9% |
+| W1, mưa 6 giờ | 22,5% | 18,3% | 13,1% | 13,8% |
+| W1, mưa 12 giờ | 33,7% | 32,3% | 24,3% | 13,8% |
+| W2, mưa 6 giờ | 22,5% | 23,1% | 17,6% | 14,8% |
+
+| Mưa cả mùa, cùng giờ mỗi ngày | AUROC | Lời nhắc, nhầm | Mất chúa được nhắn | Chậm nhất |
+| --- | ---: | ---: | ---: | ---: |
+| Khô ráo | 0,807 | 16, nhầm 6 | 4 | 45,2 giờ |
+| W1, 14 đến 18 giờ | 0,796 | 14, nhầm 4 | 4 | 45,2 giờ |
+| W2, 14 đến 18 giờ | 0,796 | 16, nhầm 4 | 4 | 52,4 giờ |
+| W1, 13 đến 21 giờ | 0,748 | 11, nhầm 3 | 4 | 45,2 giờ |
+| W2, 13 đến 21 giờ | 0,744 | 10, nhầm 3 | 4 | 78,4 giờ |
+
+**Quyết định theo luật.** M1 đòi đủ bốn điều:
+
+| Điều | Mức cho phép | W1 | W2 | |
+| --- | --- | ---: | ---: | --- |
+| a) sau sáu giờ mưa, số giờ đèn khác màu hoặc tắt | 10% | 22,5% | 23,1% | Không đạt |
+| b) mưa mỗi chiều, AUROC mất | 0,02 | 0,011 | 0,011 | Đạt |
+| c) mưa mỗi chiều, một lần mất chúa được nhắn muộn thêm | 12 giờ | 4,9 giờ | 9,9 giờ | Đạt |
+| d) mưa mỗi chiều, nhắc nhầm nhiều thêm | 2 | −2 | −2 | Đạt |
+
+Điều a) không đạt ở cả hai cách, nên theo M2: không đưa vào sản phẩm, hướng dẫn giữ lời dặn chờ đủ 24 giờ khô.
+
+**Đọc thêm sau khi thấy số** (không nhận hay bỏ gì). Lúc vừa tạnh, W1 là chính cái đèn của sáu giờ trước. Vậy 17% khác màu ở cột đầu là phần đèn tự đổi trong sáu giờ, kể cả khi trời khô. Điều a) có lẽ quá chặt cho một đèn đọc theo ngày; nhưng nới luật sau khi thấy số là điều quy tắc 31 cấm. Muốn dùng cách này thì phải có một trại có mưa thật và một luật viết lại từ đầu; ý 8 trong [hàng chờ](#hàng-chờ-ý-tưởng) nay gồm cả nó.
 
 ## Vòng 23 (lần 47), 26/12/2026: lấy tiếng lúc khỏe mới sau khi mở tổ
 
@@ -641,7 +680,7 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 | 5 | Chấm nhãn mềm cho bản ghi không nhãn của tổ khác (học trò ồn) | 2, 8, 9 | Cần tổ không nhãn ngoài SBCM và ngoài Bulić **Đã thử ở vòng 11 với NU-Hive: phương án chính +0,012, không đạt; nhãn thầy chấm chỉ đúng 48,6%. Đóng với dữ liệu hiện có** |
 | 6 | Thầy là bộ mã hóa âm thanh sinh vật (BioME) | 11 | Kiểm giấy phép và kích thước; lần 4, 5 cho thấy biểu diễn chung không hơn **Đã đóng sau vòng 8** |
 | 7 | Bỏ nửa giây đầu của mọi bản ghi lúc học và lúc chấm, vì đó là tiếng bật máy; nghe mỗi phút hai lần, lệch nhau 2,5 giây | Vòng 21 | Phải tính lại đặc trưng từ âm thanh gốc và học lại, nên chờ đủ 5 lần mất chúa mới (quy tắc 40). Đo bằng số giờ đổi màu đèn, không chỉ bằng AUROC |
-| 8 | Đo mưa thật: một máy ghi trong tổ ở trại có mưa, kèm sổ ghi giờ mưa hoặc một micro ngoài thùng; lấy những giờ khô ngay trước và sau cơn mưa làm đối chứng | Vòng 22 | Cần một trại thật vào mùa mưa. Viết luật trước, dùng lại đúng hai mức 10% của vòng 22 |
+| 8 | Đo mưa thật: một máy ghi trong tổ ở trại có mưa, kèm sổ ghi giờ mưa hoặc một micro ngoài thùng; lấy những giờ khô ngay trước và sau cơn mưa làm đối chứng | Vòng 22 | Cần một trại thật vào mùa mưa. Viết luật trước, dùng lại đúng hai mức 10% của vòng 22. Đo luôn cách bỏ những giờ mưa đã biết (vòng 24) |
 | 9 | Lấy cả trại làm đối chứng: nhiều tổ cùng đổi điểm trong một giờ thì trừ phần chung đó ra, vì mưa gió đến với mọi tổ còn mất chúa thì không | Vòng 22 | Cần trại từ chừng mười tổ ghi cùng lúc, có ít nhất một lần mất chúa có ngày. Bốn tổ SBCM không đủ: hai tổ mất chúa cùng ngày |
 
 Ý nào cũng bị chặn bởi cùng một giới hạn: 4 tổ. Thêm tổ có trạng thái đổi theo thời gian, ở trại khác, vẫn là việc cần nhất, trước hết để làm trọng tài; vòng 14 cho thấy đường "thêm tổ thì tăng" (lần 13) phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt (quy tắc 41).
