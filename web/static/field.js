@@ -567,6 +567,7 @@ export function start(app) {
       ? `${warned.length ? `mở theo lời nhắc ${warned.length} lần, đúng ${hit} lần` : 'chưa lần nào mở theo lời nhắc'}${quiet.length ? `; mở khi đèn xanh ${quiet.length} lần, ${miss ? `${miss} lần máy để sót` : 'không sót lần nào'}` : ''}${ill ? `; ${ill} lần thấy bệnh, loại máy chưa nghe ra` : ''}`
       : '';
   }
+  const TRIED = 30; // days: the oldest healthy sound in the data (scripts/experiments/healthy_sound_age.py)
   /** One hive's own page: its lamp, why, what to do, how the lamp went, and its recordings. */
   function notebook() {
     const box = $('[data-lampday]');
@@ -639,6 +640,7 @@ export function start(app) {
       const s = stateOf(h),
         all = h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t)),
         marks = all.filter((e) => e.mark).length,
+        age = marks ? Math.floor((wall(all[0].t) - wall(all.find((e) => e.mark).t)) / DAY) : 0, // of the healthy sound
         fromStation = h.id.startsWith('tram:'), // its notebook is the station's: what is changed here would be gone with the next recording
         // without a healthy sound the rule counts nothing yet; the keeper still wants to see what he has brought
         lately = marks
@@ -664,6 +666,7 @@ export function start(app) {
       html(
         rest,
         `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ cuối</dt><dd>${lately}<span> bản, cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, cần ${R.mark_min_recordings}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
+        ${age > TRIED ? `<p class="hv-hint">Tiếng lúc khỏe đã ${age} ngày. Nhóm mới thử tới ${TRIED} ngày; lâu hơn thì chưa ai biết đèn còn đúng tới đâu, nên vẫn mở tổ theo lịch.</p>` : ''}
         <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button></div>
         ${c.at(-1)?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(c.at(-1).again)}:</b> ${esc(c.at(-1).ask)}</p>` : ''}
         ${

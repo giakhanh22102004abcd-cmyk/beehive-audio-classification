@@ -5,7 +5,7 @@
 
 Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn, trừ khi mục đó ghi rõ. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
-## Đọc nhanh: 27 mục, mỗi mục một câu
+## Đọc nhanh: 28 mục, mỗi mục một câu
 
 > **Mục tiêu:** tìm đúng mục cần đọc.\
 > **Điểm nhấn:** đọc mục 12, 19 và 21 trước.
@@ -39,6 +39,7 @@ Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng b
 | [25](#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y) | Mở tổ nhìn gì: tài liệu cho người nuôi và thú y | Bốn chỗ cần nhìn, thấy gì thì làm gì; bệnh thì nhìn bằng mắt |
 | [26](#26-bộ-smart-bee-colony-monitor-được-ghi-thế-nào) | Bộ dữ liệu chính được ghi thế nào | Hai máy ghi cùng kiểu; tổ bị mở mỗi ngày lúc chờ nhận chúa |
 | [27](#27-micro-trong-tổ-máy-ngoài-vách-keo-ong-pin-và-thẻ-nhớ) | Lắp máy ghi ở tổ thật | Micro bọc lưới trong khung, máy ngoài vách; ba viên AA được chừng ba tháng |
+| [28](#28-máy-ghi-tự-chỉnh-âm-lượng-bảng-thông-số-của-max9814) | Máy ghi tự chỉnh âm lượng | Ép nhiều nhất 20 dB rồi thả dần; dựng lại bằng máy tính ở vòng 25 |
 
 ## Chưng cất là gì, nói gọn
 
@@ -301,6 +302,20 @@ Dùng cho mục *Mở tổ* của trang và mục 6 đến 8 của [hướng d�
 - **Phép tính pin và thẻ.** Mỗi giờ năm phút là hai giờ một ngày: 224 giờ chia hai được 112 ngày. Máy vẫn tốn điện lúc nghỉ và trong tổ nóng hơn trong phòng, nên trang nói "chừng ba tháng". WAV 16 kHz, 16 bit, một kênh là 1,92 MB một phút, 230 MB một ngày; thẻ 32 GB chứa 138 ngày.
 - **Với Nghe Tổ.** Trang từng vẽ cả máy ghi nằm trong khung mà không nói lấy thẻ ra sao; làm đúng như thế thì mỗi lần lấy thẻ lại phải mở tổ. Nay phần hướng dẫn nói rõ: micro ở trong, pin và thẻ ở ngoài. Nhóm chưa ráp thử bộ nào.
 - **Một điều phải để ý.** Cũng bài 2025 thấy hai dải quan trọng nhất để đoán *giờ trong ngày* là quanh 100–150 Hz và 300–500 Hz. Dải thứ hai trùng với dải mà mô hình của Nghe Tổ dựa vào nhiều nhất (300–600 Hz). Đó là thêm một lý do để kết luận theo cả ngày, không theo một giờ.
+
+### 28. Máy ghi tự chỉnh âm lượng: bảng thông số của MAX9814
+
+[Bảng thông số, Analog Devices](https://www.analog.com/media/en/technical-documentation/data-sheets/max9814.pdf) · [Bo bán sẵn của Adafruit](https://learn.adafruit.com/adafruit-agc-electret-microphone-amplifier-max9814/overview)
+
+| Điều tìm được | Nguồn |
+| --- | --- |
+| Tiếng vượt vạch thì ép xuống trong 1,1 mili giây (tụ 470 nF), giữ 30 mili giây; thời gian giữ không chỉnh được | Bảng thông số |
+| Ép nhiều nhất 20 dB | Bảng thông số |
+| Thả ra chậm gấp 500, 2.000 hoặc 4.000 lần lúc ép; bo bán sẵn để mức 4.000, tức 4,4 giây với tụ 470 nF | Bảng thông số, Adafruit |
+
+- **Đọc tới đâu.** Đọc phần thông số và phần mô tả của bảng, qua trích đoạn của công cụ tìm kiếm, không đọc trọn tài liệu.
+- **Với Nghe Tổ.** Đây là một loại bo micro, không phải mọi máy ghi. Điện thoại và máy ghi âm bỏ túi có cách chỉnh riêng mà hãng không công bố.
+- Dựng lại bằng máy tính thì đèn đổi màu ở 9 trong 100 giờ, trong mức cho phép ([vòng 25](nhat_ky_chung_cat.md#vòng-25-lần-49-27122026-máy-ghi-tự-chỉnh-âm-lượng)). Chưa có bo thật nào trong tổ thật.
 
 ## Rút ra cho Nghe Tổ
 

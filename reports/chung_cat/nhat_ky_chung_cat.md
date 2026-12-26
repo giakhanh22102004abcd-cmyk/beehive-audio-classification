@@ -1,11 +1,53 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 18 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 24 đo cách ghi âm và cách dùng.
+> **Điểm nhấn:** 19 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 25 (lần 49), 27/12/2026: máy ghi tự chỉnh âm lượng
+
+> **Mục tiêu:** biết người nuôi có phải tránh loại máy ghi tự vặn to vặn nhỏ không.\
+> **Điểm nhấn:** trong phép thử bằng máy tính thì không: đèn đổi màu ở **9,1%** và **9,4%** số giờ, luật cho phép 10%. Dấu hiệu để tự nhận ra loại máy này thì **không đạt**, nên trang không nhắc gì.
+
+Tệp: `scripts/experiments/round25_automatic_volume.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`858f977`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/858f977), đẩy lên lúc 00:28, trước khi có con số nào. Bảng: `round25_automatic_volume_scores.csv`, `round25_automatic_volume.csv`, `round25_verdict.csv`.
+
+**Vì sao có vòng này.** Khi ghi thẳng trên trang, trang xin điện thoại đừng tự chỉnh âm lượng, nhưng chưa ai hỏi cùng điều đó cho máy ghi người nuôi mua về. Nhiều máy loại này kéo tiếng nhỏ lên, ép tiếng to xuống. Mô hình nghe độ đều của tiếng ù, đúng thứ mà chúng động vào.
+
+**Cách đo.** Máy dựng theo bảng thông số của MAX9814 ([ghi chú tài liệu 28](tai_lieu.md#28-máy-ghi-tự-chỉnh-âm-lượng-bảng-thông-số-của-max9814)): tiếng vượt vạch thì ép xuống trong 1,1 mili giây, giữ 30 mili giây, rồi thả dần, nhiều nhất 20 dB. Kiểu chậm thả hết 20 dB trong 4,4 giây, kiểu nhanh trong 0,7 giây. Vạch đặt sao cho tiếng lúc khỏe của chính tổ bị ép 10 dB. Phút đầu của 1.222 bản ghi, kể cả 12 giờ ghi mốc, đi qua máy đó rồi được chấm như sản phẩm, đặt cạnh chính phút đó để nguyên.
+
+| | Để nguyên | Kiểu chậm | Kiểu nhanh |
+| --- | ---: | ---: | ---: |
+| Số giờ đèn khác màu hoặc tắt | | 9,1% | 9,4% |
+| AUROC, cả bốn tổ | 0,700 | 0,715 | 0,699 |
+| AUROC, tổ S1 | 0,728 | 0,750 | 0,793 |
+| AUROC, tổ S3 | 0,593 | 0,520 | 0,502 |
+| AUROC, tổ S4 | 0,838 | 0,840 | 0,850 |
+| AUROC, tổ S5 | 0,924 | 0,890 | 0,973 |
+| Giờ yên ổn mà đèn sáng | 23,3% | 22,3% | 22,4% |
+| Giờ có vấn đề mà đèn sáng | 52,9% | 50,0% | 45,9% |
+| Lời nhắc của trạm | 14, nhầm 6 | 15, nhầm 7 | 14, nhầm 6 |
+| Mất chúa được nhắn, trong bốn lần | 3 | 4 | 3 |
+| Tiếng nhấp nhô từ giây này sang giây khác (trung vị) | 0,54 dB | 0,43 dB | 0,25 dB |
+| Giờ mang dấu hiệu "máy tự chỉnh" | 0,0% | 0,0% | 75,3% |
+
+**Quyết định theo luật.**
+
+| Điều | Mức cho phép | Kiểu chậm | Kiểu nhanh | |
+| --- | --- | ---: | ---: | --- |
+| A1 a) số giờ đèn khác màu hoặc tắt | 10% | 9,1% | 9,4% | Đạt |
+| A1 b) AUROC mất | 0,02 | −0,015 | 0,001 | Đạt |
+| A3 giờ của máy tự chỉnh mà không mang dấu hiệu | 20% | 100,0% | 24,7% | Không đạt |
+
+A1 đạt đủ, nên theo A2: README, hướng dẫn, bước đặt máy trên trang và hướng dẫn trạm nói là đã thử bằng máy tính và không hại, không đòi người nuôi làm gì. A3 không đạt, dù giờ để nguyên không giờ nào mang dấu hiệu nhầm, nên trang và trạm không có lời nhắc.
+
+**Đọc thêm sau khi thấy số** (không nhận hay bỏ gì).
+
+- 9% không có nghĩa là không có gì xảy ra. Nó thấp hơn mức đèn tự nhảy khi cùng những giờ ấy được ghi hai lần (12%, vòng 21), nên với mỗi giờ một phút thì không tách nổi hai chuyện.
+- Kiểu nhanh làm bớt 7 điểm phần trăm số giờ có vấn đề mà đèn sáng, và S3, tổ khó nhất, tụt sát mức đoán mò. Cả hai không nằm trong luật nên không quyết định gì, nhưng là chỗ phải nhìn trước khi có máy thật.
+- Lượt chạy đầu dừng ngay lúc đọc bảng, chưa nghe bản ghi nào, vì thiếu một cột. Nhóm thêm cột đó rồi chạy lại; luật và thông số giữ nguyên như trong commit.
 
 ## Vòng 24 (lần 48), 26/12/2026: biết giờ mưa rồi bỏ những bản ghi đó
 

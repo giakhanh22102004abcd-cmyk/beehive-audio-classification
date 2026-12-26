@@ -1,12 +1,13 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 48 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 49 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
+| [27/12/2026](#27122026) | Máy ghi tự chỉnh âm lượng thì thử bằng máy tính, không hại. Nói thẳng tiếng lúc khỏe mới thử tới 30 ngày |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
@@ -15,6 +16,16 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 | [09/12/2026](#09122026) | Tìm dữ liệu mới, thử 10 hướng, không hướng nào hơn |
 | [08/12/2026](#08122026) | Phát hành bản 2 và trang web |
 | [07/12/2026](#07122026) | Làm lại từ đầu sau khi thấy cách chấm cũ sai |
+
+## 27/12/2026
+
+> **Mục tiêu:** đóng nốt những câu về cách ghi âm mà người đem máy đi lắp sẽ hỏi.\
+> **Điểm nhấn:** đo trước rồi mới khuyên. Phép thử nào cũng có luật lên GitHub trước khi chạy. Không đổi mô hình.
+
+**Đo thêm**
+
+- **Máy ghi tự chỉnh âm lượng (49).** Nhiều máy tự vặn to vặn nhỏ, mà mô hình lại nghe độ đều của tiếng. Dựng một máy như vậy bằng máy tính rồi cho cả bộ bản ghi đi qua: đèn đổi màu ở 9 trong 100 giờ, luật cho phép 10. Người nuôi không phải làm gì thêm ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Dấu hiệu để trang tự nhận ra loại máy này thì không đạt, nên không đưa vào.
+- **Tiếng lúc khỏe dùng được bao lâu.** Chưa ai hỏi, và dữ liệu chỉ trả lời tới ngày thứ 30: tới đó đèn vẫn đúng như trước. Nay README, hướng dẫn và sổ của tổ nói rõ giới hạn này ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 
 ## 26/12/2026
 

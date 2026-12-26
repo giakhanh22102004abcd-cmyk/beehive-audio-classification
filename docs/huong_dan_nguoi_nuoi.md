@@ -21,7 +21,7 @@
 
 <img src="../web/static/hive/step-1.webp" width="560" alt="Micro trong vỏ trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
 
-1. Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV.
+1. Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV. Máy tự chỉnh âm lượng cũng được: đã thử bằng máy tính, không hại.
 2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác). Gắn micro bọc lưới vào giữa khung cầu ở giữa thùng, chỗ ong nuôi con, sát dưới thanh trên.
 3. Luồn dây ra, để hộp pin và thẻ nhớ ngoài vách, chỗ khô. Về sau lấy thẻ, thay pin không phải mở tổ.
 
@@ -35,6 +35,7 @@
 | Lịch ghi | Mỗi giờ 5 phút, cả ngày lẫn đêm | Trong 100 giờ tổ yên ổn, ghi 5 phút thì đỏ nhầm 13 giờ, ghi 1 phút thì 18 giờ |
 | Loại tệp | WAV hoặc FLAC. Không có thì MP3, M4A từ 128 kbps | Nén mạnh hơn nữa, đèn có thể đổi màu vì tệp chứ không vì tổ |
 | Sample rate (tần số lấy mẫu) | 16 kHz | Máy chỉ dùng phần tiếng dưới 4 kHz. Ghi cao hơn vẫn được, chỉ tốn thẻ: ở 16 kHz, thẻ 32 GB chứa hơn bốn tháng |
+| Tự chỉnh âm lượng (AGC, auto gain) | Bật hay tắt đều được. Chọn rồi thì giữ nguyên | Thử bằng máy tính: 9 trong 100 giờ đèn ra màu khác, ít hơn mức đèn vốn tự nhảy ([câu 29 phần phản biện](phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Chưa thử bằng máy thật |
 
 **Cần tìm những gì.** Nhóm chưa ráp thử bộ nào; bảng này gom từ [tài liệu](../reports/chung_cat/tai_lieu.md#27-micro-trong-tổ-máy-ngoài-vách-keo-ong-pin-và-thẻ-nhớ) để bạn biết phải hỏi mua thứ gì.
 
@@ -62,6 +63,8 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
 ❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ.
+
+**Tiếng này dùng được bao lâu?** Nhóm mới thử tới 30 ngày, và tới đó vẫn dùng được. Lâu hơn, hay sang mùa khác, thì chưa ai biết. Vì vậy cứ giữ lịch mở định kỳ, và đừng tự ý thay tiếng mới sau mỗi lần mở tổ: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 
 ## 3. Ghi đều mỗi ngày
 
@@ -112,7 +115,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 - Đổi điện thoại, hay muốn xem trên máy tính: mở trang ở máy mới, bấm **Mở sổ đã lưu**.
 - Dùng iPhone thì thêm trang vào **Màn hình chính** rồi luôn mở từ đó. Nếu chỉ mở trong Safari, bảy ngày không vào lại là Safari có thể tự xóa sổ.
 
-**Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ; và phải in khi trang đang mở bằng địa chỉ mà điện thoại cũng vào được, như địa chỉ của [trạm](tram_o_trai.md).
+**Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ, và phải in lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được, như địa chỉ của [trạm](tram_o_trai.md). Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
 
 **Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại**.
 

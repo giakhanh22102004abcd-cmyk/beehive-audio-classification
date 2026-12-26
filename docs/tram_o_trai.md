@@ -88,6 +88,7 @@ Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--kho
 - **Máy tính xách tay thì tắt chế độ ngủ.** Máy ngủ là không ghi.
 - **Chỗ chứa.** Mỗi tổ 230 MB một ngày. Trại 40 tổ mỗi ngày chừng 9 GB, ổ 500 GB chứa được gần hai tháng. Trạm tự tính còn chỗ cho mấy ngày và nhắn trước khi đầy. Trạm không tự xóa bản ghi nào: bản ghi quanh ngày mất chúa là thứ nhóm cần nhất.
 - **Micro hỏng thì điện thoại biết.** Sau mỗi giờ, chương trình ghi lại micro nào không có tiếng, tiếng quá nhỏ hay bị vỡ. Hỏng hai lần liền là trạm nhắn.
+- **Bo micro tự chỉnh âm lượng cũng được,** như loại MAX9814: thử bằng máy tính thì đèn ra màu khác ở 9 trong 100 giờ, trong mức cho phép ([câu 29 phần phản biện](phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Chưa thử bằng bo thật.
 - **Micro nghe được cả tiếng người** đứng nói cạnh thùng. Báo trước cho người trong trại.
 
 ## 4. Chạy trạm

@@ -13,6 +13,7 @@ import subprocess
 import sys
 import unicodedata
 import urllib.parse
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -367,6 +368,49 @@ def test_the_healthy_sound_stays_and_the_reason_is_told_as_measured():
     for path in ("web/static/visit.js", "web/static/acts.js", "docs/huong_dan_nguoi_nuoi.md"):
         assert "bỏ sót nhiều hơn" in text(path) or "tắt ở nhiều giờ tổ đang có vấn đề hơn" in text(path), path
         assert not re.search(r"[Gg]hi lại tiếng lúc khỏe(?! \(bước 2\))|làm tiếng lúc khỏe mới", text(path)), path
+
+
+def test_the_age_of_the_healthy_sound_is_told_as_measured():
+    """Question 28, the guide, the README and the notebook on the page: nothing older than 30 days has ever been tried."""
+    last = next(r for r in rows("healthy_sound_age.csv") if r["hive"] == "all" and r["from_day"] == "14")
+    answer = part("docs/phan_bien.md", "### 28. ")
+    assert f"đèn sáng ở {100 * float(last['lit']):.0f} trong 100 giờ yên ổn ({last['hours']} giờ, hai tổ S1 và S4" in answer
+    s4 = next(r for r in rows("healthy_sound_age.csv") if r["hive"] == "S4" and r["from_day"] == "14")
+    assert f"điểm của S4 thấp hơn lúc khỏe {vn(-float(s4['day_score']), 1)}" in answer
+    marks, latest = {}, {}
+    with (ROOT / "reports" / "predictions" / "final_hive.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            to = marks if r["baseline"] == "True" else latest
+            to[r["hive"]] = max(to.get(r["hive"], ""), r["time"])
+    oldest = max((datetime.fromisoformat(latest[h]) - datetime.fromisoformat(marks[h])).days for h in marks)
+    assert f"const TRIED = {oldest};" in text("web/static/field.js") and f"tới ngày thứ {oldest}" in answer
+    for path in ("README.md", "docs/huong_dan_nguoi_nuoi.md"):
+        assert f"{oldest} ngày" in text(path), path
+
+
+def test_automatic_volume_is_told_as_measured():
+    """Question 29 and everything that quotes round 25: it did no harm by computer, and no page warns of such a recorder."""
+    answer, log = part("docs/phan_bien.md", "### 29. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 25")
+    table = {r["recorder"]: r for r in rows("round25_automatic_volume.csv")}
+    all_, own = [table[k] for k in ("untouched", "slow", "quick")], [table[k] for k in ("slow", "quick")]
+    other = lambda r: 100 * (float(r["other_colour"]) + float(r["gone_dark"]))  # noqa: E731
+    share = lambda r, k, digits=0: f"{vn(100 * float(r[k]), digits)}%"  # noqa: E731
+    assert cells(answer, "Giờ đèn ra màu khác hoặc tắt, trong 100 giờ") == ["", *(vn(other(r), 1) for r in own), "Nhiều nhất 10", "Đạt"]
+    assert cells(answer, "AUROC, mỗi giờ một phút")[:3] == [vn(r["auroc"], 3) for r in all_]
+    for label, k in (("Giờ yên ổn mà đèn sáng", "calm_lit"), ("Giờ có vấn đề mà đèn sáng", "trouble_lit")):
+        assert cells(answer, label)[:3] == [share(r, k) for r in all_] and cells(log, label) == [share(r, k, 1) for r in all_]
+    assert cells(log, "Số giờ đèn khác màu hoặc tắt") == ["", *(f"{vn(other(r), 1)}%" for r in own)]
+    for label, k in (("AUROC, cả bốn tổ", "auroc"), *((f"AUROC, tổ {h}", f"auroc_{h}") for h in ("S1", "S3", "S4", "S5"))):
+        assert cells(log, label) == [vn(r[k], 3) for r in all_], label
+    assert cells(log, "Lời nhắc của trạm") == [f"{r['reminders']}, nhầm {r['wrong']}" for r in all_]
+    assert cells(log, "Mất chúa được nhắn, trong bốn lần") == [r["losses_told"] for r in all_]
+    assert cells(log, "Tiếng nhấp nhô từ giây này sang giây khác (trung vị)") == [f"{vn(r['restless_median_db'])} dB" for r in all_]
+    assert cells(log, 'Giờ mang dấu hiệu "máy tự chỉnh"') == [share(r, "carries_the_sign", 1) for r in all_]
+    found = {r["rule"]: r for r in rows("round25_verdict.csv")}
+    assert [r["kept"] for k, r in found.items() if k.startswith("A1")] == ["True"] * 4      # so A2 asks nothing of the keeper
+    assert [r["kept"] for k, r in found.items() if k.startswith("A3")] == ["True", "False", "False"]      # so no page warns
+    for path in ("README.md", "docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/page/index.template.html"):
+        assert re.search(r"tự chỉnh âm lượng[^|\n]*(không hại|trong mức cho phép)", text(path)), path
 
 
 def test_reminders_table_of_the_readme():

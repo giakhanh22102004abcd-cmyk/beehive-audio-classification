@@ -1,0 +1,15 @@
+queen,from_day,to_day,hive,hours,lit,day_score
+first queen,0,3,all,87,0.2874,0.0286
+first queen,0,3,S1,30,0.0000,-0.0885
+first queen,0,3,S3,47,0.5106,0.0884
+first queen,0,3,S4,10,0.1000,0.0993
+first queen,7,14,all,22,0.7273,-0.0035
+first queen,7,14,S1,22,0.7273,-0.0035
+"new queen, accepted",3,7,all,37,0.1081,0.0438
+"new queen, accepted",3,7,S4,19,0.2105,0.1332
+"new queen, accepted",3,7,S5,18,0.0000,-0.0505
+"new queen, accepted",7,14,all,170,0.4588,0.0811
+"new queen, accepted",7,14,S4,170,0.4588,0.0811
+"new queen, accepted",14,31,all,397,0.0529,-0.0686
+"new queen, accepted",14,31,S1,277,0.0758,-0.0098
+"new queen, accepted",14,31,S4,120,0.0000,-0.2045

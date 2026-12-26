@@ -146,6 +146,7 @@ def score() -> None:
     mine = table.loc[table.sort_values("clip_id").drop_duplicates("recording").index].reset_index(drop=True)
     first_minutes(mine["clip_id"].to_numpy())
     rec = pd.read_csv(FOLDER / "sbcm_recordings.csv", parse_dates=["time"]).sort_values(["hive", "time"]).reset_index(drop=True)
+    rec["y_alarm"] = rec["status"].isin([1, 2]).astype(int)
     healthy = set(rec.loc[baseline_mask(rec), "recording"])
     shipped, cols = joblib.load(ROOT / "models" / "nghe_to" / "gbm.joblib"), clip_columns("motion")
 
@@ -182,7 +183,8 @@ def tables() -> None:
     rec = pd.read_csv(FOLDER / "sbcm_recordings.csv", parse_dates=["time"]).sort_values(["hive", "time"]).reset_index(drop=True)
     lost = {h["id"]: next(pd.Timestamp(e["t"]).value // 10**9 for e in h["events"] if e["kind"] == "queen_removed")
             for h in json.loads((ROOT / "web" / "static" / "data" / "hives.json").read_text(encoding="utf-8"))["hives"]}
-    mark, y, hive = baseline_mask(rec), rec["status"].isin([1, 2]).to_numpy().astype(int), rec["hive"].to_numpy()
+    rec["y_alarm"] = rec["status"].isin([1, 2]).astype(int)
+    mark, y, hive = baseline_mask(rec), rec["y_alarm"].to_numpy(), rec["hive"].to_numpy()
     t = rec["time"].to_numpy().astype("datetime64[s]").astype(np.int64)
     kept = pd.read_csv(SCORES).set_index(["version", "recording"])
     of = {v: kept.loc[v].loc[rec["recording"]] for v in NAMES}

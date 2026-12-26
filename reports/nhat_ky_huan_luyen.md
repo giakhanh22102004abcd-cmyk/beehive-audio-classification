@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 48 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 49 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 48 lần thử trả lời tám câu hỏi
+## Đọc nhanh: 49 lần thử trả lời tám câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -19,7 +19,7 @@
 | Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
 | Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
-| Ghi âm thế nào cho đèn chắc? | 14, 43, 44, 45, 46, 48 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại. Ghi ngắn hơn thì đèn tùy cả giây bắt đầu. Sau mưa to, gió lớn thì chờ đủ 24 giờ khô ráo |
+| Ghi âm thế nào cho đèn chắc? | 14, 43, 44, 45, 46, 48, 49 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại. Ghi ngắn hơn thì đèn tùy cả giây bắt đầu. Sau mưa to, gió lớn thì chờ đủ 24 giờ khô ráo. Máy tự chỉnh âm lượng thì thử bằng máy tính, không hại |
 
 ## Cách đọc số
 
@@ -87,6 +87,7 @@
 | 46 | Mưa to, gió lớn có làm đèn đổi màu không (vòng 22): tiếng mưa và tiếng gió do máy tính dựng, phủ lên phút đầu của 1.222 bản ghi SBCM ở ba mức to nhỏ, chấm như sản phẩm bằng bản chưa nghe tổ đó. Cùng lượt chạy, thử một luật bỏ bản ghi có mưa gió. Luật lên GitHub trước khi có con số nào | Sáu giờ mưa to ngang tiếng ong: 53% số giờ đổi đèn; gió 16% (mức cho phép 10%). Tạnh 18 giờ vẫn còn 43% và 12%. Mưa gió chỉ lúc ghi mốc: 40% và 39%. Luật bỏ bản ghi: sau sáu giờ mưa còn 16%, nhưng lúc khô ráo đã đổi 8% số giờ (mức cho phép 2%) và AUROC đổi 0,035 (mức cho phép 0,01) | Đèn không dùng được trong mưa gió và một ngày sau đó. Tiếng dựng, chưa có bản ghi mưa thật; mưa thật nghe trong tổ có thể nhẹ hơn | Theo luật ghi trước: ghi vào phần giới hạn của README, hướng dẫn bảo chờ đủ 24 giờ khô ráo và không ghi tiếng lúc khỏe trong mưa gió; không đưa luật bỏ bản ghi vào sản phẩm; không đổi mô hình |
 | 47 | Mở tổ thấy khỏe thì lấy tiếng mới làm mốc có hơn không (vòng 23): cho bốn tổ SBCM chạy lại từng giờ theo luật của trạm, với một người nuôi giả lập làm đúng lời khuyên của trang và hướng dẫn. Dùng điểm đã công bố, không học gì. Luật lên GitHub trước khi có con số nào | So với giữ mốc ban đầu: giờ yên ổn mà đèn sáng 144 thành 126 trong 767 (luật: phải bớt ít nhất một phần tư); giờ có vấn đề mà đèn sáng 271 thành 219 trong 417, bớt 12,5 điểm (mức cho phép 3); cả bốn lần mất chúa vẫn được nhắn, một lần muộn thêm 8,7 giờ (mức cho phép 6). Mở sau 12 giờ hay 48 giờ cũng không hơn | Lời khuyên chưa ai đo, và nó hại: người ta mở tổ đúng lúc đèn đỏ, nên mốc mới là một ngày kêu lạ | Theo luật ghi trước: trang gỡ lời mời, hướng dẫn thôi khuyên, cả hai nói lý do; quy tắc 50. Không đổi mô hình |
 | 48 | Biết trước giờ mưa rồi bỏ những bản ghi lúc đó thì đèn còn dùng được không (vòng 24): bốn tổ SBCM chạy lại từng giờ trên điểm đã công bố, mưa là một danh sách giờ. Hai cách: W1 như trạm làm với bản ghi bị thiếu, W2 lùi thêm cho đủ 24 giờ khô. Luật lên GitHub trước khi có con số nào | Sau sáu giờ mưa: 22,5% số giờ khác màu hoặc tắt đèn với W1, 23,1% với W2 (mức cho phép 10%). Mưa 14 đến 18 giờ mỗi ngày, W1: AUROC 0,807 thành 0,796, cả bốn lần mất chúa vẫn được nhắn, muộn thêm nhiều nhất 4,9 giờ, nhắc nhầm 6 còn 4 | Đạt ba trong bốn điều, thiếu điều đầu. Đèn tự nó đổi màu khá nhiều trong sáu giờ, nên một đèn đứng yên sáu giờ là đã cũ. Phép này đo giờ bị thiếu, không đo tiếng ong lúc mưa | Theo luật ghi trước: không đưa vào sản phẩm, hướng dẫn giữ lời dặn chờ đủ 24 giờ khô; mưa nhiều ngày liền thì mở theo lịch. Không đổi mô hình |
+| 49 | Máy ghi tự chỉnh âm lượng có làm đèn đổi màu không (vòng 25): phút đầu của 1.222 bản ghi SBCM, kể cả 12 giờ ghi mốc, đi qua một máy dựng theo bảng thông số của MAX9814, kiểu chậm và kiểu nhanh; chấm như sản phẩm bằng bản chưa nghe tổ đó. Cùng lượt chạy, thử một dấu hiệu để tự nhận ra loại máy này. Luật lên GitHub trước khi có con số nào | Kiểu chậm: 9,1% số giờ đổi đèn, AUROC 0,700 thành 0,715. Kiểu nhanh: 9,4%, 0,699 (mức cho phép 10% và giảm 0,02). Giờ có vấn đề mà đèn sáng: 53% còn 50% và 46%. Dấu hiệu: không bắt được kiểu chậm lần nào, bắt được kiểu nhanh ở 75% số giờ (luật đòi 80% ở cả hai) | Không hơn mức may rủi của chính cái đèn (12% khi ghi hai lần, lần 45), nhưng sát mức cho phép, và S3 tụt từ 0,59 xuống 0,52 và 0,50. Đây là bảng thông số, chưa phải máy thật | Theo luật ghi trước: không đòi người nuôi tắt tự chỉnh âm lượng, nói rõ là mới thử bằng máy tính; không có lời nhắc tự nhận ra. Không đổi mô hình |
 
 ## Đính chính ngày 25/12/2026
 
@@ -200,5 +201,6 @@ Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kag
 | 46. Vòng 22 | `round22_rain_and_wind.py` | `round22_*.csv` |
 | 47. Vòng 23 | `round23_healthy_sound_again.py` | `round23_*.csv` |
 | 48. Vòng 24 | `round24_known_rain.py` | `round24_*.csv` |
+| 49. Vòng 25 | `round25_automatic_volume.py` | `round25_*.csv` |
 
 Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

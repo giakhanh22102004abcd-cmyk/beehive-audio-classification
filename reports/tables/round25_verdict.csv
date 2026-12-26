@@ -1,0 +1,8 @@
+rule,found,at_most,kept
+A1 a) slow: hours of another colour or dark,0.0908,0.1000,True
+A1 b) slow: AUROC lost,-0.0146,0.0200,True
+A1 a) quick: hours of another colour or dark,0.0944,0.1000,True
+A1 b) quick: AUROC lost,0.0009,0.0200,True
+A3 the sign on untouched hours,0.0000,0.0100,True
+A3 slow: hours without the sign,1.0000,0.2000,False
+A3 quick: hours without the sign,0.2467,0.2000,False

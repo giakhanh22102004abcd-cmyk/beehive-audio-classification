@@ -218,8 +218,9 @@ def test_a_keeper_goes_from_the_red_hive_to_what_must_be_done(visitor, size):
     expect(box).to_contain_text("mở xem lại")
 
 
-def notebook(name: str, now: datetime = NOW) -> tuple[dict, dict]:
-    """Three real hives as a saved notebook whose last recording is an hour old, and the lamp that Python gives each of them."""
+def notebook(name: str, now: datetime = NOW, older: int = 0) -> tuple[dict, dict]:
+    """Three real hives as a saved notebook whose last recording is an hour old, and the lamp that Python gives each of them.
+    ``older``: days by which their healthy sound is moved back."""
     from beehive.station import lamp_of
 
     hives, lamps = {}, {}
@@ -228,14 +229,14 @@ def notebook(name: str, now: datetime = NOW) -> tuple[dict, dict]:
         h = real[id]
         end = next(i for i, t in enumerate(h["t"]) if t >= last)
         shift = now - timedelta(hours=1) - datetime.fromisoformat(h["t"][end])
-        entries = [{"t": (datetime.fromisoformat(t) + shift).isoformat(timespec="minutes"), "mark": bool(m), "file": "", "score_raw": z}
+        entries = [{"t": (datetime.fromisoformat(t) + shift - timedelta(days=older * m)).isoformat(timespec="minutes"), "mark": bool(m), "file": "", "score_raw": z}
                    for t, m, z in list(zip(h["t"], h["baseline"], h["hourly"]))[: end + 1]]
         hives[key], lamps[key] = {"id": id, "entries": entries, "checks": []}, lamp_of(entries, RULES, now)
     return {"app": "Nghe Tổ", "form": 1, "made": now.isoformat(timespec="minutes"), "model": name, "hives": hives}, lamps
 
 
-def open_notebook(page, tmp_path) -> dict:
-    book, lamps = notebook("thử")
+def open_notebook(page, tmp_path, older: int = 0) -> dict:
+    book, lamps = notebook("thử", older=older)
     (tmp_path / "so-trai-thu.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
     page.click("[data-farm='own']")
     with page.expect_file_chooser() as chooser:
@@ -285,6 +286,18 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     own.locator("[data-one-micro='yes']").click()
     expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("0 bản")
     expect(own).to_contain_text("Ghi tiếng lúc khỏe")
+
+
+@pytest.mark.parametrize("older", [0, 20])
+def test_a_healthy_sound_older_than_any_tried_is_told(visitor, tmp_path, older):
+    """Nothing older than 30 days was ever measured (docs/phan_bien.md, question 28): from then on the notebook of the hive says so."""
+    page = visitor((1366, 768))
+    open_notebook(page, tmp_path, older)
+    page.locator("#hv-hive").select_option(label="Tổ 1")
+    own = page.locator("[data-lampday]")
+    expect(own).to_contain_text("Tổ 1")
+    assert bool(re.search(r"Tiếng lúc khỏe đã 4\d ngày\. Nhóm mới thử tới 30 ngày", words(page, "[data-lampday]"))) == bool(older)
+    assert "Nhóm mới thử" not in words(page, "[data-today-rows]")      # it is no reason to doubt every lamp of the yard, day after day
 
 
 PRINTED = "() => { window.printed = 0; window.print = () => { window.printed++; }; }"   # the browser's own print window would wait for a hand
