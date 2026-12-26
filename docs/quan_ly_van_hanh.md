@@ -180,7 +180,7 @@ python -m pytest tests/test_in_browser.py
 
 **Sửa mã Python** thì soi lại bằng `pip install -e ".[dev]"`, rồi `ruff check .` và `mypy`: lệnh trước tìm lỗi, lệnh sau xem kiểu dữ liệu có khớp từ đầu tới cuối không. GitHub cũng chạy lại cả hai.
 
-**Thư viện có lỗ hổng đã biết** thì soi bằng `pip-audit -r requirements.txt --no-deps --disable-pip`. Ngày 27/12/2026, pillow, requests, python-multipart và pytest đã lên bản vá; 17 hình của báo cáo vẽ lại không lệch điểm ảnh nào. `torch 2.5.1` và `lightgbm 4.6.0` giữ nguyên, vì mô hình phát hành tính và lưu bằng đúng hai bản đó. Lỗ hổng còn lại của chúng chỉ khai thác được khi mở tệp mô hình của kẻ xấu hoặc chạy mã lạ ngay trên máy, nên chỉ mở mô hình của chính kho. Máy chủ không nhận tệp mô hình nào, còn trang tĩnh không dùng thư viện Python.
+**Thư viện có lỗ hổng đã biết** thì soi bằng `pip-audit -r requirements.txt --no-deps --disable-pip`. Ngày 27/12/2026, pillow, requests, python-multipart và pytest đã lên bản vá; 17 hình của báo cáo vẽ lại không lệch điểm ảnh nào. Riêng `pillow 13.0.0` còn một lỗi chưa ai vá, nằm ở phép chia của `ImageMath`, phần mà kho không dùng. `torch 2.5.1` và `lightgbm 4.6.0` giữ nguyên, vì mô hình phát hành tính và lưu bằng đúng hai bản đó. Lỗ hổng còn lại của chúng chỉ khai thác được khi mở tệp mô hình của kẻ xấu hoặc chạy mã lạ ngay trên máy, nên chỉ mở mô hình của chính kho. Máy chủ không nhận tệp mô hình nào, còn trang tĩnh không dùng thư viện Python.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 
