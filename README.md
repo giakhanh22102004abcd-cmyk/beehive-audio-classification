@@ -11,7 +11,7 @@
 | **Mục tiêu** | Giúp người nuôi mở đúng tổ cần mở, thay vì mở lần lượt mọi tổ. |
 | **Điểm nhấn** | So một giờ có vấn đề với một giờ yên ổn của tổ chưa từng nghe, máy xếp đúng **81** trên 100 lần. Ở đợt thay chúa khác và trại khác, **chưa hơn đoán mò** (50). |
 | **Nghe ra gì** | Vấn đề về ong chúa: mất chúa, hoặc có chúa mới mà đàn chưa nhận. Bệnh ấu trùng và ve thì phải nhìn bằng mắt. |
-| **Dùng thử** | [Trang web](#dùng-thử) chạy trọn trong trình duyệt, không gửi âm thanh đi đâu. |
+| **Dùng thử** | [Trang web](#dùng-thử) chạy trọn trong trình duyệt, không gửi âm thanh đi đâu; trên Windows bấm đúp là mở. |
 | **Tự kiểm chứng** | [Một lệnh, 5 giây](#tự-kiểm-chứng): tính lại mọi con số chính từ điểm từng giờ. |
 | **Không dùng để** | Kết luận tổ khỏe, gọi tên bệnh, hoặc thay việc mở tổ. |
 
@@ -133,7 +133,11 @@ Từng phép thử: [câu 7 trong phần phản biện](docs/phan_bien.md#7-máy
 ## Dùng thử
 
 > **Mục tiêu:** tự nghe, tự xem, tự đưa bản ghi vào.\
-> **Điểm nhấn:** chỉ cần Python 3.8 trở lên, không cài thư viện nào.
+> **Điểm nhấn:** trên Windows, bấm đúp một tệp là mở, không phải cài gì. Máy khác chỉ cần Python 3.8 trở lên.
+
+**Windows:** [tải kho về](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/archive/refs/heads/main.zip) (50 MB), giải nén, bấm đúp `mo-trang.cmd`; Windows hỏi có chạy không thì bấm *Run*. Trang tự mở trong trình duyệt.
+
+**Máy khác,** hoặc quen dùng lệnh:
 
 ```bash
 git clone https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification.git
@@ -141,7 +145,7 @@ cd beehive-audio-classification
 python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 ```
 
-Mở [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
+Địa chỉ của trang là [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
 
 Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cần `pip install -r requirements.txt` (Python 3.11), riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
 

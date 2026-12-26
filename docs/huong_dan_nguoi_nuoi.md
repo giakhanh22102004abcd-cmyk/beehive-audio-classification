@@ -14,6 +14,8 @@
 
 **Máy chỉ nghe ra chuyện ong chúa:** mất chúa, hoặc có chúa mới mà đàn chưa nhận. Bệnh ấu trùng và ve thì máy chưa nghe được; cách nhìn ra bằng mắt nằm ở [mục 7](#7-nhìn-bốn-chỗ-trên-cầu).
 
+**Mở trang ở đâu?** Trên máy tính Windows: [tải về](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/archive/refs/heads/main.zip), giải nén, bấm đúp tệp `mo-trang.cmd`. Không phải cài gì; để cửa sổ đen mở trong lúc xem. Muốn xem trên điện thoại ngoài trại thì nhờ người rành máy đưa trang lên một địa chỉ `https` ([cách làm](quan_ly_van_hanh.md#1-chạy-sản-phẩm)), hoặc lắp [trạm ở trại](tram_o_trai.md).
+
 ## 1. Đặt máy ghi
 
 > **Mục tiêu:** tổ nào cũng đặt cùng một cách, và chỉ phải mở tổ một lần để đặt.\

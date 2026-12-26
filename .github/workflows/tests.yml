@@ -63,6 +63,25 @@ jobs:
           TRANG_THAT: "1"
         run: python -m pytest --noconftest -q tests/test_in_browser.py
 
+  windows:
+    name: Bấm đúp mở trang trên Windows
+    runs-on: windows-latest
+    timeout-minutes: 10
+    continue-on-error: true   # lần đầu thử trên máy Windows của GitHub; bỏ dòng này khi đã xanh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - name: Cài bộ thử
+        run: |
+          python -m pip install --upgrade pip
+          pip install pytest==8.2.0 playwright==1.63.0
+      - name: Mở bằng mo-trang.cmd, so từng tệp, rồi xem bằng Edge có sẵn của Windows
+        env:
+          MO_TRANG: "1"
+        run: python -m pytest --noconftest -q tests/test_launcher.py
+
   pytest:
     name: Kiểm thử và học lại
     runs-on: ubuntu-latest

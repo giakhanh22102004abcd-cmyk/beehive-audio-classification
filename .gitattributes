@@ -1,5 +1,7 @@
 # Văn bản luôn lưu với ký tự xuống dòng LF, trên mọi hệ điều hành
 * text=auto eol=lf
+# Tệp lệnh của Windows cần xuống dòng CRLF
+*.cmd text eol=crlf
 
 # Tệp nhị phân: không chuyển đổi, không so sánh theo dòng
 *.png binary

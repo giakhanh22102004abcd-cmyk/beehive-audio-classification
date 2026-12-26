@@ -7,7 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [27/12/2026](#27122026) | Máy ghi tự chỉnh âm lượng thì thử bằng máy tính, không hại. Nói thẳng tiếng lúc khỏe mới thử tới 30 ngày |
+| [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Đọc to từng động tác cho người đeo găng. Máy ghi tự chỉnh âm lượng thì thử bằng máy tính, không hại |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
@@ -19,8 +19,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 ## 27/12/2026
 
-> **Mục tiêu:** đóng nốt những câu về cách ghi âm mà người đem máy đi lắp sẽ hỏi.\
-> **Điểm nhấn:** đo trước rồi mới khuyên. Phép thử nào cũng có luật lên GitHub trước khi chạy. Không đổi mô hình.
+> **Mục tiêu:** bớt những chỗ làm người nuôi ong bỏ cuộc: mở trang, đeo găng, chọn máy ghi.\
+> **Điểm nhấn:** trên Windows bấm đúp là mở, không phải cài gì. Không đổi mô hình.
 
 **Đo thêm**
 
@@ -30,6 +30,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 **Dùng được lúc đang đeo găng**
 
 - *Đọc to* nay là một chế độ. Trước đây đọc xong một động tác là im, phải mò lại đúng cái nút nhỏ dưới chân trang. Nay bật một lần ở góc hình; bấm *Tiếp* tới đâu máy đọc tới đó, qua cả bốn chỗ cần nhìn và phiếu việc phải làm. Các nút phải bấm to thành 72 điểm ảnh.
+
+**Mở được mà không phải cài gì**
+
+- Trên Windows, bấm đúp `mo-trang.cmd` là trang mở. Trước đây phải cài Python rồi gõ lệnh, người nuôi ong khó qua được bước này. Tệp dùng thứ có sẵn trong Windows, chỉ cho chính máy đó vào, và không đưa ra tệp nào ngoài trang. Mỗi lần đẩy lên, một máy Windows thật của GitHub bấm thử, so từng tệp của trang rồi mở bằng Edge ([bộ thử](tests/test_launcher.py)).
 
 ## 26/12/2026
 

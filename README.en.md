@@ -99,7 +99,9 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 ## Try it
 
 > **Goal:** listen, look, and add a recording of your own.\
-> **Highlight:** Python 3.8 or later is enough; there is no library to install.
+> **Highlight:** on Windows a double click opens it, with nothing to install. Elsewhere Python 3.8 or later is enough.
+
+**Windows:** [download the repository](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/archive/refs/heads/main.zip) (50 MB), unzip it and double-click `mo-trang.cmd`. Elsewhere, or from a terminal:
 
 ```bash
 git clone https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification.git
