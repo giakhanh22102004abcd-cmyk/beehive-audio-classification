@@ -50,23 +50,27 @@ SPLITS, NOISE = ("hive", "device", "cohort"), 0.03
 NUMBERS = {"unsteady": "band_std_", "restless": "band_flux_", "rhythm": "mod_300_600_"}
 
 
-def columns() -> dict[str, np.ndarray]:
-    """Which of the 322 numbers of a window belong to each of the three."""
+def bands(lo: float, hi: float) -> np.ndarray:
+    """The Mel bands whose centre lies between two frequencies."""
+    import torch
     import torchaudio
 
     from beehive.config import F_MAX, F_MIN, N_MELS
-    from beehive.features import acoustic_names
 
-    names = acoustic_names()
     hz = lambda m: torchaudio.functional.functional._mel_to_hz(m, "slaney")  # noqa: E731
     mel = lambda f: torchaudio.functional.functional._hz_to_mel(f, "slaney")  # noqa: E731
-    import torch
-
     centre = hz(torch.linspace(mel(F_MIN), mel(F_MAX), N_MELS + 2))[1:-1].numpy()
-    bands = np.flatnonzero((centre >= 300) & (centre < 600))
-    out = {k: np.array([names.index(f"{start}{b}") for b in bands]) for k, start in list(NUMBERS.items())[:2]}
+    return np.flatnonzero((centre >= lo) & (centre < hi))
+
+
+def columns() -> dict[str, np.ndarray]:
+    """Which of the 322 numbers of a window belong to each of the three."""
+    from beehive.features import acoustic_names
+
+    names, inside = acoustic_names(), bands(300, 600)
+    out = {k: np.array([names.index(f"{start}{b}") for b in inside]) for k, start in list(NUMBERS.items())[:2]}
     out["rhythm"] = np.array([i for i, n in enumerate(names) if n.startswith(NUMBERS["rhythm"])])
-    assert len(out["rhythm"]) == 8 and len(bands) >= 4
+    assert len(out["rhythm"]) == 8 and len(inside) >= 4
     return out
 
 

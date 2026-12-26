@@ -110,6 +110,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round25_*.csv` | Vòng 25, máy ghi tự chỉnh âm lượng dựng bằng máy tính: 9 trong 100 giờ đổi đèn, trong mức cho phép; dấu hiệu tự nhận ra loại máy này không đạt |
 | `round26_*.csv` | Vòng 26, giờ "đàn đã nhận chúa" sai một ngày: sớm hơn thì không đổi, muộn hơn thì 0,81 còn 0,76, học lại còn 0,63 |
 | `round27_*.csv` | Vòng 27, một con số của dải 300–600 Hz thay cho cả mô hình: tổ lạ 0,77 (mô hình 0,81), máy ghi lạ 0,77 (0,69), Montréal 0,45 (0,56) |
+| `round28_*.csv` | Vòng 28, con số đứng sau câu nói với người nuôi (mười hai đoạn của một phút chênh nhau bao nhiêu): 0,86 ở tổ lạ, máy ghi lạ và đợt lạ; Montréal 0,50 |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào
