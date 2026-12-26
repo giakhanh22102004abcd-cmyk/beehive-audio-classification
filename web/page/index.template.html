@@ -124,6 +124,7 @@
       <div class="fd-today" data-today>
         <div class="fd-yard" data-yard3d tabindex="0" role="group" aria-label="Mô hình 3D của trại nhìn từ trên xuống: mỗi khu một ô, tổ cần mở có vòng đỏ trên mặt đất">
           <img class="fd-yard__poster" src="hive/yard-zones.webp@@HIVE_V@@" width="1200" height="1300" alt="Trại ong chia ba khu trên bãi cỏ, mỗi khu có biển tên; vài thùng có vòng đỏ và vòng vàng trên mặt đất" loading="lazy">
+          <div class="fd-plan" data-yard-plan hidden></div>
           <div class="fd-tags" data-yard-tags aria-hidden="true"></div>
           <div class="fd-yard__bar">
             <button type="button" class="hv-btn" data-yard-all hidden>Xem cả trại</button>
@@ -141,14 +142,16 @@
           </div>
           <ol class="fd-rows" data-today-rows></ol>
           <div class="fd-rest" data-today-rest></div>
+          <div class="fd-card" data-card role="region" aria-label="Đưa bản ghi và tổ vào sổ" hidden></div>
           <div class="fd-board__foot">
             <button type="button" class="hv-btn hv-btn--go" data-today-walk aria-pressed="false">Xếp lượt đi</button>
+            <button type="button" class="hv-btn" data-card-go="pick" data-own hidden>Đưa bản ghi vào</button>
             <button type="button" class="hv-btn" data-today-send>Gửi danh sách</button>
             <button type="button" class="hv-btn" data-today-say hidden>Đọc to</button>
             <button type="button" class="hv-btn" data-today-print>In ra giấy</button>
-            <button type="button" class="hv-btn" data-first-hive data-today-add hidden>Thêm tổ</button>
-            <p class="fd-board__msg" data-today-msg role="status"></p>
+            <p class="fd-board__more" data-own hidden><button type="button" class="fd-link" data-card-go="setup">Thêm tổ</button><button type="button" class="fd-link" data-book-save>Sao lưu sổ</button><button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button></p>
           </div>
+          <p class="fd-board__msg" data-today-msg role="status"></p>
         </div>
       </div>
       <p class="note" data-yard-note>Đèn, tiếng và sổ nuôi là thật: @@YARD_N@@ lúc ghi khác nhau của @@N_HIVES@@ tổ, xếp thành một trại để dễ hình dung. Bốn tổ này bị bắt chúa ra để thử, nên ở đây nhiều tổ có vấn đề hơn trại thường. Máy còn để sót: trong @@YARD_OK@@ tổ đèn xanh có @@YARD_MISS@@ tổ thật ra đang có vấn đề.</p>
@@ -225,13 +228,13 @@
         <li>
           <img src="hive/step-2.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
           <h3><span>2</span>Ghi tiếng lúc tổ khỏe</h3>
-          <ol class="fd-steps__do"><li>Mở tổ, thấy ong chúa và trứng mới thì mới ghi. Đậy nắp, chờ ong yên lại.</li><li>Ghi ít nhất @@MIN_MARK@@ bản, mỗi bản một phút; tốt nhất là mỗi giờ một bản, đủ @@MARK_HOURS@@ giờ.</li><li>Đưa vào <a href="#so-to">Sổ tổ</a>, đánh dấu “Tổ đang khỏe”. Máy sẽ so mọi ngày sau với tiếng này.</li></ol>
+          <ol class="fd-steps__do"><li>Mở tổ, thấy ong chúa và trứng mới thì mới ghi. Đậy nắp, chờ ong yên lại.</li><li>Ghi ít nhất @@MIN_MARK@@ bản, mỗi bản một phút; tốt nhất là mỗi giờ một bản, đủ @@MARK_HOURS@@ giờ.</li><li><a href="#hom-nay" data-own-go>Đưa cả thẻ nhớ vào</a>, đánh dấu “Tổ này khỏe lúc bắt đầu ghi”. Máy sẽ so mọi ngày sau với tiếng này.</li></ol>
           <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Trong sổ, dòng “Tiếng lúc khỏe” đã đủ @@MIN_MARK@@ bản.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa.</dd></div></dl>
         </li>
         <li>
           <img src="hive/step-3.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
           <h3><span>3</span>Ghi đều mỗi ngày, xem màu đèn</h3>
-          <ol class="fd-steps__do"><li>Ghi mỗi giờ một bản dài một phút; ít nhất @@MIN_REC@@ bản mỗi ngày.</li><li>Đưa vào sổ của tổ, hoặc để <a href="@@REPO@@/blob/main/docs/tram_o_trai.md">trạm ở trại</a> tự lấy.</li><li>Nhìn đèn: xanh để yên, vàng ghi thêm, đỏ mở tổ hôm nay hoặc ngày mai.</li></ol>
+          <ol class="fd-steps__do"><li>Ghi mỗi giờ một bản dài một phút; ít nhất @@MIN_REC@@ bản mỗi ngày.</li><li>Một, hai ngày một lần, <a href="#hom-nay" data-own-go>đưa cả thẻ nhớ vào</a>; hoặc để <a href="@@REPO@@/blob/main/docs/tram_o_trai.md">trạm ở trại</a> tự lấy.</li><li>Nhìn đèn: xanh để yên, vàng ghi thêm, đỏ mở tổ hôm nay hoặc ngày mai.</li></ol>
           <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Ghi dồn vào một buổi: tiếng ong đổi theo giờ trong ngày, máy dễ nhầm.</dd></div></dl>
         </li>
       </ol>
@@ -270,10 +273,16 @@
                   <button type="button" class="hv-btn" data-hive-save>Lưu tổ</button>
                 </div>
               </div>
-              <div class="hv-field" data-zone-field hidden>
-                <label class="hv-lab" for="hv-zone">Tổ nằm ở khu nào</label>
-                <input class="hv-in" id="hv-zone" type="text" autocomplete="off" maxlength="30" list="hv-zones" placeholder="Khu A, bờ ao, dãy trên…" data-zone-in>
-                <datalist id="hv-zones" data-zone-list></datalist>
+              <div class="hv-pair" data-zone-field hidden>
+                <div class="hv-field">
+                  <label class="hv-lab" for="hv-name">Tên tổ</label>
+                  <input class="hv-in" id="hv-name" type="text" autocomplete="off" maxlength="40" data-name-in>
+                </div>
+                <div class="hv-field">
+                  <label class="hv-lab" for="hv-zone">Tổ nằm ở khu nào</label>
+                  <input class="hv-in" id="hv-zone" type="text" autocomplete="off" maxlength="30" list="hv-zones" placeholder="Khu A, bờ ao, dãy trên…" data-zone-in>
+                  <datalist id="hv-zones" data-zone-list></datalist>
+                </div>
               </div>
             </div>
             <form class="hv-form" data-form novalidate>
@@ -283,8 +292,8 @@
                   <button type="button" class="hv-btn" data-pick>Chọn tệp</button>
                   <button type="button" class="hv-btn" data-record aria-pressed="false"><span data-record-text>Thu âm</span></button>
                 </div>
-                <p class="hv-hint" data-file-name>WAV, FLAC, OGG, MP3 hoặc M4A; nên dài từ @@MIN_LEN@@ giây.</p>
-                <input type="file" accept=".wav,.flac,.ogg,.oga,.opus,.mp3,.m4a,.aac,.mp4,.webm,audio/*" data-file hidden aria-labelledby="hv-file-lab">
+                <p class="hv-hint" data-file-name>WAV, FLAC, OGG, MP3 hoặc M4A; nên dài từ @@MIN_LEN@@ giây. Chọn nhiều tệp một lúc cũng được.</p>
+                <input type="file" accept=".wav,.flac,.ogg,.oga,.opus,.mp3,.m4a,.aac,.mp4,.webm,audio/*" data-file multiple hidden aria-labelledby="hv-file-lab">
               </div>
               <div class="hv-field">
                 <label class="hv-lab" for="hv-time">Ngày giờ ghi</label>
@@ -564,7 +573,7 @@
       </table>
       <h3 class="sec__sub">Giới hạn khi dùng</h3>
       <ul class="limits">
-        <li><h4>Chưa chứng minh được ở trại khác</h4><p>Ở trại Montréal máy xếp đúng @@FARM@@ trên 100 lần so, có thể chỉ từ @@FARM_LO@@ đến @@FARM_HI@@. Cần thêm nhiều lần mất chúa có ghi ngày.</p></li>
+        <li><h4>Chưa chứng minh được ở trại khác</h4><p>Ở trại Montréal máy xếp đúng @@FARM@@ trên 100 lần so, có thể chỉ từ @@FARM_LO@@ đến @@FARM_HI@@. Cần thêm nhiều lần mất chúa có ghi ngày. Cách thử, với luật chấm viết trước: <a href="@@REPO@@/blob/main/docs/thu_o_trai.md">thử máy ở một trại thật</a>.</p></li>
         <li><h4>Thí nghiệm, không phải trại thường</h4><p>Chúa do tác giả bộ dữ liệu bắt ra để thử, và tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Một phần tiếng lạ có thể là do tổ bị mở.</p></li>
         <li><h4>Còn bỏ sót</h4><p>Vạch theo dõi bỏ sót @@WATCH_MISS@@% số giờ có vấn đề, vạch báo động @@ALARM_MISS@@%. Vì vậy vẫn phải giữ lịch mở định kỳ.</p></li>
         <li><h4>Chỉ nghe ra chuyện ong chúa</h4><p>Mô hình chưa từng học bệnh ấu trùng hay ve. Mất chúa và chúa mới chưa được nhận nghe gần giống nhau, nên máy chỉ nhắc chung.</p></li>
@@ -582,6 +591,7 @@
     <nav aria-label="Tài liệu và mã nguồn">
       <a href="@@REPO@@/blob/main/docs/huong_dan_nguoi_nuoi.md">Hướng dẫn cho người nuôi</a>
       <a href="@@REPO@@/blob/main/docs/tram_o_trai.md">Trạm ở trại</a>
+      <a href="@@REPO@@/blob/main/docs/thu_o_trai.md">Thử máy ở trại thật</a>
       <a href="@@REPO@@/blob/main/docs/phan_bien.md">Hỏi và đáp phản biện</a>
       <a href="@@REPO@@/blob/main/reports/README.md">Bảng số và hình</a>
       <a href="@@REPO@@">Mã nguồn</a>

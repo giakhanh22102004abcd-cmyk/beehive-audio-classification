@@ -88,7 +88,7 @@ def test_every_section_opens_with_its_goal_and_its_highlight():
 
 def test_no_style_is_left_over():
     """Every class in the stylesheets is one that the page or its scripts still write."""
-    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "hive/hive3d.js"))
+    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "card.js", "hive/hive3d.js"))
     names = set(re.findall(r"\.([a-z][\w-]*[a-z\d])(?![\w-]*\()", re.sub(r"/\*.*?\*/|url\([^)]*\)|\"[^\"]*\"", "", STYLE, flags=re.S)))
     built = set(re.findall(r"([\w-]+--)\$\{", written))   # names finished in the script: hv-key--${...}
     left = sorted(n for n in names if n not in written and not any(n.startswith(b) for b in built))
@@ -220,7 +220,7 @@ def test_words_a_keeper_reads_have_no_jargon():
     text = re.sub(r"<[^>]+>", " ", above).lower()
     for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p =", " hz", "tần số", "phổ âm", "điểm ngày", "vạch báo động", "mốc"):
         assert word not in text, word
-    opened = "\n".join((STATIC / n).read_text(encoding="utf-8") for n in ("visit.js", "acts.js"))   # what is written into the page when a hive is opened
+    opened = "\n".join((STATIC / n).read_text(encoding="utf-8") for n in ("visit.js", "acts.js", "card.js", "book.js"))   # what is written into the page when a hive is opened or a memory card comes in
     for words in re.findall(r"'([^'\n]*[à-ỹ][^'\n]*)'|`([^`]*[à-ỹ][^`]*)`", opened):
         assert not re.search(r"\bhz\b|auroc|ngưỡng|điểm ngày|tần số", " ".join(words).lower()), words
 

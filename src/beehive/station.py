@@ -7,7 +7,9 @@ yard in one folder per zone (a yard without zones leaves that level out):
     trai/Khu A/To 1/20261226_060000.wav           every recording after that
 
 ``Station.scan`` reads what is new, scores it with the shipped model, keeps the hive's notebook in
-``trai/so-tram.json`` and returns the messages it sent. The verdict of a hive is ``inference.monitor``:
+``trai/so-tram.json`` and returns the messages it sent. Of a recorder that never stops, and writes hours into one file, it
+hears the first minute of every hour, which is how the measurements were made. The page reads a memory card by the same
+rules (web/static/card.js). The verdict of a hive is ``inference.monitor``:
 the same daily mean, mark and two lines that the published numbers measure. Only three things are added here,
 and all three are about messages, not about the model:
 
@@ -29,7 +31,7 @@ import json
 import os
 import re
 import urllib.request
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable
 from urllib.parse import quote
@@ -37,7 +39,7 @@ from urllib.parse import quote
 from . import keeper
 from .config import WINDOW_SECONDS
 from .explain import leading, sentence
-from .inference import RULES, AudioError, decode, monitor
+from .inference import MAX_SECONDS, RULES, AudioError, decode, monitor
 
 BOOK = "so-tram.json"
 MARK_FOLDER = "khoe"
@@ -45,20 +47,60 @@ SOUNDS = (".wav", ".flac", ".ogg", ".mp3")
 STEADY = 3          # recordings in a row with one colour before the keeper is told
 QUIET_HOURS = 36    # no recording for this long: look at the recorder
 COPYING = 20        # seconds: a file this fresh may still be on its way from the card
+MINUTE, HOUR = 60, 3600   # seconds: of a file too long to be heard whole, one minute of every hour
 LAMP = {"queenright": "ok", "watch": "watch", "alarm": "alarm"}
 RANK = {"ok": 0, "none": 0, "watch": 1, "alarm": 2}
 STAMP = re.compile(r"(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)[ T_-]*(\d\d)[-_:.h]?(\d\d)")
+CLOCK = re.compile(rb"Recorded at [\d:]+ [\d/]+ \(UTC(?:([+-])(\d{1,2})(?::?(\d{2}))?)?\)")   # what an AudioMoth writes into its files
+
+
+def clock_of(path: Path) -> timezone | None:
+    """The clock a recorder was set to, where its file says so: an AudioMoth keeps Greenwich time unless told otherwise."""
+    if path.suffix.lower() != ".wav":
+        return None
+    with path.open("rb") as f:
+        m = CLOCK.search(f.read(1024))
+    if not m:
+        return None
+    sign, hours, minutes = m.groups()
+    return timezone((-1 if sign == b"-" else 1) * timedelta(hours=int(hours or 0), minutes=int(minutes or 0)))
 
 
 def recorded_at(path: Path) -> datetime:
-    """When a recording was made: from its name (20261226_060000, 2026-12-26 06h00, ...), else from the file's own date."""
+    """When a recording was made: from its name (20261226_060000, 2026-12-26 06h00, ...), else from the file's own date.
+    In the time of this computer, whatever clock the recorder kept."""
     m = STAMP.search(path.stem)
     if m:
         try:
-            return datetime(*map(int, m.groups()))
+            t, clock = datetime(*map(int, m.groups())), clock_of(path)
+            return t if clock is None else t.replace(tzinfo=clock).astimezone().replace(tzinfo=None)
         except ValueError:
             pass
     return datetime.fromtimestamp(path.stat().st_mtime).replace(second=0, microsecond=0)
+
+
+def length_of(path: Path) -> float:
+    """Seconds of sound in a file, without opening it all; 0 when it cannot be read, which ``decode`` then puts into words."""
+    import soundfile as sf
+
+    try:
+        return sf.info(str(path)).duration
+    except Exception:  # libsndfile raises several types
+        return 0.0
+
+
+def minute_of(path: Path, start: int) -> tuple:
+    """One minute of a long file, from ``start`` seconds on: samples and rate."""
+    import soundfile as sf
+
+    try:
+        rate = sf.info(str(path)).samplerate
+        y, _ = sf.read(str(path), start=start * rate, frames=MINUTE * rate, dtype="float32", always_2d=True)
+    except Exception as exc:
+        raise AudioError("Không đọc được tệp âm thanh. Hãy dùng WAV, FLAC, OGG hoặc MP3.") from exc
+    if not len(y):
+        raise AudioError("Tệp không dài tới giây đó.")
+    return y.mean(axis=1), int(rate)
 
 
 # ---------------------------------------------------------------- ways to reach a phone
@@ -121,7 +163,7 @@ def where_to_listen(entries: list[dict], v: dict) -> str:
     if not day:
         return ""
     loudest = max(day, key=lambda e: (e["parts"][top], e["t"]))   # of two alike the later one, as the page does
-    start = loudest["at"][top]
+    start = loudest.get("from", 0) + loudest["at"][top]
     return f"Nghe thử: tệp {loudest['file']}, giây {start} đến {start + WINDOW_SECONDS:g}."
 
 
@@ -207,11 +249,21 @@ class Station:
         fresh = self.now().timestamp() - COPYING
         return sorted((p, m) for p, m in found if p.is_file() and p.suffix.lower() in SOUNDS and p.stat().st_mtime < fresh)
 
-    def hear(self, path: Path, mark: bool) -> dict:
-        """One recording through the model. A file that cannot be read is written down as such and not tried again."""
-        entry = {"t": recorded_at(path).isoformat(timespec="minutes"), "mark": mark, "file": path.name, "size": path.stat().st_size}
+    def hear(self, path: Path, mark: bool) -> list[dict]:
+        """One file through the model: one entry, or one for every hour of a file too long to be heard whole."""
+        note, long = {"mark": mark, "file": path.name, "size": path.stat().st_size}, length_of(path)
+        began = recorded_at(path)
+        if long <= MAX_SECONDS:
+            return [self.entry({"t": began.isoformat(timespec="minutes"), **note}, lambda: decode(path.read_bytes()))]
+        if not STAMP.search(path.stem):
+            began -= timedelta(seconds=long)   # the file's own date is when the recorder closed it
+        return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, lambda s=s: minute_of(path, s))
+                for s in range(0, int(long) - MINUTE + 1, HOUR)]
+
+    def entry(self, entry: dict, sound: Callable[[], tuple]) -> dict:
+        """What the model says of one sound. One that cannot be read is written down as such and not tried again."""
         try:
-            samples, rate = decode(path.read_bytes())
+            samples, rate = sound()
             a = self.analyzer.analyze(samples, rate, with_picture=False)
         except AudioError as fault:
             return {**entry, "score_raw": None, "fault": str(fault)}
@@ -228,7 +280,7 @@ class Station:
         for key, folder in folders.items():
             hive = self.book["hives"].setdefault(key, {"entries": [], "told": "ok", "quiet": False})
             known = {(e["file"], e["size"], bool(e["mark"])) for e in hive["entries"]}
-            new = [self.hear(p, m) for p, m in self.files(folder) if (p.name, p.stat().st_size, m) not in known]
+            new = [e for p, m in self.files(folder) if (p.name, p.stat().st_size, m) not in known for e in self.hear(p, m)]
             hive["entries"] = sorted(hive["entries"] + new, key=lambda e: e["t"])
             state = lamp_of([e for e in hive["entries"] if e["score_raw"] is not None], self.rules, now)
             hive["now"] = {k: state[k] for k in ("lamp", "do", "how", "why", "hear", "band", "score", "recordings")}
@@ -313,9 +365,10 @@ def flash(series: list[dict], least: int) -> list[tuple[str, str]]:
 
 def for_page(yard: Path) -> list[dict]:
     """The yard as the web page keeps a notebook: name and zone; time, score, mark and shares of every recording, and
-    the second at which each band spoke loudest."""
+    the second at which each band spoke loudest; ``from`` is where in a long file that minute begins."""
     return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], "entries": [
-        {"id": f"{key}/{e['file']}", "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"], **{k: e[k] for k in ("parts", "at") if e.get(k)}}
+        {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
+         **{k: e[k] for k in ("parts", "at", "from") if e.get(k) is not None}}
         for e in h["entries"] if e["score_raw"] is not None]} for key, h in sorted(read_book(yard)["hives"].items())]
 
 

@@ -129,7 +129,7 @@ Cách tìm lý do: chia 522 đặc trưng thành sáu dải tần và một nhó
 
 **Câu nói với người nuôi có đúng với số đo không?** Trang nói "tiếng rì thường kém đều, lúc to lúc nhỏ". Số đo ứng với câu đó là độ chênh giữa mười hai đoạn 5 giây của một phút, trong dải 300–600 Hz:
 
-| Có chuyện so với yên ổn, trong từng tổ | S1 | S3 | S4 | S5 |
+| Có vấn đề so với yên ổn, trong từng tổ | S1 | S3 | S4 | S5 |
 | --- | ---: | ---: | ---: | ---: |
 | AUROC từng phút | 0,64 | 0,63 | 0,71 | 0,66 |
 | AUROC của trung bình 24 giờ | 0,84 | 0,89 | 0,86 | 0,86 |
@@ -317,7 +317,7 @@ Tính theo số lần thì dễ hình dung hơn: S1 và S4, hai tổ có hơn 30
 | --- | ---: | ---: | ---: | ---: |
 | Trong 100 giờ đèn đỏ, số giờ đúng | 68 | 49 | 30 | 17 |
 
-Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có nút ghi lại điều người nuôi thấy khi mở tổ. Người có 20 tổ nên coi lời nhắc là thứ tự ưu tiên khi đi kiểm tra, không phải kết luận về từng tổ.
+Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có nút ghi lại điều người nuôi thấy khi mở tổ. Người có 20 tổ nên coi lời nhắc là thứ tự ưu tiên khi đi kiểm tra, không phải kết luận về từng tổ. Muốn biết đèn có ích ở trại của mình không thì phải mở cả tổ đèn xanh bốc thăm: [cách thử, với luật chấm viết trước](thu_o_trai.md).
 
 *Tự kiểm:* [`final_replay.csv`](../reports/tables/final_replay.csv); số đợt mỗi tuần ở [`round14_claims_events.csv`](../reports/tables/round14_claims_events.csv); hàng cuối của bảng trên là `right_if_trouble_is` trong [`why.json`](../reports/why.json).
 
@@ -363,6 +363,6 @@ Bước cuối cùng nhóm mới chạy trên máy gốc, chưa chạy lại tr�
 
 ### 24. Điều gì sẽ làm nhóm đổi kết luận?
 
-**Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues).
+**Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues). Cách làm từ lúc đặt máy tới lúc chấm nằm ở [thử máy ở một trại thật](thu_o_trai.md).
 
 *Tự kiểm:* quy tắc 40 trong [bộ quy tắc](../reports/chung_cat/quy_tac.md), có trong kho từ commit [`1c50329`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/1c50329), trước luật và kết quả của vòng 15.

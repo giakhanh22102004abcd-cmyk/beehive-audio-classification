@@ -39,16 +39,22 @@
 | 🟡 Vàng | Tiếng hơi lạ | Ghi âm thêm 1–2 ngày |
 | 🔴 Đỏ | Nghi ong chúa có vấn đề | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 
-1. **Nhìn cả trại.** Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau.
-2. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai.
-3. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại.
-4. **Nhận tin trên điện thoại.** Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
+1. **Đưa cả thẻ nhớ vào một lần.** Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào. Lần sau cứ đưa lại cả thẻ, bản đã nghe thì bỏ qua.
+2. **Nhìn cả trại.** Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau.
+3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai.
+4. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại.
+5. **Nhận tin trên điện thoại.** Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
+
+![Trại của tôi, 14 tổ ở ba khu trên hình 3D: ba tổ có vòng đỏ, hai tổ có vòng vàng; bên cạnh ghi 217 bản ghi đã vào sổ, 3 tổ cần mở ra xem, 2 tổ cần ghi âm thêm, 8 tổ chưa cần mở, 1 tổ chưa sáng đèn](assets/screenshots/trai-cua-toi.jpg)
+
+*Thẻ nhớ trong ảnh xếp từ bản ghi thật của bốn tổ; tên tổ, tên khu và giờ ghi đặt ra để thử. Hình 3D là minh họa.*
 
 ![Mục Mở tổ, động tác 6 trong 8: cầu ong nghiêng trên miệng thùng cho nắng rọi vào đáy lỗ, bên cạnh ghi việc phải làm, đúng khi nào và lỗi hay gặp](assets/screenshots/mo-to.jpg)
 
 ![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **12 đến 19 giờ mỗi tháng**. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
+- **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
 - **Lời nhắc có đúng không?** Chạy lại luật của trạm, với hai vạch phát hành, trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
 
 Đọc tiếp: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) (đặt máy, đọc đèn, mở tổ, xử lý), [trạm ở trại](docs/tram_o_trai.md) (một máy tính nhỏ nghe mọi tổ rồi tự nhắn).
@@ -161,7 +167,7 @@ Cần API thì chạy `python web/server.py`; nhiều tổ có máy ghi tự đ�
 - **Thí nghiệm, không phải trại thường.** Chúa do tác giả bộ dữ liệu bắt ra để thử, và tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Một phần tiếng lạ có thể là do tổ bị mở ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 - **Chỉ nghe ra chuyện ong chúa.** Máy chưa học bệnh ấu trùng hay ve, và chưa tách được mất chúa với chúa mới chưa được nhận.
 - **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66.
-- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, chưa đo trên ong nội (*Apis cerana*), chưa có máy ghi riêng, chưa có cán bộ thú y xem lại phần nhìn bệnh.
+- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, chưa đo trên ong nội (*Apis cerana*), chưa có máy ghi riêng, chưa có cán bộ thú y xem lại phần nhìn bệnh. Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
 
 ## Năng lực thể hiện qua dự án
 
@@ -183,8 +189,9 @@ Cần API thì chạy `python web/server.py`; nhiều tổ có máy ghi tự đ�
 
 | Muốn biết | Mở |
 | --- | --- |
-| Đặt máy, đọc đèn, mở tổ nhìn chỗ nào | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
+| Đặt máy, đưa thẻ nhớ vào, đọc đèn, mở tổ nhìn chỗ nào | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
+| Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | 24 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 42 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |

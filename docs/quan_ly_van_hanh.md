@@ -7,6 +7,7 @@
 | --- | --- |
 | Mở trang và phân tích một bản ghi | [1. Chạy sản phẩm](#1-chạy-sản-phẩm) |
 | Nghe nhiều tổ cùng lúc, tự nhắn điện thoại | [Trạm ở trại](tram_o_trai.md) |
+| Chấm xem máy có ích ở một trại thật không | [Thử máy ở một trại thật](thu_o_trai.md) |
 | Biết tệp nào nhận, tệp nào không | [2. Giới hạn đầu vào](#2-giới-hạn-đầu-vào) |
 | Gọi từ chương trình khác | [3. API](#3-api) |
 | Tìm lại một câu trả lời đã đưa ra | [4. Theo dõi từng lần phân tích](#4-theo-dõi-từng-lần-phân-tích) |
@@ -33,7 +34,7 @@ Cập nhật 26/12/2026, cho mô hình 2.0.0.
 | Đèn của trạm hiện trên trang | Không | Có, khi đặt `NGHE_TO_TRAI` là thư mục của trại |
 | Đưa lên mạng | GitHub Pages hoặc bất kỳ nơi nào chứa tệp tĩnh | Phải chặn `/api/stats` và `/api/trace` trước |
 
-Sổ tổ mà người dùng tự lập nằm trong bộ nhớ của trình duyệt. Đổi trình duyệt hoặc xóa dữ liệu duyệt web thì sổ mất.
+**Sổ của người nuôi** nằm trong trình duyệt (IndexedDB `nghe-to-so`, mỗi tổ một ngăn), không rời khỏi máy. Mỗi tổ giữ đủ chi tiết của 48 bản ghi mới nhất; bản cũ hơn chỉ giữ giờ ghi, điểm và bảy phần của điểm, đủ để tính lại mọi màu đèn. *Sao lưu sổ* ghi cả trại ra một tệp JSON có cùng khung với sổ của trạm, nên trang mở được cả hai loại; khi mở, từng trường được kiểm lại, thứ lạ bị bỏ. Tệp không chứa âm thanh.
 
 **Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 7 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
 
@@ -48,9 +49,9 @@ Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hìn
 | --- | --- | --- |
 | Định dạng | WAV luôn được; FLAC, OGG, MP3, M4A tùy trình duyệt | WAV, FLAC, OGG, MP3 |
 | Dung lượng | Tùy bộ nhớ của máy | 200 MB |
-| Độ dài | 1 giây tới 30 phút | 1 giây tới 30 phút |
+| Độ dài | 1 giây tới 30 phút; tệp WAV dài hơn thì lấy một phút của mỗi giờ | 1 giây tới 30 phút |
 | Tần số lấy mẫu | Bất kỳ, tự đổi về 8 kHz | Như bên trái |
-| Số bản ghi trong một sổ | Tùy bộ nhớ của trình duyệt | 5.000 |
+| Số bản ghi | Mỗi lần tối đa 20.000 tệp; sổ tùy bộ nhớ của trình duyệt | 5.000 mỗi lần gộp |
 
 Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng Việt, nói rõ phải làm gì.
 
@@ -67,7 +68,7 @@ Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng 
 | `GET /api/stats?days=7` | | Các con số theo dõi ở mục 4 |
 | `GET /api/trace/<mã>` | | Dòng truy vết của một lần phân tích |
 | `GET /api/yard` | | Đèn mới nhất của mọi tổ mà [trạm](tram_o_trai.md) đang nghe: khu, lý do, chỗ nên nghe |
-| `GET /api/yard/<khu>/<tổ>/<tệp>` | | Một bản ghi của trạm để nghe trên trang; chỉ trả tệp có trong sổ của trạm |
+| `GET /api/yard/<khu>/<tổ>/<tệp>` | Có thể kèm `?giay=` để lấy một phút của tệp dài | Một bản ghi của trạm để nghe trên trang; chỉ trả tệp có trong sổ của trạm |
 
 Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên trang.
 
@@ -148,6 +149,8 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 
 **Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, bảy phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
 
+**Mã trang nằm ở đâu.** Trong `web/static/`: `engine.js` phân tích âm thanh, `app.js` sổ và phần kỹ thuật, `field.js` phần của người nuôi, `card.js` đưa cả thẻ nhớ vào, `book.js` cất và sao lưu sổ, `visit.js` mở tổ, `why.js` lý do của đèn. Khung trang ở `web/page/index.template.html`.
+
 **Sửa mã trang** (`web/static/*.js`, `web/static/css/`, `web/scene/src/`) thì soi lại bằng `cd web && npm install && npm run lint`: ESLint tìm lỗi, Prettier giữ một kiểu viết. GitHub chạy lại lệnh này ở mỗi lần đẩy lên. Trang không cần Node để chạy.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
@@ -202,5 +205,5 @@ Một phiên làm việc được coi là xong khi người đọc sau trả l�
 - Các con số ở mục 4 phải có người mở ra xem.
 - Thông báo của trang chỉ hiện khi trang đang mở. Muốn nhận tin cả khi đã đóng trang thì dùng [trạm](tram_o_trai.md) hoặc lịch nhắc.
 - Máy chủ không có đăng nhập, và chỉ mở trên chính máy đang chạy (`127.0.0.1`).
-- Sổ tổ nằm ở trình duyệt, chưa đồng bộ giữa các máy.
+- Sổ nằm ở trình duyệt, chưa tự đồng bộ giữa các máy; chuyển máy bằng tệp *Sao lưu sổ*.
 - Chưa có thiết bị ghi âm đi kèm; người nuôi tự đặt máy ghi và đưa tệp vào.

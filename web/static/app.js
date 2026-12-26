@@ -10,10 +10,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
 const at = (path) => new URL(path, document.baseURI).href;
-const { AudioError, analyze, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } = await import(
-  at(D.files.engine)
-);
+const { AudioError, SAMPLE_RATE, analyze, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } =
+  await import(at(D.files.engine));
 const W = await import(at(D.files.reason));
+const B = await import(at(D.files.book));
 const { go } = await import(at(D.files.nav));
 const WS = Math.round(D.first.analysis.window_seconds || 5); // seconds in one window of a recording
 const root = document.documentElement;
@@ -96,44 +96,55 @@ const oneFlag = (k, a) =>
 // ---------------------------------------------------------------- the analysis of a new recording
 const reason = W.reasons(D.bands);
 const files = { engineUrl: at(D.files.engine), modelUrl: at(D.files.model) };
-const jobs = new Map(); // what the worker is busy with
-let worker,
+const LANES = server
+  ? 2
+  : Math.max(1, Math.min(matchMedia('(pointer: coarse)').matches ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1));
+const workers = []; // each { it, jobs }: jobs is what it is busy with
+let noWorkers = false,
   jobN = 0,
   own = null;
 function startWorker() {
-  if (worker !== undefined) return worker;
-  try {
-    worker = new Worker(at(D.files.worker), { type: 'module' });
-    worker.onmessage = ({ data }) => {
-      const job = jobs.get(data.id);
-      if (!job) return;
-      if (data.done) {
-        job.onStep?.(data.done, data.all);
-        return;
-      }
-      jobs.delete(data.id);
-      if (data.error) job.reject(data.plain ? new AudioError(data.error) : new Error(data.error));
-      else job.resolve(data.result);
-    };
-    worker.onerror = () => {
-      worker = null;
-      for (const j of jobs.values()) j.reject(new Error('worker'));
-      jobs.clear();
-    };
-  } catch {
-    worker = null;
-  }
-  return worker;
+  const w = { it: new Worker(at(D.files.worker), { type: 'module' }), jobs: new Map() };
+  w.it.onmessage = ({ data }) => {
+    const job = w.jobs.get(data.id);
+    if (!job) return;
+    if (data.done) {
+      job.onStep?.(data.done, data.all);
+      return;
+    }
+    w.jobs.delete(data.id);
+    if (data.error) job.reject(data.plain ? new AudioError(data.error) : new Error(data.error));
+    else job.resolve(data.result);
+  };
+  w.it.onerror = () => {
+    noWorkers = true;
+    workers.splice(workers.indexOf(w), 1);
+    for (const j of w.jobs.values()) j.reject(new Error('worker'));
+  };
+  workers.push(w);
+  return w;
 }
-/** One recording through the engine: in the worker, or on this thread where a browser has none. */
+/** The worker with the least to do; one more is started while all are busy and the machine has room. */
+function freeWorker() {
+  if (noWorkers) return null;
+  const w = workers.reduce((a, b) => (a && a.jobs.size <= b.jobs.size ? a : b), null);
+  if (w && (!w.jobs.size || workers.length >= LANES)) return w;
+  try {
+    return startWorker();
+  } catch {
+    noWorkers = true;
+    return null;
+  }
+}
+/** One recording through the engine: in a worker, or on this thread where a browser has none. */
 async function engineRun(samples, rate, options, onStep) {
-  const w = startWorker();
+  const w = freeWorker();
   if (w) {
     try {
       return await new Promise((resolve, reject) => {
         const id = ++jobN;
-        jobs.set(id, { resolve, reject, onStep });
-        w.postMessage({ id, ...files, samples, rate, options });
+        w.jobs.set(id, { resolve, reject, onStep });
+        w.it.postMessage({ id, ...files, samples, rate, options });
       });
     } catch (e) {
       if (e.message !== 'worker') throw e;
@@ -192,17 +203,8 @@ function imageOf({ width, height, rgba }) {
   return big.toDataURL('image/png');
 }
 
-// ---------------------------------------------------------------- the notebook, in this browser
-const STORE = 'nghe-to:so-to:v2';
-const book = (() => {
-  try {
-    const b = JSON.parse(localStorage.getItem(STORE));
-    if (b && Array.isArray(b.hives)) return b;
-  } catch {
-    /* a blocked or broken store: start empty */
-  }
-  return { hives: [], current: null };
-})();
+// ---------------------------------------------------------------- the notebook, in this browser (book.js)
+const book = await B.load();
 const pictures = new Map(); // spectrograms of the recordings analysed in this visit (too heavy to store)
 const voices = new Map(); // and their sound, as addresses the player can open
 let source = 'samples'; // what the recordings window lists: 'hive' or 'samples'
@@ -223,40 +225,57 @@ const demos = D.hives.map((h) => {
 const EVENT_WORD = { queen_removed: 'Bắt chúa', queen_introduced: 'Thả chúa mới', queen_accepted: 'Đàn nhận chúa' };
 let demo = book.hives.length ? null : demos.find((d) => d.demo.id === D.demo) || demos[0];
 const shown = () => demo || hive();
-function save() {
+const changed = new Set(); // hives not written yet
+let everything = false,
+  writing = Promise.resolve(true),
+  waiting = false;
+const tabs = 'BroadcastChannel' in window ? new BroadcastChannel('nghe-to-so') : null;
+/** Write what changed: one hive, or the whole notebook. The answer is false when the browser has no room left. */
+function save(h = null) {
+  if (h) changed.add(h.id);
+  else everything = true;
   queueMicrotask(() => document.dispatchEvent(new Event('nghe-to:book'))); // today's list reads the notebook again
-  for (let pass = 0; pass < 2; pass++) {
-    try {
-      localStorage.setItem(STORE, JSON.stringify(book));
-      return true;
-    } catch {
-      // out of room: older recordings give up their strip of windows, their scores stay
-      for (const h of book.hives)
-        h.entries
-          .slice()
-          .sort((a, b) => wall(a.t) - wall(b.t))
-          .slice(0, Math.ceil(h.entries.length / 2))
-          .forEach((e) => {
-            delete e.w;
-            delete e.q;
-          });
-    }
+  if (!waiting) {
+    waiting = true;
+    writing = writing.then(async () => {
+      waiting = false;
+      const ids = everything ? null : new Set(changed);
+      everything = false;
+      changed.clear();
+      const kept = await B.store(book, ids);
+      tabs?.postMessage('written');
+      return kept;
+    });
   }
-  return false;
+  return writing;
 }
+/** Another window of this browser wrote into the notebook: this one goes on from there. */
+if (tabs)
+  tabs.onmessage = async () => {
+    if (waiting || busy || shared.listening()) return;
+    const { hives, current } = await B.load(),
+      mine = new Map(book.hives.map((h) => [h.id, h]));
+    book.hives = hives.map((h) => (mine.has(h.id) ? Object.assign(mine.get(h.id), h) : h));
+    if (!hive()) book.current = current;
+    if (book.hives.length && !mine.size) demo = null;
+    document.dispatchEvent(new Event('nghe-to:book'));
+    renderHives();
+    renderDay();
+  };
 const markOf = (h) => {
   const m = (h ? h.entries : []).filter((e) => e.mark && Number.isFinite(e.score_raw)).map((e) => e.score_raw);
   return m.length ? npMean(m) : null;
 };
 const byTimeDesc = (h) => h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t));
 
-function toEntry(a, { t, mark, file }) {
+function toEntry(a, { t, mark, file, size }) {
   return {
-    id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
+    id: B.newId(),
     t,
     mark: !!mark,
     file,
-    score_raw: a.verdict.score_raw,
+    size,
+    score_raw: a.verdict.status === 'nobee' ? null : a.verdict.score_raw, // no bees heard: no part of the day, as at the station
     dur: a.duration_s,
     n: a.n_windows,
     ws: a.window_seconds,
@@ -699,7 +718,7 @@ const shelf = (() => {
 /** Where the yard's own station keeps a recording (web/server.py); nothing for a hive of this browser. */
 const atStation = (h, e) =>
   server && h.id.startsWith('tram:') && e?.file
-    ? `api/yard/${encodeURIComponent(h.id.slice(5))}/${encodeURIComponent(e.file)}`
+    ? `api/yard/${encodeURIComponent(h.id.slice(5))}/${encodeURIComponent(e.file)}${e.from == null ? '' : `?giay=${e.from}`}`
     : null;
 async function soundsOf(h, e) {
   if (atStation(h, e)) {
@@ -714,6 +733,26 @@ async function soundsOf(h, e) {
     return voices.get(x.id);
   };
   return { audio: voices.get(e.id) || (mine ? url(mine) : null), well: well && well.id !== e.id ? url(well) : null };
+}
+/**
+ * The sounds of many new recordings at once (card.js): of each hive only the three worth keeping. ``got`` holds each new
+ * entry's sound by its id.
+ */
+async function keepSounds(h, got) {
+  const late = byTimeDesc(h).filter((e) => got.has(e.id)),
+    put = (kind, e) => e && shelf.put(h.id, kind, { id: e.id, t: e.t, parts: e.parts, blob: got.get(e.id) });
+  if (!late.length) return;
+  const newest = byTimeDesc(h)[0],
+    well = late.filter((e) => e.mark && e.score_raw != null);
+  if (well.length) await put('khoe', well[Math.floor(well.length / 2)]);
+  if (late[0] === newest) await put('moi', newest);
+  const g = bandOf(h),
+    day = late.filter((e) => !e.mark && e.parts && wall(e.t) > wall(newest.t) - 24 * 3600e3);
+  if (day.length)
+    await put(
+      'ro',
+      day.reduce((a, b) => (b.parts[g] > a.parts[g] ? b : a)),
+    );
 }
 /** The band of sound the hive's day rests on most; before there is a day, the one the report found to lead (300-600 Hz). */
 function bandOf(h) {
@@ -752,6 +791,7 @@ const hiveSel = $('[data-hive]'),
   hiveNew = $('[data-hive-new]'),
   hiveName = $('#hv-hive-name');
 const zoneBox = $('[data-zone-field]'),
+  nameIn = $('[data-name-in]'),
   zoneIn = $('[data-zone-in]'),
   zoneList = $('[data-zone-list]');
 const timeIn = $('[data-time]'),
@@ -802,20 +842,32 @@ function renderHives() {
     hiveToo.innerHTML = `${book.hives.length ? `<optgroup label="Tổ của bạn">${book.hives.map(option).join('')}</optgroup>` : ''}<optgroup label="Sổ mẫu, dữ liệu thật">${demos.map(option).join('')}</optgroup>`;
   zoneBox.hidden = !h || !!demo;
   if (h && document.activeElement !== zoneIn) zoneIn.value = h.zone || '';
+  if (h && document.activeElement !== nameIn) nameIn.value = h.name;
   zoneList.innerHTML = [...new Set(book.hives.map((x) => x.zone).filter(Boolean))]
     .map((z) => `<option value="${esc(z)}">`)
     .join('');
 }
-function addHive(name) {
-  const h = { id: `h${Date.now().toString(36)}`, name: name.slice(0, 40), zone: hive()?.zone || '', entries: [] }; // a new hive most often stands beside the last one
-  book.hives.push(h);
-  book.current = h.id;
+/** New hives, each { name, zone }; the last one is then the open one. */
+function addHives(list) {
+  const made = list.map(({ name, zone }) => ({
+    id: B.newId('h'),
+    name: name.slice(0, 40),
+    zone: zone || '',
+    entries: [],
+  }));
+  if (!made.length) return made;
+  if (!book.hives.length) navigator.storage?.persist?.().catch(() => {}); // a notebook of one's own is not for the browser to clear away
+  book.hives.push(...made);
+  book.current = made.at(-1).id;
   demo = null;
-  hiveName.value = '';
-  hiveNew.hidden = true;
   save();
   renderHives();
-  return h;
+  return made;
+}
+function addHive(name) {
+  hiveName.value = '';
+  hiveNew.hidden = true;
+  return addHives([{ name, zone: hive()?.zone }])[0]; // a new hive most often stands beside the last one
 }
 
 dayEl.innerHTML = `<div class="hv-day"><div data-day-verdict aria-live="polite"></div><div data-day-legend></div><div class="hv-chart" data-series></div>
@@ -1007,10 +1059,11 @@ function renderList(mon) {
   listEl.innerHTML = byTimeDesc(h)
     .map((e) => {
       const rel = mark != null && Number.isFinite(e.score_raw) ? ` ${num(round4(e.score_raw - mark))}` : '';
-      const st = e.mark ? 'none' : KEY[e.v?.status] || 'none';
+      const said = e.v?.status || e.st,
+        st = e.mark ? 'none' : KEY[said] || 'none';
       return `<li class="hv-entry${openKey === `e:${e.id}` ? ' is-sel' : ''}"><button type="button" class="hv-row" data-entry="${esc(e.id)}">
       <span class="hv-row__a">${stamp(e.t)}</span><span class="hv-row__b">${esc(e.file || 'bản ghi')}</span>
-      <span class="hv-chip" data-st="${st}">${e.mark ? 'Mốc' : `${SHORT[e.v?.status] || 'Bản ghi'}${rel}`}</span></button>
+      <span class="hv-chip" data-st="${st}">${e.mark ? 'Mốc' : `${SHORT[said] || 'Bản ghi'}${rel}`}</span></button>
       <button type="button" class="hv-btn hv-btn--sm" data-mark-toggle="${esc(e.id)}" aria-pressed="${e.mark ? 'true' : 'false'}" title="Dùng bản ghi này làm mốc của tổ">Mốc</button>
       <button type="button" class="hv-btn hv-btn--sm" data-del="${esc(e.id)}" aria-label="Xóa bản ghi ${stamp(e.t)}">Xóa</button></li>`;
     })
@@ -1096,6 +1149,16 @@ async function openEntry(id, band = null) {
   openKey = `e:${id}`;
   $$('.hv-entry', listEl).forEach((li) => li.classList.toggle('is-sel', $('[data-entry]', li).dataset.entry === id));
   let full = e;
+  if (!e.v && !atStation(h, e)) {
+    const mark = markOf(h),
+      healthy = h.entries.filter((x) => x.mark && x.parts).map((x) => x.parts),
+      parts = e.parts && healthy.length && e.parts.map((v, g) => v - npMean(healthy.map((x) => x[g])));
+    openEl.innerHTML = `<div class="hv-open"><div class="hv-open__a"><div><p class="hv-title">${esc(h.name)} · ${stamp(e.t)}</p><p class="hv-meta">${esc(e.file || 'bản ghi')}${e.dur ? ` · ${mmss(e.dur)}` : ''}${e.mark ? ' · đang là mốc' : ''}</p></div>
+      <p>${e.score_raw == null ? 'Không nghe thấy ong trong bản ghi này, nên nó không tính vào điểm ngày.' : `Điểm ${num(e.score_raw)}${mark == null || e.mark ? '' : `, so với mốc của tổ ${num(round4(e.score_raw - mark))}`}.`}</p>
+      <p class="hv-ref">Sổ giữ điểm và lý do của mọi bản ghi; ảnh phổ và từng đoạn ${WS} giây chỉ giữ cho ${B.RECENT} bản mới nhất của mỗi tổ.</p></div>
+      ${parts && !e.mark ? `<div class="hv-open__b"><div class="hv-block hv-why"><p class="hv-block__t">Dải tiếng nào đẩy điểm lên, so với lúc tổ khỏe</p>${reason.bars(parts, num)}<p class="hv-hint">${reason.key}</p></div></div>` : ''}</div>`;
+    return;
+  }
   if (!e.v) {
     // the station keeps the score only: the recording is read again when somebody opens it
     const words = (text) => {
@@ -1185,7 +1248,7 @@ async function toggleMark(h, id) {
     shelf.get(h.id, 'moi').then((x) => {
       if (x?.id === e.id) shelf.put(h.id, 'khoe', x);
     });
-  save();
+  save(h);
   await renderDay();
   if (openKey === `e:${e.id}`) openEntry(e.id);
 }
@@ -1197,7 +1260,7 @@ async function removeEntry(h, id) {
     shelf.get(h.id, kind).then((x) => {
       if (x?.id === id) shelf.drop(h.id, kind);
     });
-  save();
+  save(h);
   await renderDay();
   if (openKey === `e:${id}`) openDefault();
 }
@@ -1296,17 +1359,16 @@ for (const sel of [hiveSel, hiveToo])
     if (demo) renderDay();
     else setSource(hive().entries.length ? 'hive' : source);
   });
-zoneIn.addEventListener('change', () => {
-  const h = demo ? null : hive();
-  if (!h) return;
-  h.zone = zoneIn.value
-    .trim()
-    .replace(/^khu\b/i, 'Khu')
-    .slice(0, 30);
-  save();
-  renderHives();
-  renderDay();
-});
+for (const el of [nameIn, zoneIn])
+  el.addEventListener('change', () => {
+    const h = demo ? null : hive(),
+      value = el.value.trim();
+    if (!h || (el === nameIn && !value)) return;
+    h[el === nameIn ? 'name' : 'zone'] = value && B.nice(value);
+    save(h);
+    renderHives();
+    renderDay();
+  });
 $('[data-hive-add]').addEventListener('click', () => {
   hiveNew.hidden = !hiveNew.hidden;
   if (!hiveNew.hidden) hiveName.focus();
@@ -1323,9 +1385,17 @@ $('[data-hive-save]').addEventListener('click', () => {
   setSource('hive');
 });
 $('[data-pick]').addEventListener('click', () => fileIn.click());
-fileIn.addEventListener('change', () => {
-  const f = fileIn.files[0];
+fileIn.addEventListener('change', async () => {
+  const list = [...fileIn.files],
+    f = list[0];
   if (!f) return;
+  const { t: told, long } = await shared.aboutOf(f);
+  if (list.length > 1 || long) {
+    // many at once, or one that runs for hours: the card's own panel hears them, for the hive that is open here
+    fileIn.value = '';
+    shared.takeCard(list, demo ? null : hive());
+    return;
+  }
   if (!/\.(wav|flac|ogg|oga|opus|mp3|m4a|aac|mp4|webm)$/i.test(f.name)) {
     say('Chỉ nhận tệp âm thanh: WAV, FLAC, OGG, MP3 hoặc M4A.');
     fileIn.value = '';
@@ -1336,13 +1406,15 @@ fileIn.addEventListener('change', () => {
     fileIn.value = '';
     return;
   }
-  picked = { blob: f, name: f.name };
-  fileName.textContent = `${f.name} · ${(f.size / 1e6).toFixed(1).replace('.', ',')} MB`;
+  picked = { blob: f, name: f.name, size: f.size };
+  timeIn.value = told || B.localTime(f.lastModified);
+  fileName.textContent = `${f.name} · ${(f.size / 1e6).toFixed(1).replace('.', ',')} MB. Ngày giờ ở dưới lấy ${told ? 'từ tên tệp' : 'theo giờ của tệp'}, xem lại cho đúng.`;
   say('');
 });
 
 // the microphone: mono, untouched by the browser's noise filters, kept as 16-bit WAV
 let rec = null;
+/** A WAV file of 16 bits from pieces of sound: numbers from -1 to 1, or already 16-bit ones. */
 function wavOf(chunks, rate) {
   const n = chunks.reduce((a, c) => a + c.length, 0);
   const buf = new DataView(new ArrayBuffer(44 + n * 2));
@@ -1364,7 +1436,7 @@ function wavOf(chunks, rate) {
   let o = 44;
   for (const c of chunks)
     for (let i = 0; i < c.length; i++, o += 2) {
-      const s = Math.max(-1, Math.min(1, c[i]));
+      const s = c instanceof Int16Array ? c[i] / 0x7fff : Math.max(-1, Math.min(1, c[i]));
       buf.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
     }
   return new Blob([buf], { type: 'audio/wav' });
@@ -1388,6 +1460,7 @@ function stopRecord() {
   }
   const d = new Date();
   picked = {
+    size: 0,
     blob: wavOf(chunks, rate),
     name: `thu-am-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}.wav`,
   };
@@ -1435,6 +1508,10 @@ recBtn.addEventListener('click', async () => {
   say('');
 });
 
+/** The recording is not at fault: the engine or the server cannot be reached. The message is shown as it is. */
+class Down extends Error {
+  name = 'Down';
+}
 /** The server's answer for one recording. A file that only the browser can read goes there as WAV. */
 async function askServer(blob, name, sensors, hour, mark) {
   let file = blob,
@@ -1452,7 +1529,7 @@ async function askServer(blob, name, sensors, hour, mark) {
   try {
     r = await fetch('api/analyze', { method: 'POST', body: fd });
   } catch {
-    throw new AudioError('Mất kết nối tới máy phân tích. Kiểm tra rồi thử lại.');
+    throw new Down('Mất kết nối tới máy phân tích. Kiểm tra rồi thử lại.');
   }
   const j = await r.json().catch(() => null);
   if (!r.ok || !j || !j.verdict)
@@ -1462,13 +1539,31 @@ async function askServer(blob, name, sensors, hour, mark) {
   return j;
 }
 /** The same answer, worked out in this browser. */
-async function askEngine(blob, sensors, mark) {
+async function askEngine(blob, sensors, mark, onStep) {
   const { samples, rate } = await decodeBlob(blob);
-  const a = await engineRun(samples, rate, { sensors, mark }, (done, all) =>
-    say(`Đang phân tích: ${done} trên ${all} đoạn.`, 'wait'),
-  );
-  a.picture = imageOf(a.picture);
-  return a;
+  try {
+    return await engineRun(samples, rate, { sensors, mark, keep: true }, onStep);
+  } catch (e) {
+    if (e instanceof AudioError) throw e;
+    own = null; // the model is fetched again at the next try
+    throw new Down('Chưa tải được bộ phân tích. Kiểm tra kết nối rồi thử lại.');
+  }
+}
+/**
+ * One recording of a hive, heard and written down, though not yet put into its notebook: its entry, its picture, and the
+ * sound to keep (as the model heard it; the server does not send that back, so the file itself).
+ */
+async function hear(h, blob, { t, mark, file, size, sensors = {} }, onStep) {
+  const when = new Date(wall(t)),
+    against = markOf(h),
+    j = server
+      ? await askServer(blob, file, sensors, when.getUTCHours() + when.getUTCMinutes() / 60, against)
+      : await askEngine(blob, sensors, against, onStep);
+  return {
+    entry: toEntry(j, { t, mark, file, size }),
+    paint: () => (j.picture?.rgba ? imageOf(j.picture) : j.picture),
+    sound: j.sound ? wavOf([j.sound], SAMPLE_RATE) : blob,
+  };
 }
 
 form.addEventListener('submit', async (ev) => {
@@ -1505,22 +1600,25 @@ form.addEventListener('submit', async (ev) => {
     }
     sensors[k] = v;
   }
-  const when = new Date(wall(t)),
-    hour = when.getUTCHours() + when.getUTCMinutes() / 60,
-    mark = markOf(h);
   busy = true;
   submitBtn.disabled = true;
   say('Đang phân tích. Bản ghi đầu tiên mất vài giây.', 'wait');
   try {
-    const j = server
-      ? await askServer(picked.blob, picked.name, sensors, hour, mark)
-      : await askEngine(picked.blob, sensors, mark);
-    const e = toEntry(j, { t, mark: markIn.checked, file: picked.name });
-    if (j.picture) pictures.set(e.id, j.picture);
+    const {
+      entry: e,
+      paint,
+      sound,
+    } = await hear(
+      h,
+      picked.blob,
+      { t, mark: markIn.checked, file: picked.name, size: picked.size, sensors },
+      (done, all) => say(`Đang phân tích: ${done} trên ${all} đoạn.`, 'wait'),
+    );
+    pictures.set(e.id, paint());
     voices.set(e.id, URL.createObjectURL(picked.blob));
     h.entries.push(e);
-    keepSound(h, e, picked.blob);
-    const kept = save();
+    keepSound(h, e, sound);
+    const kept = await save(h);
     if (!e.mark) document.dispatchEvent(new CustomEvent('nghe-to:entry', { detail: { hive: h } })); // a lamp that turns worse is said aloud
     picked = null;
     fileIn.value = '';
@@ -1533,7 +1631,11 @@ form.addEventListener('submit', async (ev) => {
     setView(bookEl, 'open');
     showTop(bookEl);
   } catch (e) {
-    say(e instanceof AudioError ? e.message : 'Chưa tải được bộ phân tích. Kiểm tra kết nối rồi thử lại.');
+    say(
+      e instanceof AudioError || e instanceof Down
+        ? e.message
+        : 'Chưa phân tích được bản ghi này. Thử lại một lần nữa.',
+    );
   } finally {
     busy = false;
     submitBtn.disabled = false;
@@ -1615,12 +1717,6 @@ async function toTechnical(row) {
   }
   go($('#vi-du'));
 }
-function newHive() {
-  setView(bookEl, 'list');
-  hiveNew.hidden = false;
-  go($('#so-to'));
-  hiveName.focus({ preventScroll: true });
-}
 /** Hives heard by the yard's station (web/server.py, /api/yard) join the notebook; what the keeper wrote about them stays. */
 function fromStation(list) {
   let news = false;
@@ -1654,9 +1750,20 @@ function fromStation(list) {
   renderHives();
   renderDay();
 }
+/** After many recordings came in at once: every part of the page reads the notebook again, and a lamp that turned worse is said once. */
+async function settle(hives, quiet = false) {
+  demo = null;
+  if (!hive() || !hives.includes(hive())) book.current = hives[0]?.id ?? book.current;
+  renderHives();
+  source = hive()?.entries.length ? 'hive' : source;
+  await renderDay();
+  openDefault();
+  if (!quiet) for (const h of hives) document.dispatchEvent(new CustomEvent('nghe-to:entry', { detail: { hive: h } }));
+}
 const shared = {
   D,
   R,
+  B,
   $,
   $$,
   go,
@@ -1671,8 +1778,23 @@ const shared = {
   at,
   server,
   save,
+  model: D.first.analysis.model?.version || '',
+  touch: matchMedia('(pointer: coarse)').matches,
+  lanes: () => LANES,
+  hear,
+  addHives,
+  keepSounds,
+  settle,
+  listening: () => false, // card.js knows better once it is here
+  takeCard() {},
+  aboutOf: async () => ({ t: null, long: false }),
+  /** The day the notebook was last put into a file, and the note of a new one. */
+  backup: () => book.backup,
+  lent(day) {
+    book.backup = day;
+    save(hive());
+  },
   openHive,
-  newHive,
   redraw: renderDay,
   fromStation,
   hives: () => book.hives,

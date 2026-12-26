@@ -781,8 +781,9 @@ function pictureOf(model, columns, maxWidth = 1200) {
 }
 
 /** What /api/analyze answers for one recording. ``mark`` is the hive's mark or null; ``picture`` holds
- *  RGBA rows here, which the page turns into an image. ``onStep(done, all)`` is called after each window. */
-export function analyze(model, samples, rate, { sensors = {}, mark = null, onStep = null } = {}) {
+ *  RGBA rows here, which the page turns into an image. ``onStep(done, all)`` is called after each window.
+ *  ``keep`` adds the sound as the model heard it: 8 kHz, 16 bits, a sixth of what most recorders write. */
+export function analyze(model, samples, rate, { sensors = {}, mark = null, onStep = null, keep = false } = {}) {
   for (let i = 0; i < samples.length; i++)
     if (!Number.isFinite(samples[i])) throw new AudioError('Tệp âm thanh chứa giá trị lỗi.');
   if (samples.length / rate > MAX_SECONDS + 1)
@@ -881,6 +882,7 @@ export function analyze(model, samples, rate, { sensors = {}, mark = null, onSte
     windows,
     why: reason,
     picture: pictureOf(model, picture),
+    ...(keep ? { sound: Int16Array.from(y, (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32767)))) } : {}),
   };
 }
 
@@ -972,9 +974,11 @@ export function monitor(entries, rules, texts = {}) {
     const mark = npMean(marks);
     out.mark = round4(mark);
     out.status = 'need_recordings';
+    let from = 0; // the first recording of the day that ends with this one
     later.forEach(([t, z], i) => {
+      while (later[from][0] <= t - hours) from++;
       const day = [];
-      for (let k = 0; k <= i; k++) if (later[k][0] > t - hours) day.push(later[k][1] - mark);
+      for (let k = from; k <= i; k++) day.push(later[k][1] - mark);
       const mean = npMean(day);
       out.series.push({
         t: iso(t),

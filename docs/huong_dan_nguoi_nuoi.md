@@ -40,7 +40,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 1. Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
 2. Đậy nắp, chờ ong yên lại.
 3. Ghi ít nhất 3 bản, mỗi bản một phút. Tốt nhất là mỗi giờ một bản, đủ 12 giờ.
-4. Đưa vào **Sổ tổ**, đánh dấu **Tổ đang khỏe**. Máy sẽ so mọi ngày sau với tiếng này.
+4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
 ❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa.
@@ -53,23 +53,47 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 <img src="../web/static/hive/step-3.webp" width="560" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
 
 1. Ghi mỗi giờ một bản dài một phút; ít nhất 8 bản mỗi ngày.
-2. Đưa vào sổ của tổ, hoặc để [trạm ở trại](tram_o_trai.md) tự lấy.
+2. Một, hai ngày một lần, [đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần); hoặc để [trạm ở trại](tram_o_trai.md) tự lấy.
 3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
 
 ✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
 ❌ *Hay sai:* Chỉ ghi dồn vào một buổi: tiếng ong đổi theo giờ trong ngày, máy dễ nhầm.
 
-## 4. Trại nhiều tổ thì chia khu
+## 4. Lập trại, đưa cả thẻ nhớ vào một lần
 
-> **Mục tiêu:** nhìn một cái là biết đi tới đâu, mở tổ nào.\
-> **Điểm nhấn:** tổ cần mở được khoanh đỏ ngay trên mặt đất, kèm tên khu.
+> **Mục tiêu:** trại mấy chục tổ mà mỗi lần chỉ bấm vài cái, nhìn là biết đi tới đâu.\
+> **Điểm nhấn:** đặt tên thư mục trên thẻ nhớ theo khu và tổ; trang tự biết bản nào của tổ nào, ghi lúc nào.
 
-<img src="../web/static/hive/yard-zones.webp" width="420" alt="Trại ong chia ba khu trên bãi cỏ, mỗi khu có biển tên; vài thùng có vòng đỏ và vòng vàng trên mặt đất">
+<img src="../assets/screenshots/trai-cua-toi.jpg" width="820" alt="Trại của tôi, 14 tổ ở ba khu trên hình 3D: ba tổ có vòng đỏ, hai tổ có vòng vàng; bên cạnh ghi 217 bản ghi đã vào sổ, 3 tổ cần mở ra xem, 2 tổ cần ghi âm thêm, 8 tổ chưa cần mở, 1 tổ chưa sáng đèn">
 
-1. Đặt tên khu theo cách người ở trại vẫn gọi: *Khu A*, *bờ ao*, *dãy trên*.
-2. Trong **Sổ tổ**, chọn tổ rồi điền ô **Tổ nằm ở khu nào**.
-3. Mở mục **Trại hôm nay**: bấm tên khu để hình bay tới khu đó, bấm tổ đỏ để mở tổ ra xem.
-4. Nhiều tổ cùng đỏ thì bấm **Xếp lượt đi**: trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.
+1. **Lập trại, chỉ làm một lần.** Ở mục *Trại hôm nay*, bấm **Trại của tôi** rồi **Lập trại**: khai mấy khu, mỗi khu mấy tổ. Tên khu là tên người ở trại vẫn gọi: *Khu A*, *bờ ao*, *dãy trên*.
+2. **Xếp thư mục trên thẻ nhớ** theo đúng các tên đó, mỗi tổ một thư mục:
+
+   ```text
+   Khu A/
+     To 1/
+       20261226_060000.wav
+       20261226_070000.wav
+     To 2/
+   bo ao/
+     To 3/
+   ```
+
+   Viết *To 1*, *Tổ 01* hay *to_1* đều được. Tên tệp cứ để như máy ghi đặt, miễn có ngày giờ. Máy ghi một mạch cả ngày thành một tệp WAV dài thì trang tự lấy một phút của mỗi giờ.
+3. **Đưa cả thẻ vào.** Bấm **Đưa bản ghi vào** rồi chọn thư mục của thẻ, hoặc kéo thả vào trang. Trang cho xem nó hiểu thế nào: tổ nào, mấy bản, từ lúc nào đến lúc nào. Lần đầu thì đánh dấu những **tổ khỏe lúc bắt đầu ghi**.
+4. **Bấm Nghe.** Đèn từng tổ sáng dần lên. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua.
+5. **Nhiều tổ cùng đỏ thì bấm Xếp lượt đi.** Trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.
+
+✅ *Đúng khi:* Trang ghi đúng số bản của từng tổ, tổ nào cũng sáng đèn.\
+❌ *Hay sai:* Chép tệp sang chỗ khác rồi mới đưa vào, mà tên tệp lại không có ngày giờ. Giờ của tệp lúc đó là giờ chép, nên trang để riêng ra và báo cho bạn.
+
+**Giữ sổ cho chắc.** Sổ nằm trong máy đang mở trang, không gửi đi đâu.
+
+- Mỗi tuần bấm **Sao lưu sổ**. Ra một tệp nhỏ: gửi vào Zalo của mình, hoặc cất trong máy tính.
+- Đổi điện thoại, hay muốn xem trên máy tính: mở trang ở máy mới, bấm **Mở sổ đã lưu**.
+- Dùng iPhone thì thêm trang vào **Màn hình chính** rồi luôn mở từ đó. Nếu chỉ mở trong Safari, bảy ngày không vào lại là Safari có thể tự xóa sổ.
+
+**Soát xem máy có bỏ sót không.** Đèn xanh chưa chắc là khỏe. Trong *Xếp lượt đi*, bấm **Bốc thăm thêm một tổ đèn xanh** rồi mở cả tổ đó. Chỉ mở tổ đỏ thì không bao giờ biết máy bỏ sót bao nhiêu. Muốn thử máy cho ra lẽ ở trại mình: [thử máy ở một trại thật](thu_o_trai.md).
 
 ## 5. Nhận lời nhắc
 
@@ -344,6 +368,7 @@ Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có
 | Đèn đỏ nhưng chúa vẫn còn | Đổi chỗ máy ghi, trời mưa, vừa lấy mật | Ghi lại tiếng lúc khỏe |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
 | “Không nghe ong” | Máy ghi hỏng, hết pin, đặt xa bánh tổ | Nghe lại bản ghi |
-| Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Sổ nằm trong máy; nên bấm **Tải sổ ra tệp** mỗi tuần |
+| Trang bỏ qua nhiều tệp | Đã có trong sổ, tệp hỏng, hoặc không rõ ghi lúc nào | Bấm dòng *Bỏ qua … tệp* để xem lý do từng tệp |
+| Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Bấm **Mở sổ đã lưu**, chọn tệp *Sao lưu sổ* gần nhất ([mục 4](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)) |
 
 Trang chưa được thử với người nuôi thật ở Việt Nam, và số đo là trên ong ngoại (*Apis mellifera*). Ong nội (*Apis cerana*) chưa được đo.

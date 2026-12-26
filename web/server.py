@@ -20,6 +20,7 @@ page also shows the hives that the station hears (``/api/yard``) and plays their
 
 from __future__ import annotations
 
+import io
 import json
 import mimetypes
 import os
@@ -30,12 +31,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+import soundfile  # noqa: E402
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
-from beehive.station import for_page, sound_of  # noqa: E402
+from beehive.station import for_page, minute_of, sound_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -178,13 +180,22 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
         return {"hives": for_page(Path(folder)) if folder else []}
 
     @app.get("/api/yard/{hive:path}/{file}")
-    def yard_sound(hive: str, file: str):
-        """One recording of the station, to listen to; only files written in its notebook are served. A hive in a zone is 'Khu A/To 1'."""
+    def yard_sound(hive: str, file: str, giay: int | None = None):
+        """One recording of the station, to listen to; only files written in its notebook are served. A hive in a zone is 'Khu A/To 1'.
+        ``giay``: only the minute that begins at that second, of a file that runs for hours."""
         folder = os.environ.get("NGHE_TO_TRAI")
         path = sound_of(Path(folder), hive, file) if folder else None
         if path is None:
             raise HTTPException(404, "Trạm không còn tệp này.")
-        return FileResponse(path)
+        if giay is None:
+            return FileResponse(path)
+        try:
+            y, rate = minute_of(path, max(0, giay))
+        except AudioError as exc:
+            raise HTTPException(404, str(exc)) from exc
+        out = io.BytesIO()
+        soundfile.write(out, y, rate, format="WAV", subtype="PCM_16")
+        return Response(out.getvalue(), media_type="audio/wav")
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

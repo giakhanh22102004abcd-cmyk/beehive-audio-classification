@@ -29,7 +29,7 @@ self.onmessage = async ({ data }) => {
       }
     };
     const result = engine.analyze(model, samples, rate, { ...options, onStep });
-    self.postMessage({ id, result }, [result.picture.rgba.buffer]);
+    self.postMessage({ id, result }, [result.picture.rgba.buffer, ...(result.sound ? [result.sound.buffer] : [])]);
   } catch (e) {
     self.postMessage({ id, error: String(e?.message || e), plain: !!engine && e instanceof engine.AudioError });
   }

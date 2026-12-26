@@ -463,6 +463,11 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 8px;
 }
+.hv-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px 10px;
+}
 .hv-btnrow {
   display: flex;
   flex-wrap: wrap;

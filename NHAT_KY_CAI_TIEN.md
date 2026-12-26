@@ -7,7 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Sửa một lời nói quá về máy ghi. Không đổi mô hình |
+| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -42,6 +42,14 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Nêu thêm ba giới hạn của thí nghiệm gốc,** theo lời tác giả bộ dữ liệu: tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa, chúa mới là chúa của tổ kia, và giờ "đàn đã nhận chúa" chỉ đúng tới khoảng một ngày ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Bộ dữ liệu cũng không ghi máy nằm ở đâu, nên chỗ đặt trên trang theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536).
 - Trang tách hẳn hai phần bằng một nút ở đầu trang; mỗi phần dài chưa tới 40% trang cũ. Mục nào cũng mở bằng mục tiêu và điểm nhấn, có địa chỉ riêng. README ngắn đi khoảng một phần ba.
 - Giao diện viết riêng, thay bộ có sẵn; mã trang có một kiểu viết, được soi tự động bằng ESLint và Prettier mỗi lần đẩy lên.
+
+**Đưa ra trại mấy chục tổ (tối)**
+
+- **Cả thẻ nhớ trong một lần.** Trang đọc tên thư mục ra tổ và khu, đọc tên tệp ra giờ ghi, cho xem trước nó hiểu thế nào rồi mới nghe; bản đã có trong sổ thì bỏ qua. *Lập trại* khai một lượt mấy chục tổ. Thử với thẻ 122 tệp cố ý để lẫn tệp hỏng, tệp trùng, tệp không rõ giờ.
+- **Sổ không còn mất theo trình duyệt.** *Sao lưu sổ* ra một tệp, mở lại ở máy khác; trang mở được cả sổ của trạm.
+- **Máy ghi chạy một mạch và máy AudioMoth.** Tệp dài nhiều giờ thì lấy một phút của mỗi giờ; giờ quốc tế trong tệp AudioMoth được đổi sang giờ tại chỗ. Trang và trạm dùng cùng luật, [kiểm thử](tests/test_farm.py) so hai bên trên cùng tệp.
+- **Luật chấm ở trại thật, viết trước khi có số.** [Thử máy ở một trại thật](docs/thu_o_trai.md): so tổ đèn đỏ với tổ đèn xanh *bốc thăm*, định số lần mở trước, xem kết quả một lần. Lệnh [`field_report.py`](scripts/field_report.py) chấm từ tệp sổ và giấu tỉ lệ tới lúc đủ số.
+- **Sửa một chỗ trang và trạm nói khác nhau.** Bản ghi "không có tiếng ong" trước đây trang vẫn cộng vào trung bình ngày, trạm thì không. Nay cả hai cùng bỏ ra.
 
 **Đo thêm**
 

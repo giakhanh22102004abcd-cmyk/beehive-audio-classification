@@ -48,6 +48,8 @@ trai/
 - Tên thư mục là tên sẽ hiện trong tin nhắn: *To 1, khu A*. Đặt sao cho người ở trại nhận ra ngay.
 - Trại nhỏ không chia khu thì bỏ bớt một tầng: để thẳng `trai/To 1/`.
 - Dời tổ sang khu khác thì kéo cả thư mục của tổ sang khu mới. Sổ của tổ đi theo, không phải nghe lại từ đầu.
+- Máy ghi một mạch nhiều giờ vào một tệp: tệp dài hơn 30 phút thì trạm chỉ nghe một phút của mỗi giờ, đúng cách dữ liệu của nhóm được ghi.
+- Máy AudioMoth thường ghi giờ quốc tế (UTC) và để lại ghi chú trong tệp WAV. Trạm đọc ghi chú đó rồi đổi sang giờ của máy tính; tên tệp giữ nguyên. Phần này mới thử trên tệp dựng theo đúng kiểu ghi chú ấy, chưa có máy thật để thử.
 
 ## 3. Chạy
 
