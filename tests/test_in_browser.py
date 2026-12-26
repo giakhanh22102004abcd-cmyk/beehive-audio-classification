@@ -430,6 +430,8 @@ def test_a_keeper_with_hives_of_his_own_meets_his_day_first(visitor, tmp_path, s
         expect(line).to_contain_text("cần mở ra xem")
         said = words(page, ".fd-mine")
         assert words(page, "[data-today-sum]") in said
+        first = words(page, "[data-today-rows] > .fd-row .fd-row__name b")
+        assert re.search(r"Tổ \d+", said).group() == first               # the hive named first is the one the list puts first
         for key, s in lamps.items():
             zone, hive = key.split("/")
             assert (hive in said) == (s["lamp"] == "alarm") and (s["lamp"] != "alarm" or zone in said)

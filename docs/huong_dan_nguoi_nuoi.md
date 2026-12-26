@@ -151,7 +151,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 | Trạm tự nhắn | Có máy tính nhỏ và micro ở nhiều tổ | [Lắp trạm ở trại](tram_o_trai.md). Bấm vào tin là mở đúng tổ đó |
 | In ra giấy | Không dùng điện thoại ở trại | Mục **Trại hôm nay**, bấm **In ra giấy**: danh sách tổ, có ô để đánh dấu |
 
-<img src="../assets/screenshots/mo-trang.jpg" width="300" alt="Màn hình điện thoại lúc vừa mở trang: dòng đầu ghi 2 tổ kêu khác lúc khỏe, cần mở ra xem, Tổ 5 ở Khu A và Tổ 10 ở Khu B, kèm nút Mở tổ nào trước; bên dưới là thùng ong 3D">
+<img src="../assets/screenshots/mo-trang.jpg" width="300" alt="Màn hình điện thoại lúc vừa mở trang: dòng đầu ghi 2 tổ kêu khác lúc khỏe, cần mở ra xem, Tổ 10 ở Khu B rồi Tổ 5 ở Khu A, kèm nút Mở tổ nào trước; bên dưới là thùng ong 3D">
 
 *Dòng đầu trang trên điện thoại. Trại trong ảnh do máy tính dựng.*
 

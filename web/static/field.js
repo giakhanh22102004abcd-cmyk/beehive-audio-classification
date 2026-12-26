@@ -1023,6 +1023,8 @@ export function start(app) {
           : ''
       }</p></details>`;
     };
+    /** What stands first wherever hives are named: red before amber, then the sound that has moved furthest. */
+    const byNeed = (a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9);
     /** The day of a yard in one sentence: the list opens with it, and so does the page of a keeper with hives of his own. */
     function dayOfYard(rows) {
       const n = (s) => rows.filter((r) => r.state === s).length,
@@ -1062,8 +1064,8 @@ export function start(app) {
       }
       if (!on) return app.call(0);
       const line = $('.fd-mine'),
-        some = (test) => mine.filter(test),
-        must = some((r) => r.due).concat(some((r) => r.state === 'alarm' && !r.due)),
+        some = (test) => mine.filter(test).sort(byNeed),
+        must = mine.filter((r) => r.due).concat(some((r) => r.state === 'alarm' && !r.due)),
         say = must.length ? must : some((r) => r.state === 'watch'),
         where = new Map(),
         last = Math.max(0, ...mine.map((r) => (r.hive.entries.length ? wall(r.hive.entries.at(-1).t) : 0)));
@@ -1093,9 +1095,7 @@ export function start(app) {
       let room = most - rows.filter(must).length;
       drawn = rows.length <= most ? rows : rows.filter((r) => must(r) || room-- > 0);
       const due = rows.filter((r) => r.due),
-        order = rows
-          .filter((r) => lit(r) && !r.due)
-          .sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
+        order = rows.filter((r) => lit(r) && !r.due).sort(byNeed),
         n = (s, z) => rows.filter((r) => r.state === s && r.zone === z).length;
       for (const b of $$('[data-farm]', box)) {
         const on = b.dataset.farm === farm;
