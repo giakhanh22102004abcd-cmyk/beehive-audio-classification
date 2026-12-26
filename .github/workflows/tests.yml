@@ -61,7 +61,10 @@ jobs:
       - name: Bảy cỡ màn hình, một lượt mở tổ, cả thẻ nhớ, bấm tin của trạm, lúc mất mạng, hình 3D
         env:
           TRANG_THAT: "1"
-        run: python -m pytest --noconftest -q tests/test_in_browser.py
+        shell: bash
+        run: |   # what failed is also written on the run's own page, which can be read without signing in
+          python -m pytest --noconftest -q -rf tests/test_in_browser.py | tee ket-qua.txt \
+            || { grep -E '^(FAILED|ERROR)' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
 
   windows:
     name: Bấm đúp mở trang trên Windows
@@ -104,6 +107,9 @@ jobs:
       - name: Chạy kiểm thử (dữ liệu giả lập, không tải bộ dữ liệu nào)
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-        run: python -m pytest -q
+        shell: bash
+        run: |
+          python -m pytest -q -rf | tee ket-qua.txt \
+            || { grep -E '^(FAILED|ERROR)' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
       - name: Học lại ba phép thử từ đặc trưng trong kho, so với báo cáo
         run: python scripts/check_training.py
