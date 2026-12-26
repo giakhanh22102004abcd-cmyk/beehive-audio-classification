@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 23 câu khó
+# Hỏi và đáp phản biện: 24 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở loại máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Không có tiếng ong](#20-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [21. Trình duyệt và Python](#21-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [22. Tái lập](#22-người-khác-chạy-lại-có-ra-đúng-số-không) · [23. Điều gì đổi kết luận](#23-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Điều gì đổi kết luận](#24-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
 
 ## Phép đo có đúng không
 
@@ -310,19 +310,33 @@ Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có n�
 
 *Tự kiểm:* [`final_replay.csv`](../reports/tables/final_replay.csv); số đợt mỗi tuần ở [`round14_claims_events.csv`](../reports/tables/round14_claims_events.csv); hàng cuối của bảng trên là `right_if_trouble_is` trong [`why.json`](../reports/why.json).
 
-### 20. Bước nhận ra "không có tiếng ong" tốt tới đâu?
+### 20. Phần dạy mở tổ lấy ở đâu, đã ai kiểm chưa?
+
+**Từ 17 trang tài liệu của 13 nơi (trường đại học, khuyến nông, thú y, tạp chí nuôi ong), ghi nguồn ngay dưới từng động tác và từng phiếu việc. Chưa có người nuôi hay cán bộ thú y nào xem lại giúp nhóm.** Phần này là kiến thức nuôi ong sẵn có, không phải kết quả của dự án: mô hình chỉ nghe ra chuyện ong chúa.
+
+| Người có nghề sẽ hỏi | Trang trả lời thế nào |
+| --- | --- |
+| Đàn tự nuôi chúa, sao hẹn đúng 28 ngày? | Một nguồn cho 21–29 ngày, một nguồn cho 25–35. Trang lấy 28, và dặn chờ thêm một tuần nếu chưa thấy trứng |
+| Kéo thành sợi thì đã chắc là thối ấu trùng châu Mỹ chưa? | Chưa. Trang viết "nghi loại nặng", rồi bảo chụp ảnh, gọi thú y trước khi dùng thuốc hay bỏ cầu |
+| Mức 3 con ve trên 100 có dùng cho ong nội được không? | Chưa biết. Đó là mức của Hoa Kỳ cho ong ngoại, phiếu ghi rõ điều này và không nói tới tên thuốc |
+| Tôi nuôi thùng một tầng có ván ngăn thì sao? | Động tác 4 và phiếu nhập đàn có cách làm riêng, theo tài liệu của Lạng Sơn |
+| Mở theo đèn đỏ mà vẫn thấy trứng? | Phiếu nói thẳng là máy báo nhầm, và sổ đếm lần đó là một lần nhầm |
+
+*Tự kiểm:* con số nào lấy từ nguồn nào, đọc tới đâu, chỗ nào nhóm tự đặt: [mục 25 của phần tài liệu](../reports/chung_cat/tai_lieu.md#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y). Trang và [bản đọc trên giấy](huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác) phải khớp từng câu, [`test_page.py`](../tests/test_page.py) giữ điều đó.
+
+### 21. Bước nhận ra "không có tiếng ong" tốt tới đâu?
 
 **Kém. AUROC khoảng 0,68, và chỉ loại được 19% số đoạn không có ong.** Bù lại, nó giữ được 94% số đoạn có ong. Bước này học từ hai tổ NU-Hive vì bốn tổ chính không có đoạn nào vắng ong. Ở trại mới nó còn coi 66% bản ghi tháng 6 của tổ 3693 là vắng ong. Hãy nghe lại bản ghi khi kết luận trông lạ.
 
 *Tự kiểm:* [`ml_bee.csv`](../reports/tables/ml_bee.csv).
 
-### 21. Trang web và bản Python có cho cùng kết quả?
+### 22. Trang web và bản Python có cho cùng kết quả?
 
 **Có. Trên 40 bản ghi thử, hai bên cho cùng kết luận và cùng nhãn từng đoạn 5 giây; xác suất lệch nhau nhiều nhất 0,007.** Toàn bộ phần lệch đến từ một cột đặc trưng chỉ chứa nhiễu làm tròn (`spread:mfcc_mean_0`). Bỏ hẳn cột đó rồi học lại, điểm đổi tối đa 0,01, nằm trong mức nhiễu.
 
 *Tự kiểm:* [`tests/test_browser_engine.py`](../tests/test_browser_engine.py), [`round16_noise_column.csv`](../reports/tables/round16_noise_column.csv).
 
-### 22. Người khác chạy lại có ra đúng số không?
+### 23. Người khác chạy lại có ra đúng số không?
 
 **Có.** Ngày 25/12/2026, nhóm huấn luyện lại từ cùng bộ đặc trưng trên một máy khác hệ điều hành (kết quả gốc làm trên Windows, chạy lại trên Linux). Bảy cách chia và bảng theo số tổ học đều khớp từng ô đã công bố.
 
@@ -336,7 +350,7 @@ Bước cuối cùng nhóm mới chạy trên máy gốc, chưa chạy lại tr�
 
 *Tự kiểm:* hai lệnh đầu trong bảng cũng tự chạy trên GitHub sau mỗi lần đẩy lên: [kết quả các lần chạy](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml).
 
-### 23. Điều gì sẽ làm nhóm đổi kết luận?
+### 24. Điều gì sẽ làm nhóm đổi kết luận?
 
 **Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues).
 

@@ -7,7 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [26/12/2026](#26122026) | Trang chia hai phần: người nuôi thấy tổ nào, khu nào, vì sao, mở ra nhìn đâu; người kỹ thuật kiểm được từng lời đó. Không đổi mô hình |
+| [26/12/2026](#26122026) | Trang chia hai phần: người nuôi thấy tổ nào, khu nào, vì sao, mở ra làm từng động tác thế nào; người kỹ thuật kiểm được từng lời đó. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -25,7 +25,11 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - Ba màu đèn đi cùng ba việc: xanh chưa cần mở, vàng ghi thêm, đỏ mở ra xem.
 - *Trại hôm nay:* trại xếp theo khu, tổ có chuyện được khoanh đỏ ngay trên mặt đất; danh sách bên cạnh nói tổ nào, khu nào, vì sao. Gửi danh sách, hẹn giờ mở, in ra giấy, nền sáng để xem ngoài nắng.
-- *Mở tổ ra xem:* bấm tổ đỏ thì thùng ong 3D mở ra, cho thấy máy nằm ở đâu, tiếng lúc khỏe và lúc máy báo của chính tổ đó, bốn chỗ cần nhìn trên cầu, thấy gì thì làm gì.
+- *Xếp lượt đi:* các tổ cần mở được đánh số, đường đi vẽ trên cỏ, kèm giờ và đồ mang theo. Tổ lần trước nghi bệnh xếp sau cùng.
+- *Mở tổ ra xem:* bấm tổ đỏ thì thấy máy nằm ở đâu, nghe tiếng lúc khỏe và lúc máy báo của chính tổ đó. Rồi hình 3D làm mẫu tám động tác mở tổ: thổi khói, bẩy nắp, lấy cầu bìa ra trước, nhấc cầu giữa, nghiêng cho nắng rọi đáy lỗ, lật mặt kia, trả lại. Mỗi động tác nói làm gì, đúng khi nào, hay sai chỗ nào.
+- *Thấy gì, làm gì:* bảy phiếu việc, có bước để tích, đồ cần có, điều phải nhớ và ngày mở xem lại. Lưu vào sổ thì tới ngày tổ đó tự lên đầu danh sách. Có ô đếm ve.
+- *Đặt máy vào tổ:* ba bước, mỗi bước chia thành từng việc nhỏ, kèm lúc nào là đúng và lỗi hay gặp.
+- *Hình nhìn gần sắc nét hơn hẳn:* sáp có thớ, gờ lỗ, trứng dài 1,55 mm, ấu trùng lớn dần theo tuổi. Nắng chỉ tới đáy lỗ khi nghiêng cầu, đúng như ngoài thật. Máy còn sức thì tự vẽ nét gấp đôi.
 - *Tin trên điện thoại* nói đủ bốn điều: tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì. Bấm vào tin là mở đúng tổ đó.
 - Bệnh ấu trùng và ve có hình để so bằng mắt. Trang nói rõ máy không nghe ra hai thứ này.
 - Mở tổ xong bấm điều đã thấy: sổ đếm máy nhắc đúng mấy lần ở chính trại đó.
@@ -51,11 +55,11 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 **Chưa kiểm được**
 
 - Chưa có người nuôi thật nào dùng, chưa chạy dài ngày ở trại, chưa đo trên ong nội (*Apis cerana*).
-- Nhóm chưa có máy ghi riêng: máy, hộp đèn và cầu ong trong hình 3D là minh họa. Phần nhìn bệnh chưa có cán bộ thú y nào xem lại.
+- Nhóm chưa có máy ghi riêng: máy, hộp đèn và cầu ong trong hình 3D là minh họa. Phần dạy mở tổ và nhìn bệnh chưa có người nuôi hay cán bộ thú y nào xem lại.
 
 **Tài liệu**
 
-- Trang mới: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md), [trạm ở trại](docs/tram_o_trai.md), [cách dựng mô hình 3D](web/scene/README.md). Phần phản biện thêm hai câu, thành 23. Đoạn phim thùng ong 3D trong README thay cho ảnh động cũ.
+- Trang mới: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md), [trạm ở trại](docs/tram_o_trai.md), [cách dựng mô hình 3D](web/scene/README.md). Phần phản biện thêm ba câu, thành 24. Đoạn phim thùng ong 3D trong README thay cho ảnh động cũ.
 
 ## 25/12/2026
 

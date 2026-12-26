@@ -27,14 +27,14 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/screenshots/trai-hom-nay.jpg">
-  <img src="assets/screenshots/thung-ong-3d.webp" alt="Trại ong 3D chia ba khu, bảy tổ được khoanh đỏ. Bấm khu A, bấm tổ 6: thùng mở ra, thấy máy nghe ở đâu, nghe tiếng lúc máy báo, rồi xem bốn chỗ cần nhìn trên cầu ong">
+  <img src="assets/screenshots/thung-ong-3d.webp" alt="Phim ngắn: trại ong 3D có bảy tổ khoanh đỏ. Bấm Xếp lượt đi thì các tổ được đánh số, đường đi vẽ trên cỏ. Bấm tổ 6: nghe tiếng lúc máy báo, xem các động tác mở tổ, nhìn đáy lỗ tìm trứng, rồi tới phiếu việc phải làm">
 </picture>
 
-*Đèn, tiếng, ngày giờ và lý do là thật: trại này dựng từ 29 bản ghi của bốn tổ. Tổ 6 trong phim là tổ S4 trưa 28/6/2022, gần ba ngày sau khi ong chúa bị bắt ra; chúa mới đã thả vào nhưng đàn chưa nhận. Thùng, cầu ong và máy ghi là mô hình minh họa. S4 là tổ máy nghe rõ nhất: ở tổ S1, khoảng hai ngày sau khi mất chúa sổ mới nhắc.*
+*Đèn, tiếng, ngày giờ và lý do là thật: trại này dựng từ 29 bản ghi của bốn tổ. Tổ 6 trong phim là tổ S4 trưa 28/6/2022, gần ba ngày sau khi ong chúa bị bắt ra; chúa mới đã thả vào nhưng đàn chưa nhận. Thùng, cầu ong, máy ghi và động tác mở tổ là hình minh họa. S4 là tổ máy nghe rõ nhất: ở tổ S1, khoảng hai ngày sau khi mất chúa sổ mới nhắc.*
 
 ## Dùng ở trại: tổ nào, vì sao, mở ra nhìn đâu
 
-> **Mục tiêu:** sáng ra mở điện thoại là biết đi tới khu nào, mở tổ nào, nhìn chỗ nào.\
+> **Mục tiêu:** sáng ra mở điện thoại là biết đi tới khu nào, mở tổ nào, tay làm gì, thấy gì thì xử lý ra sao.\
 > **Điểm nhấn:** máy chỉ nhắc, mở tổ mới biết chắc. Mở xong bấm điều đã thấy, sổ đếm giúp máy đúng mấy lần ở chính trại đó.
 
 | Đèn | Nghĩa là | Việc cần làm |
@@ -43,21 +43,25 @@
 | 🟡 Vàng, *theo dõi* | Tiếng hơi lạ | Ghi âm thêm 1-2 ngày |
 | 🔴 Đỏ, *báo động* | Nghi ong chúa có chuyện | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 
-**1. Nhìn cả trại: khu nào có tổ cần mở.** Tổ có chuyện được khoanh đỏ ngay trên mặt đất, danh sách bên cạnh nói vì sao.
+**1. Nhìn cả trại: khu nào có tổ cần mở, đi lượt nào trước.** Tổ có chuyện được khoanh đỏ ngay trên mặt đất, danh sách bên cạnh nói vì sao. Bấm *Xếp lượt đi* thì các tổ được đánh số, đường đi vẽ trên cỏ, kèm giờ và đồ phải mang theo.
 
-![Mục Trại hôm nay: trại ong 3D chia ba khu, bảy tổ có vòng đỏ trên mặt đất; bên cạnh là danh sách tổ cần mở, kèm khu và lý do](assets/screenshots/trai-hom-nay.jpg)
+![Mục Trại hôm nay: trại ong 3D chia ba khu, bảy tổ có vòng đỏ được đánh số, vạch trắng trên cỏ chỉ đường đi; bên cạnh là danh sách theo thứ tự, có giờ và lý do](assets/screenshots/trai-hom-nay.jpg)
 
-**2. Bấm tổ đỏ: mở ra xem.** Thấy máy nghe ở đâu, nghe tiếng lúc khỏe và lúc máy báo của chính tổ đó, rồi biết nhìn bốn chỗ nào trên cầu.
+**2. Mở tổ, từng động tác một.** Bấm tổ đỏ để nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Rồi hình 3D làm mẫu tám động tác, mỗi động tác nói rõ làm gì, thế nào là đúng, chỗ nào hay sai.
 
-![Mục Mở tổ ra xem: cầu ong được nhấc lên, bốn chỗ cần nhìn được đánh số, bên cạnh ghi từng chỗ nhìn thế nào thì đáng ngờ](assets/screenshots/mo-to.jpg)
+![Mục Mở tổ ra xem, động tác 6 trong 8: cầu ong nghiêng trên miệng thùng cho nắng rọi vào đáy lỗ, bên cạnh ghi việc phải làm, đúng khi nào và lỗi hay gặp](assets/screenshots/mo-to.jpg)
 
-**3. Nhận tin trên điện thoại.** Tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
+**3. Nhìn bốn chỗ, thấy gì thì có phiếu việc cho điều đó.** Bảy điều hay gặp, mỗi điều có cách nhìn lại cho chắc, đồ cần có, từng bước để tích, điều phải nhớ và ngày mở xem lại. Lưu vào sổ thì tới ngày, tổ đó tự nằm trên cùng danh sách.
+
+![Bước Thấy gì, làm gì: nhìn rất gần vào lỗ tổ tìm trứng, bên cạnh là phiếu việc có ô để tích, đồ cần có và ngày hẹn xem lại](assets/screenshots/lam-gi.jpg)
+
+**4. Nhận tin trên điện thoại.** Tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
 
 > **Tổ 6, khu A: ong chúa có chuyện**\
 > Vì sao: 2 ngày nay đàn kêu khác nhiều so với lúc khỏe.\
 > Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa.
 
-![Bốn màn hình điện thoại: trại có tổ khoanh đỏ, tin nhắc, hai tiếng để nghe so, và cầu ong với bốn chỗ cần nhìn trên nền sáng](assets/screenshots/dien-thoai.jpg)
+![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
 | Người nuôi cần | Trang làm gì |
 | --- | --- |
@@ -65,7 +69,8 @@
 | **Dùng ngoài trại** | Nền sáng để đọc ngoài nắng, in ra giấy được. Đã mở trang một lần thì lần sau mở được cả khi mất mạng |
 | **Được nhắc** | Điện thoại báo khi đèn chuyển vàng hay đỏ; hẹn giờ mở từng tổ vào lịch; gửi danh sách qua Zalo hoặc tin nhắn |
 | **Đặt ở mọi tổ** | [Trạm ở trại](docs/tram_o_trai.md): một máy tính nhỏ nghe mọi tổ rồi tự nhắn qua ntfy hoặc Telegram |
-| **Biết thấy gì thì làm gì** | Sáu điều hay gặp khi mở tổ, mỗi điều kèm hình, việc phải làm ngay và nguồn |
+| **Biết thấy gì thì làm gì** | Tám động tác mở tổ và bảy phiếu việc, có hình 3D làm mẫu, có ngày hẹn xem lại, ghi nguồn từng phiếu ([bản đọc trên giấy](docs/huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác)) |
+| **Rảnh tay khi đang mở thùng** | Nút to bấm được khi đeo găng, màn hình không tự tắt, máy có giọng tiếng Việt thì đọc to từng động tác |
 | **Biết máy có đúng không** | Mở tổ xong bấm điều đã thấy; sổ đếm số lần máy nhắc đúng |
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc thì đỡ khoảng **12 đến 19 giờ mỗi tháng**. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa phải đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng vì máy còn để sót.
@@ -90,7 +95,7 @@
 | 3. Vẫn đúng ở **ngày khác, trại khác** | Giấu cả đợt thay chúa; đem nguyên mô hình sang Montréal | **0,59** (0,45–0,73) và **0,56** (0,45–0,73) | ○ Chưa đạt |
 | 4. **Chọn mô hình** mà không nhìn trộm tổ đem chấm | So 24 cấu hình bằng kiểm định lồng nhau, thử cả mạng sâu | 0,77 khi tính cả bước chọn | ● Đạt |
 | 5. Biết **cảm biến** có giúp không | Học từ nhiệt độ, độ ẩm, chấm trên tổ lạ | Không giúp: chỉ được 0,46, nên không đưa vào mô hình | ● Đạt |
-| 6. **Người nuôi dùng được** mà không phải cài gì | Mở trang thấy ngay tổ nào cần mở, vì sao; điện thoại nhắc; mở được khi mất mạng | Chạy được; chưa đưa lên mạng cho mọi người, chưa thử với người nuôi thật | ◐ Một phần |
+| 6. **Người nuôi dùng được** mà không phải cài gì | Mở trang thấy ngay tổ nào cần mở, vì sao, mở từng động tác thế nào; điện thoại nhắc; mở được khi mất mạng | Chạy được; chưa đưa lên mạng cho mọi người, chưa thử với người nuôi thật | ◐ Một phần |
 | 7. **Ai cũng kiểm lại được** từng con số | Một lệnh tính lại; học lại trên máy khác | Khớp từng con số; riêng bước từ âm thanh gốc mới chạy trên máy của nhóm | ● Đạt |
 
 *Ở dòng 1 đến 3, "đạt" nghĩa là khoảng 95% nằm trên 0,50 và điểm bám đúng ngày bắt chúa thật hơn là các ngày dịch đi ([câu 3](docs/phan_bien.md#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).*
@@ -239,7 +244,7 @@ Có máy ghi tự động ở nhiều tổ thì chạy trạm: `python scripts/t
 | Trình duyệt và Python cho cùng kết quả, bảng khớp tài liệu | `python -m pytest` | `requirements.txt`, Node | khoảng 1 phút |
 | Toàn bộ, từ âm thanh gốc | [các bước 01 đến 10](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu) | 23 GB âm thanh, GPU nếu chạy cả mạng sâu | nhiều giờ |
 
-Có câu hỏi khó? [23 câu phản biện](docs/phan_bien.md) đã được trả lời sẵn: rò rỉ dữ liệu, cỡ mẫu, lý do của mỗi lần báo, chọn mô hình, so với bài báo. Mỗi câu có số và cách tự kiểm.
+Có câu hỏi khó? [24 câu phản biện](docs/phan_bien.md) đã được trả lời sẵn: rò rỉ dữ liệu, cỡ mẫu, lý do của mỗi lần báo, chọn mô hình, so với bài báo. Mỗi câu có số và cách tự kiểm.
 
 ## Giới hạn
 
@@ -291,7 +296,7 @@ Có câu hỏi khó? [23 câu phản biện](docs/phan_bien.md) đã được tr
 | --- | --- |
 | Dùng ở trại: đặt máy, đọc đèn, nhận lời nhắc, mở tổ nhìn chỗ nào | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
-| 23 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 24 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 42 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
