@@ -1,4 +1,5 @@
-# Phiên bản đã dùng để ra mọi con số trong reports/ (Python 3.11, Windows 11, CUDA 12.1). Cài:
+# Phiên bản đã dùng để ra mọi con số trong reports/ (Python 3.11, Windows 11, CUDA 12.1). Riêng pillow, requests,
+# python-multipart và pytest đã lên bản vá lỗ hổng ngày 27/12/2026; bốn thư viện này không tính ra con số nào. Cài:
 #
 #     pip install -r requirements.txt
 #
