@@ -7,6 +7,35 @@ Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nh�
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
+## Vòng 21 (lần 45), 26/12/2026: máy ghi bắt đầu muộn vài giây
+
+> **Mục tiêu:** biết đèn có tùy máy ghi bắt đầu ở giây nào không, vì mô hình cắt mỗi phút thành mười hai đoạn từ giây đầu tiên.\
+> **Điểm nhấn:** có. Mỗi giờ một phút thì **18%** số giờ đổi màu đèn, không đạt luật viết trước (10%). Một phần là vì bản ghi nào của bộ dữ liệu cũng mở đầu bằng tiếng bật máy.
+
+Tệp: `scripts/experiments/round21_first_second.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`0df8459`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/0df8459), đẩy lên lúc 20:49, trước khi có con số nào. Đọc lại sau khi thấy số: `round21b_after.py`. Bảng: các tệp `round21_*.csv`.
+
+**Vì sao có vòng này.** Thử chương trình ghi từ micro với hai bản ghi mẫu thì điểm của bản ghi lại khác điểm của tệp phát ra, dù phổ giống nhau tới 0,1 dB. Khác nhau ở chỗ các đoạn năm giây bắt đầu từ đâu.
+
+**Cách đo.** Phút đầu của mỗi bản ghi SBCM (1.222 phút, 8 kHz) được đọc từ giây 0, 0,5, 1 … 4,5, mỗi lần mười một đoạn năm giây, chấm bằng công thức phát hành học trên ba tổ kia, rồi như sản phẩm: trừ mốc của tổ, trung bình 24 giờ, hai vạch phát hành. 200 lần bốc, mỗi bản ghi một giây bắt đầu riêng.
+
+| So với đọc từ giây 0 | Luật | Đo được |
+| --- | ---: | ---: |
+| AUROC đổi (trung vị) | nhiều nhất 0,02 | 0,029 |
+| Số giờ đổi màu đèn (trung vị) | nhiều nhất 10% | 17,7% |
+
+Điểm của một phút nhảy 0,18 (trung vị), 0,50 ở một phần mười số phút nhảy nhiều nhất. Ở 200 bản ghi UrBAN: 0,11 và 0,45. Nghe mỗi phút hai lần, lệch 2,5 giây: 15,5% số giờ đổi đèn.
+
+**Đọc lại sau khi thấy số** (không nhận hay bỏ gì)
+
+1. *Tiếng bật máy.* Trong 0,4 giây đầu, mọi bản ghi đều to hơn phần còn lại, nhiều nhất 23 dB ở giây 0,1 đến 0,2. Đọc từ giây 0 thì điểm trung bình là 0,39 khi yên ổn và 0,64 khi có vấn đề; đọc từ giây 0,5 trở đi thì 0,48 và 0,71.
+2. *May rủi.* Bỏ tiếng bật máy ra, cùng những giờ ấy ghi hai lần với hai giây bắt đầu ngẫu nhiên: 12% số giờ ra hai màu với mỗi giờ một phút; 66% số giờ đó sản phẩm đã gắn nhãn "Chưa chắc".
+3. *Mỗi giờ năm phút* chỉ ước tính được, vì chỉ có phút đầu ở đủ mười giây: 10% số giờ ra hai màu, 90% số đó đã có nhãn. Độ lệch của điểm ngày giảm từ 0,063 xuống 0,030.
+4. *Trạm.* Với năm phút, cả 100 lần thử đều nhắn đủ bốn lần mất chúa, lần chậm nhất 45 giờ; 18 lời nhắc, 7 nhầm. Với một phút, chỉ 55 trong 100 lần thử nhắn đủ.
+
+**Quyết định theo luật.** B2: ghi vào phần giới hạn của README. B4: mô hình, hai vạch và cách cắt đoạn giữ nguyên. Hai ý để dành cho lần được phép đổi mô hình: bỏ nửa giây đầu của mọi bản ghi lúc học và lúc chấm; nghe mỗi phút hai lần.
+
+**Sửa sau khi chạy.** Hai cột `lit_in_trouble` và `lit_in_calm` của `round21_first_second.csv` lúc đầu lấy trạng thái theo thứ tự hàng khác với đèn nên sai. Đã sửa; không luật nào dựa vào hai cột này, AUROC và số giờ đổi đèn y nguyên.
+
 ## Vòng 20 (lần 44), 26/12/2026: mỗi giờ nghe mấy phút
 
 > **Mục tiêu:** đo chính lời khuyên "mỗi giờ ghi một phút" mà hướng dẫn đã đưa cho người nuôi.\
@@ -531,7 +560,7 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 ## Hàng chờ ý tưởng
 
 > **Mục tiêu:** giữ lại ý chưa thử, kèm điều kiện trước khi thử.\
-> **Điểm nhấn:** bốn trong sáu ý đã đóng; hai ý còn lại đều chờ thêm tổ.
+> **Điểm nhấn:** bốn trong bảy ý đã đóng; ba ý còn lại đều chờ thêm tổ.
 
 | # | Ý tưởng | Từ bài | Điều kiện trước khi thử |
 | --- | --- | --- | --- |
@@ -541,5 +570,6 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 | 4 | Giả lập máy ghi lạ cho thầy (đáp ứng xung micro, Freq-MixStyle) | 7 | Phải tính lại đặc trưng từ âm thanh gốc; kiểm trước xem lỗi trên máy lạ có phải do micro **Đã thử ở vòng 10: +0,095 trên SBCM, Bulić không đổi, bootstrap 82%. Chờ thêm tổ rồi chạy lại đúng luật cũ** |
 | 5 | Chấm nhãn mềm cho bản ghi không nhãn của tổ khác (học trò ồn) | 2, 8, 9 | Cần tổ không nhãn ngoài SBCM và ngoài Bulić **Đã thử ở vòng 11 với NU-Hive: phương án chính +0,012, không đạt; nhãn thầy chấm chỉ đúng 48,6%. Đóng với dữ liệu hiện có** |
 | 6 | Thầy là bộ mã hóa âm thanh sinh vật (BioME) | 11 | Kiểm giấy phép và kích thước; lần 4, 5 cho thấy biểu diễn chung không hơn **Đã đóng sau vòng 8** |
+| 7 | Bỏ nửa giây đầu của mọi bản ghi lúc học và lúc chấm, vì đó là tiếng bật máy; nghe mỗi phút hai lần, lệch nhau 2,5 giây | Vòng 21 | Phải tính lại đặc trưng từ âm thanh gốc và học lại, nên chờ đủ 5 lần mất chúa mới (quy tắc 40). Đo bằng số giờ đổi màu đèn, không chỉ bằng AUROC |
 
 Ý nào cũng bị chặn bởi cùng một giới hạn: 4 tổ. Thêm tổ có trạng thái đổi theo thời gian, ở trại khác, vẫn là việc cần nhất, trước hết để làm trọng tài; vòng 14 cho thấy đường "thêm tổ thì tăng" (lần 13) phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt (quy tắc 41).

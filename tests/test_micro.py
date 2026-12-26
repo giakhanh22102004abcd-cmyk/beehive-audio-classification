@@ -35,14 +35,16 @@ class Stream:
 
     def start(self):
         self.card.open += 1
-        self.card.most = max(self.card.most, self.card.open)
         threading.Thread(target=self.run, daemon=True).start()
 
     def run(self):
-        loud, frames = self.d["loud"], self.rate // 10
-        for _ in range(self.d.get("blocks", 60)):
+        if self.card.together:
+            self.card.together.wait(5)   # no sound before all of them listen: raises when they are opened one after the other
+        frames = self.rate // 10
+        for k in range(self.d.get("blocks", 60)):
             if self.off.is_set():
                 return
+            loud = 30000 if k < 4 else self.d["loud"]   # every microphone thumps when it is switched on, 0.4 s here
             self.callback(array("h", [loud, -loud] * (frames // 2)).tobytes(), frames, None, None)
 
     def close(self):
@@ -55,9 +57,10 @@ class Card:
 
     PortAudioError = type("PortAudioError", (Exception,), {})
 
-    def __init__(self, *devices, ways=("ALSA",), way=0):
+    def __init__(self, *devices, ways=("ALSA",), way=0, together=0):
         self.devices = [{"max_input_channels": 1, "hostapi": way, "default_samplerate": 48000.0, "loud": 5000, **d} for d in devices]
-        self.ways, self.default, self.open, self.most = ways, SimpleNamespace(hostapi=0), 0, 0
+        self.ways, self.default, self.open = ways, SimpleNamespace(hostapi=0), 0
+        self.together = threading.Barrier(together) if together else None
 
     def query_hostapis(self):
         return [{"name": w} for w in self.ways]
@@ -159,10 +162,10 @@ def test_a_hive_keeps_the_folder_it_has(tmp_path):
 
 # ------------------------------------------------------------------ what lies in the folder afterwards
 def test_the_station_finds_what_was_recorded(tmp_path):
-    card = Card({"name": "A"}, {"name": "B"}, {"name": "C"})
+    card = Card({"name": "A"}, {"name": "B"}, {"name": "C"}, together=3)
     got = Recorder(tmp_path, {"Khu A/To 1": "a", "Khu A/To 2": "b", "Khu B/To 3": "c"}, card, now=lambda: NOW, seconds=2).once()
     assert {k: (p.relative_to(tmp_path).as_posix(), fault) for k, (p, fault) in got.items()} == {k: (f"{k}/20261226_143705.wav", "") for k in got}
-    assert card.open == 0 and card.most == 3        # all three at the same time, and all three closed again
+    assert card.open == 0        # all three heard at the same time (the card gives no sound otherwise), and all three closed again
     for path, _ in got.values():
         with wave.open(str(path)) as w:
             assert (w.getframerate(), w.getnframes()) == (16000, 32000)
@@ -192,6 +195,12 @@ def test_a_microphone_without_the_usual_rate_records_at_its_own(tmp_path):
         record(Card({"name": "A", "rates": ()}), Micro(0, "A"), 1, tmp_path / "y.wav")
 
 
+def test_the_thump_of_switching_on_is_left_out(tmp_path):
+    """The recordings the model learned from all open with one (reports/tables/round21_switch_on.csv); a new one need not."""
+    record(Card({"name": "A", "loud": 5000}), Micro(0, "A"), 1, tmp_path / "x.wav")
+    assert loudness(tmp_path / "x.wav") == 5000
+
+
 # ------------------------------------------------------------------ every fault is said, and spoils nothing else
 @pytest.mark.parametrize("loud, word", [(0, "im lặng hoàn toàn"), (40, "rất nhỏ"), (32767, "quá to"), (5000, "")])
 def test_a_bad_sound_is_told(tmp_path, loud, word):
@@ -201,7 +210,7 @@ def test_a_bad_sound_is_told(tmp_path, loud, word):
 
 def test_one_dead_microphone_does_not_stop_the_others(tmp_path, monkeypatch):
     monkeypatch.setattr(micro, "STALL", 0.2)
-    card = Card({"name": "A"}, {"name": "B", "blocks": 3})   # B is pulled out after a third of a second
+    card = Card({"name": "A"}, {"name": "B", "blocks": 13})   # B is pulled out after 1.3 seconds
     got = Recorder(tmp_path, {"To 1": "A", "To 2": "B", "To 3": "Z"}, card, now=lambda: NOW, seconds=1).once()
     assert got["To 1"][0].is_file() and got["To 1"][1] == ""
     assert got["To 2"] == (None, "Micro không đưa tiếng về nữa. Xem lại dây và cổng cắm.") and "Không thấy micro" in got["To 3"][1]

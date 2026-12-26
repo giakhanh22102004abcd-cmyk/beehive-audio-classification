@@ -32,6 +32,7 @@ from .keeper import key_of, named, nice
 
 PIECE = 300          # seconds of every hour: what the lamps were measured on (docs/phan_bien.md, question 24)
 RATE = 16_000        # Hz: the model hears below 4 kHz; a microphone that knows no such rate records at its own
+SETTLE = 1           # seconds thrown away after a microphone is opened: the thump of its being switched on (docs/phan_bien.md, question 26)
 HEALTHY = 12         # recordings, one an hour: the healthy sound that a hive is compared with
 MARK_FOLDER = "khoe"
 STALL = 10           # seconds without a sound from a microphone: it is gone
@@ -188,7 +189,7 @@ def record(sd, micro: Micro, seconds: float, path: Path, stop: threading.Event |
     else:
         raise MicroError(f"Micro không cho ghi. Rút ra cắm lại, hoặc xem có chương trình nào đang giữ nó không. (PortAudio: {refused})")
     heard: queue.SimpleQueue = queue.SimpleQueue()
-    take, left, part = Take(rate), int(seconds * rate) * 2, path.with_suffix(".tam")   # two bytes to a sample
+    take, skip, left, part = Take(rate), SETTLE * rate * 2, int(seconds * rate) * 2, path.with_suffix(".tam")   # two bytes to a sample
     try:
         path.parent.mkdir(parents=True, exist_ok=True)
         with wave.open(str(part), "wb") as out:
@@ -200,10 +201,11 @@ def record(sd, micro: Micro, seconds: float, path: Path, stop: threading.Event |
                     if stop is not None and stop.is_set():
                         raise MicroError("Đã dừng giữa chừng.")
                     data, over = heard.get(timeout=STALL)
-                    data = data[:left]
-                    out.writeframes(data)
-                    take.add(data, over)
-                    left -= len(data)
+                    data, skip = data[skip:][:left], max(0, skip - len(data))
+                    if data:
+                        out.writeframes(data)
+                        take.add(data, over)
+                        left -= len(data)
         part.replace(path)
     except queue.Empty:
         raise MicroError("Micro không đưa tiếng về nữa. Xem lại dây và cổng cắm.") from None

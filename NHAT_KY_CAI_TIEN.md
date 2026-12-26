@@ -1,7 +1,7 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 44 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 45 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
@@ -57,6 +57,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Lỗi có sẵn trong dữ liệu gốc (42).** Cứ sáu phút của SBCM có một phút là 4,2 giây lặp lại. Bỏ chúng rồi học lại thì 0,90 trên tổ lạ, nhưng vẫn 0,57 ở trại mới. Mô hình không đổi, thêm [quy tắc 47](reports/chung_cat/quy_tac.md).
 
 - **Sửa một lời khuyên chưa đo (44).** Hướng dẫn từng bảo mỗi giờ ghi *một phút*, trong khi mọi con số đo trên khoảng năm phút. Đo ra: một phút được 0,74, năm phút 0,78; đỏ nhầm 18 so với 13 trong 100 giờ yên ổn. Nay mọi nơi viết năm phút, và tệp dài nhiều giờ cũng được nghe năm phút của mỗi giờ. Thêm [quy tắc 48](reports/chung_cat/quy_tac.md), lời giải ở [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ).
+- **Bắt đầu muộn vài giây (45).** Khi thử chương trình ghi từ micro, cùng một tiếng ra hai điểm khác nhau. Đo ra: mỗi giờ ghi một phút mà bắt đầu ở giây khác thì 18 trong 100 giờ đổi màu đèn; ghi năm phút ước tính còn 10. Một phần do mỗi bản ghi của bộ dữ liệu gốc mở đầu bằng 0,4 giây tiếng bật máy, thứ trước nay chưa ai để ý. Luật lên GitHub trước khi đo; kết quả không đạt nên vào [phần giới hạn của README](README.md#giới-hạn) ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)). Thêm [quy tắc 49](reports/chung_cat/quy_tac.md).
 - **Tệp nén (43).** Từ 128 kbit/s thì đèn như không nén; nén mạnh hơn thì đèn có thể đổi vì tệp chứ không vì tổ. Luật đọc kết quả lên GitHub trước khi có con số nào. Trang và trạm nay nhắc chỉnh lại máy ghi khi gặp tệp như vậy ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 
 **Rà lại như người sẽ đem đi lắp (tối muộn)**

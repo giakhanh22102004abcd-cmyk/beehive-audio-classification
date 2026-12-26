@@ -71,12 +71,12 @@ trai/
 4. Chạy thật. Mỗi giờ các micro cùng ghi năm phút, mỗi tổ một tệp.
 
 ```bash
-python scripts/ghi_tieng.py                                       # xem tên các micro đang cắm
-python scripts/ghi_tieng.py D:/trai "Khu A/To 1=1-1.2" --thu      # nghe thử một phút, không cất vào sổ
+python scripts/ghi_tieng.py                                    # xem tên micro
+python scripts/ghi_tieng.py D:/trai "Khu A/To 1=1-1.2" --thu   # nghe thử một phút
 python scripts/ghi_tieng.py D:/trai "Khu A/To 1=1-1.2" "Khu A/To 2=1-1.3" --khoe
 ```
 
-Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--khoe` chỉ thêm khi vừa mở tổ thấy chúa và trứng mới: mười hai bản đầu vào thư mục `khoe`, các bản sau vào thư mục của tổ.
+Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--khoe` chỉ thêm khi vừa mở tổ thấy chúa và trứng mới; đậy nắp, chờ ong yên lại rồi mới chạy. Mười hai bản đầu vào thư mục `khoe`, các bản sau vào thư mục của tổ.
 
 - **Gọi micro bằng cổng USB, hoặc bằng tên, đừng bằng số.** Khởi động lại máy thì số có thể đổi chỗ; cổng thì không. Hai tổ được gán cùng một micro thì chương trình không ghi tổ nào cả và nói rõ.
 - **Dây ngắn.** Cáp USB dài tối đa 5 m, nên một máy chỉ lo được vài thùng ở gần. Trại rộng thì mỗi cụm thùng một máy, cùng cất vào một thư mục chia sẻ.
@@ -148,6 +148,8 @@ Mất mạng thì tin nằm lại trong sổ và gửi ở lần xem sau, riêng
 | S5 | 6 ngày | 6 | 3 | 2 | 0 | 39 giờ, tiếng hơi lạ |
 
 Cả bốn tổ mất chúa đều được nhắn, chậm nhất sau 45 giờ. Đổi lại, 6 trong 16 lời nhắc là nhầm. Tổ S1 và S3 mỗi tổ có một lần báo đỏ khi chúa vẫn còn; những lần nhầm còn lại rơi vào lúc đàn đã nhận chúa mới.
+
+Máy ghi bắt đầu sớm hay muộn vài giây thì các con số này xê dịch: ước tính từ 15 đến 21 lời nhắc, trong đó 5 đến 9 là nhầm. Cả bốn lần mất chúa vẫn được nhắn, miễn là mỗi giờ ghi đủ năm phút ([câu 26 phần phản biện](phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
 
 Con số ba bản ghi được chọn vì dễ giải thích, không phải vì thử nhiều số rồi lấy số đẹp nhất. Nó chỉ quyết định lúc nhắn, không đổi mô hình hay hai vạch.
 

@@ -84,4 +84,4 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 
 - Tệp sổ và kết luận được đưa lên kho, kể cả khi đèn không có ích.
 - Một trại chỉ nói cho trại đó, với cách đặt máy và giống ong ở đó.
-- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 26 phần phản biện](phan_bien.md#26-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.
+- Đổi mô hình là chuyện khác: cần ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau ([câu 27 phần phản biện](phan_bien.md#27-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mỗi tổ mất chúa tìm được trong phép thử này, còn giữ tiếng, là một lần như vậy.

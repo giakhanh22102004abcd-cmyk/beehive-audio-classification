@@ -33,6 +33,10 @@ RULES, FIXED BEFORE ANY OF THESE NUMBERS WAS COMPUTED.
      twice, 2.5 seconds apart, is measured too, and only written down for the day when the model may be changed.
 One run. No setting is changed after it.
 
+MENDED AFTER THE RUN (2026-12-26, the text above is as it was pushed before it, commit 0df8459). The columns
+``lit_in_trouble`` and ``lit_in_calm`` took the state of a recording from a table in another order than the lamps. No
+rule rests on them, and nothing else changed: the same scores and the same draws give the same AUROC and lamps.
+
     python scripts/experiments/round21_first_second.py          # the tables, from the scores kept in reports/tables
     python scripts/experiments/round21_first_second.py score    # hear everything again; needs the audio
 """
@@ -123,15 +127,15 @@ def tables() -> None:
     rec["day"], rec["y_alarm"] = rec["hive"] + "_" + rec["time"].dt.strftime("%Y-%m-%d"), rec["status"].isin([1, 2]).astype(int)
     p = pd.read_csv(SCORES).set_index("recording").loc[rec["recording"], NAMES].to_numpy()
 
-    def product(now: np.ndarray) -> tuple[float, np.ndarray, np.ndarray]:
-        t = add_scores(rec.assign(p_alarm=now))
-        return ranking(t, "score_smooth", ci=False)["auroc"], lamps(t["score_smooth"].to_numpy(), rules), ~t["baseline"].to_numpy()
+    def product(now: np.ndarray) -> tuple[float, np.ndarray, np.ndarray, np.ndarray]:
+        t = add_scores(rec.assign(p_alarm=now))   # in the order of hive and time, which is not that of ``rec``
+        return ranking(t, "score_smooth", ci=False)["auroc"], lamps(t["score_smooth"].to_numpy(), rules), ~t["baseline"].to_numpy(), t["y_alarm"].to_numpy()
 
-    left, lamp, scored = product(p[:, 0])
-    y, rows, rng, n = rec["y_alarm"].to_numpy(), [], np.random.default_rng(SEED), np.arange(len(p))
+    left, lamp, scored, y = product(p[:, 0])
+    rows, rng, n = [], np.random.default_rng(SEED), np.arange(len(p))
 
     def judge(how: str, second: str, now: np.ndarray, twice: bool = False) -> dict:
-        a, colour, _ = product(now)
+        a, colour, *_ = product(now)
         return {"how": how, "second": second, "heard_twice": twice, "auroc": a, "auroc_change": a - left, "other_lamp": (colour != lamp)[scored].mean(),
                 "lit_in_trouble": (colour > 0)[scored & (y == 1)].mean(), "lit_in_calm": (colour > 0)[scored & (y == 0)].mean()}
 

@@ -103,6 +103,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round18_repeated_minutes*.csv` | Vòng 18, bỏ các phút lặp lại của dữ liệu gốc: 0,90 trên bốn tổ, vẫn 0,57 ở trại mới |
 | `round19_compressed_files*.csv` | Vòng 19, tệp nén: từ 128 kbit/s thì đèn như không nén |
 | `round20_minutes_per_hour*.csv` | Vòng 20, mỗi giờ nghe mấy phút: năm phút 0,78, một phút 0,74 |
+| `round21_*.csv` | Vòng 21, bắt đầu ghi muộn vài giây: 18 trong 100 giờ đổi đèn nếu mỗi giờ một phút, ước tính 10 nếu năm phút; `round21_switch_on.csv` là tiếng bật máy |
 
 ## Đọc bảng số thế nào
 

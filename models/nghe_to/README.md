@@ -89,7 +89,7 @@ Mỗi điểm được chia thành bảy phần cộng lại đúng bằng nó: 
 - **Trạng thái ong chúa:** [Smart Bee Colony Monitor](https://www.kaggle.com/datasets/annajyang/beehive-sounds) (CC0), 4 tổ ở California, tháng 6 và 7/2022. Chúa bị bắt đi ngày 8/6 và 25/6, mỗi ngày hai tổ, rồi tổ này được thả chúa của tổ kia. Trong lúc chờ đàn nhận chúa, tổ bị mở mỗi ngày ([câu 5](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 - **Máy ghi:** hai chiếc cùng thiết kế, ESP32 với micro INMP441 và cảm biến BME280. Bộ dữ liệu không ghi máy nằm ở đâu trong thùng.
 - **Có tiếng ong hay không:** thêm [NU-Hive](https://doi.org/10.5281/zenodo.1321278) (CC BY 4.0), 2 tổ. Bước này thô: AUROC 0,68, chỉ loại được 19% số đoạn vắng ong.
-- **Lỗi có sẵn:** 1.135 trong 7.100 đoạn một phút của bộ này là 4,2 giây lặp lại cho đủ phút. Mô hình đang phát hành đã học cả các đoạn đó; học lại khi bỏ chúng thì 0,90 trên tổ lạ nhưng vẫn 0,57 ở trại mới, nên chưa thay ([câu 5](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
+- **Lỗi có sẵn:** 1.135 trong 7.100 đoạn một phút của bộ này là 4,2 giây lặp lại cho đủ phút. Mô hình đang phát hành đã học cả các đoạn đó; học lại khi bỏ chúng thì 0,90 trên tổ lạ nhưng vẫn 0,57 ở trại mới, nên chưa thay ([câu 5](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Bản ghi nào của bộ này cũng mở đầu bằng 0,4 giây tiếng bật máy ([câu 26](../../docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
 - **Không dùng để học:** nhiệt độ, độ ẩm, thời tiết (chúng nhớ lịch thí nghiệm); dữ liệu Bulić (không ghi giấy phép); UrBAN (chỉ để chấm).
 
 ## Dùng trong Python

@@ -249,6 +249,40 @@ def test_compressed_files_are_told_as_measured():
     assert (f"WAV {farm['wav44']}; M4A 128 {farm['m4a128']}; MP3 128 {farm['mp3_128']}; MP3 64 {farm['mp3_64']}; M4A 64 {farm['m4a64']}; OGG {farm['vorbis8']}; Opus {farm['opus32']}; MP3 32 {farm['mp3_32']}.") in log
 
 
+def test_the_first_second_is_told_as_measured():
+    """Question 26 and everything that quotes round 21: the rule that failed, the reason, and what a keeper would notice."""
+    answer, log = part("docs/phan_bien.md", "### 26. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 21")
+    auroc, lamp = rows("round21_verdict.csv")
+    assert [auroc["kept"], lamp["kept"]] == ["False", "False"]      # rule B1 failed, so B2 puts it among the limits of the README
+    assert cells(answer, "AUROC đổi nhiều nhất 0,02 so với đọc từ giây 0") == [vn(auroc["found"], 3), "Không đạt"]
+    assert cells(answer, "Nhiều nhất 10 trong 100 giờ đổi màu đèn") == [f"{100 * float(lamp['found']):.0f}", "Không đạt"]
+    assert cells(log, "AUROC đổi (trung vị)")[-1] == vn(auroc["found"], 3) and cells(log, "Số giờ đổi màu đèn (trung vị)")[-1] == f"{vn(100 * float(lamp['found']), 1)}%"
+    one, five = rows("round21_two_copies.csv")
+    share = lambda r, k: f"{100 * float(r[k]):.0f}"  # noqa: E731
+    assert cells(answer, "Hai lần thử ra hai màu đèn, trong 100 giờ") == [share(one, "other_lamp"), share(five, "other_lamp")]
+    assert cells(answer, 'Trong số đó, trang đã ghi "Chưa chắc lắm"') == [f"{share(r, 'of_those_called_not_certain')}%" for r in (one, five)]
+    assert cells(answer, "Điểm ngày nhảy bao nhiêu (độ lệch chuẩn)") == [vn(r["day_score_sd"]) for r in (one, five)]
+    assert cells(answer, "Trạm nhắn đủ cả bốn lần mất chúa") == [f"{share(r, 'all_four_losses_told')}% số lần thử" for r in (one, five)]
+    assert cells(answer, "Lời nhắc trạm gửi ra, trong đó nhầm") == [f"{float(r['reminders']):.0f}, nhầm {float(r['for_nothing']):.0f}" for r in (one, five)]
+    twice = next(r for r in rows("round21_first_second.csv") if r["how"] == "any second" and r["second"] == "quantile 0.5" and r["heard_twice"] == "True")
+    assert f"chỉ đưa {100 * float(lamp['found']):.0f} giờ xuống {share(twice, 'other_lamp')};" in answer
+    thump, by = rows("round21_switch_on.csv"), rows("round21_by_second.csv")
+    assert f"chỗ to nhất hơn tiếng ong {max(float(r['median_db']) for r in thump):.0f} dB" in answer
+    assert all(float(r["median_db"]) > 3 for r in thump[:4]) and all(abs(float(r["median_db"])) < 1 for r in thump[4:])      # 0.4 seconds
+    lower = [sum(float(r[k]) for r in by[1:]) / 9 - float(by[0][k]) for k in ("calm", "trouble")]
+    assert round(sum(lower) / 2, 2) == 0.08 and "điểm của phút đó thấp đi chừng 0,08" in answer
+    whole, cut = (next(r for r in rows("round21_first_second.csv") if r["how"] == "the same second" and r["second"] == k)["auroc"] for k in ("s0.0", "s0.5"))
+    assert f"bỏ nó ra, AUROC của phút đầu là {vn(cut)}, còn nguyên thì {vn(whole)}" in part("docs/phan_bien.md", "### 5. ")
+    readme, page, guide = text("README.md"), text("web/static/index.html"), text("docs/tram_o_trai.md")
+    assert f"{100 * float(lamp['found']):.0f} trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn {share(five, 'other_lamp')} nếu ghi năm phút" in readme
+    assert f"ước tính {share(five, 'other_lamp')} trong 100 giờ vẫn đổi màu đèn; {share(five, 'of_those_called_not_certain')}% số giờ đó" in page
+    lo, hi, wrong_lo, wrong_hi = (f"{float(five[k]):.0f}" for k in ("reminders_p5", "reminders_p95", "for_nothing_p5", "for_nothing_p95"))
+    assert f"ước tính từ {lo} đến {hi} lời nhắc, trong đó {wrong_lo} đến {wrong_hi} là nhầm" in guide
+    moves = {(r["farm"], r["move"]): r for r in rows("round21_first_second_moves.csv")}
+    jump, far = moves["SBCM", "between second 0 and another"], moves["UrBAN", "between second 0 and another"]
+    assert f"Điểm của một phút nhảy {vn(jump['median'])} (trung vị), {vn(jump['p90'])} ở một phần mười" in log and f"UrBAN: {vn(far['median'])} và {vn(far['p90'])}" in log
+
+
 def test_reminders_table_of_the_readme():
     readme, block = text("README.md"), json.loads(text("reports/final.json"))["protocols"]["hive"]
     for watch, alarm in zip(block["watch"]["replay"], block["replay"]):
