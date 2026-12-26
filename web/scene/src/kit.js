@@ -311,8 +311,15 @@ export function hiveMaterials(k, hole = newHole()) {
     lamp: newLamp(),
   };
 }
+// a lamp keeps the very colour the page gives it: under the film-like toning of the rest, a bright red turns to peach
 export const newLamp = () =>
-  new MeshStandardMaterial({ color: '#101010', roughness: 0.25, emissive: LAMP.ok, emissiveIntensity: 2.6 });
+  new MeshStandardMaterial({
+    color: '#050505',
+    roughness: 0.25,
+    emissive: LAMP.ok,
+    emissiveIntensity: 1,
+    toneMapped: false,
+  });
 
 export function beeMaterials(k) {
   // Six legs, three at a time. Which leg a point is on, and how far down it, is written in its picture coordinates.

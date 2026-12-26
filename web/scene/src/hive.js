@@ -13,6 +13,7 @@ import {
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
+  PlaneGeometry,
   PointLight,
   Quaternion,
   RingGeometry,
@@ -197,6 +198,14 @@ export async function mountHive(
     cells = combs[kind];
   }
   wear(comb);
+
+  // ---- behind the entrance it is dark, as in every hive: the light of this scene knows nothing of the walls round the frames
+  const dark = new Mesh(
+    new PlaneGeometry(0.1504, 0.0098),
+    new MeshBasicMaterial({ color: '#0b0603', toneMapped: false }),
+  );
+  dark.position.set(0, board + 0.0049, z.L / 2 - 0.0215);
+  hive.add(dark);
 
   // ---- the lamps glow
   const halo = new SpriteMaterial({ map: glowPicture(), color: LAMP[state], opacity: 0.95, ...GLOW }),
@@ -708,7 +717,7 @@ export async function mountHive(
       new Vector3(z.W / 2 + 0.0135, lampAt.y + 0.033, zz),
     ];
     lead.geometry.dispose();
-    lead.geometry = new TubeGeometry(new CatmullRomCurve3(pts, false, 'centripetal'), 90, 0.0014, 8);
+    lead.geometry = new TubeGeometry(new CatmullRomCurve3(pts, false, 'centripetal'), 150, 0.0014, 14);
   }
 
   // ---- rings go out from the recorder while a sound plays, as strong as the sound is at that moment
@@ -800,7 +809,7 @@ export async function mountHive(
     halo.color.copy(lampNow);
     shine.color.copy(lampNow);
     const p = still ? 1 : 1 + 0.16 * Math.sin(now / 420);
-    mat.lamp.emissiveIntensity = 2.6 * p;
+    mat.lamp.emissiveIntensity = p;
     halo.opacity = 0.72 * p;
     shine.intensity = 0.007 * p;
   }

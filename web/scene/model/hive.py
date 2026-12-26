@@ -112,9 +112,9 @@ def boards(o, grain, seed=0, scale=1.0):
 
 
 def handhold(face_axis, side):
-    """A scooped grip, 105 mm wide, deepest at its top edge."""
+    """A scooped grip, 105 mm wide, deepest at its top edge, round at both ends as the cutter leaves it."""
     bm = bmesh.new()
-    w, seg = 0.0525, 14
+    w, seg, straight, turns = 0.0525, 12, 0.66, 9
     pts = [(-0.0105 + 0.021 * i / seg, 0) for i in range(seg + 1)]
     outline = [(z, 0.0025 + 0.0085 * math.sin(math.pi * min(1, (i / seg)) ** 0.7 * 0.5) if 0 < i < seg else 0) for i, (z, _) in enumerate(pts)] + [
         (0.0105, -0.01),
@@ -122,12 +122,12 @@ def handhold(face_axis, side):
     ]
     zc, faceat = BOX_Z + H * 0.70, (W if face_axis == 0 else L) / 2
     ends = []
-    for s in (-1, -0.86, -0.6, 0.6, 0.86, 1):
-        k = 1 - max(0, (abs(s) - 0.6) / 0.4) ** 2 * 0.98
+    end = [(straight + (1 - straight) * math.sin(a), max(0.035, math.cos(a))) for a in (math.pi / 2 * i / turns for i in range(turns + 1))]
+    for s, k in [(-x, k) for x, k in reversed(end)] + end:  # a half circle at each end
         ring = []
         for z, d in outline:
             dd = d * k if d > 0 else d
-            p = [0, 0, zc + z * (0.35 + 0.65 * k)]
+            p = [0, 0, zc + z * k]
             p[face_axis], p[1 - face_axis] = side * (faceat - dd), s * w
             ring.append(bm.verts.new(p))
         ends.append(ring)
@@ -206,15 +206,15 @@ def floor_and_stand():
     parts = [plank("floor", -W / 2, W / 2, -L / 2 - 0.062, L / 2, z, z + 0.012, 0, 31)]
     r = z + 0.012
     parts += [
-        plank("rail_l", -W / 2, -W / 2 + 0.022, -L / 2, L / 2, r, r + 0.0188, 1, 32),
-        plank("rail_r", W / 2 - 0.022, W / 2, -L / 2, L / 2, r, r + 0.0188, 1, 33),
-        plank("rail_b", -W / 2 + 0.022, W / 2 - 0.022, L / 2 - 0.022, L / 2, r, r + 0.0188, 0, 34),
+        plank("rail_l", -W / 2, -W / 2 + 0.022, -L / 2, L / 2, r, r + 0.0192, 1, 32),
+        plank("rail_r", W / 2 - 0.022, W / 2, -L / 2, L / 2, r, r + 0.0192, 1, 33),
+        plank("rail_b", -W / 2 + 0.022, W / 2 - 0.022, L / 2 - 0.022, L / 2, r, r + 0.0192, 0, 34),
     ]
     bm = bmesh.new()
     a, w = 0.075, W / 2 - 0.023
     prism(
         bm,
-        [(-w, r + 0.0002), (-a, r + 0.0002), (-a, r + 0.0095), (a, r + 0.0095), (a, r + 0.0002), (w, r + 0.0002), (w, r + 0.0185), (-w, r + 0.0185)],
+        [(-w, r + 0.0002), (-a, r + 0.0002), (-a, r + 0.0095), (a, r + 0.0095), (a, r + 0.0002), (w, r + 0.0002), (w, r + 0.0192), (-w, r + 0.0192)],
         -L / 2 + 0.004,
         -L / 2 + 0.022,
         1,
@@ -456,11 +456,11 @@ def covers():
     cut(ply, obj("hole_c", c))
     soften(ply, 0.0006)
     boards(ply, 1, 71)
-    rim = [
-        plank("rim0", -W / 2, -W / 2 + 0.019, -L / 2, L / 2, z + 0.0002, z + 0.0089, 1, 72, 0.0006),
-        plank("rim1", W / 2 - 0.019, W / 2, -L / 2, L / 2, z + 0.0002, z + 0.0089, 1, 73, 0.0006),
-        plank("rim2", -W / 2 + 0.0192, W / 2 - 0.0192, -L / 2, -L / 2 + 0.019, z + 0.0002, z + 0.0089, 0, 74, 0.0006),
-        plank("rim3", -W / 2 + 0.0192, W / 2 - 0.0192, L / 2 - 0.019, L / 2, z + 0.0002, z + 0.0089, 0, 75, 0.0006),
+    rim = [  # boards that touch reach into each other by a hair: a gap of a hair breaks up into a dotted line from afar
+        plank("rim0", -W / 2, -W / 2 + 0.019, -L / 2, L / 2, z + 0.0002, z + 0.0092, 1, 72, 0.0004),
+        plank("rim1", W / 2 - 0.019, W / 2, -L / 2, L / 2, z + 0.0002, z + 0.0092, 1, 73, 0.0004),
+        plank("rim2", -W / 2 + 0.0188, W / 2 - 0.0188, -L / 2, -L / 2 + 0.019, z + 0.0002, z + 0.0092, 0, 74, 0.0004),
+        plank("rim3", -W / 2 + 0.0188, W / 2 - 0.0188, L / 2 - 0.019, L / 2, z + 0.0002, z + 0.0092, 0, 75, 0.0004),
     ]
     inner = join("inner_cover", [ply] + rim)
     w, long, t = W / 2 + 0.023, L / 2 + 0.023, 0.018
@@ -468,8 +468,8 @@ def covers():
     lid = [
         plank("lid0", -w, -w + t, -long, long, z0, z1, 1, 81, 0.0012),
         plank("lid1", w - t, w, -long, long, z0, z1, 1, 82, 0.0012),
-        plank("lid2", -w + t + 0.0002, w - t - 0.0002, -long, -long + t, z0, z1, 0, 83, 0.0012),
-        plank("lid3", -w + t + 0.0002, w - t - 0.0002, long - t, long, z0, z1, 0, 84, 0.0012),
+        plank("lid2", -w + t - 0.0002, w - t + 0.0002, -long, -long + t, z0, z1, 0, 83, 0.0012),
+        plank("lid3", -w + t - 0.0002, w - t + 0.0002, long - t, long, z0, z1, 0, 84, 0.0012),
         plank("lid4", -w + t, w - t, -long + t, long - t, z + 0.0162, z1 - 0.001, 1, 85, 0.0008),
     ]
     bm = bmesh.new()

@@ -94,6 +94,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Không tổ nào mất tên.** Trên máy tính bảng, tên hai tổ ở hàng sau của trại 3D bị mép trên cắt mất, còn tên khu thì nhỏ quá, không đọc được. Nay máy quay tự lùi cho đủ chỗ mọi tên; tên khu hiện bằng chữ; tên nào bị đẩy lên cao thì có vạch nối về đúng thùng. Bộ thử giữ điều này ở ba cỡ màn hình.
 - **Trại của tôi có điểm nhấn riêng.** Trước đây vẫn hiện con số của trại ví dụ, dễ hiểu nhầm là của mình.
 - Ảnh dạy xem màu đèn vẽ lại: ba thùng đứng cạnh nhau, xanh, vàng, đỏ.
+- **Hình 3D gần thật hơn ở chỗ dễ nhìn nhầm.** Đèn đỏ trên máy ghi trước đây ngả sang hồng, nay ba màu đèn đúng như trên trang. Cửa tổ tối như thật, tay nắm bo tròn hai đầu, nắp trong hết vạch đứt.
 
 **Trạm ở trại**
 
