@@ -19,10 +19,10 @@ lightgbm==4.6.0
 soundfile==0.13.1
 joblib==1.5.2
 matplotlib==3.9.0
-pillow==10.4.0
-requests==2.31.0
+pillow==13.0.0
+requests==2.34.2
 fastapi==0.138.0
 uvicorn==0.47.0
-python-multipart==0.0.29
+python-multipart==0.0.37
 httpx==0.28.1
-pytest==8.2.0
+pytest==9.2.0

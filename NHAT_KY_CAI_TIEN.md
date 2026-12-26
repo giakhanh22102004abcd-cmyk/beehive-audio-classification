@@ -64,6 +64,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 **Mở được mà không phải cài gì**
 
 - **Làm lại đúng theo README trên một bản tải mới.** Tải kho từ GitHub, dựng môi trường trống, chạy đủ các lệnh của [phần tự kiểm chứng](README.md#tự-kiểm-chứng). Lộ một chỗ: trên Linux, cài theo mặc định chiếm 5,6 GB đĩa, phần lớn là thư viện cho card NVIDIA mà các lệnh đó không dùng tới. Nay `requirements.txt` mở đầu bằng dòng cài bản nhẹ, và GitHub cài đúng bằng dòng đó mỗi lần đẩy lên.
+- **Soi thư viện theo danh sách lỗ hổng đã biết.** Bốn thư viện lên bản vá. Hai thư viện giữ nguyên vì mô hình phát hành tính bằng đúng bản đó; [vì sao vẫn dùng được](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu).
 - Trên Windows, bấm đúp `mo-trang.cmd` là trang mở. Trước đây phải cài Python rồi gõ lệnh, người nuôi ong khó qua được bước này. Tệp dùng thứ có sẵn trong Windows, chỉ cho chính máy đó vào, và không đưa ra tệp nào ngoài trang. Mỗi lần đẩy lên, một máy Windows thật của GitHub bấm thử, so từng tệp của trang rồi mở bằng Edge ([bộ thử](tests/test_launcher.py)).
 
 ## 26/12/2026

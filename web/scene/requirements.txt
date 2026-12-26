@@ -1,5 +1,5 @@
 bpy==5.3.1        # Blender as a Python module: models, bakes the soft shadows (GPL; only its output is in this repo). Python 3.13
 numpy>=2.0
 scipy>=1.13
-pillow>=10.4
+pillow>=13.0
 playwright>=1.50  # takes the stills

@@ -53,7 +53,7 @@ Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hìn
 | Dung lượng | Tùy bộ nhớ của máy | 200 MB |
 | Độ dài | 1 giây tới 30 phút; tệp WAV dài hơn thì lấy năm phút đầu của mỗi giờ | 1 giây tới 30 phút |
 | Tần số lấy mẫu | Bất kỳ, tự đổi về 8 kHz | Như bên trái |
-| Số bản ghi | Mỗi lần tối đa 20.000 tệp; sổ tùy bộ nhớ của trình duyệt | 5.000 mỗi lần gộp |
+| Số bản ghi | Mỗi lần tối đa 200.000 tệp; sổ tùy bộ nhớ của trình duyệt | 5.000 mỗi lần gộp |
 
 Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng Việt, nói rõ phải làm gì.
 
@@ -179,6 +179,8 @@ python -m pytest tests/test_in_browser.py
 **Tệp bấm đúp trên Windows** gồm `mo-trang.cmd` và [`mo_trang.ps1`](../web/mo_trang.ps1), viết cho PowerShell 5.1 có sẵn trong Windows 10 và 11. Nó chỉ nghe ở `127.0.0.1` và chỉ đưa ra tệp trong `web/static/`. [Bộ thử riêng](../tests/test_launcher.py) chạy trên một máy Windows của GitHub ở mỗi lần đẩy lên: so từng tệp, xin thử tệp ngoài trang, bấm hai lần, cổng đang bận, rồi mở trang bằng Edge.
 
 **Sửa mã Python** thì soi lại bằng `pip install -e ".[dev]"`, rồi `ruff check .` và `mypy`: lệnh trước tìm lỗi, lệnh sau xem kiểu dữ liệu có khớp từ đầu tới cuối không. GitHub cũng chạy lại cả hai.
+
+**Thư viện có lỗ hổng đã biết** thì soi bằng `pip-audit -r requirements.txt --no-deps --disable-pip`. Ngày 27/12/2026, pillow, requests, python-multipart và pytest đã lên bản vá; 17 hình của báo cáo vẽ lại không lệch điểm ảnh nào. `torch 2.5.1` và `lightgbm 4.6.0` giữ nguyên, vì mô hình phát hành tính và lưu bằng đúng hai bản đó. Lỗ hổng còn lại của chúng chỉ khai thác được khi mở tệp mô hình của kẻ xấu hoặc chạy mã lạ ngay trên máy, nên chỉ mở mô hình của chính kho. Máy chủ không nhận tệp mô hình nào, còn trang tĩnh không dùng thư viện Python.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 
