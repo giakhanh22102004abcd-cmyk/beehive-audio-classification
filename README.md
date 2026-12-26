@@ -112,7 +112,7 @@ Từng phép thử: [câu 7 trong phần phản biện](docs/phan_bien.md#7-máy
 - **Dữ liệu.** Ba dòng đầu: 4 tổ ở California, tháng 6 và 7/2022, 118 giờ âm thanh, 1.184 giờ được chấm, trong đó 417 giờ có vấn đề, **2 đợt thay chúa**. Dòng cuối: 3 tổ ở Montréal, 1.315 bản ghi. Khoảng 95% lấy mẫu lại theo ngày.
 - **Vì sao 0,81 mà cũng là 0,59?** Mỗi đợt bắt chúa hai tổ cùng ngày. Giữ riêng một tổ thì tổ cùng ngày vẫn nằm trong phần học; giấu cả hai thì còn 0,59.
 - **Có mô hình nào điểm cao hơn không?** Có, trên bốn tổ này: 0,84. Đem ra trại mới, nó chỉ còn **0,47**, nên nhóm không dùng ([câu 15](docs/phan_bien.md#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng)).
-- **Dữ liệu gốc có lỗi không?** Có: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ chúng khi chấm thì 0,81 còn 0,78, và đèn vàng hoặc đỏ sáng nhầm 25 thay vì 20 trong 100 giờ yên ổn ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không), [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
+- **Dữ liệu gốc có lỗi không?** Có: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ chúng khi chấm thì 0,81 còn 0,78, và đèn vàng hoặc đỏ sáng nhầm 25 thay vì 20 trong 100 giờ yên ổn ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không), [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)). Bản ghi nào cũng mở đầu bằng 0,4 giây tiếng bật máy.
 
 ## Hai mức nhắc
 
@@ -142,7 +142,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 
 Mở [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
 
-Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cần `pip install -r requirements.txt` (Python 3.11); chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
+Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cần `pip install -r requirements.txt` (Python 3.11), riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
 
 ## Tự kiểm chứng
 
