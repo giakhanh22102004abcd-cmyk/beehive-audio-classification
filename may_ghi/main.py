@@ -5,7 +5,9 @@ It writes what the page and the station read: a folder per hive, one WAV an hour
 Parts, wiring, and what has not been tried yet: docs/may_ghi_tu_rap.md.
 
 The board wakes a minute before the hour, takes the time from its clock, records, adds a line to nhat-ky.txt and sleeps
-again. Whatever goes wrong is written there, shown by the lamp and tried again an hour later. It never stops.
+again. Where the yard has a station and Wi-Fi, it also sends the recording there and takes the station's time; without
+them the card keeps everything. Whatever goes wrong is written down, shown by the lamp and tried again an hour later. It
+never stops.
 """
 
 import gc
@@ -37,6 +39,7 @@ LOST = 300                        # milliseconds missing from a recording before
 HOUR, EARLY, LATE = 3600, 60, 600   # seconds: wake before the hour; begin at once when woken after it by no more than this
 BLOCK = 2048                      # samples handled at a time, an eighth of a second
 DOG = 120000                      # milliseconds without a sign of life before the board starts itself again
+MOST = 12                         # recordings sent in one waking: after a week without Wi-Fi the rest goes little by little
 
 FOLD = {
     "a": "àáảãạăằắẳẵặâầấẩẫậÀÁẢÃẠĂẰẮẲẴẶÂẦẤẨẪẬ", "e": "èéẻẽẹêềếểễệÈÉẺẼẸÊỀẾỂỄỆ", "i": "ìíỉĩịÌÍỈĨỊ", "d": "đĐ", "y": "ỳýỷỹỵỲÝỶỸỴ",
@@ -107,8 +110,8 @@ def settings():
         text = "".join(chr(b) if b < 128 else "" for b in raw)
     out = {}
     for line in text.replace("\ufeff", "").split("\n"):
-        name, _, value = line.split("#")[0].partition("=")
-        if value.strip():
+        name, _, value = line.partition("=")
+        if value.strip() and not name.strip().startswith("#"):   # only a whole line is a note: a password may hold a #
             out[plain(name).lower()] = value.strip()
     return out
 
@@ -137,8 +140,8 @@ def plain(name):
 
 def number(text, low, high, usual):
     try:
-        return min(high, max(low, int(text)))
-    except (TypeError, ValueError):
+        return min(high, max(low, int(text.split()[0])))
+    except (AttributeError, IndexError, ValueError):
         return usual
 
 
@@ -154,14 +157,18 @@ def folder(*parts):
     return path
 
 
+def names(cfg):
+    """The folders of the zone and of the hive on the card."""
+    return plain(cfg.get("khu", "")), plain(cfg.get("to", "")) or "Ghi am"
+
+
 def place(cfg):
     """The folder of the next recording: among the healthy ones while those are being gathered, else the hive's own."""
-    home = plain(cfg.get("khu", "")), plain(cfg.get("to", "")) or "Ghi am"
     if number(cfg.get("khoe"), 0, 1, 0):
-        mark = folder(*home + ("khoe",))
+        mark = folder(*names(cfg) + ("khoe",))
         if sum(name.endswith(".wav") for name in os.listdir(mark)) < HEALTHY:
             return mark
-    return folder(*home)
+    return folder(*names(cfg))
 
 
 def tidy(where):
@@ -264,6 +271,112 @@ def heard(top, cut, lost, samples):
     return ""
 
 
+# ------------------------------------------------------------------ the station
+class Network:
+    """The yard's Wi-Fi, on only while it is used: it eats more than all the rest."""
+
+    def __init__(self, cfg, dog):
+        self.cfg, self.dog, self.net = cfg, dog, None
+
+    def __enter__(self):
+        import network
+
+        self.net = network.WLAN(network.STA_IF)
+        self.net.active(True)
+        self.net.connect(self.cfg["wifi"], self.cfg.get("matkhau", ""))
+        for _ in range(200):
+            if self.net.isconnected():
+                return self
+            self.dog.feed()
+            time.sleep_ms(100)
+        self.net.active(False)
+        raise OSError("không vào được Wi-Fi " + self.cfg["wifi"])
+
+    def __exit__(self, *_):
+        self.net.active(False)
+
+    def ask(self, line, f=None, size=0):
+        """One HTTP request to the station; the answer's number and text."""
+        import socket
+
+        where = self.cfg["tram"]
+        host, _, port = where.partition(":")
+        s = socket.socket()
+        try:
+            s.settimeout(20)
+            s.connect(socket.getaddrinfo(host, int(port or 80))[0][-1])
+            self.push(s, ("%s HTTP/1.1\r\nHost: %s\r\nX-Khoa: %s\r\nContent-Length: %d\r\nConnection: close\r\n\r\n"
+                          % (line, where, self.cfg.get("khoa", ""), size)).encode())
+            buf = memoryview(bytearray(4096))
+            while size:
+                n = f.readinto(buf)
+                self.push(s, buf[:n])
+                size -= n
+            answer = b""
+            while len(answer) < 4000:
+                more = s.recv(1000)
+                if not more:
+                    break
+                answer += more
+        finally:
+            s.close()
+        first, _, body = answer.partition(b"\r\n\r\n")
+        words = first.split(b" ", 2)
+        if len(words) < 2:
+            raise OSError("trạm không trả lời")
+        return int(words[1]), body.decode()
+
+    def push(self, s, data):
+        view = memoryview(data)
+        while len(view):
+            view = view[s.send(view):]
+            self.dog.feed()
+
+    def time(self, clock):
+        """The station's time, into the clock and into the board."""
+        status, words = self.ask("GET /api/gio")
+        if status != 200:
+            raise OSError("trạm từ chối, mã %d%s" % (status, ", xem lại dòng khoa" if status == 401 else ""))
+        t = moment(words)
+        if t:
+            clock.set(t)
+            take_time(t)
+        return t
+
+
+def quoted(name):
+    """A name as an address may hold it, marks and all: the messages of the station then say it as the keeper wrote it."""
+    return "".join(chr(b) if 48 <= b < 58 or 65 <= b < 91 or 97 <= b < 123 else "%%%02X" % b for b in name.encode())
+
+
+def deliver(net, cfg, newest):
+    """What the station has not got yet, the oldest first. It says how many went and how many still wait."""
+    home = folder(*names(cfg))
+    there = "/".join(quoted(x) for x in (cfg.get("khu"), cfg.get("to") or names(cfg)[1]) if x)
+    try:
+        with open(CARD + "/da-gui.txt") as f:
+            last = f.read().strip()
+    except OSError:
+        last = ""
+    if last >= newest:   # the clock was ahead once and has been set back: begin again, the station knows what it has
+        last = ""
+    waiting = []
+    for part in "/", "/khoe/":
+        try:
+            waiting += [(name, part + name) for name in os.listdir(home + part[:-1]) if name.endswith(".wav") and name > last]
+        except OSError:   # no healthy ones yet
+            pass
+    waiting.sort()
+    for name, path in waiting[:MOST]:
+        with open(home + path, "rb") as f:
+            status, _ = net.ask("PUT /api/ghi/" + there + path, f, os.stat(home + path)[6])
+        if status != 200:
+            raise OSError("trạm từ chối, mã %d" % status)
+        with open(CARD + "/da-gui.txt", "w") as f:
+            f.write(name)
+    return len(waiting[:MOST]), len(waiting[MOST:])
+
+
 # ------------------------------------------------------------------ the lamp and the notes
 def blink(times, on=150, off=250):
     lamp = Pin(LAMP, Pin.OUT)
@@ -336,6 +449,14 @@ def hour(woke, dog, clock, t):
         forget_time()
         note("Đặt lại đồng hồ.")
         t = clock.read()
+    wireless, reached = "wifi" in cfg and "tram" in cfg, None
+    if wireless and (not woke or time.localtime()[0] < 2026):
+        try:
+            with Network(cfg, dog) as net:
+                reached = net.time(clock)
+        except OSError as e:
+            note("Chưa tới được trạm: %s. Bản ghi nằm chờ trên thẻ." % e)
+            blink(6)
     if not t and time.localtime()[0] < 2026:
         raise Fault(4, "Máy chưa biết giờ. Thêm dòng gio vào may-ghi.txt, xem lại pin của mạch đồng hồ.")
     if not woke:   # somebody stands beside the hive now: say at once whether it hears
@@ -343,7 +464,7 @@ def hour(woke, dog, clock, t):
         if top <= SILENT:
             raise Fault(3, "Micro im lặng hoàn toàn. Xem dây có cắm chặt không.")
         tidy(place(cfg))
-        note("Bật máy, thẻ, micro và đồng hồ đều được." if t else "Bật máy. Không thấy mạch đồng hồ: mất điện là mất giờ.")
+        note("Bật máy, thẻ, micro%s đều được.%s" % (" và trạm" if reached else " và đồng hồ" if t else "", "" if t or reached else " Không thấy mạch đồng hồ: mất điện là mất giờ."))
         blink(3, 1000, 500)
     if room() < 2 * RATE * seconds + 1000000:
         raise Fault(2, "Thẻ nhớ đầy.")
@@ -362,6 +483,13 @@ def hour(woke, dog, clock, t):
     note("%s  to nhất %d%%  thẻ còn %d MB  %s" % (path[len(CARD) + 1:], top * 100 // 32768, room() // 1000000, fault))
     if fault:
         blink(3)
+    if wireless:
+        try:
+            with Network(cfg, dog) as net:
+                net.time(clock)
+                note("Đã gửi trạm %d bản, còn chờ %d." % deliver(net, cfg, path.split("/")[-1]))
+        except (OSError, ValueError) as e:
+            note("Chưa gửi được về trạm: %s. Giờ sau gửi bù." % e)
     return max(1, HOUR - time.time() % HOUR - EARLY)
 
 

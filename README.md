@@ -201,7 +201,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | --- | --- |
 | Đặt máy, đưa thẻ nhớ vào, đọc đèn, mở tổ nhìn chỗ nào | [Hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) |
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
-| Tự ráp một máy ghi giá rẻ: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
+| Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | 31 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |

@@ -15,18 +15,23 @@ The page itself (web/static) also works without this server: it then analyses a 
 browser (web/static/engine.js), with the same model and the same rules. Served from here, the page
 is marked with ``data-server="on"`` and sends recordings to this server, which keeps a trace of
 every analysis. With ``NGHE_TO_TRAI`` set to the folder of a yard's station (scripts/tram.py), the
-page also shows the hives that the station hears (``/api/yard``) and plays their recordings.
+page also shows the hives that the station hears (``/api/yard``) and plays their recordings. With
+``NGHE_TO_KHOA`` set as well, recorders on the yard's Wi-Fi that know this key may send their
+recordings (``PUT /api/ghi/...``, may_ghi/main.py).
 """
 
 from __future__ import annotations
 
 import gzip
+import hmac
 import io
 import json
 import mimetypes
 import os
 import sys
 import threading
+from collections.abc import Callable
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,8 +41,10 @@ import soundfile  # noqa: E402
 from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from starlette.requests import ClientDisconnect  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
+from beehive.micro import MicroError, mailbox  # noqa: E402
 from beehive.station import for_page, piece_of, sound_of, stamp_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
@@ -49,7 +56,7 @@ mimetypes.add_type("model/gltf-binary", ".glb")
 MAX_ENTRIES = 5000  # a notebook of one hive: a recording every hour for half a year
 
 
-def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None) -> FastAPI:
+def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
     app = FastAPI(title="Nghe Tổ", docs_url="/api/docs", redoc_url=None)
     lock = threading.Lock()
     state: dict = {}
@@ -205,6 +212,55 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
         out = io.BytesIO()
         soundfile.write(out, y, rate, format="WAV", subtype="PCM_16")
         return Response(out.getvalue(), media_type="audio/wav")
+
+    def door(request: Request) -> Path:
+        """The folder of the yard, for a recorder that knows the yard's key."""
+        folder, wanted = os.environ.get("NGHE_TO_TRAI"), os.environ.get("NGHE_TO_KHOA")
+        if not folder or not wanted:
+            raise HTTPException(403, "Trạm chưa mở cửa nhận tiếng. Đặt biến NGHE_TO_KHOA rồi chạy lại trạm.")
+        if not hmac.compare_digest(request.headers.get("x-khoa", "").encode(), wanted.encode()):
+            raise HTTPException(401, "Sai khóa của trạm.")
+        return Path(folder)
+
+    @app.get("/api/gio")
+    def clock(request: Request):
+        """The time of this computer: every recorder of the yard sets its own clock by it. A recorder asks this before it
+        sends anything, so a wrong key is told here, not after ten megabytes."""
+        door(request)
+        return {"gio": now().isoformat(timespec="seconds")}
+
+    @app.put("/api/ghi/{key:path}/{file}")
+    async def take_in(key: str, file: str, request: Request):
+        """One recording from a recorder on the yard's Wi-Fi, into the folder of its hive, where the station finds it. Only
+        with the yard's key, never over a recording that is there, and under its name only when it has come whole."""
+        folder = door(request)
+        try:
+            path = mailbox(folder, key, file)
+        except MicroError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        size = int(request.headers.get("content-length") or 0)
+        if not 44 < size <= MAX_BYTES:
+            raise HTTPException(413, "Tệp rỗng hoặc quá lớn.")
+        if path.exists():   # it came before, and only the answer was lost. Heard to its end: a recorder reads no answer while it speaks
+            async for _ in request.stream():
+                pass
+            return {"nhan": path.name}
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part, came = path.with_suffix(".tam"), 0
+        try:
+            with part.open("wb") as f:
+                async for piece in request.stream():
+                    if not came and piece[:4] != b"RIFF":
+                        raise HTTPException(400, "Đây không phải tệp WAV.")
+                    came += f.write(piece)
+            if came != size:
+                raise HTTPException(400, "Tệp tới thiếu.")
+            part.replace(path)
+        except ClientDisconnect:   # the recorder went out of reach: it will send all of it again
+            raise HTTPException(400, "Máy ghi ngắt giữa chừng.") from None
+        finally:
+            part.unlink(missing_ok=True)
+        return {"nhan": path.name}
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

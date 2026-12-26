@@ -204,3 +204,127 @@ def test_micropython_itself_runs_it(tmp_path):
                           str(tmp_path / "the"), str(tmp_path / "bees.i16")], capture_output=True, text=True, encoding="utf-8")
     word, name, _, files, wrong, longest = run.stdout.splitlines()[-1].split()
     assert (word, name, files, wrong) == ("OUT", "micropython", "24", "0") and float(longest) < 60, run.stderr[-800:]
+
+
+# ------------------------------------------------------------------ over the yard's Wi-Fi
+@pytest.fixture
+def yard_station(tmp_path, monkeypatch):
+    """The real web server of the station on this computer, whose clock is the made-up world's true time."""
+    import socket
+    import sys
+    import threading
+    import time
+
+    import uvicorn
+
+    sys.path.insert(0, str(ROOT / "web"))
+    from server import create_app
+
+    yard, world = tmp_path / "trai", {}
+    yard.mkdir()
+    monkeypatch.setenv("NGHE_TO_TRAI", str(yard))
+    monkeypatch.setenv("NGHE_TO_KHOA", "ong 2027")
+    with socket.socket() as s:
+        s.bind(("127.0.0.1", 0))
+        port = s.getsockname()[1]
+    server = uvicorn.Server(uvicorn.Config(create_app(now=lambda: datetime(1970, 1, 1) + timedelta(seconds=int(world["w"].now))), port=port, log_level="warning"))
+    threading.Thread(target=server.run, daemon=True).start()
+    while not server.started:
+        time.sleep(0.02)
+    yield yard, world, f"127.0.0.1:{port}"
+    server.should_exit = True
+
+
+def over_wifi(tmp_path, station_, extra="", **k):
+    yard, world, address = station_
+    text = f"to = Tổ 1\nkhu = Khu Đồi\nphut = 1\nwifi = Trai #1\nmatkhau = mat ong\ntram = {address}\nkhoa = ong 2027\n{extra}"
+    world["w"], card = board(tmp_path, text, **k)
+    world["w"].wifi = "Trai #1", "mat ong"
+    return world["w"], card, yard
+
+
+def test_recordings_reach_the_station_by_themselves(tmp_path, yard_station):
+    """No clock on the board, no line 'gio': the time comes from the station too. A night without Wi-Fi is made up for."""
+    w, card, yard = over_wifi(tmp_path, yard_station, clock=False)
+    (yard / "khu doi" / "to-1").mkdir(parents=True)                       # a folder that the keeper made: it stays one hive
+    w.run(PROGRAM, str(card), w.now + 3 * 3600)
+    at_station = lambda: sorted(p.relative_to(yard).as_posix() for p in yard.rglob("*.wav"))
+    assert at_station() == [f"khu doi/to-1/20261227_{h:02d}0000.wav" for h in (7, 8, 9)]
+    assert "Bật máy, thẻ, micro và trạm đều được." in notes(card) and "Đã gửi trạm 1 bản, còn chờ 0." in notes(card)
+    for p in yard.rglob("*.wav"):
+        assert p.read_bytes() == (card / "Khu Doi" / "To 1" / p.name).read_bytes()
+    w.wifi = None
+    w.run(PROGRAM, str(card), w.now + 15 * 3600)
+    assert len(at_station()) == 3 and len(names(card)) == 18 and "Giờ sau gửi bù" in notes(card)
+    w.wifi = "Trai #1", "mat ong"
+    w.start(PROGRAM, str(card))
+    assert len(at_station()) == 15 and "Đã gửi trạm 12 bản, còn chờ 4." in notes(card)
+    w.start(PROGRAM, str(card))
+    assert [Path(n).name for n in at_station()] == [Path(n).name for n in names(card)] and not list(yard.rglob("*.tam"))
+    before = {p: p.stat().st_mtime_ns for p in yard.rglob("*.wav")}
+    (card / "da-gui.txt").write_text("20280101_000000.wav")               # the clock was once two years ahead
+    w.run(PROGRAM, str(card), w.now + 2 * 3600)
+    assert len(at_station()) == len(names(card)) and all(p.stat().st_mtime_ns == t for p, t in before.items())   # sent again, not written again
+    (card / "may-ghi.txt").write_text((card / "may-ghi.txt").read_text(encoding="utf-8").replace("ong 2027", "sai"), encoding="utf-8")
+    w.start(PROGRAM, str(card))
+    assert "trạm từ chối, mã 401, xem lại dòng khoa" in notes(card) and len(at_station()) == len(names(card)) - 1
+
+
+def test_the_station_takes_nothing_else_from_outside(tmp_path, yard_station):
+    import http.client
+
+    yard, world, address = yard_station
+    world["w"] = World(seconds_of(2026, 12, 27, 6, 0, 0))
+    good = b"RIFF" + bytes(96)
+
+    def put(path, key="ong 2027", body=good, length=None):
+        c = http.client.HTTPConnection(address, timeout=10)
+        c.putrequest("PUT", "/api/ghi/" + path)
+        c.putheader("X-Khoa", key)
+        c.putheader("Content-Length", str(len(body) if length is None else length))
+        c.endheaders()
+        c.send(body)
+        if length:
+            c.sock.shutdown(1)   # it breaks off in the middle
+        try:
+            return c.getresponse().status
+        except (http.client.HTTPException, OSError):
+            return 0
+        finally:
+            c.close()
+
+    assert put("To%201/20261227_060000.wav") == 200 and put("To%201/20261227_060000.wav", body=b"RIFF" + bytes(200)) == 200
+    assert (yard / "To 1" / "20261227_060000.wav").read_bytes() == good   # what is there is never written over
+    assert put("To%201/20261227_070000.wav", key="sai") == 401
+    for path in ("To%201/x.wav", "To%201/20261227_070000.exe", "..%2F..%2F/20261227_070000.wav", "a/b/c/d/20261227_070000.wav", ".git/20261227_070000.wav", "khoe/20261227_070000.wav"):
+        assert put(path) in (400, 404), path
+    assert put("To%201/20261227_070000.wav", body=b"MZ" + bytes(98)) == 400
+    assert put("To%201/20261227_080000.wav", length=5000) in (0, 400)
+    assert put("Khu%20A/To%202/khoe/20261227_070000.wav") == 200
+    assert sorted(p.relative_to(yard).as_posix() for p in yard.rglob("*") if p.is_file()) == ["Khu A/To 2/khoe/20261227_070000.wav", "To 1/20261227_060000.wav"]
+
+
+def test_from_the_microphone_to_the_telephone(tmp_path, yard_station):
+    """The whole way with the real model: real bees into the made-up microphone, over HTTP to the station, and a message that names the hive and the zone."""
+    import soundfile as sf
+
+    from beehive.inference import HiveAnalyzer
+
+    def played(name):
+        y, rate = sf.read(str(STATIC / "samples" / name), dtype="int16", always_2d=True)
+        assert rate == 8000
+        return np.repeat(y[:, 0], 2).astype("<i4")   # the board records at 16 kHz
+
+    well, ill = played("s3-queenright0-2.ogg"), played("s3-queenless1-2.ogg")
+    now = {"bees": well}
+    w, card, yard = over_wifi(tmp_path, yard_station, "khoe = 1\n", sound=lambda first, n: array("i", (now["bees"][np.arange(first, first + n) % len(now["bees"])] << 12).tobytes()))
+    w.run(PROGRAM, str(card), w.now + 12 * 3600)
+    assert len(list(yard.rglob("khoe/*.wav"))) == 12
+    now["bees"] = ill
+    w.run(PROGRAM, str(card), w.now + 9 * 3600)
+    sent = []
+    s = station.Station(yard, HiveAnalyzer.load(), {"phone": sent.append}, morning=None, now=lambda: datetime(1970, 1, 1) + timedelta(seconds=w.now))
+    s.turn()
+    (message,) = sent
+    assert (message["title"], message["lamp"]) == ("Tổ 1, khu Đồi: ong chúa có vấn đề", "alarm")
+    assert re.match(r"Vì sao: .* đàn kêu khác .* so với lúc khỏe\.\nLàm gì: mở tổ", message["text"]), message["text"]

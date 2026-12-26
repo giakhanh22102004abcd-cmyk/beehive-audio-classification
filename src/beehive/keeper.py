@@ -61,10 +61,10 @@ def key_of(name: str) -> str:
 
 
 def nice(name: str) -> str:
-    """A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a' is 'Khu A'; any other name stays as it is.
+    """A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a1' is 'Khu A1'; any other name, like 'Khu Đồi', stays as it is.
     The page names the hives of a memory card by the same rule (web/static/book.js)."""
     plain = re.sub(r"[_\s]+", " ", name).strip()
-    hive, zone = re.fullmatch(r"(to|hive|thung|dan|)(\d{1,4})", key_of(plain)), re.fullmatch(r"khu([a-z0-9]{1,3})", key_of(plain))
+    hive, zone = re.fullmatch(r"(to|hive|thung|dan|)(\d{1,4})", key_of(plain)), re.fullmatch(r"khu([a-z]?\d{1,3}|[a-z])", key_of(plain))
     return f"{WORD[hive[1]]} {hive[2]}" if hive else f"Khu {zone[1].upper()}" if zone else plain
 
 

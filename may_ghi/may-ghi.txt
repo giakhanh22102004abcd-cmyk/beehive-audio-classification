@@ -5,3 +5,9 @@ gio  = 2026-12-27 06:30
 khoe = 1
 phut = 5
 tang = 4
+
+# Trại có trạm và Wi-Fi thì bỏ dấu # ở đầu bốn dòng dưới: bản ghi tự về trạm, giờ lấy theo trạm.
+#wifi    = Tên mạng Wi-Fi
+#matkhau = mật khẩu Wi-Fi
+#tram    = 192.168.1.20:8000
+#khoa    = khóa đã đặt cho trạm

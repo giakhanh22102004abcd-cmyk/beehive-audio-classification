@@ -55,6 +55,7 @@ class World:
         self.lamp, self.blinks = 0, 0
         self.heard, self.open, self.stall = 0, [], 0.0
         self.slept = []
+        self.wifi = None               # (name, password) of the network that reaches this hive
         self.viper = viper or slowly   # what stands for MicroPython's fast functions under CPython
 
     # ---- time
@@ -121,6 +122,7 @@ class World:
 
             def __init__(self, no, sck, ws, sd, mode, bits, format, rate, ibuf):
                 assert (sck.no, ws.no, sd.no, mode, bits, format) == (33, 25, 32, 1, 32, 2)
+                assert "wifi" not in w.open   # both at once would not fit into the board's memory
                 self.rate = rate
                 w.open.append("mic")
 
@@ -164,6 +166,27 @@ class World:
         return Names(Pin=Pin, RTC=RTC, SoftI2C=SoftI2C, I2S=I2S, SDCard=SDCard, WDT=WDT, deepsleep=deepsleep,
                      reset_cause=lambda: w.cause, DEEPSLEEP_RESET=SLEPT)
 
+    def network_module(self):
+        w = self
+
+        class WLAN:
+            def __init__(self, side):
+                self.asked = None
+
+            def active(self, on):
+                if on and "wifi" not in w.open:
+                    w.open.append("wifi")
+                elif not on and "wifi" in w.open:
+                    w.open.remove("wifi")
+
+            def connect(self, name, password):
+                self.asked = name, password
+
+            def isconnected(self):
+                return w.wifi is not None and self.asked == w.wifi
+
+        return Names(WLAN=WLAN, STA_IF=0)
+
     # ---- the board
     def start(self, program, card):
         """One start of the board, to its next sleep. Returns 'asleep', 'stopped' or 'power cut'."""
@@ -171,14 +194,22 @@ class World:
         self.open = []
         source = program.replace('CARD = "/sd"', "CARD = %r" % card)
         assert source != program
-        names = {"machine": self.machine_module(), "time": self.time_module(), "vfs": Names(mount=lambda *a: None, umount=lambda *a: None)}
+        names = {"machine": self.machine_module(), "time": self.time_module(), "network": self.network_module(),
+                 "vfs": Names(mount=lambda *a: None, umount=lambda *a: None)}
         if not NATIVE:
             names["micropython"] = Names(viper=self.viper)
             source = "ptr16 = ptr32 = None\n" + source.replace("@micropython.viper", "@getattr(micropython, 'viper')")
-        before = {k: sys.modules.get(k) for k in names}
-        sys.modules.update(names)
+        world = {"__name__": "__main__"}
+        before = {}
+        if sys.implementation.name == "micropython":
+            before = {k: sys.modules.get(k) for k in names}
+            sys.modules.update(names)
+        else:   # only the program gets the made-up modules: other threads of this Python go on with the true ones
+            import builtins
+
+            world["__builtins__"] = dict(vars(builtins), __import__=lambda name, *a, **k: names[name] if name in names else __import__(name, *a, **k))
         try:
-            exec(source, {"__name__": "__main__"})
+            exec(source, world)
             return "stopped"
         except Asleep:
             assert not self.open, self.open   # nothing that eats the batteries is left on

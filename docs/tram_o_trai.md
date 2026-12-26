@@ -64,7 +64,8 @@ trai/
 | Cách | Cần gì | Công mỗi lượt | Đã thử tới đâu |
 | --- | --- | --- | --- |
 | **Micro cắm vào máy tính nhỏ** | Một máy tính có điện và Wi-Fi cho vài thùng kê gần nhau, mỗi thùng một micro USB | Không | Chương trình đã ghi trọn năm phút từ hai micro ảo phát lại tiếng ong thật. Chưa có micro thật, chưa ở trại |
-| **Máy ghi hay điện thoại cũ tự đồng bộ** | Máy ghi theo lịch và cất vào thư mục chia sẻ của trại | Không | Chưa thử |
+| **[Máy ghi tự ráp](may_ghi_tu_rap.md) gửi qua Wi-Fi** | Mỗi thùng một máy 307.000 đồng, chưa có thẻ, nguồn và hộp; Wi-Fi của trại phủ tới thùng | Không | Trọn đường, từ micro tới tin nhắn, bằng máy giả lập, mạng thật và mô hình thật. Chưa ráp máy thật |
+| **Máy ghi khác hay điện thoại cũ tự đồng bộ** | Máy ghi theo lịch và cất vào thư mục chia sẻ của trại | Không | Chưa thử |
 | **Thẻ nhớ** | Hai thẻ mỗi tổ, đổi cho nhau; máy ghi nào cũng được, kể cả [bộ tự ráp](may_ghi_tu_rap.md) | Chừng một phút mỗi tổ | Không cần trạm: đưa thẻ [thẳng vào trang](huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Trạm coi 36 giờ không có tệp mới là máy hỏng nên sẽ nhắn thừa |
 
 **Lắp cách thứ nhất, bốn bước**
@@ -90,6 +91,21 @@ Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--kho
 - **Micro hỏng thì điện thoại biết.** Sau mỗi giờ, chương trình ghi lại micro nào không có tiếng, tiếng quá nhỏ hay bị vỡ. Hỏng hai lần liền là trạm nhắn.
 - **Bo micro tự chỉnh âm lượng cũng được,** như loại MAX9814: thử bằng máy tính thì đèn ra màu khác ở 9 trong 100 giờ, trong mức cho phép ([câu 29 phần phản biện](phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Chưa thử bằng bo thật.
 - **Micro nghe được cả tiếng người** đứng nói cạnh thùng. Báo trước cho người trong trại.
+
+**Nhận tiếng của máy ghi tự ráp**
+
+Đặt cho trạm một khóa, rồi chạy trạm có `--web`. Trạm in ra dòng `tram = …` để chép vào `may-ghi.txt` trên thẻ của từng máy:
+
+```bash
+# Windows PowerShell:  $env:NGHE_TO_KHOA = "khoa-cua-trai"
+export NGHE_TO_KHOA=khoa-cua-trai
+python scripts/tram.py D:/trai --web 8000
+```
+
+- Mỗi giờ máy ghi xong thì gửi, trạm cất đúng thư mục của tổ. Rớt mạng thì bản ghi nằm chờ trên thẻ, giờ sau gửi bù, mỗi giờ nhiều nhất mười hai bản.
+- Mọi máy ghi lấy giờ của trạm, nên cả trại chung một giờ. Đồng hồ của trạm sai là cả trại sai.
+- Trạm chỉ nhận tệp WAV có tên theo giờ, chỉ cất vào thư mục của tổ, không ghi đè lên bản đã có. Máy nào nói sai khóa thì bị từ chối.
+- Khóa đi trong Wi-Fi không được mã hóa: chỉ dùng trong mạng của trại, và đừng lấy mật khẩu đang dùng chỗ khác.
 
 ## 4. Chạy trạm
 
@@ -219,4 +235,4 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 - Độ đúng của đèn là độ đúng của mô hình: 81 trên 100 lần so ở tổ chưa từng nghe, 56 ở một trại lạ. Xem [câu hỏi phản biện](phan_bien.md).
 - **Mưa to, gió lớn làm đèn sai, kể cả một ngày sau khi tạnh.** Trong phép thử, sáu giờ mưa to ngang tiếng ong đổi đèn ở 53 trong 100 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Trạm không tự biết trời mưa. Nhiều tổ đổi đèn cùng một lúc thì tin nhắn có nhắc chờ đủ 24 giờ khô ráo. Mùa mưa dầm thì mở tổ theo lịch định kỳ, đừng dựa vào đèn.
 - Trang mở bằng `--web` không có mật khẩu: ai cùng mạng Wi-Fi đều xem được sổ và nghe được bản ghi của các tổ. Đừng mở cổng này ra Internet.
-- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin gửi tới một máy chủ giả đứng thay ntfy, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py)).
+- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin gửi tới một máy chủ giả đứng thay ntfy, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py), [máy ghi tự ráp](../tests/test_may_ghi.py)).

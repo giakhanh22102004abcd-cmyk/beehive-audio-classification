@@ -66,7 +66,8 @@ def vietnam(monkeypatch):
 def test_one_hive_has_one_name(js):
     same = [["Tổ số 03", "To 3", "to_3", "TO-003", "Tổ 3"], ["Khu A", "khu a", "KHU_A"], ["Đàn 7", "dan 7"], ["bờ ao", "Bờ Ao", "bo ao"]]
     other = [["Tổ 1", "Tổ 11"], ["Tổ 10", "Tổ 1"], ["Khu A", "Khu B"]]
-    nice = {"to_01": "Tổ 1", "3": "Tổ 3", "hive 12": "Tổ 12", "khu b": "Khu B", "thung 4": "Thùng 4", "bờ  ao": "bờ ao", "WALDEN": "WALDEN"}
+    nice = {"to_01": "Tổ 1", "3": "Tổ 3", "hive 12": "Tổ 12", "khu b": "Khu B", "thung 4": "Thùng 4", "bờ  ao": "bờ ao", "WALDEN": "WALDEN",
+            "KHU_B12": "Khu B12", "khu 2": "Khu 2", "Khu Đồi": "Khu Đồi", "Khu Ao": "Khu Ao"}   # a short name is no code: 'Khu Đồi' must not become 'Khu DOI'
     got = js("""return { same: job.same.map((g) => new Set(g.map((x) => B.keyOf(B.nice(x)))).size), other: job.other.map(([a, b]) => B.sameName(a, b)),
                 nice: Object.fromEntries(Object.keys(job.nice).map((k) => [k, B.nice(k)])) };""", {"same": same, "other": other, "nice": nice})
     assert got == {"same": [1] * len(same), "other": [False] * len(other), "nice": nice}

@@ -167,6 +167,18 @@ def home(yard: Path, key: str) -> Path:
     return p
 
 
+def mailbox(yard: Path, key: str, file: str) -> Path:
+    """Where a recording goes that a recorder sends over the yard's Wi-Fi (may_ghi/main.py): into the folder of its hive,
+    or among its healthy ones. Nothing but a WAV named by its time can be put there from outside, and nowhere else."""
+    *home_, last = [p.strip() for p in key.split("/")]
+    mark = [MARK_FOLDER] if home_ and key_of(last) == MARK_FOLDER else []
+    hive = "/".join(home_ if mark else [*home_, last])
+    read_pairs([f"{hive}=x"])   # the same names as everywhere else, or a MicroError
+    if not re.fullmatch(r"20\d{6}_\d{6}\.wav", file):
+        raise MicroError(f"“{file}” không phải tên bản ghi. Tên phải như 20261227_060000.wav.")
+    return home(yard, hive).joinpath(*mark, file)
+
+
 # ------------------------------------------------------------------ one recording
 @contextmanager
 def listening(sd, micro: Micro, rate: int, heard: queue.SimpleQueue):

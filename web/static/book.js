@@ -21,14 +21,14 @@ export const keyOf = (name) =>
     .replace(/(^|\D)0+(?=\d)/g, '$1')
     .replace(/ /g, '');
 const WORD = { '': 'Tổ', to: 'Tổ', hive: 'Tổ', thung: 'Thùng', dan: 'Đàn' };
-/** A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a' is 'Khu A'; any other name stays as it is. */
+/** A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a1' is 'Khu A1'; any other name, like 'Khu Đồi', stays as it is. */
 export function nice(name) {
   const plain = String(name ?? '')
       .replace(/[_\s]+/g, ' ')
       .trim(),
     key = keyOf(plain),
     hive = /^(to|hive|thung|dan|)(\d{1,4})$/.exec(key),
-    zone = /^khu([a-z0-9]{1,3})$/.exec(key);
+    zone = /^khu([a-z]?\d{1,3}|[a-z])$/.exec(key);
   return (hive ? `${WORD[hive[1]]} ${hive[2]}` : zone ? `Khu ${zone[1].toUpperCase()}` : plain).slice(0, LONGEST);
 }
 export const sameName = (a, b) => keyOf(nice(a)) === keyOf(nice(b));
