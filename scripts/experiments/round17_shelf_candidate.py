@@ -139,9 +139,10 @@ def daily(rec: pd.DataFrame, raw: np.ndarray) -> pd.DataFrame:
     return pd.concat(parts, ignore_index=True)
 
 
-def report() -> None:
+def report(scores: Path = SCORES, out: Path = TABLES / "round17_shelf_candidate.csv") -> None:
+    """The table of a candidate from its kept scores. Round 18 is judged by the same code."""
     rec = urban()
-    kept_scores = pd.read_csv(SCORES, parse_dates=["time"]).rename(columns={"p_queenright": "candidate"})  # rec has the shipped model's own
+    kept_scores = pd.read_csv(scores, parse_dates=["time"]).rename(columns={"p_queenright": "candidate"})  # rec has the shipped model's own
     raw = alarm_logit(rec.merge(kept_scores, on=["hive", "time"], validate="1:1")["candidate"].to_numpy())
     check = daily(rec, rec["score_raw"].to_numpy())
     kept = ~check["is_mark"]
@@ -174,7 +175,7 @@ def report() -> None:
     row("per recording, no mark", t, "raw", "score_raw")
     june = scored[(scored["hive"] == "HIVE-6") & (scored["time"] < "2022-07-01")]
     row("hive 6 in June, QL against NQ", june, "raw", "score_raw")
-    pd.DataFrame(rows).to_csv(TABLES / "round17_shelf_candidate.csv", index=False, float_format="%.4f", lineterminator="\n")
+    pd.DataFrame(rows).to_csv(out, index=False, float_format="%.4f", lineterminator="\n")
     first, mean_inside = rows[0], rows[4]["candidate"]
     if first["ci_low"] > 0.5 and mean_inside > 0.5 and first["difference"] > 0.03:
         print("C1: worth a confirming round")
