@@ -5,7 +5,7 @@
 
 Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn, trừ khi mục đó ghi rõ. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
-## Đọc nhanh: 24 mục, mỗi mục một câu
+## Đọc nhanh: 25 mục, mỗi mục một câu
 
 > **Mục tiêu:** tìm đúng mục cần đọc.\
 > **Điểm nhấn:** đọc mục 12, 19 và 21 trước.
@@ -36,6 +36,7 @@ Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng b
 | [22](#22-các-kết-quả-2024-đến-2026-khác-xếp-theo-cách-chia) | Các kết quả 2024 đến 2026 khác | Không có AUROC nào ở trại lạ cao hơn 0,63 |
 | [23](#23-urban-kiểm-lại-ngày-1412-sau-bản-2-11122026) | UrBAN, kiểm lại | Đã chấm: 0,56 |
 | [24](#24-tiếng-ong-khi-mất-chúa-và-khi-sắp-chia-đàn-kanelis-2023-ramsey-2020) | Tiếng ong khi mất chúa, khi sắp chia đàn | Vì sao mất chúa làm tiếng ong đổi, và vì sao một lát cắt không đủ |
+| [25](#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y) | Mở tổ nhìn gì: tài liệu cho người nuôi và thú y | Bốn chỗ cần nhìn, thấy gì thì làm gì; bệnh thì nhìn bằng mắt |
 
 ## Chưng cất là gì, nói gọn
 
@@ -243,6 +244,16 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 - Bài so bằng đồ thị phổ và phân bố của từng dải mel, không đưa độ chính xác hay phép kiểm thống kê. Bài cũng dẫn một nhóm khác thấy 15 ngày sau khi thả chúa mới vẫn chưa như cũ.
 - Ramsey (đọc tóm tắt, kết quả và phương pháp): cảm biến rung đặt trong tầng ong của 25 tổ, hầu hết ở một trại tại Avignon, hai mùa 2014 và 2015, để báo trước ngày chia đàn. Dùng riêng phổ của một đêm thì chỉ đúng trong mùa chia đàn: ngoài mùa đó có những đêm gần như giống hệt. Dùng diễn biến 10 ngày thì bỏ được giới hạn này. Nhóm đó cũng gộp các giờ trong đêm vì báo nhầm hay rơi vào giờ ong đi làm.
 - Với Nghe Tổ: hai bài ủng hộ hai lựa chọn đã có, là so tổ với chính nó lúc trước, và không kết luận từ một lát cắt. Chúng không chứng minh mô hình này đúng. Độ to, thứ Kanelis thấy rõ, không lặp lại được trên bốn tổ SBCM (vòng 9: AUROC 0,505).
+
+### 25. Mở tổ nhìn gì: tài liệu cho người nuôi và thú y
+
+[Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) · [FAO, sổ tay bệnh ong](https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a) · [Tổ chức Thú y thế giới](https://www.woah.org/en/disease/diseases-of-bees/) · [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825) · [Khuyến nông Hoa Kỳ](https://ask.extension.org/kb/faq.php?id=937304)
+
+- Dùng cho phần *Mở tổ ra xem* của trang và mục 6, 7 của [hướng dẫn cho người nuôi](../../docs/huong_dan_nguoi_nuoi.md). Mỗi lời khuyên trên trang ghi nguồn ngay bên dưới; danh sách nằm ở đầu tệp [`visit.js`](../../web/static/visit.js).
+- Dấu hiệu mất chúa, ong thợ đẻ (nhiều trứng nằm nghiêng trong một lỗ), giới thiệu chúa: Lạng Sơn và Washington. Ấu trùng bệnh, thử kéo sợi, ve: FAO, Lạng Sơn, Tổ chức Thú y thế giới.
+- Hai tài liệu dài (FAO, Lạng Sơn) được đọc qua bản tóm tắt tự động, không phải từng trang. Bản FAO nhóm đọc là bản lưu ở một trang khác; đường dẫn trên là kho chính thức.
+- Phần mở tổ chưa có người nuôi hay cán bộ thú y nào xem lại. Vì vậy trang dùng chữ "nghi", và khuyên gọi thú y trước khi dùng thuốc.
+- Với Nghe Tổ: các tài liệu này tả dấu hiệu nhìn bằng mắt. Mô hình chưa từng học bệnh ấu trùng hay ve, nên trang chỉ cách nhìn, không để máy đoán bệnh.
 
 ## Rút ra cho Nghe Tổ
 

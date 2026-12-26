@@ -67,7 +67,19 @@ export function pool(radius, tint, power) {
 */
 export function openStage(
   host,
-  { views, view, safe, update, sway = 0.045, tiltRange = [-0.35, 0.6], turnRange = Infinity, shadow = 2048, exposure = 1.22, pointer = host },
+  {
+    views,
+    view,
+    safe,
+    update,
+    sway = 0.045,
+    tiltRange = [-0.35, 0.6],
+    turnRange = Infinity,
+    shadow = 2048,
+    exposure = 1.22,
+    pointer = host,
+    sky = false,
+  },
 ) {
   const touch = coarse(),
     still = calm(),
@@ -83,14 +95,14 @@ export function openStage(
   canvas.className = 'h3-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   host.prepend(canvas);
-  scene.environment = studio(renderer);
+  scene.environment = studio(renderer, sky);
   scene.environmentIntensity = 0.62;
   const key = new DirectionalLight('#ffe4c4', 3.1),
     rim = new DirectionalLight('#dfe8ff', 1.0),
     toKey = new Vector3(1.55, 2.35, 1.75),
     toRim = new Vector3(-2.2, 1.9, -2.0);
   key.castShadow = true;
-  key.shadow.mapSize.setScalar(touch ? Math.min(shadow, 1024) : shadow);
+  key.shadow.mapSize.setScalar(touch ? shadow / 2 : shadow);
   key.shadow.radius = 2.6;
   scene.add(key, key.target, rim, rim.target, new AmbientLight('#fff1e0', 0.1));
 
@@ -162,6 +174,8 @@ export function openStage(
     camera.position.copy(cam.at).addScaledVector(dir, dist);
     camera.lookAt(cam.at);
     camera.fov = cam.fov;
+    camera.near = clamp(dist * 0.03, 0.01, 1.5); // two sheets a millimetre apart stay apart, near and far
+    camera.far = Math.max(60, dist * 6);
     camera.aspect = W / H;
     camera.setViewOffset(W, H, W / 2 - (box[0] + box[2]) / 2, H / 2 - (box[1] + box[3]) / 2, W, H);
     camera.updateMatrixWorld(); // the subject sits in the middle of the free part, without leaning
@@ -173,8 +187,9 @@ export function openStage(
       lit = r;
       Object.assign(c, { left: -r, right: r, top: r, bottom: -r, near: Math.max(0.05, away - 2.4 * r), far: away + 2.4 * r + 0.6 });
       c.updateProjectionMatrix();
-      key.shadow.bias = -(0.0006 + 0.0016 * r) / (c.far - c.near);
-      key.shadow.normalBias = 0.0002 + 0.0032 * r;
+      const wide = Math.max(0, r - 1.6); // a whole yard in one shadow picture: its dots are coarse, so shadows start a little further from their object
+      key.shadow.bias = -(0.0006 + 0.0016 * r + 0.004 * wide) / (c.far - c.near);
+      key.shadow.normalBias = 0.0002 + 0.0032 * r + 0.0035 * wide;
     }
     key.position.copy(toKey).setLength(away).add(cam.at);
     key.target.position.copy(cam.at);

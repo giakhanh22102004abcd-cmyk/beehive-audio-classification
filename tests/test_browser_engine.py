@@ -113,6 +113,11 @@ def test_the_browser_gives_the_same_verdict_as_python(run, shipped):
         assert {k: va[k] for k in same} == {k: vb[k] for k in same}, name
         assert (va["score"] is None and vb["score"] is None) or abs(va["score"] - vb["score"]) < 0.05, name
         assert js["sensors"] == py["sensors"] and js["mark"] == py["mark"], name
+        wa, wb = py["why"], js["why"]
+        assert (wa is None) == (wb is None), name
+        if wa:   # the reason: the same shares and the same map, and in both languages they add up to the score
+            assert np.abs(np.subtract(wa["parts"], wb["parts"])).max() < 0.02 and np.abs(np.subtract(wa["squares"], wb["squares"])).max() < 0.02, name
+            assert all(abs(w["base"] + sum(w["parts"]) - v["score_raw"]) < 1e-3 for w, v in ((wa, va), (wb, vb))), name
         assert js["picture"][1] == 64 and js["picture"][2] == js["picture"][0] * 64 * 4, name
 
 
@@ -176,10 +181,11 @@ def test_the_daily_verdict_is_the_same_in_both_languages(run):
         n = int(rng.integers(0, 90))
         hours = np.cumsum(rng.exponential(2.0, n))
         entries = [{"t": str(np.datetime64("2026-06-01T06:00") + np.timedelta64(int(h * 60), "m")), "score_raw": float(rng.normal(0.4 if k > n / 2 else 0, 0.5)),
-                    "mark": bool(k < i % 5)} for k, h in enumerate(hours)]
+                    "mark": bool(k < i % 5), **({"parts": rng.normal(0, 0.2, 7).round(4).tolist()} if i % 3 else {})} for k, h in enumerate(hours)]
         rng.shuffle(entries)
         books.append({"entries": entries + [{"t": "khong phai gio", "score_raw": 1}], "rules": {**RULES, "monitor_threshold": 0.2366, "monitor_watch": 0.1201, "monitor_margin": 0.0487, "monitor_min_recordings": 8}})
     for book, js in zip(books, run(monitor=books)["monitor"]):
         py = monitor(book["entries"], book["rules"])
         py.pop("title"), py.pop("action")
         assert js == py
+        assert (py["why"] is not None) == bool(py["series"] and "parts" in book["entries"][0])

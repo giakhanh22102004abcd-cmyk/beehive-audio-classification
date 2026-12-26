@@ -11,6 +11,7 @@
 | Hiểu vì sao nhóm làm như vậy | [Bộ quy tắc](chung_cat/quy_tac.md) |
 | Đọc chi tiết từng vòng thử từ vòng 7 | [Nhật ký từng vòng](chung_cat/nhat_ky_chung_cat.md) |
 | Biết nhóm học từ những bài nào | [Ghi chú tài liệu](chung_cat/tai_lieu.md) |
+| Biết máy nghe thấy gì mà báo | [`why.json`](why.json), giải thích ở [câu 7 phần phản biện](../docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) |
 | Tự tính lại các con số | `python scripts/check_report.py` |
 
 ## 17 hình, 17 câu trả lời
@@ -58,6 +59,13 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `tables/final_weather.csv` | Nhắc nhầm theo giờ, nhiệt độ, độ ẩm, gió |
 | `tables/final_confusion.csv`, `final_calibration.csv` | Ba trạng thái nhầm với nhau ra sao; xác suất có đáng tin không |
 
+**Lý do của đèn** (tạo bởi `10_why.py`)
+
+| Tệp | Trả lời câu hỏi |
+| --- | --- |
+| [`why.json`](why.json) | Nghe 5 giây, một phút, một giờ, cả ngày thì đúng bao nhiêu; đèn đỏ đúng mấy giờ trong 100; câu nói với người nuôi khớp số đo tới đâu |
+| `tables/why_bands.csv` | Trả riêng từng dải tần về như lúc khỏe thì bao nhiêu giờ đỏ tắt |
+
 **Chọn mô hình** (tạo bởi `03_ml.py`, `04_deep.py`)
 
 | Tệp | Trả lời câu hỏi |
@@ -92,6 +100,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round15_urban_*.csv` | Vòng 15, trại mới ở Montréal: 0,56, chưa kết luận được |
 | `round16_noise_column.csv` | Vòng 16, cột nhiễu trong bộ đặc trưng: không đáng kể |
 | `round17_shelf_candidate*.csv` | Vòng 17, ứng viên đẹp nhất trên bốn tổ ở trại mới: 0,47 |
+| `round18_repeated_minutes*.csv` | Vòng 18, bỏ các phút lặp lại của dữ liệu gốc: 0,90 trên bốn tổ, vẫn 0,57 ở trại mới |
 
 ## Đọc bảng số thế nào
 

@@ -7,12 +7,13 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime, timedelta
 from pathlib import Path
 
 import pytest
 
+from beehive import keeper
 from beehive.inference import monitor
+from beehive.station import said
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = ROOT / "web" / "static"
@@ -62,17 +63,42 @@ def test_links_inside_the_page_have_a_place_to_go():
     assert {a for a in re.findall(r'href="#([\w-]+)"', PAGE)} <= ids
 
 
-def test_the_first_day_and_the_second_day_of_the_four_hives():
-    """The page says how many of the four queenless hives are flagged after one day and after two: ask the shipped rule."""
-    found = {}
-    for later in (24, 48):
-        n = 0
-        for h in DATA["hives"]:
-            lost = datetime.fromisoformat(next(e["t"] for e in h["events"] if e["kind"] == "queen_removed")) + timedelta(hours=later)
-            v = monitor([{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"]) if datetime.fromisoformat(t) <= lost], DATA["rules"])
-            n += v["recordings"] >= DATA["rules"]["monitor_min_recordings"] and v["status"] in ("watch", "alarm")
-        found[later] = n
-    assert f"sau một ngày máy nhắc {found[24]} tổ, sau hai ngày nhắc {found[48]} tổ" in PAGE
+def day_of(sample: dict) -> dict:
+    """The notebook's own verdict on a sample hive at the hour of its recording, by the shipped rule."""
+    h = next(x for x in DATA["hives"] if x["id"] == sample["hive"])
+    heard = [{"t": t, "score_raw": z, "mark": bool(m)} for t, z, m in zip(h["t"], h["hourly"], h["baseline"]) if m or t <= sample["time"]]
+    return monitor(heard, DATA["rules"])
+
+
+def test_the_example_yard_leaves_nothing_out_and_its_lamps_are_the_shipped_rules():
+    """29 recordings, 29 hives: each wears the lamp its real hive had at that hour, right or wrong."""
+    yard, samples, least = DATA["yard"], {s["id"]: s for s in DATA["samples"]}, DATA["rules"]["monitor_min_recordings"]
+    assert sorted(y["id"] for y in yard["hives"]) == sorted(samples) and [y["n"] for y in yard["hives"]] == list(range(1, len(samples) + 1))
+    for y in yard["hives"]:
+        v = day_of(samples[y["id"]])
+        lamp = {"queenright": "ok", "watch": "watch", "alarm": "alarm"}[v["status"]] if v["recordings"] >= least else "none"
+        assert (y["st"], y["fact"]) == (lamp, samples[y["id"]]["notes"]["status"]), y
+        if lamp in ("watch", "alarm"):
+            assert y["score"] == pytest.approx(v["score"], abs=1e-3) and y["since"] == keeper.lit_for(v["series"], least), y
+        squares = json.loads((STATIC / "data" / "samples" / f"{y['id']}.json").read_text(encoding="utf-8"))["analysis"]["why"]["squares"]
+        assert max(row[2] for row in squares) == squares[y["at"] // 5][2], y   # the marked place is where the band behind the lamp spoke loudest
+    red, green = ([y for y in yard["hives"] if y["st"] == st] for st in ("alarm", "ok"))
+    right, missed = (sum(y["fact"] in (1, 2) for y in some) for some in (red, green))
+    assert f"máy báo mở {len(red)} tổ thì {right} tổ có chuyện thật, và để sót {missed} tổ." in PAGE
+    assert f"trong {len(green)} tổ đèn xanh có {missed} tổ thật ra đang có chuyện" in PAGE
+
+
+def test_the_phone_on_the_page_says_what_the_station_sends():
+    """Which hive in which zone, what is suspected, why, what to do: the drawn messages are the real ones."""
+    rows = {y["n"]: y for y in DATA["yard"]["hives"]}
+    cards = re.findall(r'<div class="fd-phone__card" data-st="(\w+)">.*?<b>(.*?)</b>.*?</p>(.*?)</div></div>', PAGE, re.S)
+    assert [c[0] for c in cards] == ["alarm", "watch"]
+    for lamp, title, body in cards:
+        y = rows[int(re.search(r"Tổ (\d+)", title).group(1))]
+        why = keeper.reason(y["score"], y["since"], DATA["rules"]["monitor_threshold"])
+        what, text = said(lamp, {"why": why, "hear": ""})
+        assert title == f"{keeper.named('Tổ %d' % y['n'], DATA['yard']['zones'][y['zone']])}: {what}"
+        assert re.findall(r"<p>(.*?)</p>", body) == text.split("\n")[:2]
 
 
 def test_hours_saved_say_a_range_and_keep_the_monthly_round():
@@ -116,7 +142,7 @@ def test_a_phone_can_read_the_calendar_file(tmp_path):
         "globalThis.matchMedia = () => ({ matches: false });\n"
         "const { invite } = await import('./field.mjs');\n"
         "const at = [new Date(2026, 11, 26, 6, 30), new Date(2026, 11, 26, 6, 45)];\n"
-        "const title = 'Mở Tổ 4: tìm ong chúa, trứng mới, mũ chúa', note = 'Trong 1-2 ngày tới; mở xong, bấm “Đã mở tổ” để sổ đếm máy đúng hay sai ở chính trại này.';\n"
+        "const title = 'Mở Tổ 4: tìm ong chúa, trứng mới, mũ chúa', note = '22 giờ nay đàn kêu khác rõ so với lúc khỏe; mở xong, vào Nghe Tổ bấm điều bạn thấy để sổ đếm máy đúng hay sai.';\n"
         "console.log(JSON.stringify([invite({ title, note, at }), invite({ title, note, at, daily: true })]));\n",
         encoding="utf-8")
     once, daily = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
@@ -158,11 +184,28 @@ def test_the_page_says_when_a_reminder_can_not_come():
 
 
 def test_words_a_keeper_reads_have_no_jargon():
-    """The first five sections speak of hives and lamps; measures and models come after them."""
-    start, end = PAGE.index('data-hero'), PAGE.index('id="so-to"')
-    text = re.sub(r"<[^>]+>", " ", PAGE[start:end]).lower()
-    for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p ="):
+    """Everything above the line speaks of hives, lamps and sounds; bands, scores and models come under it."""
+    above = PAGE[PAGE.index("data-hero") : PAGE.index('id="ky-thuat"')]
+    text = re.sub(r"<[^>]+>", " ", above).lower()
+    for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p =", " hz", "tần số", "phổ âm", "điểm ngày", "vạch báo động", "mốc"):
         assert word not in text, word
+    opened = (STATIC / "visit.js").read_text(encoding="utf-8")   # what is written into the page when a hive is opened
+    for words in re.findall(r"'([^'\n]*[à-ỹ][^'\n]*)'|`([^`]*[à-ỹ][^`]*)`", opened):
+        assert not re.search(r"\bhz\b|auroc|ngưỡng|điểm ngày|tần số", " ".join(words).lower()), words
+
+
+def test_the_page_never_names_a_disease_as_heard():
+    """The model knows queen trouble only: every sign of disease carries the words that the machine does not hear it, and a source."""
+    text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PAGE))
+    assert "Máy chỉ nghe ra chuyện ong chúa . Bệnh ấu trùng và ve thì máy chưa nghe ra" in text
+    code = (STATIC / "visit.js").read_text(encoding="utf-8")
+    found = code[code.index("export const FINDINGS") : code.index("export const QUEEN_TROUBLE")]
+    blocks = dict(re.findall(r"\n  (\w+): \{(.*?)\n  \},", found, re.S))
+    assert list(blocks) == ["queen", "none", "cells", "laying", "brood", "mite"]
+    for name, body in blocks.items():
+        assert re.search(r"from: \[\w+", body), name
+        assert ("Máy không nghe ra" in body) == (name in ("brood", "mite")), name
+    assert not re.search(r"bệnh|ve ký sinh", " ".join(" ".join(w) for w in keeper.WORDS.values()).lower())
 
 
 def test_the_3d_hive_owns_up_to_being_a_drawing():

@@ -15,7 +15,7 @@ The page itself (web/static) also works without this server: it then analyses a 
 browser (web/static/engine.js), with the same model and the same rules. Served from here, the page
 is marked with ``data-server="on"`` and sends recordings to this server, which keeps a trace of
 every analysis. With ``NGHE_TO_TRAI`` set to the folder of a yard's station (scripts/tram.py), the
-page also shows the hives that the station hears (``/api/yard``).
+page also shows the hives that the station hears (``/api/yard``) and plays their recordings.
 """
 
 from __future__ import annotations
@@ -31,11 +31,11 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
-from fastapi.responses import HTMLResponse, JSONResponse  # noqa: E402
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
-from beehive.station import for_page  # noqa: E402
+from beehive.station import for_page, sound_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -176,6 +176,15 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
         """The hives heard by the station of this yard (scripts/tram.py), for the page to show; empty without one."""
         folder = os.environ.get("NGHE_TO_TRAI")
         return {"hives": for_page(Path(folder)) if folder else []}
+
+    @app.get("/api/yard/{hive:path}/{file}")
+    def yard_sound(hive: str, file: str):
+        """One recording of the station, to listen to; only files written in its notebook are served. A hive in a zone is 'Khu A/To 1'."""
+        folder = os.environ.get("NGHE_TO_TRAI")
+        path = sound_of(Path(folder), hive, file) if folder else None
+        if path is None:
+            raise HTTPException(404, "Trạm không còn tệp này.")
+        return FileResponse(path)
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)

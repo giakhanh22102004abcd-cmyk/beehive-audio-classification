@@ -26,6 +26,7 @@ import numpy as np
 
 import _bootstrap  # noqa: F401
 from beehive.config import ALARM, NOBEE, QUEEN_STATES, STATE_KEYS
+from beehive.explain import groups
 from beehive.features import acoustic_names, clip_columns
 from beehive.inference import BUNDLE_DIR, NO_MARK_NOTE_VI, RULES, UNSURE_NOTE_VI
 
@@ -140,6 +141,7 @@ def build() -> bytes:
         "format": 1, "model": card["public"]["name"], "version": card["public"]["version"], "states_order": list(STATE_KEYS),
         "forest_trees": len(trees.estimators_), "bee_trees": int(bee.named_steps["clf"].booster_.num_trees()),
         "noise_columns": [int(i) for i, c in enumerate(columns) if c == len(names) + names.index(NOISE)],
+        "groups": groups(bundle["family"]).tolist(),   # which band of the sound each column belongs to: for the reason of an answer
         "rules": {**RULES, **card["rules"]},
         "states": {s.key: {"label": s.label_vi, "meaning": s.meaning_vi, "action": s.action_vi} for s in (*QUEEN_STATES, ALARM, NOBEE)},
         "notes": {"unsure": UNSURE_NOTE_VI, "no_mark": NO_MARK_NOTE_VI},

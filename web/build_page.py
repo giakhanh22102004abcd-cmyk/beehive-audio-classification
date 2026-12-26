@@ -21,9 +21,14 @@ import json
 import re
 import sys
 from datetime import datetime, timedelta
+from functools import lru_cache
+from math import fsum
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "src"))
+from beehive.keeper import FAR, WORDS, named, reason  # noqa: E402  the same words as the station's messages
+
 TEMPLATE = ROOT / "web" / "page" / "index.template.html"
 STATIC = ROOT / "web" / "static"
 DATA = STATIC / "data"
@@ -35,10 +40,10 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"GOALS", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "APP_V", "FIELD_CSS", "HIVE_V"}
-VERSIONED = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "APP_V", "FIELD_CSS", "HIVE_V"}
+VERSIONED = ("app.js", "field.js", "why.js", "visit.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
-OFFLINE = ("app.js", "field.js", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*",
+OFFLINE = ("app.js", "field.js", "why.js", "visit.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*",
            "assets/system.*", "assets/ui/*.css", "assets/ui/window/*.css", "assets/motion/*", "assets/layout/*", "assets/icons/*.css", "assets/fonts/*", "assets/moments/*.js",
            "assets/moments/pinned-chapters/*", "assets/moments/counter-rolls/*")
 
@@ -103,18 +108,60 @@ def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: 
     return {"LAB_KEY": f"Trại {hives} tổ, mở {rounds} lượt mỗi tháng: đỡ khoảng {left} giờ mỗi tháng.", "LAB_OUT": out, "LAB_LO": str(round(low * 100)), "LAB_HI": str(round(high * 100))}
 
 
-def flagged_after(hives: list[dict], rules: dict, later: int) -> int:
-    """How many of the four hives the notebook flags so many hours after their queen was taken out, by its own rule:
-    the mean of the last day against the hive's mark, on at least the recordings the rule asks for."""
-    n = 0
-    for h in hives:
+ZONES = ("Khu A", "Khu B", "Khu C")
+
+
+def yard(samples: list[dict], hives: list[dict], rules: dict) -> list[dict]:
+    """The example yard: every sample recording stands for one hive, with the lamp its real hive showed at that very hour
+    (the notebook's rule: the mean of the last 24 hours against the hive's mark). None is left out, right or wrong; the
+    order, the numbers and the zones are only an arrangement, fixed by a hash of the recording's name."""
+    by = {h["id"]: h for h in hives}
+    order = sorted(samples, key=lambda s: hashlib.sha1(s["id"].encode()).hexdigest())
+    each, out = -(-len(order) // len(ZONES)), []
+    for i, s in enumerate(order):
+        h, now = by[s["hive"]], datetime.fromisoformat(s["time"])
         t = [datetime.fromisoformat(x) for x in h["t"]]
-        now = datetime.fromisoformat(next(e["t"] for e in h["events"] if e["kind"] == "queen_removed")) + timedelta(hours=later)
         mark = [v for v, m in zip(h["hourly"], h["baseline"]) if m]
-        last = max(x for x, m in zip(t, h["baseline"]) if not m and x <= now)
-        day = [v for x, v, m in zip(t, h["hourly"], h["baseline"]) if not m and last - timedelta(hours=rules["monitor_hours"]) < x <= last]
-        n += len(day) >= rules["monitor_min_recordings"] and sum(day) / len(day) - sum(mark) / len(mark) >= rules["monitor_watch"]
-    return n
+
+        def lamp(at: datetime) -> tuple[str, float | None]:
+            later = [(x, v) for x, v, m in zip(t, h["hourly"], h["baseline"]) if not m and x <= at]
+            day = [v for x, v in later if x > later[-1][0] - timedelta(hours=rules["monitor_hours"])] if later else []
+            if len(day) < rules["monitor_min_recordings"]:
+                return "none", None
+            z = fsum(day) / len(day) - fsum(mark) / len(mark)   # fsum: the same last digit in every version of Python
+            return "alarm" if z >= rules["monitor_threshold"] else "watch" if z >= rules["monitor_watch"] else "ok", z
+
+        state, score = lamp(now)
+        one = {"id": s["id"], "n": i + 1, "zone": i // each, "st": state, "fact": s["notes"]["status"]}
+        if state in ("alarm", "watch"):
+            began = now
+            for x in reversed([x for x, m in zip(t, h["baseline"]) if not m and x <= now]):
+                if lamp(x)[0] not in ("alarm", "watch"):
+                    break
+                began = x
+            one |= {"score": round(score, 4), "since": round((now - began).total_seconds() / 3600)}
+        squares = json.loads((DATA / "samples" / f"{s['id']}.json").read_text(encoding="utf-8"))["analysis"]["why"]["squares"]
+        lead = 2   # 300-600 Hz, the band the lamp rests on (reasons() stops the build if that changes)
+        one["at"] = round(max(range(len(squares)), key=lambda w: squares[w][lead]) * s["duration_s"] / len(squares))
+        out.append(one)
+    return out
+
+
+def yard_words(rows: list[dict], rules: dict) -> dict:
+    """What the page says of the example yard, and the two reminders on the drawn phone."""
+    red, green = [r for r in rows if r["st"] == "alarm"], [r for r in rows if r["st"] == "ok"]
+    right, missed = (sum(r["fact"] in (1, 2) for r in group) for group in (red, green))
+    first, second = max(red, key=lambda r: r["score"]), max((r for r in rows if r["st"] == "watch"), key=lambda r: r["score"])
+
+    def card(r: dict) -> tuple[str, str]:
+        what, do = WORDS[r["st"]]
+        return (f"{named('Tổ ' + str(r['n']), ZONES[r['zone']])}: {what}",
+                f"<p>Vì sao: {reason(r['score'], r['since'], rules['monitor_threshold'])}</p><p>Làm gì: {do[0].lower() + do[1:]}</p>")
+
+    (t, b), (t2, b2) = card(first), card(second)
+    return {"YARD_N": str(len(rows)), "YARD_OK": str(len(green)), "YARD_MISS": str(missed),
+            "BOARD_KEY": f"Tổ cần mở được khoanh đỏ ngay trên mặt đất. Ở trại ví dụ này máy báo mở {len(red)} tổ thì {right} tổ có chuyện thật, và để sót {missed} tổ.",
+            "PHONE_T": t, "PHONE_B": b, "PHONE_T2": t2, "PHONE_B2": b2}
 
 
 def flagged_at_new_farm() -> float:
@@ -122,7 +169,7 @@ def flagged_at_new_farm() -> float:
     with (ROOT / "reports" / "tables" / "round15_urban_days.csv").open(encoding="utf-8", newline="") as f:
         days = [r for r in csv.DictReader(f) if r["label"] == "QR" and r["hive"] in ("HIVE-3690", "HIVE-3693")]
     n = [int(r["recordings"]) for r in days]
-    return sum(k * float(r["watch_share"]) for k, r in zip(n, days)) / sum(n)
+    return fsum(k * float(r["watch_share"]) for k, r in zip(n, days)) / sum(n)
 
 
 def hive_tag() -> str:
@@ -227,6 +274,52 @@ def diary_key(hives: list[dict]) -> str:
     return f"Tổ {parts} được nhắc theo dõi. Đổi lại, {worst['id']} bị nhắc nhầm {per100(worst['summary']['watch']['false_alarm_share'])}% số giờ yên ổn."
 
 
+@lru_cache
+def measured_reason() -> dict:
+    """What scripts/10_why.py found: how often a lamp is right, and what the model leans on."""
+    return json.loads((ROOT / "reports" / "why.json").read_text(encoding="utf-8"))
+
+
+def reasons() -> dict:
+    """What the page says about the reason of a lamp, and how many minutes of the data repeat."""
+    why = measured_reason()
+    with (ROOT / "reports" / "tables" / "why_bands.csv").open(encoding="utf-8", newline="") as f:
+        out = {r["band"]: float(r["put_back_goes_out"]) for r in csv.DictReader(f) if r["minutes"] == "every minute"}
+    main_band = max(out, key=out.get)
+    if main_band != "300_600":
+        raise SystemExit(f"the page names the band 300-600 Hz, the measurement now says {main_band}")
+    steps = [("Chọn bừa", why["lamp"]["base"])] + [(name, why["ladder"][k]["right"]) for k, name in (("piece", "Nghe 5 giây"), ("minute", "Một phút"), ("hour", "Một giờ"), ("day", "Cả ngày"))]
+    when = why["lamp"]["trouble_when"]
+    wrong = table("why_bands.csv", minutes="every minute", band=main_band)
+    return {
+        "WHY_OUT": per100(out[main_band]), "WHY_OTHER": per100(max(v for k, v in out.items() if k != main_band)),
+        "WHY_RIGHT": per100(when["alarm"]), "WHY_GREEN": per100(when["ok"]),
+        "REPEATS": thousands(why["repeated_minutes"]), "MINUTES": thousands(why["minutes"]),
+        "WHY_WRONG": per100(1 - when["alarm"]), "WHY_WRONG_SAME": f"{float(wrong['largest_in_wrong_red']):.0f}", "WHY_WRONG_N": str(why["lamp"]["red_wrong"]),
+        "WHY_LADDER": "".join(f'<li{" data-top" if i == len(steps) - 1 else ""}><span>{name}</span><i style="--v:{v:.3f}"></i><b>{per100(v)}</b></li>' for i, (name, v) in enumerate(steps)),
+    }
+
+
+def two_tongues(rules: dict, hives: list[dict]) -> str:
+    """Where the keeper's part ends and the technical one begins: the same things, in both ways of saying them."""
+    why = measured_reason()
+    red, amber = rules["monitor_threshold"], rules["monitor_watch"]
+    much, clear = FAR[0], FAR[1]
+    apart = [h["day_auroc"] for h in why["plain"]["apart"].values()]
+    marks = [h["baseline_hours"] for h in hives]
+    rows = [
+        ("Đèn xanh, vàng, đỏ", f"Điểm ngày (trung bình {rules['monitor_hours']:g} giờ, đã trừ mốc của tổ) dưới {vn(amber)}, từ {vn(amber)}, từ {vn(red)}"),
+        (f"Đàn kêu “{FAR[-1][1]}”, “{clear[1]}”, “{much[1]}”", f"Điểm ngày dưới vạch đỏ, từ vạch đỏ, từ {vn(much[0], 1)} lần vạch đỏ ({vn(much[0] * red)})"),
+        ("“34 giờ nay”", "Số giờ liền đèn chưa về xanh, tính tới bản ghi cuối"),
+        ("Tiếng rì “kém đều, lúc to lúc nhỏ”", f"Độ chênh giữa mười hai đoạn 5 giây của một phút, dải 300–600 Hz: khi có chuyện đều cao hơn, ở cả {len(apart)} tổ (AUROC trong tổ của trung bình ngày {vn(min(apart))} đến {vn(max(apart))})"),
+        ("Chỗ tô đỏ trên thanh tiếng", "Đoạn 5 giây mà dải 300–600 Hz đẩy điểm của bản ghi đó lên nhiều nhất"),
+        ("“Lúc tổ khỏe”", f"Các giờ làm mốc: {max(marks)} giờ đầu, trước khi bắt chúa (tổ S5 chỉ có {min(marks)} giờ)"),
+        (f"“Cứ 100 giờ đèn đỏ, {per100(why['lamp']['trouble_when']['alarm'])} giờ đúng”", f"{why['lamp']['red_right']} trong {why['lamp']['red']} giờ đèn đỏ, chấm bằng bản chưa từng nghe tổ đó"),
+    ]
+    body = "".join(f'<tr><th scope="row">{a}</th><td>{b}</td></tr>' for a, b in rows)
+    return f'<thead><tr><th scope="col">Người nuôi đọc ở trên</th><th scope="col">Dân kỹ thuật hiểu là</th></tr></thead><tbody>{body}</tbody>'
+
+
 def table(name: str, **wanted: str) -> dict:
     """The first row of a table of the report whose columns hold ``wanted``."""
     with (ROOT / "reports" / "tables" / name).open(encoding="utf-8", newline="") as f:
@@ -271,7 +364,10 @@ def main(check: bool = False) -> int:
 
     keep = ("id", "recorder", "from", "to", "hours", "baseline_hours", "trouble_hours", "thresholds", "events", "summary", "t", "status",
             "baseline", "hourly", "score", "level", "hive_temp", "hive_humidity", "weather_temp", "weather_humidity")
+    rows = yard(samples, hives, rules)
     data = {
+        "yard": {"zones": ZONES, "hives": rows},
+        "keeper": {**WORDS, "far": FAR},
         "rules": rules,
         "states": index["states"],
         "monitor": index["monitor"],
@@ -280,7 +376,8 @@ def main(check: bool = False) -> int:
         "status": hives_file["status"],
         "hives": [{k: h[k] for k in keep} for h in hives],
         "demo": HERO_HIVE,
-        "files": {**{k: version(STATIC / p) for k, p in (("engine", "engine.js"), ("worker", "engine-worker.js"), ("model", "model/nghe-to.bin"), ("field", "field.js"))}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
+        "bands": json.loads((DATA / "why.json").read_text(encoding="utf-8"))["bands"],
+        "files": {**{k: version(STATIC / p) for k, p in (("engine", "engine.js"), ("worker", "engine-worker.js"), ("model", "model/nghe-to.bin"), ("field", "field.js"), ("reason", "why.js"), ("visit", "visit.js"), ("why", "data/why.json"))}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
     }
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -308,7 +405,7 @@ def main(check: bool = False) -> int:
         ("yes", "Biết cảm biến có giúp không",
          f"Không giúp. Học từ nhiệt độ và độ ẩm chỉ xếp đúng {per100(sensors)} trên 100 ở tổ lạ, nên sổ không dùng chúng để kết luận."),
         ("part", "Người nuôi dùng được mà không phải cài gì",
-         "Mở trang thấy ngay việc hôm nay, điện thoại nhắc khi đèn đổi, mất mạng vẫn mở được. Chưa thử với người nuôi thật."),
+         "Mở trang thấy ngay tổ nào cần mở và vì sao, điện thoại nhắc khi đèn đổi, mất mạng vẫn mở được. Chưa thử với người nuôi thật."),
         ("yes", "Ai cũng kiểm lại được từng con số",
          "Một lệnh, khoảng 5 giây, tính lại mọi con số chính. Học lại trên máy khác cho ra đúng các số đó."),
     ])
@@ -316,6 +413,7 @@ def main(check: bool = False) -> int:
     mark_label = {k: "Không có mốc" if k == "none" else f"Mốc {k[:-1]} giờ" for k in measured["mark"]}
 
     tokens = {
+        **reasons(),
         "N_SAMPLES": str(len(samples)),
         "N_HIVES": str(trained["hives"]),
         "N_REC": thousands(trained["recordings"]),
@@ -336,6 +434,7 @@ def main(check: bool = False) -> int:
         "FARM_HI": per100(farm["ci"][1]),
         "FARM_HIVES": str(farm["hives"]),
         "FARM_REC": thousands(farm["recordings"]),
+        "CLEAN_HIVE": per100(float(table("round18_repeated_minutes.csv", split="hive", fitted_on="every minute", scored_on="without the repeats")["all"])),
         "SHELF_FARM": per100(float(table("round17_shelf_candidate.csv", measure="primary: daily score, pooled")["candidate"])),
         "NOBEE_SPEC": per100(measured["bee"]["nobee_specificity"]),
         "DAY_HOURS": str(round(rules["monitor_hours"])),
@@ -368,7 +467,8 @@ def main(check: bool = False) -> int:
         "FIELD_CSS": version(STATIC / "field.css"),
         "HIVE_V": hive_tag(),
         "MARK_HOURS": str(mark_hours),
-        "BOARD_KEY": f"Tổ cần mở nằm trên cùng. Ở bốn tổ thật mất chúa này, sau một ngày máy nhắc {flagged_after(hives, rules, 24)} tổ, sau hai ngày nhắc {flagged_after(hives, rules, 48)} tổ.",
+        **yard_words(rows, rules),
+        "TWO_TONGUES": two_tongues(rules, hives),
         **labour(1 - levels["watch"]["specificity"], flagged_at_new_farm()),
     }
     tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE)))

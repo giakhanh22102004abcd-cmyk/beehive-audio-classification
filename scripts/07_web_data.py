@@ -14,6 +14,9 @@ the shipped model, and writes into ``web/static``:
 
 The examples and the hive diary use what a model that had *never heard that hive* said
 (leave-one-hive-out), not the shipped model, which was fitted on all four hives.
+
+A full run starts the folders ``data`` and ``samples`` afresh: ``scripts/10_why.py --pieces`` then puts the
+reasons back (``data/why.json``, ``samples/why`` and the reason of every example).
 """
 
 from __future__ import annotations
@@ -165,8 +168,8 @@ def main() -> None:
     texts()
     right = sum(s["alarm"] == (s["notes"]["status"] in (1, 2)) for s in samples)
     size = sum(f.stat().st_size for f in (STATIC / "data").rglob("*") if f.is_file()) / 1e6
-    audio = sum(f.stat().st_size for f in (STATIC / "samples").iterdir()) / 1e6
-    print(f"{len(samples)} examples ({right} whose alarm agrees with the hive notes), data {size:.1f} MB, audio {audio:.1f} MB")
+    audio = sum(f.stat().st_size for f in (STATIC / "samples").rglob("*") if f.is_file()) / 1e6
+    print(f"{len(samples)} examples ({right} whose alarm agrees with the hive notes), data {size:.1f} MB, audio {audio:.1f} MB; now run scripts/10_why.py --pieces")
 
 
 if __name__ == "__main__":

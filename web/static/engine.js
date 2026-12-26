@@ -344,21 +344,25 @@ export function beeProbability(model, features) {
   return 1 / (1 + Math.exp(-s));
 }
 
-/** The three queen-state probabilities of one minute: a linear model and a forest, one vote each. */
-export function stateProbabilities(model, windows) {
-  const a = model.a, n = windows.length, d = a.columns.length, x = new Float32Array(d);
-  for (let j = 0; j < d; j++) {   // the clip vector: the mean of the windows, then their spread
+/** What the state model reads of one minute, filled, centred and scaled: the mean of its windows, then their
+ *  spread. ``skip`` leaves one window out. */
+function minuteOf(model, windows, skip = -1) {
+  const a = model.a, d = a.columns.length, x = new Float32Array(d), used = windows.filter((_, i) => i !== skip), n = used.length;
+  for (let j = 0; j < d; j++) {
     const c = a.columns[j], f = c % N_FEATURES;
     let mean = 0, sq = 0;
-    for (const w of windows) mean += w[f];
+    for (const w of used) mean += w[f];
     mean /= n;
-    if (c >= N_FEATURES) { for (const w of windows) sq += (w[f] - mean) ** 2; x[j] = Math.sqrt(sq / n); } else x[j] = mean;
+    if (c >= N_FEATURES) { for (const w of used) sq += (w[f] - mean) ** 2; x[j] = Math.sqrt(sq / n); } else x[j] = mean;
   }
   // a column that only holds rounding noise in Python (rule 44) takes its usual value here
   for (const j of model.noise_columns) x[j] = a.median[j];
-  const z = prepare(x, a.median, a.mean, a.scale);
+  return prepare(x, a.median, a.mean, a.scale);
+}
 
-  const linear = [0, 0, 0];
+/** A linear model and a forest, one vote each: the three state probabilities of one scaled minute. */
+function vote(model, z) {
+  const a = model.a, d = z.length, linear = [0, 0, 0];
   for (let k = 0; k < 3; k++) { let s = a.intercept[k]; for (let j = 0; j < d; j++) s += z[j] * a.coef[k * d + j]; linear[k] = s; }
   const top = Math.max(...linear), e = linear.map((s) => Math.exp(s - top)), es = e[0] + e[1] + e[2];
 
@@ -372,7 +376,50 @@ export function stateProbabilities(model, windows) {
   }
   p1 /= model.forest_trees * 65535; p2 /= model.forest_trees * 65535;
   const forest = [1 - p1 - p2, p1, p2];
-  return forest.map((p, k) => f32((p + e[k] / es) / 2));
+  return forest.map((p, k) => (p + e[k] / es) / 2);
+}
+
+/** The three queen-state probabilities of one minute. */
+export const stateProbabilities = (model, windows) => vote(model, minuteOf(model, windows)).map(f32);
+
+// ------------------------------------------------------------------ why: the same as src/beehive/explain.py
+const N_GROUPS = 7;   // the six frequency regions, and what reads the whole spectrum at once
+/** The reason of one recording: ``parts`` split its score over the groups (Shapley's rule, so base + parts = score_raw),
+ *  ``squares`` say what each band of each window adds to its minute. The model itself answers every question again. */
+export function why(model, feats, bee, cuts) {
+  const total = bee.filter(Boolean).length;
+  if (!total) return null;
+  const group = model.groups, d = group.length, all = 2 ** N_GROUPS, p = new Float64Array(all), squares = feats.map(() => new Array(N_GROUPS).fill(0));
+  for (let c = 0; c + 1 < cuts.length; c++) {
+    const lo = cuts[c], hi = cuts[c + 1], heard = bee.slice(lo, hi).filter(Boolean).length, minute = feats.slice(lo, hi);
+    if (hi === lo) continue;
+    const z = minuteOf(model, minute), some = new Float32Array(d);
+    if (heard) for (let k = 0; k < all; k++) {
+      for (let j = 0; j < d; j++) some[j] = (k >> group[j]) & 1 ? z[j] : 0;   // 0 is the average training minute
+      p[k] += (heard / total) * (1 - vote(model, some)[0]);
+    }
+    if (hi - lo < 2) continue;
+    const full = rawScore(1 - vote(model, z)[0]);
+    for (let i = lo; i < hi; i++) {
+      const without = minuteOf(model, minute, i - lo);
+      for (let g = 0; g < N_GROUPS; g++) {
+        for (let j = 0; j < d; j++) some[j] = group[j] === g ? without[j] : z[j];
+        squares[i][g] = Number(fixed(full - rawScore(1 - vote(model, some)[0]), 3));
+      }
+    }
+  }
+  const v = Array.from(p, rawScore), fact = [1, 1, 2, 6, 24, 120, 720, 5040], parts = [];
+  for (let g = 0; g < N_GROUPS; g++) {
+    let s = 0;
+    for (let k = 0; k < all; k++) {
+      if ((k >> g) & 1) continue;
+      let n = 0;
+      for (let b = k; b; b >>= 1) n += b & 1;
+      s += (fact[n] * fact[N_GROUPS - n - 1] / fact[N_GROUPS]) * (v[k | (1 << g)] - v[k]);
+    }
+    parts.push(round4(s));
+  }
+  return { base: round4(v[0]), parts, squares };
 }
 
 // ------------------------------------------------------------------ the verdict of one recording
@@ -487,6 +534,8 @@ export function analyze(model, samples, rate, { sensors = {}, mark = null, onSte
     const p = stateProbabilities(model, feats.slice(cuts[c], cuts[c + 1]));
     for (let i = cuts[c]; i < cuts[c + 1]; i++) pState[loud[i]] = p;
   }
+  const reason = why(model, feats, loud.map((i) => pBee[i] >= rules.bee_threshold), cuts);
+  if (reason) { const own = reason.squares; reason.squares = starts.map((_, i) => own[loud.indexOf(i)] ?? new Array(N_GROUPS).fill(0)); }
   const windows = starts.map((s, i) => {
     const bee = pBee[i] >= rules.bee_threshold, top = pState[i].indexOf(Math.max(...pState[i]));
     return {
@@ -504,7 +553,7 @@ export function analyze(model, samples, rate, { sensors = {}, mark = null, onSte
     verdict: { ...v, counts, title: info.label, meaning: info.meaning, action: info.action, note, unsure_share: round4(windows.filter((w) => !w.sure).length / n) },
     mark: { used: mark != null, source: mark != null ? 'number' : null, value: v.mark },
     sensors: { used: Object.keys(values).length > 0, values, notes: sensorNotes(values) },
-    windows, picture: pictureOf(model, picture),
+    windows, why: reason, picture: pictureOf(model, picture),
   };
 }
 
@@ -539,6 +588,9 @@ function npSum(a, lo = 0, n = a.length) {
 }
 export const npMean = (a) => npSum(a) / a.length;
 
+/** The seven shares a notebook entry carries, or null for one written before they existed. */
+const partsOf = (v) => (Array.isArray(v) && v.length === N_GROUPS && v.every((x) => typeof x === 'number' && Number.isFinite(x)) ? v : null);
+
 /** The verdict of one hive over a day (inference.monitor): same order of operations, same sums, same
  *  rounding. ``texts`` is the title and the advice of every status. */
 export function monitor(entries, rules, texts = {}) {
@@ -548,10 +600,11 @@ export function monitor(entries, rules, texts = {}) {
     const t = wall(e.t);
     const z = typeof e.score_raw === 'number' ? e.score_raw : typeof e.score_raw === 'string' && e.score_raw.trim() ? Number(e.score_raw) : NaN;
     if (Number.isNaN(t) || !Number.isFinite(z)) continue;
-    rows.push([t, z, !!e.mark]);
+    rows.push([t, z, !!e.mark, partsOf(e.parts)]);
   }
   rows.sort((a, b) => a[0] - b[0]);   // stable, like Python's sort on the time alone
   const marks = rows.filter((r) => r[2]).map((r) => r[1]);
+  const healthy = rows.filter((r) => r[2]).map((r) => r[3]);
   const later = rows.filter((r) => !r[2]);
   const hours = Number(rules.monitor_hours) * 3600e3;
   const alarmLine = Number(rules.monitor_threshold);
@@ -559,7 +612,7 @@ export function monitor(entries, rules, texts = {}) {
   const level = (mean) => (mean >= alarmLine ? 'alarm' : mean >= watchLine ? 'watch' : 'queenright');
   const out = { status: 'need_mark', alarm: false, mark: null, mark_recordings: marks.length, score: null,
     threshold: round4(alarmLine), watch_threshold: round4(watchLine), hours: Number(rules.monitor_hours), recordings: 0,
-    from: null, to: null, confident: false, close_call: [], series: [] };
+    from: null, to: null, confident: false, close_call: [], why: null, series: [] };
   if (marks.length) {
     const mark = npMean(marks);
     out.mark = round4(mark);
@@ -573,7 +626,8 @@ export function monitor(entries, rules, texts = {}) {
     if (later.length) {
       const last = out.series[out.series.length - 1];
       const lastT = later[later.length - 1][0];
-      const dayTimes = later.filter((r) => r[0] > lastT - hours).map((r) => r[0]);
+      const day = later.filter((r) => r[0] > lastT - hours), dayTimes = day.map((r) => r[0]);
+      if (day.every((r) => r[3]) && healthy.every(Boolean)) out.why = Array.from({ length: N_GROUPS }, (_, g) => round4(npMean(day.map((r) => r[3][g])) - npMean(healthy.map((v) => v[g]))));
       const close = [];
       if (marks.length < rules.mark_min_recordings) close.push('few_marks');
       if (last.recordings < rules.monitor_min_recordings) close.push('few_recordings');

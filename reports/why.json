@@ -1,0 +1,149 @@
+{
+ "what": "Leave-one-hive-out models of the shipped recipe. Shares: Shapley's rule over seven groups of features. See scripts/10_why.py.",
+ "lamp": {
+  "hours": 1184,
+  "trouble_hours": 417,
+  "base": 0.3522,
+  "red": 237,
+  "amber": 194,
+  "green": 753,
+  "trouble_when": {
+   "alarm": 0.6751,
+   "watch": 0.5979,
+   "ok": 0.1873
+  },
+  "red_in_trouble": 0.3837,
+  "red_in_calm": 0.1004,
+  "red_right": 160,
+  "red_wrong": 77,
+  "right_if_trouble_is": {
+   "0.20": 0.4886,
+   "0.10": 0.2981,
+   "0.05": 0.1675
+  }
+ },
+ "plain": {
+  "swing": {
+   "S1": {
+    "minutes": 2341,
+    "shift": 0.0634,
+    "auroc": 0.5183,
+    "day_auroc": 0.5769
+   },
+   "S3": {
+    "minutes": 882,
+    "shift": 0.4391,
+    "auroc": 0.5263,
+    "day_auroc": 0.8538
+   },
+   "S4": {
+    "minutes": 2082,
+    "shift": 0.6885,
+    "auroc": 0.6827,
+    "day_auroc": 0.9307
+   },
+   "S5": {
+    "minutes": 475,
+    "shift": 0.4808,
+    "auroc": 0.5829,
+    "day_auroc": 1.0
+   }
+  },
+  "apart": {
+   "S1": {
+    "minutes": 2341,
+    "shift": 0.6809,
+    "auroc": 0.6439,
+    "day_auroc": 0.8403
+   },
+   "S3": {
+    "minutes": 882,
+    "shift": 0.6128,
+    "auroc": 0.6263,
+    "day_auroc": 0.8939
+   },
+   "S4": {
+    "minutes": 2082,
+    "shift": 0.838,
+    "auroc": 0.7126,
+    "day_auroc": 0.8608
+   },
+   "S5": {
+    "minutes": 475,
+    "shift": 0.5733,
+    "auroc": 0.6584,
+    "day_auroc": 0.8589
+   }
+  }
+ },
+ "shares_add_up_to": 0.0,
+ "repeated_minutes": 1135,
+ "minutes": 7100,
+ "ladder": {
+  "piece": {
+   "n": 82560,
+   "auroc": 0.5716,
+   "right": 0.4366,
+   "in_trouble": 0.2406,
+   "in_calm": 0.1771
+  },
+  "minute": {
+   "n": 6880,
+   "auroc": 0.6067,
+   "right": 0.5047,
+   "in_trouble": 0.2781,
+   "in_calm": 0.1557
+  },
+  "hour": {
+   "n": 1184,
+   "auroc": 0.6607,
+   "right": 0.5359,
+   "in_trouble": 0.3046,
+   "in_calm": 0.1434
+  },
+  "day": {
+   "n": 1184,
+   "auroc": 0.8109,
+   "right": 0.6751,
+   "in_trouble": 0.3837,
+   "in_calm": 0.1004
+  }
+ },
+ "pieces": {
+  "minutes": 4946,
+  "pieces": {
+   "1": {
+    "marked": 0.1842,
+    "random": 0.0036
+   },
+   "3": {
+    "marked": 0.4387,
+    "random": 0.0129
+   }
+  },
+  "squares": {
+   "1": {
+    "marked": 0.116,
+    "random": -0.0006
+   },
+   "3": {
+    "marked": 0.2706,
+    "random": 0.0001
+   }
+  },
+  "band_of_strongest_square": {
+   "50_150": 0.0212,
+   "150_300": 0.0497,
+   "300_600": 0.4246,
+   "600_1200": 0.1832,
+   "1200_2400": 0.1696,
+   "2400_4000": 0.1516
+  }
+ },
+ "ogg_copies": {
+  "recordings": 29,
+  "median_move": 0.0668,
+  "mean_move": -0.0258,
+  "largest_move": 0.2687
+ }
+}

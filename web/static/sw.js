@@ -1,7 +1,7 @@
 // Nghe Tổ without a network. A phone in the yard keeps the page, the engine, its model and the hive,
 // so a recording can be read and today's list opened with no signal. Written by web/build_page.py.
-const NAME = 'nghe-to-a13dc74ab203';
-const FILES = ["./", "app.js?v=c8d73d52b6", "field.js?v=93028523ec", "field.css?v=b4e6fd1e4e", "engine.js?v=735af51c27", "engine-worker.js?v=16c428e0df", "model/nghe-to.bin?v=01ded20302", "favicon.svg", "manifest.webmanifest", "icons/badge-96.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mask-512.png", "hive/bees.glb?v=cf6c95a03c", "hive/comb.webp?v=cf6c95a03c", "hive/comb_n.webp?v=cf6c95a03c", "hive/end.webp?v=cf6c95a03c", "hive/hive.glb?v=cf6c95a03c", "hive/hive.json?v=cf6c95a03c", "hive/hive3d.js?v=cf6c95a03c", "hive/light.webp?v=cf6c95a03c", "hive/lock.webp?v=cf6c95a03c", "hive/poster.webp?v=cf6c95a03c", "hive/step-1.webp?v=cf6c95a03c", "hive/step-2.webp?v=cf6c95a03c", "hive/step-3.webp?v=cf6c95a03c", "hive/wing.webp?v=cf6c95a03c", "hive/wood.webp?v=cf6c95a03c", "hive/wood_n.webp?v=cf6c95a03c", "hive/yard.webp?v=cf6c95a03c", "img/first-spectrogram.png", "assets/system.css", "assets/system.js", "assets/ui/base.css", "assets/ui/cards.css", "assets/ui/window/fragment.css", "assets/motion/motion.css", "assets/motion/motion.js", "assets/layout/layout.css", "assets/layout/layout.js", "assets/icons/icon.css", "assets/fonts/epilogue-latin-ext-wght-normal.woff2", "assets/fonts/epilogue-latin-wght-normal.woff2", "assets/fonts/epilogue-vietnamese-wght-normal.woff2", "assets/fonts/fonts.css", "assets/fonts/jetbrains-mono-latin-ext-wght-normal.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2", "assets/fonts/jetbrains-mono-vietnamese-wght-normal.woff2", "assets/moments/lib.js", "assets/moments/moments.js", "assets/moments/pinned-chapters/meta.json", "assets/moments/pinned-chapters/moment.css", "assets/moments/pinned-chapters/moment.js", "assets/moments/counter-rolls/meta.json", "assets/moments/counter-rolls/moment.css", "assets/moments/counter-rolls/moment.js"];
+const NAME = 'nghe-to-c15e048e0b0d';
+const FILES = ["./", "app.js?v=1ee1e1bd13", "field.js?v=74719d3e3a", "why.js?v=402495b519", "visit.js?v=8f572607ca", "data/why.json?v=bd19452cdb", "field.css?v=62e6e96016", "engine.js?v=bfed92774c", "engine-worker.js?v=16c428e0df", "model/nghe-to.bin?v=e0d4066270", "favicon.svg", "manifest.webmanifest", "icons/badge-96.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-mask-512.png", "hive/bees.glb?v=ff9892223c", "hive/comb-lost.webp?v=ff9892223c", "hive/comb-mite.webp?v=ff9892223c", "hive/comb-ok.webp?v=ff9892223c", "hive/comb-sick.webp?v=ff9892223c", "hive/comb.webp?v=ff9892223c", "hive/comb_n.webp?v=ff9892223c", "hive/end.webp?v=ff9892223c", "hive/hive.glb?v=ff9892223c", "hive/hive.json?v=ff9892223c", "hive/hive3d.js?v=ff9892223c", "hive/light.webp?v=ff9892223c", "hive/lock.webp?v=ff9892223c", "hive/poster.webp?v=ff9892223c", "hive/step-1.webp?v=ff9892223c", "hive/step-2.webp?v=ff9892223c", "hive/step-3.webp?v=ff9892223c", "hive/wing.webp?v=ff9892223c", "hive/wood.webp?v=ff9892223c", "hive/wood_n.webp?v=ff9892223c", "hive/yard-zones.webp?v=ff9892223c", "hive/yard.webp?v=ff9892223c", "img/first-spectrogram.png", "assets/system.css", "assets/system.js", "assets/ui/base.css", "assets/ui/cards.css", "assets/ui/window/fragment.css", "assets/motion/motion.css", "assets/motion/motion.js", "assets/layout/layout.css", "assets/layout/layout.js", "assets/icons/icon.css", "assets/fonts/epilogue-latin-ext-wght-normal.woff2", "assets/fonts/epilogue-latin-wght-normal.woff2", "assets/fonts/epilogue-vietnamese-wght-normal.woff2", "assets/fonts/fonts.css", "assets/fonts/jetbrains-mono-latin-ext-wght-normal.woff2", "assets/fonts/jetbrains-mono-latin-wght-normal.woff2", "assets/fonts/jetbrains-mono-vietnamese-wght-normal.woff2", "assets/moments/lib.js", "assets/moments/moments.js", "assets/moments/pinned-chapters/meta.json", "assets/moments/pinned-chapters/moment.css", "assets/moments/pinned-chapters/moment.js", "assets/moments/counter-rolls/meta.json", "assets/moments/counter-rolls/moment.css", "assets/moments/counter-rolls/moment.js"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil((async () => {
@@ -33,12 +33,20 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => (await kept()) || fetch(e.request).catch(async () => (await kept({ ignoreSearch: true })) || Response.error()))());
 });
 
-// a tap on a reminder opens today's list
+// a tap on a reminder opens the hive it names: in the page that is already open, without loading it again, or in a new one
+const told = (page, to) => new Promise((done) => {
+  const line = new MessageChannel();
+  line.port1.onmessage = () => done(true);
+  setTimeout(() => done(false), 4000);   // a page of an older version does not answer; a slow phone needs a moment
+  page.postMessage({ go: to }, [line.port2]);
+});
+async function follow(to) {
+  const [page] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (!page) return self.clients.openWindow(to);
+  await page.focus().catch(() => {});
+  return (await told(page, to)) || (await page.navigate(to).catch(() => null)) || self.clients.openWindow(to);
+}
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const to = e.notification.data?.url || './#hom-nay';
-  e.waitUntil((async () => {
-    for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) if ('focus' in c) { await c.focus(); return c.navigate?.(to); }
-    return self.clients.openWindow(to);
-  })());
+  e.waitUntil(follow(e.notification.data?.url || './#hom-nay'));
 });

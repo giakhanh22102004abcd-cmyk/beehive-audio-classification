@@ -11,6 +11,7 @@ const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
 const at = (path) => new URL(path, document.baseURI).href;
 const { AudioError, analyze, iso, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } = await import(at(D.files.engine));
+const W = await import(at(D.files.reason));
 const WS = Math.round(D.first.analysis.window_seconds || 5);   // seconds in one window of a recording
 const root = document.documentElement;
 const server = root.dataset.server === 'on';
@@ -51,6 +52,7 @@ const oneFlag = (k, a) => ({
 }[k] || k);
 
 // ---------------------------------------------------------------- the analysis of a new recording
+const reason = W.reasons(D.bands);
 const files = { engineUrl: at(D.files.engine), modelUrl: at(D.files.model) };
 const jobs = new Map();         // what the worker is busy with
 let worker, jobN = 0, own = null;
@@ -117,6 +119,7 @@ let book = (() => {
   return { hives: [], current: null };
 })();
 const pictures = new Map();     // spectrograms of the recordings analysed in this visit (too heavy to store)
+const voices = new Map();       // and their sound, as addresses the player can open
 let source = 'samples';         // what the recordings window lists: 'hive' or 'samples'
 let openKey = null;             // 'e:<entry id>' or 's:<sample id>'
 
@@ -139,7 +142,7 @@ function save() {
   for (let pass = 0; pass < 2; pass++) {
     try { localStorage.setItem(STORE, JSON.stringify(book)); return true; } catch {
       // out of room: older recordings give up their strip of windows, their scores stay
-      for (const h of book.hives) h.entries.slice().sort((a, b) => wall(a.t) - wall(b.t)).slice(0, Math.ceil(h.entries.length / 2)).forEach((e) => { delete e.w; });
+      for (const h of book.hives) h.entries.slice().sort((a, b) => wall(a.t) - wall(b.t)).slice(0, Math.ceil(h.entries.length / 2)).forEach((e) => { delete e.w; delete e.q; });
     }
   }
   return false;
@@ -150,6 +153,7 @@ const byTimeDesc = (h) => h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t)
 function toEntry(a, { t, mark, file }) {
   return { id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, t, mark: !!mark, file,
     score_raw: a.verdict.score_raw, dur: a.duration_s, n: a.n_windows, ws: a.window_seconds,
+    parts: a.why?.parts, q: a.why && a.n_windows <= 60 ? a.why.squares : undefined,   // why: the shares, and the map of the minute
     v: a.verdict, m: a.mark, s: { used: a.sensors.used, values: a.sensors.values, notes: a.sensors.notes },
     w: a.windows.map((w) => [w.label, w.p.queenright, w.p.queenless, w.p.rejecting, w.p_bee, w.sure ? 1 : 0, w.silent ? 1 : 0]) };
 }
@@ -157,11 +161,11 @@ function fromEntry(e) {
   const ws = e.ws || WS;
   return { duration_s: e.dur, n_windows: e.n, window_seconds: ws, verdict: e.v, mark: e.m, sensors: e.s || { used: false, values: {}, notes: [] },
     windows: (e.w || []).map((w, i, all) => ({ start: i && i === all.length - 1 ? Math.min(i * ws, e.dur - ws) : i * ws, end: Math.min((i + 1) * ws, e.dur || (i + 1) * ws), label: w[0], p: { queenright: w[1], queenless: w[2], rejecting: w[3] }, p_bee: w[4], sure: !!w[5], silent: !!w[6] })),
-    picture: pictures.get(e.id) || null, file: e.file };
+    why: e.parts && e.q ? { parts: e.parts, squares: e.q } : null, picture: pictures.get(e.id) || null, file: e.file };
 }
 
 async function monitorOf(h) {
-  const entries = (h ? h.entries : []).map((e) => ({ t: e.t, score_raw: e.score_raw, mark: !!e.mark }));
+  const entries = (h ? h.entries : []).map((e) => ({ t: e.t, score_raw: e.score_raw, mark: !!e.mark, ...(e.parts ? { parts: e.parts } : {}) }));
   if (server) {
     try {
       const r = await fetch('api/monitor', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ entries }) });
@@ -322,10 +326,13 @@ function analysisHTML(a, meta) {
   const scale = scored ? meter(v.score, [{ v: v.threshold, name: 'ngưỡng' }], own ? -1.5 : 0, own ? 2 : 1, 'điểm') : '';
   const cells = a.windows.map((w, i) => `<i data-i="${i}" data-st="${cellKey(w)}"${w.sure ? '' : ' data-unsure'}></i>`).join('');
   const notes = (a.sensors?.notes || []).map((n) => `<li data-lv="${esc(n.level)}"><i></i><span>${esc(n.text)}</span></li>`).join('');
+  const map = W.mapOf(a.why, a.windows, meta.band), spot = map.hot && a.windows[map.hot.i];
   return `<div class="hv-open"><div class="hv-open__a">
-    <div class="hv-head"><p class="hv-title">${esc(meta.title)}</p><p class="hv-meta">${esc(meta.sub)}</p></div>
+    <div class="hv-head"><p class="hv-title">${esc(meta.title)}</p><p class="hv-meta">${esc(meta.sub)}</p>${meta.yard ? `<p class="hv-meta">Ở trại ví dụ: <b>${esc(meta.yard)}</b>. <a href="#mo-to" data-to-visit="${esc(meta.row)}">Xem tổ này trong 3D</a></p>` : ''}</div>
     ${meta.audio ? `<audio class="hv-audio" controls preload="none" src="${esc(meta.audio)}"></audio>` : ''}
-    ${meta.log ? `<p class="hv-log"><span>Sổ nuôi ghi</span><b>${esc(meta.log)}</b></p><p class="hv-ref">Kết luận dưới đây do bản Nghe Tổ chưa từng nghe tổ ${esc(meta.hive)} đưa ra. Một bản ghi riêng lẻ chỉ để tham khảo; kết luận đáng dựa vào là của cả ngày.</p>` : ''}
+    ${meta.audio && meta.well ? `<div class="hv-ab" role="group" aria-label="So với tiếng lúc tổ khỏe"><button type="button" class="hv-btn hv-btn--sm" data-ab="${esc(meta.audio)}" aria-pressed="true">Bản ghi này</button><button type="button" class="hv-btn hv-btn--sm" data-ab="${esc(meta.well)}" aria-pressed="false">Lúc tổ khỏe</button></div>` : ''}
+    ${meta.day ? `<p class="hv-log hv-log--day" data-st="${meta.day.st}"><span>Đèn của tổ, tính cả 24 giờ</span><b><i class="fd-lamp"></i>${LIGHT[meta.day.st]}${meta.day.score != null ? `, điểm ngày ${num(meta.day.score)}` : ''}</b></p>` : ''}
+    ${meta.log ? `<p class="hv-log"><span>Sổ nuôi ghi</span><b>${esc(meta.log)}</b></p><p class="hv-ref">Kết luận dưới đây chỉ của riêng phút này, do bản Nghe Tổ chưa từng nghe tổ ${esc(meta.hive)} đưa ra. Đèn của tổ dựa vào cả ngày, nên hai bên có lúc khác nhau.</p>` : ''}
     <div class="hv-verdict" data-st="${st}">
       <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[v.status] || SHORT[v.status] || esc(v.status)}</span>${v.confident ? '' : '<span class="hv-chip hv-chip--plain">Chưa chắc</span>'}</div>
       <p class="hv-verdict__title">${esc(v.title)}</p>
@@ -339,10 +346,11 @@ function analysisHTML(a, meta) {
     ${a.windows.length ? `<div class="hv-block">
       <p class="hv-block__t">Từng đoạn ${ws} giây</p>
       <ul class="hv-legend"><li><i class="hv-key hv-key--st" data-st="ok"></i>Nghe như có chúa <b>${counts.ok}</b></li><li><i class="hv-key hv-key--st" data-st="alarm"></i>Nghe như có vấn đề <b>${counts.alarm}</b></li><li><i class="hv-key hv-key--st" data-st="none"></i>Vắng tiếng ong <b>${counts.none}</b></li></ul>
-      ${a.picture ? `<div class="hv-spec"><img src="${esc(a.picture)}" alt="Ảnh phổ của bản ghi: tần số theo thời gian" decoding="async"></div>` : ''}
+      ${a.picture ? `<div class="hv-spec"><img src="${esc(a.picture)}" alt="Ảnh phổ của bản ghi: tần số theo thời gian" decoding="async">${map.html}</div>` : ''}
       <div class="hv-strip" data-strip${a.windows.length > 120 ? ' data-many' : ''}>${cells}</div>
       <div class="hv-axis"><span>0:00</span><span>${mmss((a.duration_s || 0) / 2)}</span><span>${mmss(a.duration_s || 0)}</span></div>
       <p class="hv-detail" data-detail>Rê chuột hoặc chạm vào dải màu để xem từng đoạn.</p>
+      ${spot ? `<p class="hv-hot"><span>Chỗ đẩy điểm lên nhiều nhất${meta.band === map.hot.g ? ' trong dải làm đèn đổi màu' : ''}: <b>${mmss(spot.start)}–${mmss(spot.end)}</b>, <b>${D.bands[map.hot.g][0]}</b>.</span>${meta.audio ? `<button type="button" class="hv-btn hv-btn--sm" data-hear="${spot.start},${spot.end}" aria-pressed="false">Nghe chỗ này</button>` : ''}</p>` : ''}
     </div>` : ''}
     ${notes ? `<div class="hv-block"><p class="hv-block__t">Ghi chú từ cảm biến</p><ul class="hv-notes">${notes}</ul></div>` : ''}
     ${a.trace_id ? `<p class="hv-ref">Mã truy vết: <code>${esc(a.trace_id)}</code></p>` : ''}
@@ -362,11 +370,74 @@ function wireStrip(host, a) {
   strip.onclick = show;
   strip.onpointerleave = (ev) => { if (ev.pointerType === 'mouse') detail.textContent = rest; };
 }
+/** The two buttons beside a recording's sound: that very place again and again, and the same hive when it was well. */
+function wireSound(host) {
+  const audio = $('.hv-audio', host), hear = $('[data-hear]', host);
+  if (!audio) return;
+  let piece = null;
+  const calm = () => { piece = null; if (hear) { hear.setAttribute('aria-pressed', 'false'); hear.textContent = 'Nghe chỗ này'; } };
+  audio.addEventListener('timeupdate', () => { if (piece && (audio.currentTime >= piece[1] || audio.currentTime < piece[0] - 0.6)) audio.currentTime = piece[0]; });
+  audio.addEventListener('ended', () => { if (piece) { audio.currentTime = piece[0]; audio.play().catch(calm); } });
+  audio.addEventListener('pause', () => { if (!audio.ended) calm(); });
+  if (hear) hear.onclick = () => {
+    if (piece) { audio.pause(); return; }
+    piece = hear.dataset.hear.split(',').map(Number);
+    hear.setAttribute('aria-pressed', 'true'); hear.textContent = 'Dừng';
+    const go = () => { audio.currentTime = piece ? piece[0] : 0; };
+    if (audio.readyState) go(); else audio.addEventListener('loadedmetadata', go, { once: true });
+    audio.play().catch(calm);
+  };
+  $$('[data-ab]', host).forEach((b) => { b.onclick = () => {
+    if (b.getAttribute('aria-pressed') === 'true') return;
+    const t = audio.currentTime, on = !audio.paused, keep = piece;
+    $$('[data-ab]', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    audio.src = b.dataset.ab;
+    audio.addEventListener('loadedmetadata', () => { audio.currentTime = Math.min(t, Math.max(0, (audio.duration || t) - 0.3)); }, { once: true });
+    if (on) audio.play().then(() => { if (keep && hear) { piece = keep; hear.setAttribute('aria-pressed', 'true'); hear.textContent = 'Dừng'; } }).catch(calm); else audio.load();
+  }; });
+}
+
+// the keeper's own hives: of each, one healthy sound, the latest one and the day's most telling one stay in this browser (never sent), so the ear can compare
+const KEPT = ['khoe', 'moi', 'ro'];
+const shelf = (() => {
+  let db = null;
+  const open = () => (db ??= new Promise((ok, no) => {
+    const r = indexedDB.open('nghe-to-tieng', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('tieng');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }).catch(() => null));
+  const run = async (mode, f) => { const d = await open(); if (!d) return null; return new Promise((ok) => { const q = f(d.transaction('tieng', mode).objectStore('tieng')); q.onsuccess = () => ok(q.result ?? null); q.onerror = () => ok(null); }); };
+  return {
+    put: (h, kind, x) => (x.blob.size > 12e6 ? null : run('readwrite', (s) => s.put(x, `${h}:${kind}`))),
+    get: (h, kind) => run('readonly', (s) => s.get(`${h}:${kind}`)),
+    drop: (h, kind) => run('readwrite', (s) => s.delete(`${h}:${kind}`)),
+  };
+})();
+/** Where the yard's own station keeps a recording (web/server.py); nothing for a hive of this browser. */
+const atStation = (h, e) => (server && h.id.startsWith('tram:') && e?.file ? `api/yard/${encodeURIComponent(h.id.slice(5))}/${encodeURIComponent(e.file)}` : null);
+async function soundsOf(h, e) {
+  if (atStation(h, e)) { const well = byTimeDesc(h).find((x) => x.mark && x.id !== e.id); return { audio: atStation(h, e), well: atStation(h, well) }; }
+  const all = await Promise.all(KEPT.map((kind) => shelf.get(h.id, kind))), well = all[0], mine = all.find((x) => x?.id === e.id);
+  const url = (x) => { if (!voices.has(x.id)) voices.set(x.id, URL.createObjectURL(x.blob)); return voices.get(x.id); };
+  return { audio: voices.get(e.id) || (mine ? url(mine) : null), well: well && well.id !== e.id ? url(well) : null };
+}
+/** The band of sound the hive's day rests on most; before there is a day, the one the report found to lead (300-600 Hz). */
+function bandOf(h) { const w = monitorLocal(h.entries).why; return w ? reason.top(w) : 2; }
+/** Put a new recording's sound on the shelf. The day's most telling one gives way after a day, or to one that says more in the same band. */
+async function keepSound(h, e, blob) {
+  const x = { id: e.id, t: e.t, parts: e.parts, blob };
+  shelf.put(h.id, 'moi', x);
+  if (e.mark) { shelf.put(h.id, 'khoe', x); return; }
+  if (!e.parts) return;
+  const g = bandOf(h), top = await shelf.get(h.id, 'ro');
+  if (!(top && h.entries.some((q) => q.id === top.id) && top.parts[g] >= e.parts[g] && wall(e.t) - wall(top.t) < 24 * 3600e3)) shelf.put(h.id, 'ro', x);
+}
 
 // ---------------------------------------------------------------- window A: add a recording, read the day
 const bookEl = $('[data-book]'), recsEl = $('[data-recs]');
 const form = $('[data-form]'), dayEl = $('[data-day]'), listEl = $('[data-list]'), openEl = $('[data-open]');
-const hiveSel = $('[data-hive]'), hiveRow = $('[data-hive-row]'), hiveNew = $('[data-hive-new]'), hiveName = $('#hv-hive-name');
+const hiveSel = $('[data-hive]'), hiveToo = $('[data-hive-too]'), hiveNew = $('[data-hive-new]'), hiveName = $('#hv-hive-name');
+const zoneBox = $('[data-zone-field]'), zoneIn = $('[data-zone-in]'), zoneList = $('[data-zone-list]');
 const timeIn = $('[data-time]'), markIn = $('[data-mark]'), fileIn = $('[data-file]'), fileName = $('[data-file-name]');
 const msgEl = $('[data-form-msg]'), submitBtn = $('[data-submit]'), recBtn = $('[data-record]'), recText = $('[data-record-text]');
 const SENSORS = [['hive_temp', 'Nhiệt độ trong tổ', -20, 70], ['hive_humidity', 'Độ ẩm trong tổ', 0, 100], ['weather_temp', 'Nhiệt độ ngoài trời', -30, 60],
@@ -384,10 +455,13 @@ for (const app of [bookEl, recsEl]) app.addEventListener('click', (ev) => { cons
 
 function renderHives() {
   const h = shown(), option = (x) => `<option value="${esc(x.id)}"${h && x.id === h.id ? ' selected' : ''}>${esc(x.name)}</option>`;
-  hiveSel.innerHTML = `${book.hives.length ? `<optgroup label="Tổ của bạn">${book.hives.map(option).join('')}</optgroup>` : ''}<optgroup label="Sổ mẫu, dữ liệu thật">${demos.map(option).join('')}</optgroup>`;
+  hiveSel.innerHTML = hiveToo.innerHTML = `${book.hives.length ? `<optgroup label="Tổ của bạn">${book.hives.map(option).join('')}</optgroup>` : ''}<optgroup label="Sổ mẫu, dữ liệu thật">${demos.map(option).join('')}</optgroup>`;
+  zoneBox.hidden = !h || !!demo;
+  if (h && document.activeElement !== zoneIn) zoneIn.value = h.zone || '';
+  zoneList.innerHTML = [...new Set(book.hives.map((x) => x.zone).filter(Boolean))].map((z) => `<option value="${esc(z)}">`).join('');
 }
 function addHive(name) {
-  const h = { id: `h${Date.now().toString(36)}`, name: name.slice(0, 40), entries: [] };
+  const h = { id: `h${Date.now().toString(36)}`, name: name.slice(0, 40), zone: hive()?.zone || '', entries: [] };   // a new hive most often stands beside the last one
   book.hives.push(h);
   book.current = h.id;
   demo = null;
@@ -419,7 +493,7 @@ async function renderDay() {
       <p class="hv-verdict__act${d ? ' hv-still' : ''}">${words('action')}</p>
     </div>`;
   dayTime.hidden = !d;
-  document.dispatchEvent(new CustomEvent('nghe-to:day', { detail: { hive: d ? null : h, monitor: mon } }));
+  document.dispatchEvent(new CustomEvent('nghe-to:day', { detail: { hive: d ? null : h, demo: d } }));   // the keeper's own page of this hive (field.js)
   if (d) {
     if (dayTime.dataset.for !== d.id) {   // the slider stays in place while it is dragged; only the words around it change
       dayTime.dataset.for = d.id;
@@ -428,6 +502,7 @@ async function renderDay() {
     }
     $('[data-time-at]', dayTime).textContent = stamp(d.demo.t[d.at]);
     $('[data-time-log]', dayTime).textContent = D.status[String(d.demo.status[d.at])].label;
+    $('[data-demo-at]', dayTime).value = wall(d.entries[d.at].t);
     $('[data-demo-at]', dayTime).setAttribute('aria-valuetext', `${stamp(d.demo.t[d.at])}, ${SHORT[mon.status]}`);
   }
   dayLegend.innerHTML = legend([['dots', 'Điểm từng bản ghi'], ['a', 'Điểm ngày'], ['watch', `Theo dõi ${num(mon.watch_threshold)}`], ['alarm', `Báo động ${num(mon.threshold)}`],
@@ -439,6 +514,7 @@ async function renderDay() {
       <div><dt>Khoảng đang tính</dt><dd>${mon.from ? `${stamp(mon.from)}<span> đến ${stamp(mon.to)}</span>` : '–'}</dd></div>
     </dl>
     ${flags ? `<ul class="hv-flags">${flags}</ul>` : ''}
+    ${mon.why && judged ? `<div class="hv-block hv-why"><p class="hv-block__t">${reason.line(mon.why, st, true) || 'Vì sao đèn xanh: không dải tiếng nào đẩy điểm tới vạch.'}</p>${reason.bars(mon.why, num)}<p class="hv-hint">${reason.key}</p></div>` : ''}
     ${d ? `<p class="hv-hint">Số liệu thật của tổ ${esc(d.demo.id)} trong bộ Smart Bee Colony Monitor. Bản chấm điểm này chưa từng nghe tổ ${esc(d.demo.id)}.</p>` : ''}`;
   // a sample notebook is drawn whole: read up to the slider, the rest of its days faint ahead of it
   const all = d ? (d.whole ??= monitorLocal(d.entries).series) : mon.series, read = mon.series.length;
@@ -455,14 +531,15 @@ async function renderDay() {
   }));
   renderList(mon);
 }
-dayTime.addEventListener('input', (ev) => {   // the slider holds a time, so its knob stands under the chart's own hour
+/** Read a sample notebook up to another hour. */
+function moveDemo(ms) {
   if (!demo) return;
-  const ms = Number(ev.target.value);
   let i = demo.entries.length - 1;
   while (i > demo.first && wall(demo.entries[i].t) > ms) i--;
   demo.at = i;
   renderDay();
-});
+}
+dayTime.addEventListener('input', (ev) => moveDemo(Number(ev.target.value)));   // the slider holds a time, so its knob stands under the chart's own hour
 
 // ---------------------------------------------------------------- window B: the recordings and the open analysis
 function renderList(mon) {
@@ -474,8 +551,8 @@ function renderList(mon) {
   if (source === 'samples') {
     listEl.innerHTML = D.samples.map((s) => `<li><button type="button" class="hv-row${openKey === `s:${s.id}` ? ' is-sel' : ''}" data-sample="${esc(s.id)}">
       <span class="ui-avatar" data-tone="${1 + D.hives.findIndex((x) => x.id === s.hive)}">${esc(s.hive)}</span>
-      <span class="hv-row__a">${stamp(s.time)}</span><span class="hv-row__b">${esc(s.notes.label)}</span>
-      <span class="hv-chip" data-st="${KEY[s.status] || 'none'}">${SHORT[s.status] || esc(s.status)}${s.confident ? '' : ', chưa chắc'}</span></button></li>`).join('');
+      <span class="hv-row__a">${stamp(s.time)}</span><span class="hv-row__b">${esc(placeOf.get(s.id))} · ${esc(s.notes.label)}</span>
+      <span class="hv-chip" data-st="${lampOf.get(s.id).st}">Đèn ${LIGHT[lampOf.get(s.id).st].toLowerCase()}</span></button></li>`).join('');
     return;
   }
   if (!n) { listEl.innerHTML = `<li class="hv-none">Sổ của ${h ? esc(h.name) : 'tổ'} chưa có bản ghi. Bản ghi bạn thêm sẽ nằm ở đây, mới nhất ở trên.</li>`; return; }
@@ -491,9 +568,22 @@ function renderList(mon) {
   }).join('');
 }
 
+// the same recording by its name in the example yard, and the lamp of its whole day, which the keeper sees there
+const placeOf = new Map(D.yard.hives.map((y) => [y.id, `Tổ ${y.n}, ${D.yard.zones[y.zone].replace(/^Khu /, 'khu ')}`])), lampOf = new Map(D.yard.hives.map((y) => [y.id, y]));
+const LIGHT = { ok: 'Xanh', watch: 'Vàng', alarm: 'Đỏ', none: 'Chưa sáng' };
 const sampleCache = new Map([[D.first.id, D.first]]);
-async function openSample(id) {
+/** The day's window goes to the same hive and the same hour as a sample recording. */
+function followSample(id) {
+  const x = D.samples.find((q) => q.id === id), d = demos.find((q) => q.demo.id === x?.hive);
+  if (!d) return;
+  let i = d.entries.length - 1;
+  while (i > d.first && wall(d.entries[i].t) > wall(x.time)) i--;
+  demo = d; d.at = i;
+  renderHives(); renderDay();
+}
+async function openSample(id, follow = false) {
   openKey = `s:${id}`;
+  if (follow) followSample(id);
   $$('.hv-row', listEl).forEach((b) => b.classList.toggle('is-sel', b.dataset.sample === id));
   let s = sampleCache.get(id);
   if (!s) {
@@ -510,20 +600,40 @@ async function openSample(id) {
   }
   if (openKey !== `s:${id}`) return;
   const a = s.analysis;
-  openEl.innerHTML = analysisHTML(a, { title: `Tổ ${s.hive} · ${stamp(s.time)}`, sub: `${s.recorder} · ${mmss(a.duration_s)} · ${a.n_windows} đoạn ${Math.round(a.window_seconds)} giây`, audio: s.file, log: s.notes.label, hive: s.hive });
+  const well = D.samples.find((x) => x.hive === s.hive && x.notes.status === 0 && x.id !== s.id);
+  openEl.innerHTML = analysisHTML(a, { well: well && well.file, title: `Tổ ${s.hive} · ${stamp(s.time)}`, sub: `${s.recorder} · ${mmss(a.duration_s)} · ${a.n_windows} đoạn ${Math.round(a.window_seconds)} giây`, yard: placeOf.get(id), row: id, day: lampOf.get(id), audio: s.file, log: s.notes.label, hive: s.hive });
   wireStrip(openEl, a);
+  wireSound(openEl);
   openEl.parentElement.scrollTop = 0;
 }
-function openEntry(id) {
+const again = new Map();
+async function heardAgain(h, e) {
+  if (!again.has(e.id)) {
+    const r = await fetch(atStation(h, e));
+    if (!r.ok) throw new Error(String(r.status));
+    const when = new Date(wall(e.t)), j = await askServer(await r.blob(), e.file, {}, when.getUTCHours() + when.getUTCMinutes() / 60, e.mark ? null : markOf(h));
+    if (j.picture) pictures.set(e.id, j.picture);
+    again.set(e.id, { ...toEntry(j, { t: e.t, mark: e.mark, file: e.file }), id: e.id });
+  }
+  return again.get(e.id);
+}
+async function openEntry(id, band = null) {
   const h = hive();
   const e = h && h.entries.find((x) => x.id === id);
   if (!e) return;
   openKey = `e:${id}`;
   $$('.hv-entry', listEl).forEach((li) => li.classList.toggle('is-sel', $('[data-entry]', li).dataset.entry === id));
-  if (!e.v) { openEl.innerHTML = `<div class="hv-open"><p class="hv-title">${esc(h.name)} · ${stamp(e.t)}</p><p class="hv-wait">Bản ghi này do trạm ở trại chấm${Number.isFinite(e.score_raw) ? `, điểm ${num(e.score_raw)}` : ''}. Trạm chỉ giữ điểm, không giữ ảnh phổ.</p></div>`; return; }
-  const a = fromEntry(e);
-  openEl.innerHTML = analysisHTML(a, { title: `${h.name} · ${stamp(e.t)}`, sub: `${e.file || 'bản ghi'} · ${mmss(a.duration_s || 0)} · ${a.n_windows} đoạn ${Math.round(a.window_seconds)} giây${e.mark ? ' · đang là mốc' : ''}` });
+  let full = e;
+  if (!e.v) {   // the station keeps the score only: the recording is read again when somebody opens it
+    const words = (text) => { openEl.innerHTML = `<div class="hv-open"><p class="hv-title">${esc(h.name)} · ${stamp(e.t)}</p><p class="hv-wait">Bản ghi này do trạm ở trại chấm${Number.isFinite(e.score_raw) ? `, điểm ${num(e.score_raw)}` : ''}. ${text}</p></div>`; };
+    words('Đang nghe lại để chỉ từng đoạn.');
+    try { full = await heardAgain(h, e); } catch { if (openKey === `e:${id}`) words('Trạm không còn tệp tiếng này.'); return; }
+  }
+  const a = fromEntry(full), sound = await soundsOf(h, e);
+  if (openKey !== `e:${id}`) return;
+  openEl.innerHTML = analysisHTML(a, { ...sound, band, title: `${h.name} · ${stamp(e.t)}`, sub: `${e.file || 'bản ghi'} · ${mmss(a.duration_s || 0)} · ${a.n_windows} đoạn ${Math.round(a.window_seconds)} giây${e.mark ? ' · đang là mốc' : ''}` });
   wireStrip(openEl, a);
+  wireSound(openEl);
   openEl.parentElement.scrollTop = 0;
 }
 function openDefault() {
@@ -545,6 +655,35 @@ function csvOf(h, mon) {
   return rows.map((r) => r.map((c) => (/[",\n;]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : String(c))).join(',')).join('\r\n');
 }
 
+async function toggleMark(h, id) {
+  const e = h.entries.find((x) => x.id === id);
+  if (!e) return;
+  e.mark = !e.mark;
+  if (e.mark) shelf.get(h.id, 'moi').then((x) => { if (x?.id === e.id) shelf.put(h.id, 'khoe', x); });
+  save(); await renderDay(); if (openKey === `e:${e.id}`) openEntry(e.id);
+}
+async function removeEntry(h, id) {
+  h.entries = h.entries.filter((x) => x.id !== id);
+  pictures.delete(id); voices.delete(id);
+  for (const kind of KEPT) shelf.get(h.id, kind).then((x) => { if (x?.id === id) shelf.drop(h.id, kind); });
+  save(); await renderDay(); if (openKey === `e:${id}`) openDefault();
+}
+function removeHive(h) {
+  h.entries.forEach((e) => { pictures.delete(e.id); voices.delete(e.id); });
+  KEPT.forEach((kind) => shelf.drop(h.id, kind));
+  book.hives = book.hives.filter((x) => x.id !== h.id);
+  book.current = book.hives[0]?.id || null;
+  if (!book.hives.length) demo = demos.find((d) => d.demo.id === D.demo) || demos[0];
+  save(); renderHives(); setSource(hive() && hive().entries.length ? 'hive' : 'samples');
+}
+function saveCsv(h) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff', csvOf(h, monitorLocal(h.entries))], { type: 'text/csv;charset=utf-8' }));
+  a.download = `so-to-${h.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() || 'to'}.csv`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+
 const confirmEl = $('[data-confirm]'), footMain = $('[data-foot-main]');
 const askDelete = (on) => { confirmEl.hidden = !on; footMain.hidden = on; };
 recsEl.addEventListener('click', async (ev) => {
@@ -552,52 +691,30 @@ recsEl.addEventListener('click', async (ev) => {
   const h = hive();
   let b;
   if ((b = el('[data-src]'))) { askDelete(false); setSource(b.dataset.src); return; }
-  if ((b = el('[data-sample]'))) { setView(recsEl, 'open'); openSample(b.dataset.sample); showTop(recsEl); return; }
+  if ((b = el('[data-sample]'))) { setView(recsEl, 'open'); openSample(b.dataset.sample, true); showTop(recsEl); return; }
   if ((b = el('[data-entry]'))) { setView(recsEl, 'open'); openEntry(b.dataset.entry); showTop(recsEl); return; }
-  if ((b = el('[data-mark-toggle]')) && h) {
-    const e = h.entries.find((x) => x.id === b.dataset.markToggle);
-    if (e) { e.mark = !e.mark; save(); await renderDay(); if (openKey === `e:${e.id}`) openEntry(e.id); }
-    return;
-  }
-  if ((b = el('[data-del]')) && h) {
-    const id = b.dataset.del;
-    h.entries = h.entries.filter((x) => x.id !== id);
-    pictures.delete(id);
-    save();
-    await renderDay();
-    if (openKey === `e:${id}`) openDefault();
-    return;
-  }
-  if (el('[data-csv]') && h) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['﻿', csvOf(h, monitorLocal(h.entries))], { type: 'text/csv;charset=utf-8' }));
-    a.download = `so-to-${h.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() || 'to'}.csv`;
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-    return;
-  }
+  if ((b = el('[data-to-visit]'))) { ev.preventDefault(); shared.goVisit(b.dataset.toVisit); return; }
+  if ((b = el('[data-mark-toggle]')) && h) { toggleMark(h, b.dataset.markToggle); return; }
+  if ((b = el('[data-del]')) && h) { removeEntry(h, b.dataset.del); return; }
+  if (el('[data-csv]') && h) { saveCsv(h); return; }
   if (el('[data-hive-del]') && h) { $('[data-confirm-text]').textContent = `Xoá ${h.name} cùng ${h.entries.length} bản ghi của tổ này khỏi sổ?`; askDelete(true); return; }
   if (el('[data-confirm-no]')) { askDelete(false); return; }
-  if (el('[data-confirm-yes]') && h) {
-    h.entries.forEach((e) => pictures.delete(e.id));
-    book.hives = book.hives.filter((x) => x.id !== h.id);
-    book.current = book.hives[0]?.id || null;
-    if (!book.hives.length) demo = demos.find((d) => d.demo.id === D.demo) || demos[0];
-    save();
-    askDelete(false);
-    renderHives();
-    setSource(hive() && hive().entries.length ? 'hive' : 'samples');
-  }
+  if (el('[data-confirm-yes]') && h) { askDelete(false); removeHive(h); }
 });
 
 // ---------------------------------------------------------------- the form
-hiveSel.addEventListener('change', () => {
-  demo = demos.find((d) => d.id === hiveSel.value) || null;
+for (const sel of [hiveSel, hiveToo]) sel.addEventListener('change', () => {
+  demo = demos.find((d) => d.id === sel.value) || null;
   askDelete(false);
-  if (demo) { renderDay(); return; }
-  book.current = hiveSel.value;
-  save();
-  setSource(hive().entries.length ? 'hive' : source);
+  if (!demo) { book.current = sel.value; save(); }
+  renderHives();
+  if (demo) renderDay(); else setSource(hive().entries.length ? 'hive' : source);
+});
+zoneIn.addEventListener('change', () => {
+  const h = demo ? null : hive();
+  if (!h) return;
+  h.zone = zoneIn.value.trim().replace(/^khu\b/i, 'Khu').slice(0, 30);
+  save(); renderHives(); renderDay();
 });
 $('[data-hive-add]').addEventListener('click', () => { hiveNew.hidden = !hiveNew.hidden; if (!hiveNew.hidden) hiveName.focus(); });
 $('[data-hive-save]').addEventListener('click', () => {
@@ -717,7 +834,9 @@ form.addEventListener('submit', async (ev) => {
     const j = server ? await askServer(picked.blob, picked.name, sensors, hour, mark) : await askEngine(picked.blob, sensors, mark);
     const e = toEntry(j, { t, mark: markIn.checked, file: picked.name });
     if (j.picture) pictures.set(e.id, j.picture);
+    voices.set(e.id, URL.createObjectURL(picked.blob));
     h.entries.push(e);
+    keepSound(h, e, picked.blob);
     const kept = save();
     if (!e.mark) document.dispatchEvent(new CustomEvent('nghe-to:entry', { detail: { hive: h } }));   // a lamp that turns worse is said aloud
     picked = null; fileIn.value = ''; fileName.textContent = fileHint; markIn.checked = false;
@@ -805,7 +924,8 @@ if ('IntersectionObserver' in window) {
 
 // ---------------------------------------------------------------- start
 timeIn.value = nowLocal();
-$('[data-engine]').textContent = server ? 'Bản ghi được gửi tới máy chủ đang chạy trang này để phân tích.' : 'Bản ghi được phân tích ngay trong trình duyệt này, không gửi đi đâu.';
+document.addEventListener('nghe-to:why', () => { if (demo) renderDay(); });   // the shares of the sample hives have come in
+$('[data-engine]').textContent = server ? 'Bản ghi được gửi tới máy chủ đang chạy trang này để phân tích.' : 'Bản ghi được phân tích ngay trong trình duyệt này, không gửi đi đâu. Mỗi tổ giữ lại trong máy vài đoạn tiếng để nghe so.';
 form.addEventListener('pointerdown', warmUp, { once: true });
 form.addEventListener('focusin', warmUp, { once: true });
 renderHives();
@@ -814,6 +934,7 @@ renderDay();
 openDefault();
 
 // ---------------------------------------------------------------- the keeper's part: 3D, today's list, reminders, hours saved
+/** The notebook of a hive. */
 function openHive(id) {
   demo = demos.find((d) => d.id === id) || null;
   if (!demo) { book.current = id; save(); }
@@ -822,6 +943,33 @@ function openHive(id) {
   if (demo) renderDay(); else setSource(hive()?.entries.length ? 'hive' : source);
   setView(bookEl, 'open');
   $('#so-to').scrollIntoView({ block: 'start' });
+}
+/** Of a hive's last day the recording that moved its lamp most, as far as its sound can still be played. */
+async function tellingOf(h) {
+  const all = byTimeDesc(h), g = bandOf(h);
+  const day = all.filter((e) => !e.mark && e.parts && wall(e.t) > wall(all[0].t) - 24 * 3600e3).sort((a, b) => b.parts[g] - a.parts[g]);
+  if (all[0] && atStation(h, all[0])) return day[0] || all[0];
+  const kept = (await Promise.all(['ro', 'moi'].map((kind) => shelf.get(h.id, kind)))).filter(Boolean);
+  return kept.map((x) => all.find((e) => e.id === x.id)).find(Boolean) || day[0] || all[0] || null;
+}
+/** The two sounds to put side by side when a hive is opened: healthy, and the one its lamp rests on, with the second of the marked place. */
+async function soundsFor(h) {
+  const e = await tellingOf(h), well = byTimeDesc(h).find((x) => x.mark && x.id !== e?.id);
+  if (!e) return {};
+  const s = await soundsOf(h, e), a = fromEntry(e), hot = W.mapOf(a.why, a.windows, bandOf(h)).hot, healthy = await shelf.get(h.id, 'khoe');
+  return { ...(s.audio ? { now: { url: s.audio, when: e.t, at: e.at?.[bandOf(h)] ?? (hot ? a.windows[hot.i].start : null) } } : {}),
+    ...(s.well ? { well: { url: s.well, when: healthy?.t || well?.t, at: null } } : {}) };
+}
+/** From a hive that has just been opened to its numbers: the very same recording, with the same place marked. */
+async function toTechnical(row) {
+  setView(recsEl, 'open');
+  if (row.own) {
+    const e = await tellingOf(row.hive);
+    demo = null; book.current = row.hive.id; save(); renderHives(); source = 'hive';
+    await renderDay();
+    if (e) await openEntry(e.id, bandOf(row.hive));
+  } else { source = 'samples'; await openSample(row.id, true); }
+  $('#vi-du').scrollIntoView({ block: 'start' });
 }
 function newHive() {
   setView(bookEl, 'list');
@@ -833,13 +981,21 @@ function newHive() {
 function fromStation(list) {
   let news = false;
   const first = !book.hives.length;
+  const listed = new Set(list.map((s) => s.id));
   for (const s of list) {
-    const h = book.hives.find((x) => x.id === s.id);
-    if (!h) { book.hives.push({ ...s, checks: [] }); news = true; } else if (h.entries.length !== s.entries.length || h.entries.at(-1)?.t !== s.entries.at(-1)?.t) { h.entries = s.entries; news = true; }
+    // a hive whose folder has moved to another zone comes under another id: what the keeper found in it goes along
+    const h = book.hives.find((x) => x.id === s.id) || book.hives.find((x) => x.id.startsWith('tram:') && x.name === s.name && !listed.has(x.id));
+    if (!h) { book.hives.push({ ...s, checks: [] }); news = true; continue; }
+    if (h.id === s.id && (h.zone || '') === (s.zone || '') && h.entries.length === s.entries.length && h.entries.at(-1)?.t === s.entries.at(-1)?.t) continue;
+    if (book.current === h.id) book.current = s.id;
+    Object.assign(h, s); news = true;
   }
   if (!news) return;
   if (first) demo = null;
   if (!hive() || !book.current) book.current = book.hives[0].id;
   save(); renderHives(); renderDay();
 }
-(await import(at(D.files.field))).start({ D, R, $, $$, esc, num, stamp, wall, pad2, KEY, demos, monitorLocal, at, server, save, openHive, newHive, redraw: renderDay, fromStation, hives: () => book.hives });
+const shared = { D, R, $, $$, esc, num, stamp, wall, pad2, KEY, demos, monitorLocal, at, server, save, openHive, newHive, redraw: renderDay, fromStation, hives: () => book.hives, words: reason,
+  Ear: W.Ear, decode: W.decode, soundsFor, toTechnical, moveDemo, toggleMark, removeEntry, removeHive, saveCsv, addForm: () => { setView(bookEl, 'list'); showTop(bookEl); }, goVisit() {} };
+W.start(shared);
+(await import(at(D.files.field))).start(shared);

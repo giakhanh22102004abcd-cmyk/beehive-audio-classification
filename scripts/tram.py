@@ -23,7 +23,8 @@ from beehive.inference import HiveAnalyzer
 from beehive.station import Station, screen, senders
 
 
-def web(yard: Path, port: int) -> None:
+def web(yard: Path, port: int) -> str:
+    """Open the page for the phones on this Wi-Fi; returns its address, which the messages then carry."""
     import socket
 
     import uvicorn
@@ -40,24 +41,25 @@ def web(yard: Path, port: int) -> None:
         except OSError:
             address = "127.0.0.1"
     print(f"Trang của trại: http://{address}:{port}  (ai cùng mạng Wi-Fi đều mở được)", flush=True)
+    return f"http://{address}:{port}"
 
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("trai", type=Path, help="thư mục của trại, mỗi tổ một thư mục con")
+    ap.add_argument("trai", type=Path, help="thư mục của trại: mỗi tổ một thư mục, có thể xếp các tổ vào thư mục của từng khu")
     ap.add_argument("--mot-lan", action="store_true", help="xem một lần rồi thôi")
     ap.add_argument("--phut", type=float, default=5, help="số phút giữa hai lần xem (mặc định 5)")
     ap.add_argument("--gio-sang", type=int, default=6, help="giờ gửi danh sách cả trại mỗi sáng (mặc định 6; -1 là không gửi)")
     ap.add_argument("--web", type=int, metavar="CỔNG", help="mở trang Nghe Tổ ở cổng này")
     a = ap.parse_args()
     if not a.trai.is_dir():
-        print(f"Không thấy thư mục {a.trai}. Tạo thư mục này, mỗi tổ một thư mục con.", file=sys.stderr)
+        print(f"Không thấy thư mục {a.trai}. Tạo thư mục này, mỗi tổ một thư mục con (hoặc mỗi khu một thư mục, trong đó mỗi tổ một thư mục).", file=sys.stderr)
         return 1
     ways = senders()
     station = Station(a.trai, HiveAnalyzer.load(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang)
     print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
     if a.web:
-        web(a.trai, a.web)
+        station.page = web(a.trai, a.web)
     while True:
         station.scan()
         if a.mot_lan:

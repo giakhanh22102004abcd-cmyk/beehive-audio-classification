@@ -6,6 +6,7 @@
 """
 
 import io
+import json
 import sys
 import threading
 import time
@@ -18,14 +19,32 @@ from playwright.sync_api import sync_playwright
 
 HERE = Path(__file__).resolve().parent
 STATIC, SITE, WORK = HERE.parent / "static", HERE.parent / "static" / "hive", HERE / "work"
+sys.path.insert(0, str(HERE.parent))
+import build_page  # noqa: E402  the example yard of the page: the same lamps in the picture as in the list
+
+
+def zones() -> str:
+    """The example yard as the scene takes it: a lamp and a zone for every hive, and the names of the zones."""
+    index, hives = (json.loads((build_page.DATA / f"{n}.json").read_text(encoding="utf-8")) for n in ("index", "hives"))
+    rows = build_page.yard(index["samples"], hives["hives"], index["rules"])
+    return f"hives:{json.dumps([{'state': r['st'], 'zone': r['zone']} for r in rows])},zones:{json.dumps(build_page.ZONES, ensure_ascii=False)}"
+
+
+def comb(kind: str) -> tuple:
+    return ((1200, 1100), False, f"mountHive(h,{{near:true,view:'comb',comb:'{kind}',queen:{'false' if kind == 'lost' else 'true'},state:'{'alarm' if kind == 'lost' else 'ok'}'}})")
+
+
 FARM = "Array.from({length:40},(_,i)=>({state:[3,11,22,36].includes(i)?'alarm':[7,16,29,34].includes(i)?'watch':'ok'}))"
-SHOTS = {  # name: (size, see-through, the scene)
+SKY = "linear-gradient(#8fb8d4 0%, #cfe0e4 34%, #e3e9da 47%, #b9c596 56%, #7f9355 80%)"  # daylight behind a yard, as .fd-yard has it in field.css
+SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     "poster": ((1500, 1500), True, "mountHive(h,{view:'open',state:'off'})"),  # its two lights are drawn by the page, in the colour of the moment
     "step-1": ((1200, 900), False, "mountHive(h,{view:'recorder',state:'ok'})"),
     "step-2": ((1200, 900), False, "mountHive(h,{view:'closed',state:'ok'})"),
-    "step-3": ((1200, 900), False, "mountYard(h,{hives:[{state:'alarm'},{state:'ok'},{state:'watch'}],el:.36,az:.36})"),
-    "yard": ((1200, 900), False, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
-    "lock": ((560, 1180), False, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
+    "step-3": ((1200, 900), SKY, "mountYard(h,{hives:[{state:'alarm'},{state:'ok'},{state:'watch'}],el:.36,az:.36})"),
+    "yard-zones": ((1200, 1300), SKY, f"mountYard(h,{{{zones()},el:.56,az:.18}})"),
+    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite")},  # the frame the recorder hangs in, four ways it can look
+    "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
+    "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
     "icon": ((1024, 1024), True, "mountHive(h,{view:'closed',state:'ok',safe:()=>[90,90,934,934]})"),
 }
 PAGE = """<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:transparent}#h{position:relative;width:100vw;height:100vh;overflow:hidden}
@@ -48,12 +67,13 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
-def shoot(browser, port: int, size: tuple[int, int], clear: bool, scene: str) -> Image.Image:
+def shoot(browser, port: int, size: tuple[int, int], behind: bool | str, scene: str) -> Image.Image:
     w, h = size
     page = browser.new_context(viewport={"width": w, "height": h}).new_page()
     page.goto(f"http://127.0.0.1:{port}/__still")
     page.wait_for_function("window.ready")
-    page.evaluate(f"document.documentElement.style.background = '{'transparent' if clear else '#141312'}'")
+    clear = behind is True
+    page.evaluate(f"document.documentElement.style.background = '{'transparent' if clear else behind or '#141312'}'")
     page.evaluate(f"(async () => {{ const h = document.getElementById('h'); const x = await S.{scene}; if (x.ready) await x.ready; window.up = true; }})()")
     page.wait_for_function("window.up", timeout=90_000)
     time.sleep(4)  # the bees settle

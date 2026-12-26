@@ -277,7 +277,6 @@
   .hv-more summary { padding-block: 12px; line-height: 23px; }   /* 44px to a finger, and it keeps its arrow */
   .hv-audio { height: 44px; }
   .hv-body--form, .hv-day, .hv-open { padding: 14px; }
-  #so-to .group > .grid p { font-size: 17px; }
 }
 
 /* ---- how the machine decides: pinned chapters, each step a drawn fragment on the lit ground */
@@ -494,11 +493,10 @@ main > #tieu-chi:not(.is-live) > .mo-pc__grid { align-items: stretch; align-cont
 /* a phone: a pane is as tall as what it holds, so nothing (the slider above all) waits inside an inner scroll;
    only the long list of recordings keeps a frame of its own */
 @media (max-width: 639px) {
-  #so-to > .wrap { grid-template-rows: auto auto; row-gap: var(--s-6); align-content: start; }
-  #so-to .app.ui { flex: none; grid-template-rows: auto auto; scroll-margin-top: calc(var(--nav, 64px) + var(--s-3)); }
-  #so-to .hv-scroll { position: static; overflow: visible; }
-  #so-to .hv-listwrap { height: 64vh; height: 64svh; min-height: 320px; }
-  #so-to .hv-listwrap > .hv-scroll { position: absolute; overflow-y: auto; }
+  :is(#so-to, #soi) .app.ui { flex: none; grid-template-rows: auto auto; scroll-margin-top: calc(var(--nav, 64px) + var(--s-3)); }
+  :is(#so-to, #soi) .hv-scroll { position: static; overflow: visible; }
+  #soi .hv-listwrap { height: 64vh; height: 64svh; min-height: 320px; }
+  #soi .hv-listwrap > .hv-scroll { position: absolute; overflow-y: auto; }
 }
 /* the main button under the mouse: a smaller change of colour, so its words keep 4.5:1 */
 html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { background: color-mix(in oklab, var(--action) 93%, var(--bg)); }
@@ -510,7 +508,8 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
 </head>
 <body>
 <!-- type: software (a hive notebook for beekeepers)
-     order: the keeper's part first (the hive, today, placing the recorder, reminders, his notebook, the hours saved), then what was measured and how
+     order: the keeper's part first (the hive, the yard by zones, opening a hive, placing the recorder, reminders, his notebook, the hours saved), in his own words and without a measure;
+            then #ky-thuat says where the technical part begins: what the machine leans on, every recording and every hour with its score, how far it is right
      3D: #top and the two yards are drawn by hive/hive3d.js from web/scene; without it each shows a still picture, and the hive's lights still follow the slider
      moments: pinned-chapters in #tieu-chi (the three rules, one picture each), counter-rolls in #ket-qua (the four results)
      every section opens with the same two lines: what it is for ("Mục tiêu") and the one thing to take away ("Điểm nhấn") -->
@@ -519,17 +518,20 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
     <a class="skip-link" href="#top">Đến nội dung</a>
     <a class="nav__logo" href="#top">Nghe Tổ</a>
     <nav class="nav__links" aria-label="Chính">
-      <div class="nav__item"><a class="nav__link" href="#hom-nay">Việc hôm nay</a></div>
+      <div class="nav__item"><a class="nav__link" href="#hom-nay">Trại hôm nay</a></div>
+      <div class="nav__item"><a class="nav__link" href="#mo-to">Mở tổ ra xem</a></div>
       <div class="nav__item"><a class="nav__link" href="#dat-may">Đặt máy</a></div>
       <div class="nav__item"><a class="nav__link" href="#thong-bao">Thông báo</a></div>
       <div class="nav__item"><a class="nav__link" href="#so-to">Sổ tổ</a></div>
       <div class="nav__item"><a class="nav__link" href="#do-cong">Đỡ công</a></div>
       <div class="nav__item">
-        <a class="nav__link" href="#ket-qua">Đúng tới đâu <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <a class="nav__link" href="#ky-thuat">Phần kỹ thuật <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
         <div class="nav__menu">
           <div class="wrap grid">
             <div class="menu-col span-3">
               <p class="t-label">Tin được tới đâu</p>
+              <a href="#vi-sao">Máy dựa vào tiếng nào<span>Phổ âm, điểm từng dải, phép thử</span></a>
+              <a href="#soi">Soi từng bản ghi<span>Điểm từng đoạn, từng giờ</span></a>
               <a href="#ket-qua">Kết quả đo<span>Trên 100 lần, đúng mấy lần</span></a>
               <a href="#gioi-han">Điều chưa làm được<span>Để dùng đúng chỗ</span></a>
               <a href="#nhat-ky">Nhật ký @@N_HIVES@@ tổ thật<span>Từng giờ, kèm sự kiện</span></a>
@@ -564,13 +566,13 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
       <div class="fd-hero__text">
         <a class="pill" href="#ket-qua"><span>Đo trên @@N_HIVES@@ tổ ong thật</span><span class="muted">Xem kết quả</span></a>
         <h1 id="hero-h">Tổ ong nào cần kiểm tra trước?</h1>
-        <p class="fd-hero__lead">Đặt máy ghi vào giữa thùng. Máy so tiếng ong mỗi ngày với lúc chính tổ đó khỏe, rồi báo bằng ba màu đèn:</p>
+        <p class="fd-hero__lead">Đặt máy ghi vào từng thùng. Ong chúa có chuyện thì điện thoại báo: <b>tổ nào, ở khu nào, vì sao, phải làm gì.</b></p>
         <ul class="fd-lights" aria-label="Ba màu đèn">
           <li data-st="ok"><i class="fd-lamp"></i><b>Xanh</b><span>chưa cần mở</span></li>
           <li data-st="watch"><i class="fd-lamp"></i><b>Vàng</b><span>ghi âm thêm 1-2 ngày</span></li>
           <li data-st="alarm"><i class="fd-lamp"></i><b>Đỏ</b><span>mở ra xem ong chúa</span></li>
         </ul>
-        <div class="btn-row"><a class="btn btn--primary" href="#hom-nay">Xem việc hôm nay</a><a class="btn btn--secondary" href="#dat-may">Cách đặt máy</a></div>
+        <div class="btn-row"><a class="btn btn--primary" href="#hom-nay">Xem trại hôm nay</a><a class="btn btn--secondary" href="#dat-may">Cách đặt máy</a></div>
       </div>
       <div class="fd-play ui ui-panel hv-dark" data-play>
         <div class="fd-play__now">
@@ -592,7 +594,10 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           <button type="button" class="hv-btn" data-go3d="queen" aria-pressed="false">Ong chúa</button>
           <button type="button" class="hv-btn" data-go3d="door" aria-pressed="false">Cửa tổ</button>
         </div>
-        <p class="fd-play__note">Kéo thanh để xem đèn đổi màu. Màu đèn theo số đo thật; thùng, ong và máy ghi là mô hình minh họa.</p>
+        <div class="fd-play__foot">
+          <p class="fd-play__why" data-play-why hidden></p>
+          <p class="fd-play__note">Kéo thanh để xem đèn đổi màu. Màu đèn theo số đo thật; thùng, ong và máy ghi là mô hình minh họa.</p>
+        </div>
       </div>
     </div>
   </section>
@@ -600,39 +605,87 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
   <section class="section fd-sec" id="hom-nay" aria-labelledby="hom-nay-h">
     <div class="wrap">
       <div class="grid">
-        <h2 id="hom-nay-h" class="span-5">Việc hôm nay: mở tổ nào trước</h2>
+        <h2 id="hom-nay-h" class="span-5">Trại hôm nay: khu nào có tổ cần mở</h2>
         <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Nhìn một màn hình là biết hôm nay phải mở tổ nào.</dd></div><div><dt>Điểm nhấn</dt><dd>@@BOARD_KEY@@</dd></div></dl>
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Trại nhiều tổ, nhìn một cái là biết đi tới khu nào, mở tổ nào trước.</dd></div><div><dt>Điểm nhấn</dt><dd>@@BOARD_KEY@@</dd></div></dl>
         </div>
       </div>
       <div class="fd-today fill" data-today>
-        <div class="fd-yard" data-yard3d tabindex="0" role="group" aria-label="Mô hình 3D của trại: mỗi thùng một đèn, đèn nổi trên thùng là tổ cần chú ý">
-          <img class="fd-yard__poster" src="hive/step-3.webp@@HIVE_V@@" width="1200" height="900" alt="Ba thùng ong trên cỏ: một thùng đèn đỏ, một thùng đèn vàng, một thùng đèn xanh" loading="lazy">
+        <div class="fd-yard" data-yard3d tabindex="0" role="group" aria-label="Mô hình 3D của trại nhìn từ trên xuống: mỗi khu một ô, tổ cần mở có vòng đỏ trên mặt đất">
+          <img class="fd-yard__poster" src="hive/yard-zones.webp@@HIVE_V@@" width="1200" height="1300" alt="Trại ong chia ba khu trên bãi cỏ, mỗi khu có biển tên; vài thùng có vòng đỏ và vòng vàng trên mặt đất" loading="lazy">
           <div class="fd-tags" data-yard-tags aria-hidden="true"></div>
+          <div class="fd-yard__bar">
+            <button type="button" class="hv-btn" data-yard-all hidden>Xem cả trại</button>
+            <ul class="fd-key" aria-label="Ý nghĩa vòng trên mặt đất"><li data-st="alarm"><i></i>Vòng đỏ: mở ra xem</li><li data-st="watch"><i></i>Vòng vàng: ghi âm thêm</li></ul>
+          </div>
         </div>
         <div class="fd-board ui ui-panel hv-dark">
           <div class="fd-board__top">
             <div class="fd-switch" role="group" aria-label="Chọn trại">
-              <button type="button" class="hv-btn" data-farm="sample" aria-pressed="true">Trại mẫu, 4 tổ thật</button>
+              <button type="button" class="hv-btn" data-farm="sample" aria-pressed="true">Trại ví dụ, @@YARD_N@@ tổ</button>
               <button type="button" class="hv-btn" data-farm="own" aria-pressed="false">Trại của tôi</button>
             </div>
             <p class="fd-board__sum" data-today-sum aria-live="polite"></p>
+            <ul class="fd-zones" data-today-zones></ul>
           </div>
           <ol class="fd-rows" data-today-rows></ol>
-          <div class="fd-when" data-today-when>
-            <label class="fd-when__lab" for="fd-hour"><span>Kéo để xem ngày khác</span><b data-today-at></b></label>
-            <input type="range" id="fd-hour" min="-24" max="168" step="1" value="24" data-today-hour>
-            <p class="hv-hint">Bốn tổ này bị bắt chúa vào hai ngày khác nhau; ở đây xếp chung theo số giờ kể từ lúc bắt.</p>
-          </div>
+          <div class="fd-rest" data-today-rest></div>
           <div class="fd-board__foot">
             <button type="button" class="hv-btn hv-btn--go" data-today-send>Gửi danh sách</button>
             <button type="button" class="hv-btn" data-today-say hidden>Đọc to</button>
             <button type="button" class="hv-btn" data-today-print>In ra giấy</button>
+            <button type="button" class="hv-btn" data-first-hive data-today-add hidden>Thêm tổ</button>
             <p class="fd-board__msg" data-today-msg role="status"></p>
           </div>
         </div>
       </div>
+      <p class="fd-note" data-yard-note>Đèn, tiếng và sổ nuôi là thật: @@YARD_N@@ lúc ghi khác nhau của @@N_HIVES@@ tổ, xếp thành một trại để dễ hình dung. Bốn tổ này bị bắt chúa ra để thử, nên ở đây nhiều tổ có chuyện hơn trại thường. Máy cũng còn sót: trong @@YARD_OK@@ tổ đèn xanh có @@YARD_MISS@@ tổ thật ra đang có chuyện.</p>
       <p class="fd-score" data-score></p>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="mo-to" aria-labelledby="mo-to-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="mo-to-h" class="span-5">Mở tổ ra xem: vì sao báo, nhìn chỗ nào</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Đứng cạnh thùng ong, cầm điện thoại là biết nhìn vào đâu.</dd></div><div><dt>Điểm nhấn</dt><dd>Máy chỉ nghe ra chuyện <b>ong chúa</b>. Bệnh ấu trùng và ve thì máy chưa nghe ra, phải nhìn bằng mắt; hình ở đây chỉ cách nhìn.</dd></div></dl>
+        </div>
+      </div>
+      <div class="fd-visit fill ui ui-panel hv-dark" data-visit data-step="1" data-right="@@WHY_RIGHT@@">
+        <div class="fd-visit__scene" data-visit3d tabindex="0" role="group" aria-label="Mô hình 3D: khung cầu ở giữa thùng được nhấc lên, máy ghi nằm trong bánh tổ">
+          <img class="fd-visit__still" src="hive/comb-lost.webp@@HIVE_V@@" width="1200" height="1100" alt="Khung cầu ở giữa thùng: máy ghi nằm trong bánh tổ, không còn trứng mới, có mũ chúa chúc xuống" loading="lazy">
+          <button type="button" class="fd-pin" data-pin="recorder" data-want="under" hidden><i></i><span>Máy nghe ở đây</span></button>
+          <button type="button" class="fd-pin" data-pin="eggs" hidden><i>1</i><span></span></button>
+          <button type="button" class="fd-pin" data-pin="queen" hidden><i>2</i><span></span></button>
+          <button type="button" class="fd-pin" data-pin="cells" hidden><i>3</i><span></span></button>
+          <button type="button" class="fd-pin" data-pin="caps" data-want="left" hidden><i>4</i><span></span></button>
+          <div class="fd-visit__who" data-visit-who></div>
+          <div class="fd-visit__comb" role="group" aria-label="So hình bốn kiểu cầu" data-visit-combs>
+            <button type="button" class="hv-btn" data-comb="ok" aria-pressed="false">Tổ khỏe</button>
+            <button type="button" class="hv-btn" data-comb="lost" aria-pressed="true">Mất chúa</button>
+            <button type="button" class="hv-btn" data-comb="sick" aria-pressed="false">Ấu trùng bệnh</button>
+            <button type="button" class="hv-btn" data-comb="mite" aria-pressed="false">Có ve</button>
+            <button type="button" class="hv-btn" data-visit-back hidden>Lùi ra cả cầu</button>
+          </div>
+        </div>
+        <div class="fd-visit__side">
+          <div class="fd-visit__pick"><label for="fd-visit-hive">Đang xem</label><select class="hv-in" id="fd-visit-hive" data-visit-hive></select></div>
+          <section class="fd-ask1" data-visit-step="1">
+            <h3><button type="button" data-step-go="1" aria-expanded="true"><i>1</i>Vì sao máy báo</button></h3>
+            <div class="fd-ask1__in" data-visit-why></div>
+          </section>
+          <section class="fd-ask1" data-visit-step="2">
+            <h3><button type="button" data-step-go="2" aria-expanded="false"><i>2</i>Mở tổ, nhìn bốn chỗ</button></h3>
+            <div class="fd-ask1__in" data-visit-look></div>
+          </section>
+          <section class="fd-ask1" data-visit-step="3">
+            <h3><button type="button" data-step-go="3" aria-expanded="false"><i>3</i>Thấy gì thì bấm cái đó</button></h3>
+            <div class="fd-ask1__in" data-visit-found></div>
+          </section>
+        </div>
+      </div>
+      <p class="fd-note">Tiếng là bản ghi thật của tổ đang xem. Cầu ong 3D là hình minh họa, vẽ để biết phải tìm cái gì. Cách xem tổ và dấu hiệu bệnh theo <a href="https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf" target="_blank" rel="noopener">tài liệu nuôi ong của Sở KHCN Lạng Sơn</a>, <a href="https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a" target="_blank" rel="noopener">sổ tay bệnh ong của FAO</a> và <a href="https://www.woah.org/en/disease/diseases-of-bees/" target="_blank" rel="noopener">Tổ chức Thú y thế giới</a>. Nghi bệnh thì gọi cán bộ thú y, bảng này không thay họ.</p>
     </div>
   </section>
 
@@ -670,15 +723,15 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
       <div class="grid">
         <h2 id="thong-bao-h" class="span-5">Điện thoại báo khi cần mở tổ</h2>
         <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Người ở trại nhận được lời nhắc, không phải ngồi canh màn hình.</dd></div><div><dt>Điểm nhấn</dt><dd>Lời nhắc nói rõ ba điều: tổ nào, làm gì, trong bao lâu.</dd></div></dl>
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Người ở trại nhận được lời nhắc, không phải ngồi canh màn hình.</dd></div><div><dt>Điểm nhấn</dt><dd>Lời nhắc nói đủ bốn điều: tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì.</dd></div></dl>
         </div>
       </div>
       <div class="fd-alert fill">
         <div class="fd-phone" aria-hidden="true">
           <div class="fd-phone__in"><img src="hive/lock.webp@@HIVE_V@@" width="560" height="1180" alt="" loading="lazy">
             <p class="fd-phone__clock">06:30</p><p class="fd-phone__date">Thứ Bảy, 26 tháng 12</p>
-            <div class="fd-phone__card" data-st="alarm"><i class="fd-lamp"></i><div><p><b>Tổ 4: mở ra xem</b><span>bây giờ</span></p><p>Trong 1-2 ngày tới. Tìm ong chúa, trứng mới, mũ chúa.</p></div></div>
-            <div class="fd-phone__card" data-st="watch"><i class="fd-lamp"></i><div><p><b>Tổ 7: ghi âm thêm</b><span>06:29</span></p><p>Tiếng đã lệch so với lúc khỏe. Ghi thêm 1-2 ngày.</p></div></div>
+            <div class="fd-phone__card" data-st="alarm"><i class="fd-lamp"></i><div><p><b>@@PHONE_T@@</b><span>bây giờ</span></p>@@PHONE_B@@</div></div>
+            <div class="fd-phone__card" data-st="watch"><i class="fd-lamp"></i><div><p><b>@@PHONE_T2@@</b><span>06:29</span></p>@@PHONE_B2@@</div></div>
           </div>
         </div>
         <ul class="fd-ways">
@@ -696,7 +749,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           </li>
           <li>
             <h3>Nhắc giờ ra trại mỗi ngày</h3>
-            <p>Thêm một lịch lặp lại vào điện thoại. Lịch vẫn nhắc khi mất mạng và khi đã đóng trang. Tổ nào đang vàng hay đỏ còn có nút hẹn giờ riêng trong “Việc hôm nay”.</p>
+            <p>Thêm một lịch lặp lại vào điện thoại. Lịch vẫn nhắc khi mất mạng và khi đã đóng trang. Tổ nào đang vàng hay đỏ còn có nút hẹn giờ riêng trong “Trại hôm nay”.</p>
             <div class="fd-ways__do"><label class="fd-time"><span>Giờ nhắc</span><input class="hv-in" type="time" value="06:30" data-cal-time></label><button type="button" class="hv-btn" data-cal-file>Tải lịch</button><a class="hv-btn" data-cal-google target="_blank" rel="noopener" href="https://calendar.google.com/">Mở Google Lịch</a></div>
           </li>
           <li>
@@ -711,76 +764,176 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
 
   <section class="section fd-sec" id="so-to" aria-labelledby="so-to-h">
     <div class="wrap">
-      <div class="group">
-        <div class="grid">
-          <h2 id="so-to-h" class="span-5">Sổ tổ: thêm bản ghi, xem đèn đổi màu</h2>
-          <div class="span-6 start-7">
-            <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Mỗi tổ một cuốn sổ: đưa bản ghi vào, nhận kết luận của cả ngày.</dd></div><div><dt>Điểm nhấn</dt><dd>Mở tổ xong, bấm “Thấy chúa” hay “Không thấy chúa”. Đó là cách biết máy có đúng ở trại của bạn không.</dd></div></dl>
-          </div>
+      <div class="grid">
+        <h2 id="so-to-h" class="span-5">Sổ của từng tổ: thêm bản ghi, xem đèn</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Mỗi tổ một cuốn sổ: đưa bản ghi vào, đèn của tổ sáng lên.</dd></div><div><dt>Điểm nhấn</dt><dd>Mở tổ xong, ghi lại điều bạn thấy. Đó là cách biết máy có đúng ở trại của bạn không.</dd></div></dl>
         </div>
-        <div class="ui ui-panel app fill hv-dark" data-visual data-book data-view="open" role="region" aria-label="Sổ tổ: thêm bản ghi và kết luận trong ngày">
-          <div class="ui-win__bar app__bar">
-            <span class="ui-dots"><i></i><i></i><i></i></span>
-            <span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Sổ tổ</b></span>
-          </div>
-          <div class="hv-seg">
-            <button type="button" class="hv-btn" data-view-btn="list" aria-pressed="false">Thêm bản ghi</button>
-            <button type="button" class="hv-btn" data-view-btn="open" aria-pressed="true">Kết luận trong ngày</button>
-          </div>
-          <div class="app__pane app__pane--list">
-            <div class="hv-scroll"><div class="ui ui-panel hv-body hv-body--form">
-              <div class="hv-hivebox">
-                <div class="hv-field">
-                  <label class="hv-lab" for="hv-hive">Tổ</label>
-                  <div class="hv-inrow">
-                    <select class="hv-in" id="hv-hive" data-hive></select>
-                    <button type="button" class="hv-btn" data-hive-add>Thêm tổ</button>
-                  </div>
-                </div>
-                <div class="hv-field" data-hive-new hidden>
-                  <label class="hv-lab" for="hv-hive-name">Tên tổ mới</label>
-                  <div class="hv-inrow">
-                    <input class="hv-in" id="hv-hive-name" type="text" autocomplete="off" maxlength="40">
-                    <button type="button" class="hv-btn" data-hive-save>Lưu tổ</button>
-                  </div>
+      </div>
+      <div class="ui ui-panel app fill hv-dark" data-visual data-book data-view="open" role="region" aria-label="Sổ của một tổ: thêm bản ghi và đèn của tổ">
+        <div class="hv-seg">
+          <button type="button" class="hv-btn" data-view-btn="list" aria-pressed="false">Thêm bản ghi</button>
+          <button type="button" class="hv-btn" data-view-btn="open" aria-pressed="true">Đèn của tổ</button>
+        </div>
+        <div class="app__pane app__pane--list">
+          <div class="hv-scroll"><div class="ui ui-panel hv-body hv-body--form">
+            <div class="hv-hivebox">
+              <div class="hv-field">
+                <label class="hv-lab" for="hv-hive">Tổ</label>
+                <div class="hv-inrow">
+                  <select class="hv-in" id="hv-hive" data-hive></select>
+                  <button type="button" class="hv-btn" data-hive-add>Thêm tổ</button>
                 </div>
               </div>
-              <form class="hv-form" data-form novalidate>
-                <div class="hv-field" role="group" aria-labelledby="hv-file-lab">
-                  <span class="hv-lab" id="hv-file-lab">Bản ghi âm</span>
-                  <div class="hv-btnrow">
-                    <button type="button" class="hv-btn" data-pick>Chọn tệp</button>
-                    <button type="button" class="hv-btn" data-record aria-pressed="false"><span data-record-text>Thu âm</span></button>
-                  </div>
-                  <p class="hv-hint" data-file-name>WAV, FLAC, OGG, MP3 hoặc M4A; nên dài từ @@MIN_LEN@@ giây.</p>
-                  <input type="file" accept=".wav,.flac,.ogg,.oga,.opus,.mp3,.m4a,.aac,.mp4,.webm,audio/*" data-file hidden aria-labelledby="hv-file-lab">
+              <div class="hv-field" data-hive-new hidden>
+                <label class="hv-lab" for="hv-hive-name">Tên tổ mới</label>
+                <div class="hv-inrow">
+                  <input class="hv-in" id="hv-hive-name" type="text" autocomplete="off" maxlength="40" placeholder="Tổ số 3">
+                  <button type="button" class="hv-btn" data-hive-save>Lưu tổ</button>
                 </div>
-                <div class="hv-field">
-                  <label class="hv-lab" for="hv-time">Ngày giờ ghi</label>
-                  <input class="hv-in" id="hv-time" type="datetime-local" data-time>
+              </div>
+              <div class="hv-field" data-zone-field hidden>
+                <label class="hv-lab" for="hv-zone">Tổ nằm ở khu nào</label>
+                <input class="hv-in" id="hv-zone" type="text" autocomplete="off" maxlength="30" list="hv-zones" placeholder="Khu A, bờ ao, dãy trên…" data-zone-in>
+                <datalist id="hv-zones" data-zone-list></datalist>
+              </div>
+            </div>
+            <form class="hv-form" data-form novalidate>
+              <div class="hv-field" role="group" aria-labelledby="hv-file-lab">
+                <span class="hv-lab" id="hv-file-lab">Bản ghi âm</span>
+                <div class="hv-btnrow">
+                  <button type="button" class="hv-btn" data-pick>Chọn tệp</button>
+                  <button type="button" class="hv-btn" data-record aria-pressed="false"><span data-record-text>Thu âm</span></button>
                 </div>
-                <label class="hv-check"><input type="checkbox" data-mark><span>Tổ đang khỏe: dùng bản này làm mốc để so</span></label>
-                <details class="hv-more">
-                  <summary>Số đo cảm biến, nếu có</summary>
-                  <div class="hv-more__grid">
-                    <div class="hv-field"><label class="hv-lab" for="hv-s1">Nhiệt độ trong tổ, °C</label><input class="hv-in" id="hv-s1" inputmode="decimal" autocomplete="off" data-sensor="hive_temp"></div>
-                    <div class="hv-field"><label class="hv-lab" for="hv-s2">Độ ẩm trong tổ, %</label><input class="hv-in" id="hv-s2" inputmode="decimal" autocomplete="off" data-sensor="hive_humidity"></div>
-                    <div class="hv-field"><label class="hv-lab" for="hv-s3">Nhiệt độ ngoài trời, °C</label><input class="hv-in" id="hv-s3" inputmode="decimal" autocomplete="off" data-sensor="weather_temp"></div>
-                    <div class="hv-field"><label class="hv-lab" for="hv-s4">Độ ẩm ngoài trời, %</label><input class="hv-in" id="hv-s4" inputmode="decimal" autocomplete="off" data-sensor="weather_humidity"></div>
-                    <div class="hv-field"><label class="hv-lab" for="hv-s5">Gió, m/s</label><input class="hv-in" id="hv-s5" inputmode="decimal" autocomplete="off" data-sensor="wind_speed"></div>
-                    <div class="hv-field"><label class="hv-lab" for="hv-s6">Mây che, %</label><input class="hv-in" id="hv-s6" inputmode="decimal" autocomplete="off" data-sensor="cloud"></div>
-                  </div>
-                </details>
-                <p class="hv-msg" data-form-msg role="status" hidden></p>
-                <button type="submit" class="hv-btn hv-btn--go" data-submit>Phân tích và ghi vào sổ</button>
-                <p class="hv-engine" data-engine></p>
-              </form>
-              <div class="fd-check" data-check></div>
-            </div></div>
+                <p class="hv-hint" data-file-name>WAV, FLAC, OGG, MP3 hoặc M4A; nên dài từ @@MIN_LEN@@ giây.</p>
+                <input type="file" accept=".wav,.flac,.ogg,.oga,.opus,.mp3,.m4a,.aac,.mp4,.webm,audio/*" data-file hidden aria-labelledby="hv-file-lab">
+              </div>
+              <div class="hv-field">
+                <label class="hv-lab" for="hv-time">Ngày giờ ghi</label>
+                <input class="hv-in" id="hv-time" type="datetime-local" data-time>
+              </div>
+              <label class="hv-check"><input type="checkbox" data-mark><span>Tổ đang khỏe: lấy bản này làm tiếng lúc khỏe để so</span></label>
+              <details class="hv-more">
+                <summary>Số đo cảm biến, nếu có</summary>
+                <div class="hv-more__grid">
+                  <div class="hv-field"><label class="hv-lab" for="hv-s1">Nhiệt độ trong tổ, °C</label><input class="hv-in" id="hv-s1" inputmode="decimal" autocomplete="off" data-sensor="hive_temp"></div>
+                  <div class="hv-field"><label class="hv-lab" for="hv-s2">Độ ẩm trong tổ, %</label><input class="hv-in" id="hv-s2" inputmode="decimal" autocomplete="off" data-sensor="hive_humidity"></div>
+                  <div class="hv-field"><label class="hv-lab" for="hv-s3">Nhiệt độ ngoài trời, °C</label><input class="hv-in" id="hv-s3" inputmode="decimal" autocomplete="off" data-sensor="weather_temp"></div>
+                  <div class="hv-field"><label class="hv-lab" for="hv-s4">Độ ẩm ngoài trời, %</label><input class="hv-in" id="hv-s4" inputmode="decimal" autocomplete="off" data-sensor="weather_humidity"></div>
+                  <div class="hv-field"><label class="hv-lab" for="hv-s5">Gió, m/s</label><input class="hv-in" id="hv-s5" inputmode="decimal" autocomplete="off" data-sensor="wind_speed"></div>
+                  <div class="hv-field"><label class="hv-lab" for="hv-s6">Mây che, %</label><input class="hv-in" id="hv-s6" inputmode="decimal" autocomplete="off" data-sensor="cloud"></div>
+                </div>
+              </details>
+              <p class="hv-msg" data-form-msg role="status" hidden></p>
+              <button type="submit" class="hv-btn hv-btn--go" data-submit>Nghe và ghi vào sổ</button>
+              <p class="hv-engine" data-engine></p>
+            </form>
+          </div></div>
+        </div>
+        <div class="app__pane app__pane--open">
+          <div class="hv-scroll"><div class="ui ui-panel hv-body fd-one" data-lampday></div></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="do-cong" aria-labelledby="do-cong-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="do-cong-h" class="span-5">Đỡ được bao nhiêu công</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Tính trước cho chính trại của bạn: đỡ mấy giờ, còn phải mở mấy tổ.</dd></div><div><dt>Điểm nhấn</dt><dd data-lab-key>@@LAB_KEY@@</dd></div></dl>
+        </div>
+      </div>
+      <div class="fd-labour fill">
+        <div class="fd-lab ui ui-panel hv-dark" data-lab data-lo="@@LAB_LO@@" data-hi="@@LAB_HI@@" data-red="@@ALARM_FALSE@@">
+          <div class="fd-lab__in">
+            <label class="fd-dial"><span>Số tổ của trại</span><output data-lab-n-out>40</output><input type="range" min="5" max="300" step="5" value="40" data-lab-n></label>
+            <label class="fd-dial"><span>Phút cho một tổ mỗi lần mở</span><output data-lab-m-out>12</output><input type="range" min="4" max="30" step="1" value="12" data-lab-m></label>
+            <label class="fd-dial"><span>Số lượt mở cả trại mỗi tháng</span><output data-lab-r-out>4</output><input type="range" min="1" max="8" step="1" value="4" data-lab-r></label>
           </div>
-          <div class="app__pane app__pane--open">
-            <div class="hv-scroll"><div class="ui ui-panel hv-body" data-day></div></div>
+          <div class="fd-lab__out" data-lab-out aria-live="polite">@@LAB_OUT@@</div>
+          <p class="hv-hint">Cách tính: vẫn mở cả trại một lượt mỗi tháng; các lượt còn lại chỉ mở tổ được nhắc. Tổ yên ổn bị nhắc nhầm @@LAB_LO@@% số giờ ở bốn tổ lạ, @@LAB_HI@@% ở trại lạ, nên kết quả là một khoảng. Mười hai phút một tổ và một lượt mỗi 7-10 ngày lấy theo <a href="https://entnemdept.ifas.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/Time-Commitment-Associated-with-Keeping-Bees---American-Bee-Journal.pdf">Đại học Florida</a>. Chưa tính tiền máy ghi và công lắp.</p>
+        </div>
+        <div class="fd-yard fd-yard--many" data-lab3d tabindex="0" role="group" aria-label="Mô hình 3D của cả trại: mỗi thùng một máy ghi, thùng có đèn nổi là thùng được nhắc mở trong một lượt">
+          <img class="fd-yard__poster" src="hive/yard.webp@@HIVE_V@@" width="1200" height="900" alt="Một trại bốn mươi thùng ong nhìn từ trên cao, vài thùng có đèn đỏ hay đèn vàng nổi lên trên" loading="lazy">
+          <p class="fd-yard__cap" data-lab-cap></p>
+        </div>
+      </div>
+      <p class="fd-note">Đỡ công không có nghĩa là bỏ mở tổ. Cứ 100 giờ tổ có vấn đề, máy nhắc được @@WATCH_SENS@@ giờ và để sót @@WATCH_MISS@@ giờ, nên lượt mở cả trại mỗi tháng vẫn phải giữ.</p>
+    </div>
+  </section>
+
+  <section class="fd-line" id="ky-thuat" aria-labelledby="ky-thuat-h">
+    <div class="wrap">
+      <p class="fd-line__tag">Từ đây là phần kỹ thuật</p>
+      <h2 id="ky-thuat-h">Máy nghe ra bằng cách nào, và đúng tới đâu</h2>
+      <p>Người nuôi ong không cần đọc phần này. Ở đây có phổ âm, điểm số, phép thử và những chỗ máy còn sai, để người làm kỹ thuật kiểm lại được từng con số. Hai phần nói về cùng những tổ, cùng những bản ghi; bảng dưới nối cách nói của hai bên.</p>
+      <table class="fd-dict">@@TWO_TONGUES@@</table>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="vi-sao" aria-labelledby="vi-sao-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="vi-sao-h" class="span-5">Máy dựa vào tiếng nào để báo</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Mỗi lần đèn đỏ, chỉ ra đúng dải tiếng và đúng giây làm máy báo, rồi thử xem lý do đó có thật không.</dd></div><div><dt>Điểm nhấn</dt><dd>Máy dựa nhiều nhất vào tiếng ở dải 300–600 Hz, cỡ giọng hát nữ. Trả riêng dải này về như lúc khỏe, @@WHY_OUT@@ trên 100 giờ đèn đỏ sẽ tắt.</dd></div></dl>
+        </div>
+      </div>
+      <div class="fd-why fill ui ui-panel hv-dark" data-why>
+        <div class="fd-why__a">
+          <div class="fd-why__pick" role="group" aria-label="Chọn phút để nghe" data-why-pick></div>
+          <div class="fd-why__see" data-why-see data-wait="">
+            <canvas role="img" aria-label="Ảnh của một phút tiếng ong: thời gian đi ngang, tiếng cao ở trên"></canvas>
+            <div class="fd-why__band"><b>300–600 Hz</b></div>
+            <div class="fd-why__sq" data-why-squares aria-hidden="true"></div>
+            <button type="button" class="fd-why__hot" data-why-hot hidden><span>Máy để ý chỗ này nhất</span></button>
+            <i class="fd-why__head" data-why-head hidden></i>
+            <ul class="fd-why__hz" aria-hidden="true"><li style="--at:25%">300</li><li style="--at:50%">600</li><li style="--at:75%">900 Hz</li></ul>
           </div>
+          <div class="hv-axis" aria-hidden="true"><span>0 giây</span><span>15</span><span>30</span><span>45</span><span>60 giây</span></div>
+          <div class="fd-why__do">
+            <button type="button" class="hv-btn hv-btn--go" data-why-spot aria-pressed="false">Nghe đúng chỗ này</button>
+            <button type="button" class="hv-btn" data-why-all aria-pressed="false">Nghe cả phút</button>
+            <label class="hv-check"><input type="checkbox" data-why-only><span>Chỉ nghe dải 300–600 Hz</span></label>
+          </div>
+          <p class="hv-hint" data-why-note>Đang nghe mà bấm “Lúc tổ khỏe”, tiếng đổi ngay sang lúc khỏe để so. Ô càng sáng, máy càng dựa vào chỗ đó. Âm lượng các đoạn đã cân cho bằng nhau.</p>
+        </div>
+        <div class="fd-why__b">
+          <p class="fd-why__lamp" data-why-lamp data-st="alarm"></p>
+          <dl class="fd-why__say" data-why-say></dl>
+          <div class="fd-why__parts" data-why-parts hidden></div>
+        </div>
+      </div>
+      <div class="fd-proof">
+        <div>
+          <h3>Đèn đỏ thì thường có chuyện thật</h3>
+          <p class="fd-big"><b>@@WHY_RIGHT@@</b><span>trên 100 giờ đèn đỏ</span></p>
+          <p>tổ đúng là mất chúa hoặc chưa nhận chúa mới; đèn xanh thì chỉ @@WHY_GREEN@@. Nghe càng lâu, báo càng trúng:</p>
+          <ol class="fd-ladder">@@WHY_LADDER@@</ol>
+        </div>
+        <div>
+          <h3>Thử ngược lại: trả dải đó về, đèn tắt</h3>
+          <p class="fd-big"><b>@@WHY_OUT@@</b><span>trên 100 giờ đèn đỏ</span></p>
+          <p>sẽ tắt nếu riêng dải 300–600 Hz nghe như lúc khỏe. Trả bất cứ dải nào khác về, nhiều nhất @@WHY_OTHER@@ giờ tắt. Đo trên @@N_HIVES@@ tổ máy chưa từng nghe.</p>
+        </div>
+        <div>
+          <h3>Máy vẫn có lúc nhầm</h3>
+          <p class="fd-big"><b>@@WHY_WRONG@@</b><span>trên 100 giờ đèn đỏ</span></p>
+          <p>là nhầm, và gần như lần nào cũng vì chính dải này (@@WHY_WRONG_SAME@@ trong @@WHY_WRONG_N@@ giờ). Trại thường ít tổ mất chúa hơn @@N_HIVES@@ tổ thử này, nên sẽ nhầm nhiều hơn. Vì vậy máy nói “mở ra xem”, không nói “tổ đã mất chúa”.</p>
+        </div>
+      </div>
+      <p class="fd-note">Tiếng ở đây là bản ghi thật của tổ S4. Ba tổ kia không có tiếng nào nổi rõ như vậy: phần lệch nhỏ, chỉ hiện ra khi cộng cả ngày. Chưa có người chuyên môn nghe để gọi tên các tiếng này. <a class="link" href="@@REPO@@/blob/main/docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa">Cách tính và các phép thử</a></p>
+    </div>
+  </section>
+
+  <section class="section fd-sec" id="soi" aria-labelledby="soi-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="soi-h" class="span-5">Soi từng bản ghi, từng giờ</h2>
+        <div class="span-6 start-7">
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Mở đúng bản ghi mà người nuôi vừa nghe, và đúng những con số làm đèn của tổ đó đổi màu.</dd></div><div><dt>Điểm nhấn</dt><dd>Tên hai bên khớp nhau: mỗi tổ ở trại ví dụ là một bản ghi dưới đây, kèm tên tổ trong dữ liệu gốc.</dd></div></dl>
         </div>
       </div>
       <div class="ui ui-panel app fill hv-dark" id="vi-du" data-visual data-recs data-view="open" role="region" aria-label="Bản ghi của tổ và bản ghi mẫu, cùng kết quả phân tích của bản ghi đang mở">
@@ -816,33 +969,14 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           <div class="hv-scroll"><div class="ui ui-panel hv-body" data-open></div></div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="section fd-sec" id="do-cong" aria-labelledby="do-cong-h">
-    <div class="wrap">
-      <div class="grid">
-        <h2 id="do-cong-h" class="span-5">Đỡ được bao nhiêu công</h2>
-        <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Tính trước cho chính trại của bạn: đỡ mấy giờ, còn phải mở mấy tổ.</dd></div><div><dt>Điểm nhấn</dt><dd data-lab-key>@@LAB_KEY@@</dd></div></dl>
+      <div class="ui ui-panel fill hv-dark fd-tally" data-visual role="region" aria-label="Điểm từng giờ và điểm ngày của một tổ">
+        <div class="ui-win__bar app__bar">
+          <span class="ui-dots"><i></i><i></i><i></i></span>
+          <span class="ui-win__crumb">Nghe Tổ <i>/</i> <b>Điểm của cả ngày</b></span>
+          <label class="fd-tally__pick"><span>Tổ</span><select class="hv-in" data-hive-too></select></label>
         </div>
+        <div data-day></div>
       </div>
-      <div class="fd-labour fill">
-        <div class="fd-lab ui ui-panel hv-dark" data-lab data-lo="@@LAB_LO@@" data-hi="@@LAB_HI@@" data-red="@@ALARM_FALSE@@">
-          <div class="fd-lab__in">
-            <label class="fd-dial"><span>Số tổ của trại</span><output data-lab-n-out>40</output><input type="range" min="5" max="300" step="5" value="40" data-lab-n></label>
-            <label class="fd-dial"><span>Phút cho một tổ mỗi lần mở</span><output data-lab-m-out>12</output><input type="range" min="4" max="30" step="1" value="12" data-lab-m></label>
-            <label class="fd-dial"><span>Số lượt mở cả trại mỗi tháng</span><output data-lab-r-out>4</output><input type="range" min="1" max="8" step="1" value="4" data-lab-r></label>
-          </div>
-          <div class="fd-lab__out" data-lab-out aria-live="polite">@@LAB_OUT@@</div>
-          <p class="hv-hint">Cách tính: vẫn mở cả trại một lượt mỗi tháng; các lượt còn lại chỉ mở tổ được nhắc. Tổ yên ổn bị nhắc nhầm @@LAB_LO@@% số giờ ở bốn tổ lạ, @@LAB_HI@@% ở trại lạ, nên kết quả là một khoảng. Mười hai phút một tổ và một lượt mỗi 7-10 ngày lấy theo <a href="https://entnemdept.ifas.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/Time-Commitment-Associated-with-Keeping-Bees---American-Bee-Journal.pdf">Đại học Florida</a>. Chưa tính tiền máy ghi và công lắp.</p>
-        </div>
-        <div class="fd-yard fd-yard--many" data-lab3d tabindex="0" role="group" aria-label="Mô hình 3D của cả trại: mỗi thùng một máy ghi, thùng có đèn nổi là thùng được nhắc mở trong một lượt">
-          <img class="fd-yard__poster" src="hive/yard.webp@@HIVE_V@@" width="1200" height="900" alt="Một trại bốn mươi thùng ong nhìn từ trên cao, vài thùng có đèn đỏ hay đèn vàng nổi lên trên" loading="lazy">
-          <p class="fd-yard__cap" data-lab-cap></p>
-        </div>
-      </div>
-      <p class="fd-note">Đỡ công không có nghĩa là bỏ mở tổ. Cứ 100 giờ tổ có vấn đề, máy nhắc được @@WATCH_SENS@@ giờ và để sót @@WATCH_MISS@@ giờ, nên lượt mở cả trại mỗi tháng vẫn phải giữ.</p>
     </div>
   </section>
 
@@ -857,7 +991,7 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
       <div class="hv-res fill">
         <ol class="hv-res__list">@@RESULTS@@</ol>
         <p class="hv-res__axis" aria-hidden="true"><span></span><span></span><span>@@RESULTS_AXIS@@</span><span></span></p>
-        <p class="hv-res__note">Số lớn là số lần máy xếp đúng trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Chấm đặc: cả khoảng đó nằm trên 50 và điểm bám đúng ngày bắt chúa thật; nửa đặc: chỉ một trong hai; rỗng: không điều nào. Dữ liệu: @@N_HIVES@@ tổ, @@N_REC@@ bản ghi theo giờ, @@N_HOURS@@ giờ âm thanh ở California; trại mới có @@FARM_HIVES@@ tổ, @@FARM_REC@@ bản ghi một phút ở Montréal.</p>
+        <p class="hv-res__note">Số lớn là số lần máy xếp đúng trong 100 lần so một giờ tổ có vấn đề với một giờ tổ yên ổn. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Chấm đặc: cả khoảng đó nằm trên 50 và điểm bám đúng ngày bắt chúa thật; nửa đặc: chỉ một trong hai; rỗng: không điều nào. Dữ liệu: @@N_HIVES@@ tổ, @@N_REC@@ bản ghi theo giờ, @@N_HOURS@@ giờ âm thanh ở California; trại mới có @@FARM_HIVES@@ tổ, @@FARM_REC@@ bản ghi một phút ở Montréal. Bộ dữ liệu California có lỗi từ nguồn: @@REPEATS@@ trong @@MINUTES@@ phút là một đoạn 4,2 giây lặp lại; bỏ chúng khi chấm, số 81 còn @@CLEAN_HIVE@@ (<a class="link" href="@@REPO@@/blob/main/docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không">chi tiết</a>).</p>
       </div>
     </div>
   </section>
@@ -885,8 +1019,8 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
             <p>Có mốc, máy xếp đúng @@ONE_MARK@@ trên 100 lần so; không có mốc, @@ONE_ABS@@. Vì vậy sổ kết luận theo điểm ngày.</p>
           </li>
           <li>
-            <h3>Chưa tách được mất chúa với chúa mới chưa được nhận</h3>
-            <p>Hai trường hợp nghe gần giống nhau, nên máy chỉ nhắc chung. Phải mở tổ mới biết là trường hợp nào.</p>
+            <h3>Chỉ nghe ra chuyện ong chúa</h3>
+            <p>Mô hình chưa từng học bệnh ấu trùng hay ve, nên không báo hai thứ đó. Mất chúa và chúa mới chưa được nhận nghe gần giống nhau, nên máy chỉ nhắc chung.</p>
           </li>
           <li>
             <h3>Nhận ra “không có tiếng ong” còn thô</h3>

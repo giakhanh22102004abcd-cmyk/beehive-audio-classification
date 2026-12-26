@@ -41,6 +41,7 @@ import pandas as pd
 from .audio import MIN_SECONDS, AudioError, decode, resample, split_windows, to_mono, window_starts
 from .config import ALARM, MODELS_DIR, NOBEE, QUEEN_STATES, SAMPLE_RATE, STATE_INDEX, STATE_KEYS, WINDOW_SECONDS
 from .env import INSTANT, instant_features, sensor_notes
+from .explain import N_GROUPS, of_day, why
 
 BUNDLE_DIR = MODELS_DIR / "nghe_to"
 BUNDLE_VERSION = 2
@@ -69,6 +70,15 @@ MONITOR_VI = {
 }
 
 __all__ = ["AudioError", "HiveAnalyzer", "clean_sensors", "decode", "env_row", "monitor", "raw_score", "spectrogram_png", "verdict"]
+
+
+def minutes(n: int) -> list[int]:
+    """Where the one-minute clips of ``n`` windows begin, and their end; a tail of less than half a minute
+    joins the minute before it."""
+    cuts = list(range(0, n, CLIP_WINDOWS))
+    if len(cuts) > 1 and n - cuts[-1] < CLIP_WINDOWS // 2:
+        cuts.pop()
+    return [*cuts, n]
 
 
 def raw_score(p_alarm: float) -> float:
@@ -173,6 +183,12 @@ def verdict(p_state: np.ndarray, p_bee: np.ndarray, rules: dict | None = None, m
     }
 
 
+def _parts(v) -> list[float] | None:
+    """The shares a notebook entry carries, or None for one written before they existed."""
+    ok = isinstance(v, (list, tuple)) and len(v) == N_GROUPS and all(isinstance(x, (int, float)) and np.isfinite(x) for x in v)
+    return [float(x) for x in v] if ok else None
+
+
 def monitor(entries: list[dict], rules: dict | None = None) -> dict:
     """The verdict of one hive over a day, from its notebook. This is what the published
     numbers measure; a single recording is only one entry of it.
@@ -188,7 +204,9 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
     ``status`` is ``need_mark``, ``need_recordings``, ``queenright``, ``watch`` or ``alarm``.
     ``confident`` is False for a close call: fewer mark recordings or fewer recordings in the
     day than the rules ask for, or a score near the threshold. ``series`` replays the notebook:
-    for every recording after the mark, its own score and the daily mean up to that moment."""
+    for every recording after the mark, its own score and the daily mean up to that moment.
+    ``why`` splits the daily score over the bands of the sound (``explain.of_day``) when every
+    recording it rests on carries its ``parts``; without them it is None."""
     r = {**RULES, **(rules or {})}
     rows = []
     for e in entries or []:
@@ -198,10 +216,10 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
             continue
         if pd.isna(t) or not np.isfinite(z):
             continue
-        rows.append((t.tz_localize(None) if t.tzinfo else t, z, bool(e.get("mark"))))
+        rows.append((t.tz_localize(None) if t.tzinfo else t, z, bool(e.get("mark")), _parts(e.get("parts"))))
     rows.sort(key=lambda row: row[0])
-    marks = [z for _, z, m in rows if m]
-    later = [(t, z) for t, z, m in rows if not m]
+    marks = [z for _, z, m, _ in rows if m]
+    later = [(t, z) for t, z, m, _ in rows if not m]
     hours = pd.Timedelta(hours=float(r["monitor_hours"]))
     alarm_line = float(r["monitor_threshold"])
     watch_line = min(float(r["monitor_watch"]), alarm_line) if r.get("monitor_watch") is not None else alarm_line
@@ -211,7 +229,7 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
 
     out = {"status": "need_mark", "alarm": False, "mark": None, "mark_recordings": len(marks), "score": None,
            "threshold": round(alarm_line, 4), "watch_threshold": round(watch_line, 4), "hours": float(r["monitor_hours"]), "recordings": 0,
-           "from": None, "to": None, "confident": False, "close_call": [], "series": []}
+           "from": None, "to": None, "confident": False, "close_call": [], "why": None, "series": []}
     if marks:
         mark = float(np.mean(marks))
         out["mark"], out["status"] = round(mark, 4), "need_recordings"
@@ -223,6 +241,10 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
         if later:
             last = out["series"][-1]
             day_times = [tt for tt, _ in later if tt > later[-1][0] - hours]
+            heard = [v for tt, _, m, v in rows if not m and tt > later[-1][0] - hours]
+            healthy = [v for _, _, m, v in rows if m]
+            if all(heard) and all(healthy):
+                out["why"] = of_day(heard, healthy)
             close = []
             if len(marks) < r["mark_min_recordings"]:
                 close.append("few_marks")
@@ -314,10 +336,7 @@ class HiveAnalyzer:
         from .features import clip_columns, clip_vector
 
         cols = clip_columns(self.gbm.get("family", "acoustic"))
-        cuts = list(range(0, len(x), CLIP_WINDOWS))
-        if len(cuts) > 1 and len(x) - cuts[-1] < CLIP_WINDOWS // 2:
-            cuts.pop()  # a short tail joins the minute before it
-        cuts.append(len(x))
+        cuts = minutes(len(x))
         out = np.empty((len(x), len(STATE_KEYS)), np.float32)
         for lo, hi in zip(cuts[:-1], cuts[1:]):
             out[lo:hi] = model.predict_proba(clip_vector(x[lo:hi])[cols][None])[0]
@@ -336,7 +355,7 @@ class HiveAnalyzer:
         if self.gbm is not None:
             from .features import acoustic_features
 
-            x = acoustic_features(waves, self._acoustic())
+            x = self._tools["heard"] = acoustic_features(waves, self._acoustic())   # kept for ``_why``
             if self.gbm.get("state") is not None:
                 states.append(self._gbm_state(x, env)), w_state.append(weights.get("gbm", 1.0))
             if self.gbm.get("bee") is not None and self.net is None:
@@ -344,6 +363,21 @@ class HiveAnalyzer:
         p_state = np.average(np.stack(states), axis=0, weights=w_state)
         p_bee = np.average(np.stack(bees), axis=0, weights=w_bee) if bees else np.ones(len(waves))
         return p_state.astype(np.float32), p_bee.astype(np.float32)
+
+    def _why(self, silent: np.ndarray, bee: np.ndarray, state_model=None) -> dict | None:
+        """The reason of the recording just read (``explain.why``), its squares in step with every window. Only for
+        the shipped kind of model: trees on one-minute clips, alone."""
+        model = state_model if state_model is not None else (self.gbm or {}).get("state")
+        if self.net is not None or model is None or self.gbm.get("unit") != "clip" or silent.all():
+            return None
+        x = self._tools["heard"]
+        out = why(model, x, bee[~silent], minutes(len(x)), self.gbm.get("family", "acoustic"))
+        if out:
+            squares = [[0.0] * N_GROUPS for _ in silent]
+            for i, row in zip(np.flatnonzero(~silent), out["squares"]):
+                squares[i] = row
+            out["squares"] = squares
+        return out
 
     # -- one recording --------------------------------------------------------------
     def _windows(self, y: np.ndarray, sr: int, env: np.ndarray | None):
@@ -374,12 +408,13 @@ class HiveAnalyzer:
 
     def analyze(self, y: np.ndarray, sr: int, sensors: dict | None = None, with_picture: bool = True,
                 mark: float | None = None, baseline: tuple[np.ndarray, int] | None = None,
-                state_probabilities: np.ndarray | None = None) -> dict:
+                state_probabilities: np.ndarray | None = None, state_model=None) -> dict:
         """``mark`` is a number kept from an earlier analysis of the same hive (its
         ``verdict.score_raw``); ``baseline`` is (samples, rate) of such a recording, read here.
         ``state_probabilities`` (3,) replaces the model's answer for every window with bee
         sound: the bundled examples are shown with what a model that had never heard their
-        hive said, not with the shipped model that was fitted on them."""
+        hive said, not with the shipped model that was fitted on them. ``state_model`` is that
+        model itself; the reason of the answer is then its reason."""
         import torch
 
         sensors = clean_sensors(sensors)
@@ -414,6 +449,7 @@ class HiveAnalyzer:
             note = UNSURE_NOTE_VI
         labels = [w["label"] for w in windows]
         keys = [*STATE_KEYS, NOBEE.key]
+        reason = self._why(silent, p_bee >= rules["bee_threshold"], state_model) if state_probabilities is None or state_model is not None else None
         picture = None
         if with_picture:
             with torch.inference_mode():
@@ -437,6 +473,7 @@ class HiveAnalyzer:
             "sensors": {"used": has_env, "values": {k: sensors[k] for k in SENSOR_FIELDS if k in sensors},
                         "notes": sensor_notes(sensors.get("hive_temp"), sensors.get("hive_humidity"), sensors.get("weather_temp"), sensors.get("weather_humidity"))},
             "windows": windows,
+            "why": reason,
             "picture": picture,
             "model": self.card.get("public", {}),
         }

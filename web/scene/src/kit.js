@@ -309,8 +309,8 @@ export class Swarm {
   }
 }
 
-// ---------------------------------------------------------------- a small studio: soft boxes round a dark room
-export function studio(renderer) {
+// ---------------------------------------------------------------- a small studio: soft boxes round a dark room; or an open sky over grass
+export function studio(renderer, sky = false) {
   const s = new Scene(),
     panel = (w, h, x, y, z, colour, power) => {
       const m = new Mesh(new PlaneGeometry(w, h), new MeshBasicMaterial({ color: new Color(colour).multiplyScalar(power), side: DoubleSide }));
@@ -318,6 +318,17 @@ export function studio(renderer) {
       m.lookAt(0, 0, 0);
       s.add(m);
     };
+  if (sky) {
+    s.background = new Color('#8fa9bd');
+    panel(9, 9, 0, 7, 0, '#cfe2f2', 1.5);
+    panel(3.2, 3.2, 4, 5, 3.6, '#fff3dc', 7);
+    panel(14, 5, 0, 1.6, -7, '#dfe8ea', 1.3);
+    panel(14, 14, 0, -3, 0, '#5f7038', 0.8);
+    const p = new PMREMGenerator(renderer),
+      t = p.fromScene(s, 0.03).texture;
+    p.dispose();
+    return t;
+  }
   s.background = new Color('#1a1a1c');
   panel(3.2, 2.4, 4, 4.5, 3.6, '#ffe6c4', 11);
   panel(2.6, 3.4, -4.6, 2.2, -3.4, '#dbe6ff', 5.5);

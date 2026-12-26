@@ -1,13 +1,13 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 41 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 42 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, loại máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [26/12/2026](#26122026) | Trang làm lại cho người nuôi: thùng ong 3D, việc hôm nay, lời nhắc, trạm tự nhắn. Không đổi mô hình |
+| [26/12/2026](#26122026) | Trang chia hai phần: người nuôi thấy tổ nào, khu nào, vì sao, mở ra nhìn đâu; người kỹ thuật kiểm được từng lời đó. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -18,32 +18,44 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 ## 26/12/2026
 
-> **Mục tiêu:** người nuôi ong nhìn là biết hôm nay mở tổ nào, được nhắc đúng lúc, và tự biết máy có đúng ở trại mình không.\
-> **Điểm nhấn:** chạy lại luật nhắn tin trên bốn tổ thật: cả bốn tổ mất chúa đều được nhắn, chậm nhất sau 45 giờ; đổi lại, 6 trong 16 lời nhắc là nhầm. Không đổi mô hình.
+> **Mục tiêu:** người nuôi ong nhìn là biết tổ nào ở khu nào cần mở, vì sao, mở ra nhìn chỗ nào; người làm kỹ thuật kiểm lại được từng lời máy nói.\
+> **Điểm nhấn:** máy báo đỏ vì dải 300–600 Hz: trả riêng dải này về như lúc khỏe thì 97 trên 100 giờ đỏ tắt. Nhưng 74 trong 77 giờ báo nhầm cũng vì chính dải đó. Không đổi mô hình.
 
-**Trang web**
+**Phần cho người nuôi** (không có thuật ngữ, có kiểm thử giữ điều đó)
 
-- Ba màu đèn đi cùng ba việc: xanh chưa cần mở, vàng ghi thêm, đỏ mở ra xem. Mọi phần người nuôi đọc đều bỏ hết thuật ngữ, có kiểm thử giữ điều đó.
-- Thùng ong 3D dựng bằng mã theo kích thước thật, mở nắp, xoay, nhìn gần được; đèn chạy theo điểm từng giờ của tổ S4. Máy không có 3D hoặc đường truyền chậm thì thấy ảnh tĩnh, đèn vẫn đổi màu.
-- "Việc hôm nay": mỗi tổ một dòng, tổ cần mở đứng đầu. Gửi danh sách, hẹn giờ mở từng tổ vào lịch, in ra giấy, đọc to, nền sáng để xem ngoài nắng.
-- Mở tổ xong bấm một nút: sổ đếm máy nhắc đúng mấy lần ở chính trại đó, và cho lấy tiếng 24 giờ qua làm mốc mới khi thấy chúa.
-- Trang cài được lên màn hình chính và mở được khi mất mạng.
-- Phần tính công: trại 40 tổ đỡ khoảng 12 đến 19 giờ mỗi tháng, kèm cách tính và nguồn của từng con số.
+- Ba màu đèn đi cùng ba việc: xanh chưa cần mở, vàng ghi thêm, đỏ mở ra xem.
+- *Trại hôm nay:* trại xếp theo khu, tổ có chuyện được khoanh đỏ ngay trên mặt đất; danh sách bên cạnh nói tổ nào, khu nào, vì sao. Gửi danh sách, hẹn giờ mở, in ra giấy, nền sáng để xem ngoài nắng.
+- *Mở tổ ra xem:* bấm tổ đỏ thì thùng ong 3D mở ra, cho thấy máy nằm ở đâu, tiếng lúc khỏe và lúc máy báo của chính tổ đó, bốn chỗ cần nhìn trên cầu, thấy gì thì làm gì.
+- *Tin trên điện thoại* nói đủ bốn điều: tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì. Bấm vào tin là mở đúng tổ đó.
+- Bệnh ấu trùng và ve có hình để so bằng mắt. Trang nói rõ máy không nghe ra hai thứ này.
+- Mở tổ xong bấm điều đã thấy: sổ đếm máy nhắc đúng mấy lần ở chính trại đó.
+- Cài được lên màn hình chính, mở được khi mất mạng. Phần tính công: trại 40 tổ đỡ khoảng 12 đến 19 giờ mỗi tháng, kèm cách tính và nguồn của từng con số.
 
-- Sửa chỗ chữ đè lên chữ: số trên trục độ ẩm ở màn hình hẹp, nhãn "chưa chắc" trong danh sách bản ghi trên máy tính bảng.
+**Phần kỹ thuật, nói về cùng những tổ và cùng những bản ghi**
+
+- Một bảng nối cách nói của hai bên, ví dụ "đàn kêu khác nhiều" là điểm ngày từ 1,5 lần vạch đỏ.
+- *Vì sao máy báo:* phổ âm, đoạn máy chú ý, nghe riêng từng đoạn, đặt cạnh lúc tổ khỏe, và phép thử rằng lý do đó có thật.
+- Điểm của mỗi bản ghi tách thành bảy phần theo dải tần, trình duyệt và Python cho cùng kết quả.
+- Từ bất kỳ tổ nào ở phần trên, một nút đưa tới đúng bản ghi đó ở phần dưới.
+
+**Đo thêm**
+
+- **Máy nghe thấy gì.** [`10_why.py`](scripts/10_why.py): dải 300–600 Hz góp nhiều nhất ở cả 160 giờ báo đúng. Nghe 5 giây thì chưa đủ để kết luận, nghe cả ngày mới đủ. Lời giải ở [câu 7 phần phản biện](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa).
+- **Lỗi có sẵn trong dữ liệu gốc (42).** Cứ sáu phút của SBCM có một phút là 4,2 giây lặp lại. Bỏ chúng rồi học lại thì 0,90 trên tổ lạ, nhưng vẫn 0,57 ở trại mới. Mô hình không đổi, thêm [quy tắc 47](reports/chung_cat/quy_tac.md).
 
 **Trạm ở trại**
 
 - [`tram.py`](scripts/tram.py) nghe thư mục của mọi tổ, chấm bằng đúng mô hình phát hành rồi nhắn qua ntfy, Telegram hoặc một địa chỉ tự chọn. Đèn phải giữ màu ba bản ghi liền mới nhắn; máy ghi im quá 36 giờ cũng nhắn.
+- Chạy lại luật nhắn tin trên bốn tổ thật: cả bốn tổ mất chúa đều được nhắn, chậm nhất sau 45 giờ; đổi lại, 6 trong 16 lời nhắc là nhầm.
 
 **Chưa kiểm được**
 
 - Chưa có người nuôi thật nào dùng, chưa chạy dài ngày ở trại, chưa đo trên ong nội (*Apis cerana*).
-- Nhóm chưa có máy ghi riêng: máy và hộp đèn trong hình 3D là minh họa.
+- Nhóm chưa có máy ghi riêng: máy, hộp đèn và cầu ong trong hình 3D là minh họa. Phần nhìn bệnh chưa có cán bộ thú y nào xem lại.
 
 **Tài liệu**
 
-- Trang mới: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md), [trạm ở trại](docs/tram_o_trai.md), [cách dựng mô hình 3D](web/scene/README.md). Đoạn phim thùng ong 3D trong README thay cho ảnh động cũ.
+- Trang mới: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md), [trạm ở trại](docs/tram_o_trai.md), [cách dựng mô hình 3D](web/scene/README.md). Phần phản biện thêm hai câu, thành 23. Đoạn phim thùng ong 3D trong README thay cho ảnh động cũ.
 
 ## 25/12/2026
 

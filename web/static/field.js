@@ -7,11 +7,6 @@
 const DAY = 24 * 3600e3,
   HOUR = 3600e3;
 const RANK = { alarm: 0, watch: 1, none: 2, ok: 3 };
-const DO = {
-  alarm: ['Mở ra xem', 'Trong 1-2 ngày tới. Tìm ong chúa, trứng mới, mũ chúa.'],
-  watch: ['Ghi âm thêm', 'Tiếng đã lệch so với lúc khỏe. Ghi thêm 1-2 ngày; đèn chuyển đỏ thì mở.'],
-  ok: ['Chưa cần mở', 'Tiếng vẫn giống lúc khỏe. Giữ lịch mở định kỳ.'],
-};
 const LAMP = { alarm: 'Đỏ', watch: 'Vàng', ok: 'Xanh', none: 'Chưa sáng' };
 const FACT = { 0: 'chúa còn trong tổ', 1: 'đã mất chúa', 2: 'đã thả chúa mới, đàn chưa nhận', 3: 'đàn đã nhận chúa mới' };
 const trouble = (status) => status === 1 || status === 2;
@@ -64,7 +59,21 @@ export function invite({ title, note, at: [from, to], daily }) {
 }
 
 export function start(app) {
-  const { D, R, $, $$, esc, num, stamp, wall, pad2, KEY, demos, monitorLocal, at } = app;
+  const { D, R, $, $$, esc, stamp, wall, pad2, KEY, demos, monitorLocal, at } = app;
+  // what a lamp means and what to do about it, in words without a measure (src/beehive/keeper.py, as the station says it)
+  const DO = D.keeper;
+  const first = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  /** How different the colony sounds from its healthy days: the day's score against the red line. */
+  const farWord = (score) => D.keeper.far.find(([times]) => score >= times * R.monitor_threshold)?.[1] || '';
+  const sinceWord = (h) => (h < 2 ? 'hôm nay' : h < 48 ? `${h} giờ nay` : `${Math.floor(h / 24)} ngày nay`);
+  /** For how many hours the lamp has not been green, from the day's replay up to its last recording. */
+  function sinceOf(line, ok) {
+    let k = line.length - 1;
+    if (k < 0 || !ok(line[k])) return null;
+    while (k > 0 && ok(line[k - 1])) k--;
+    return Math.round((line.at(-1).ms - line[k].ms) / HOUR);
+  }
+  const reasonOf = (score, since) => `${first(sinceWord(Math.max(1, since ?? 1)))} đàn kêu ${farWord(score)} so với lúc khỏe.`;
   const html = (el, s) => {
     if (el && el.dataset.was !== s) {
       el.innerHTML = s;
@@ -97,7 +106,50 @@ export function start(app) {
     }
     if (fact != null && ms >= d.lost && fact === 0) fact = 1;
     const fresh = s && ms - s.ms < 6 * HOUR;
-    return { state: fresh ? s.state : 'none', day: fresh ? s.day : null, recordings: fresh ? s.recordings : 0, fact };
+    return { state: fresh ? s.state : 'none', day: fresh ? s.day : null, recordings: fresh ? s.recordings : 0, fact, ms: fresh ? s.ms : null };
+  }
+  const lit = (s) => s.state === 'alarm' || s.state === 'watch';
+  /** The lamp over a stretch of time as coloured pieces; ``state`` says the colour at a moment. */
+  function bars(t0, t1, state) {
+    let out = '',
+      from = t0,
+      was = state(t0);
+    for (let t = t0 + HOUR; t - HOUR < t1; t += HOUR) {
+      const end = t >= t1,
+        s = end ? null : state(t);
+      if (s === was) continue;
+      const to = Math.min(t, t1);
+      out += `<i data-st="${was}" style="left:${(((from - t0) / (t1 - t0)) * 100).toFixed(2)}%;width:${(((to - from) / (t1 - t0)) * 100).toFixed(2)}%"></i>`;
+      from = to;
+      was = s;
+    }
+    return out;
+  }
+  const EVENT = {
+    queen_removed: ['Bắt chúa', 'Bắt chúa'],
+    queen_introduced: ['Thả chúa mới', 'Thả mới'],
+    queen_accepted: ['Đàn nhận chúa', 'Đàn nhận'],
+  };
+  /** What the keeper did to a sample hive, as lines over its bar of lamps. */
+  const deeds = (d, t0, t1) =>
+    d.demo.events
+      .map((e) => [wall(e.t), EVENT[e.kind]])
+      .filter(([t]) => t > t0 && t < t1)
+      .map(
+        ([t, [long, short]]) =>
+          `<b style="left:${(((t - t0) / (t1 - t0)) * 100).toFixed(2)}%" data-t="${long}" data-s="${short}"${t > t0 + 0.72 * (t1 - t0) ? ' data-edge="r"' : ''}></b>`,
+      )
+      .join('');
+  /** Why the lamp of a sample hive is not green at a moment, in the keeper's words; '' when it is. */
+  function reasonAt(d, r) {
+    if (r.day == null || !lit(r)) return '';
+    return reasonOf(
+      r.day,
+      sinceOf(
+        d.line.filter((s) => s.ms <= r.ms),
+        lit,
+      ),
+    );
   }
 
   // ================================================================ 3D: fetched when it is about to be seen
@@ -189,27 +241,7 @@ export function start(app) {
     range.min = 0;
     range.max = Math.round((t1 - t0) / HOUR);
     range.step = 1;
-    let bars = '',
-      from = t0,
-      was = readAt(d, t0).state;
-    for (let t = t0 + HOUR; t <= t1; t += HOUR) {
-      const s = readAt(d, t).state;
-      if (s !== was || t + HOUR > t1) {
-        bars += `<i data-st="${was}" style="left:${place(from)};width:${(((t - from) / (t1 - t0)) * 100).toFixed(2)}%"></i>`;
-        from = t;
-        was = s;
-      }
-    }
-    const names = { queen_removed: 'Bắt chúa', queen_introduced: 'Thả chúa mới', queen_accepted: 'Đàn nhận chúa' };
-    track.innerHTML =
-      bars +
-      d.demo.events
-        .filter((e) => wall(e.t) < t1)
-        .map(
-          (e) =>
-            `<b style="left:${place(wall(e.t))}" data-t="${names[e.kind]}" data-s="${{ queen_removed: 'Bắt chúa', queen_introduced: 'Thả mới', queen_accepted: 'Đàn nhận' }[e.kind]}"${wall(e.t) > t0 + 0.72 * (t1 - t0) ? ' data-edge="r"' : ''}></b>`,
-        )
-        .join('');
+    track.innerHTML = bars(t0, t1, (t) => readAt(d, t).state) + deeds(d, t0, t1);
     let days = '';
     for (let t = Math.ceil(t0 / DAY) * DAY; t < t1; t += DAY) days += `<span style="left:${place(t)}">${stamp(t).slice(0, 5)}</span>`;
     $('[data-play-days]').innerHTML = days;
@@ -233,6 +265,7 @@ export function start(app) {
       frac = 0,
       mark = null;
     const say = $('[data-play-say]'),
+      because = $('[data-play-why]'),
       when = $('[data-play-at]');
     function show(h) {
       at_ = Math.max(0, Math.min(Number(range.max), Math.round(h)));
@@ -240,7 +273,7 @@ export function start(app) {
       const ms = t0 + at_ * HOUR,
         r = readAt(d, ms),
         after = Math.round((ms - d.lost) / HOUR),
-        word = r.state === 'none' ? 'Chưa đủ bản ghi' : DO[r.state][0];
+        word = r.state === 'none' ? 'chưa đủ bản ghi' : { alarm: 'mở ra xem', watch: 'ghi âm thêm', ok: DO.ok[0] }[r.state];
       when.textContent = stamp(ms);
       say.dataset.st = r.state;
       const where =
@@ -251,9 +284,12 @@ export function start(app) {
             : after < 48
               ? `${after} giờ sau khi bắt chúa`
               : `${Math.floor(after / 24)} ngày sau khi bắt chúa`;
-      html(say, `<i class="fd-lamp"></i><b>${LAMP[r.state]}: ${word.toLowerCase()}</b><span>${where}; ${r.fact == null ? '' : FACT[r.fact]}</span>`);
+      html(say, `<i class="fd-lamp"></i><b>${LAMP[r.state]}: ${word}</b><span>${where}; ${r.fact == null ? '' : FACT[r.fact]}</span>`);
       range.setAttribute('aria-valuetext', `${stamp(ms)}, đèn ${LAMP[r.state].toLowerCase()}, ${where}`);
       box.dataset.lamp = r.state;
+      const reason = reasonAt(d, r);
+      because.hidden = !reason;
+      if (reason) html(because, `Vì sao: ${reason.charAt(0).toLowerCase()}${reason.slice(1)} <a href="#mo-to">Mở tổ ra xem</a>`);
       if (live) {
         live.lamp(r.state);
         live.queen(r.fact !== 1);
@@ -417,7 +453,16 @@ export function start(app) {
   }
 
   // ================================================================ after the hive was opened: what the keeper found
-  const FOUND = { queen: 'thấy chúa hoặc trứng mới', none: 'không thấy chúa', unsure: 'chưa rõ' };
+  const FOUND = {
+    queen: 'thấy chúa hoặc trứng mới',
+    none: 'không thấy chúa',
+    cells: 'có mũ chúa',
+    laying: 'một lỗ mấy trứng',
+    brood: 'nghi thối ấu trùng',
+    mite: 'nghi có ve',
+    unsure: 'chưa rõ',
+  };
+  const lostQueen = (c) => ['none', 'cells', 'laying'].includes(c.found);
   const lastDay = (h) => {
     const last = Math.max(...h.entries.map((e) => wall(e.t)));
     return h.entries.filter((e) => wall(e.t) > last - DAY && Number.isFinite(e.score_raw));
@@ -444,59 +489,140 @@ export function start(app) {
     app.redraw();
     return fresh.size;
   }
-  const askHTML = (id) =>
-    remark === id
-      ? '<p>Tổ đang khỏe. Dùng các bản ghi trong 24 giờ qua làm tiếng lúc khỏe mới?</p><div><button type="button" class="hv-btn hv-btn--go" data-remark="yes">Dùng làm mốc mới</button><button type="button" class="hv-btn" data-remark="no">Giữ mốc cũ</button></div>'
-      : '<p>Bạn thấy gì khi mở tổ?</p><div><button type="button" class="hv-btn" data-found="queen">Thấy chúa hoặc trứng mới</button><button type="button" class="hv-btn" data-found="none">Không thấy chúa</button><button type="button" class="hv-btn" data-found="unsure">Chưa rõ</button></div>';
   /** The only honest measure of "right": the lamp against what the keeper found when he opened. */
   function kept(list) {
     const all = list.filter((c) => c.found !== 'unsure' && c.st !== 'none'),
       warned = all.filter((c) => c.st !== 'ok'),
-      hit = warned.filter((c) => c.found === 'none').length,
+      hit = warned.filter(lostQueen).length,
+      ill = all.filter((c) => c.found === 'brood' || c.found === 'mite').length,
       quiet = all.filter((c) => c.st === 'ok'),
-      miss = quiet.filter((c) => c.found === 'none').length;
+      miss = quiet.filter(lostQueen).length;
     return all.length
-      ? `${warned.length ? `mở theo lời nhắc ${warned.length} lần, đúng ${hit} lần` : 'chưa lần nào mở theo lời nhắc'}${quiet.length ? `; mở khi đèn xanh ${quiet.length} lần, ${miss ? `${miss} lần máy để sót` : 'không sót lần nào'}` : ''}`
+      ? `${warned.length ? `mở theo lời nhắc ${warned.length} lần, đúng ${hit} lần` : 'chưa lần nào mở theo lời nhắc'}${quiet.length ? `; mở khi đèn xanh ${quiet.length} lần, ${miss ? `${miss} lần máy để sót` : 'không sót lần nào'}` : ''}${ill ? `; ${ill} lần thấy bệnh, loại máy chưa nghe ra` : ''}`
       : '';
   }
-  function checks() {
-    const box = $('[data-check]');
+  /** One hive's own page: its lamp, why, what to do, how the lamp went, and its recordings. */
+  function notebook() {
+    const box = $('[data-lampday]');
     if (!box) return;
-    let h = null;
-    const paint = () => {
-      if (!h) {
+    let h = null, // a hive of the keeper's
+      d = null, // or a sample notebook
+      sure = false; // asked whether the whole hive may go
+    box.innerHTML = `<div data-one-say></div><div class="fd-one__line" data-one-line hidden><p class="hv-block__t">Đèn của tổ từ đầu tới giờ</p><div class="fd-play__line"><div class="fd-track" data-one-track aria-hidden="true"></div><input type="range" data-one-range aria-label="Thời điểm xem sổ"><div class="fd-play__days" data-one-days aria-hidden="true"></div></div><p class="hv-hint" data-one-log></p></div><div data-one-rest></div>`;
+    const say = $('[data-one-say]', box),
+      line = $('[data-one-line]', box),
+      track = $('[data-one-track]', box),
+      range = $('[data-one-range]', box),
+      log = $('[data-one-log]', box),
+      rest = $('[data-one-rest]', box);
+    const words = (r) =>
+      `<div class="fd-one__lamp" data-st="${r.state}"><i class="fd-lamp"></i><div><p>${esc(r.name)}</p><p class="fd-one__t">${esc(r.title)}</p></div></div>
+      <dl class="fd-means">${r.reason ? `<div><dt>Vì sao</dt><dd>${esc(r.reason)}</dd></div>` : ''}<div><dt>Làm gì</dt><dd>${esc(r.how)}</dd></div></dl>`;
+    /** The bar of lamps between two moments, days written under it. */
+    function draw(t0, t1, state, over = '') {
+      if (t1 - t0 < DAY) t0 = t1 - DAY;
+      html(track, bars(t0, t1, state) + over);
+      const step = Math.max(1, Math.ceil((t1 - t0) / DAY / Math.min(7, Math.max(2, Math.floor((track.clientWidth || 300) / 66))))) * DAY; // as many dates as the line has room for
+      let days = '';
+      for (let t = Math.ceil(t0 / DAY) * DAY; t <= t1; t += step)
+        days += `<span style="left:clamp(21px, ${(((t - t0) / (t1 - t0)) * 100).toFixed(2)}%, 100% - 21px)">${stamp(t).slice(0, 5)}</span>`; // half a date in from either end
+      html($('[data-one-days]', box), days);
+      track.classList.toggle('is-tight', track.clientWidth < 520);
+      return [t0, t1];
+    }
+    function paint() {
+      if (d) {
+        const ms = wall(d.entries[d.at].t),
+          r = readAt(d, ms);
         html(
-          box,
-          '<p class="fd-check__t">Sau khi mở tổ</p><p>Với tổ của bạn, mỗi lần mở xong hãy bấm một nút ở đây: thấy chúa, không thấy chúa, hay chưa rõ. Sổ sẽ đếm máy nhắc đúng mấy lần ở chính trại của bạn.</p>',
+          say,
+          words({
+            state: r.state,
+            name: `${d.name}, dữ liệu thật`,
+            title: r.state === 'none' ? 'Chưa đủ bản ghi' : first(DO[r.state][0]),
+            reason: reasonAt(d, r),
+            how: r.state === 'none' ? `Cần ít nhất ${R.monitor_min_recordings} bản trong 24 giờ.` : DO[r.state][1],
+          }),
+        );
+        line.hidden = false;
+        const [t0, t1] = draw(d.line[0].ms, wall(d.demo.to), (t) => readAt(d, t).state, deeds(d, d.line[0].ms, wall(d.demo.to)));
+        range.hidden = false;
+        range.min = t0;
+        range.max = t1;
+        range.step = HOUR;
+        range.value = ms;
+        range.setAttribute('aria-valuetext', `${stamp(ms)}, đèn ${LAMP[r.state].toLowerCase()}`);
+        html(log, `Kéo để xem lúc khác. Lúc <b>${stamp(ms)}</b> sổ nuôi thật ghi: <b>${FACT[r.fact] || ''}</b>.`);
+        html(
+          rest,
+          '<p class="hv-hint">Đây là sổ mẫu của một tổ thật, để xem đèn chạy thế nào. Bấm “Thêm tổ” để mở sổ cho tổ của bạn; sổ nằm trong máy này, không cần tài khoản.</p>',
         );
         return;
       }
-      const c = h.checks || [],
-        line = kept(c);
+      const s = stateOf(h),
+        all = h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t)),
+        marks = all.filter((e) => e.mark).length,
+        c = h.checks || [],
+        score = kept(c);
+      html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
+      const lamps = s.mon.series.map((x) => ({ ms: wall(x.t), state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level] }));
+      line.hidden = lamps.length < 2;
+      range.hidden = true;
+      if (lamps.length > 1)
+        draw(lamps[0].ms, lamps.at(-1).ms + HOUR, (t) => {
+          const x = lamps.findLast((y) => y.ms <= t);
+          return x && t - x.ms < 6 * HOUR ? x.state : 'none';
+        });
+      html(log, '');
       html(
-        box,
-        `<p class="fd-check__t">Đã mở ${esc(h.name)}?</p>${askHTML(h.id)}${line ? `<p>Ở tổ này: ${line}.</p>` : ''}${
+        rest,
+        `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ qua</dt><dd>${s.mon.recordings || 0}<span> cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, cần ${R.mark_min_recordings}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
+        <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="3">Đã mở, ghi điều thấy</button></div>
+        ${
           c.length
-            ? `<ul>${c
+            ? `<div class="hv-block"><p class="hv-block__t">Những lần đã mở</p><ul class="fd-one__log">${c
                 .slice(-4)
                 .reverse()
-                .map((x) => `<li>${stamp(x.t)}: đèn ${LAMP[x.st].toLowerCase()}, <b>${FOUND[x.found]}</b></li>`)
-                .join('')}</ul>`
+                .map((x) => `<li><i class="fd-lamp" data-st="${x.st}"></i><span>${stamp(x.t)}</span><b>${FOUND[x.found]}</b></li>`)
+                .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}</div>`
             : ''
-        }`,
+        }
+        <details class="fd-one__recs"${all.length && all.length < 4 ? ' open' : ''}><summary>${all.length} bản ghi trong sổ</summary><ul>${all
+          .slice(0, 60)
+          .map(
+            (e) =>
+              `<li><span>${stamp(e.t)}</span><button type="button" class="hv-btn hv-btn--sm" data-one-mark="${esc(e.id)}" aria-pressed="${!!e.mark}">Lúc khỏe</button><button type="button" class="hv-btn hv-btn--sm" data-one-del="${esc(e.id)}" aria-label="Xoá bản ghi ${stamp(e.t)}">Xoá</button></li>`,
+          )
+          .join(
+            '',
+          )}</ul>${all.length > 60 ? `<p class="hv-hint">Còn ${all.length - 60} bản cũ hơn, xem ở <a href="#vi-du">phần kỹ thuật</a>.</p>` : ''}
+          <div class="fd-one__do">${
+            sure
+              ? `<span>Xoá ${esc(h.name)} cùng ${all.length} bản ghi?</span><button type="button" class="hv-btn hv-btn--sm" data-one-gone="yes">Xoá</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="no">Giữ lại</button>`
+              : '<button type="button" class="hv-btn hv-btn--sm" data-one-csv>Tải sổ ra tệp</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="ask">Xoá tổ này</button>'
+          }</div></details>`,
       );
-    };
+    }
     document.addEventListener('nghe-to:day', (ev) => {
+      if (h !== ev.detail.hive) sure = false;
       h = ev.detail.hive;
-      paint();
+      d = ev.detail.demo;
+      if (h || d) paint();
     });
+    range.addEventListener('input', () => app.moveDemo(Number(range.value)));
     box.addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
       if (!b || !h) return;
-      if (b.dataset.found) found(h, b.dataset.found);
-      else if (b.dataset.remark === 'yes') renew(h);
-      else remark = null;
-      paint();
+      const k = b.dataset;
+      if (k.oneVisit) app.goVisit(h.id, Number(k.oneVisit));
+      else if (k.oneMark) app.toggleMark(h, k.oneMark);
+      else if (k.oneDel) app.removeEntry(h, k.oneDel);
+      else if ('oneCsv' in k) app.saveCsv(h);
+      else if (k.oneGone === 'yes') app.removeHive(h);
+      else if (k.oneGone) {
+        sure = k.oneGone === 'ask';
+        paint();
+      }
     });
     app.redraw();
   }
@@ -504,7 +630,7 @@ export function start(app) {
   // ================================================================ today: which hive first
   function stateOf(h, now = Date.now()) {
     // a hive of the keeper's own notebook, in words he can act on
-    const mon = monitorLocal(h.entries.map((e) => ({ t: e.t, score_raw: e.score_raw, mark: !!e.mark }))),
+    const mon = monitorLocal(h.entries.map((e) => ({ t: e.t, score_raw: e.score_raw, mark: !!e.mark, parts: e.parts }))),
       last = h.entries.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
       local = now - new Date(now).getTimezoneOffset() * 60e3,
       old = (local - last) / DAY;
@@ -524,16 +650,19 @@ export function start(app) {
     if (mon.recordings < R.monitor_min_recordings)
       return { state: 'none', mon, words: ['Ghi cho đủ', `24 giờ qua mới có ${mon.recordings} bản, cần ${R.monitor_min_recordings}.`] };
     const state = KEY[mon.status],
-      [what, how] = DO[state];
+      line = mon.series.map((x) => ({ ms: wall(x.t), state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level] })),
+      since = sinceOf(line, lit);
     return {
       state,
       mon,
       checked,
+      since,
+      reason: lit({ state }) ? reasonOf(mon.score, since) : '',
       words: [
-        what,
+        first(DO[state][0]),
         mon.confident
-          ? how
-          : `${how} Chưa chắc: ${mon.mark_recordings < R.mark_min_recordings ? `tiếng lúc khỏe mới có ${mon.mark_recordings} bản` : 'điểm nằm sát vạch'}.`,
+          ? DO[state][1]
+          : `${DO[state][1]} Chưa chắc lắm: ${mon.mark_recordings < R.mark_min_recordings ? `tiếng lúc khỏe mới có ${mon.mark_recordings} bản` : 'mới lệch vừa tới mức báo'}.`,
       ],
     };
   }
@@ -542,110 +671,192 @@ export function start(app) {
     alarm: ['Hẹn giờ mở', (n) => `Mở ${n}: tìm ong chúa, trứng mới, mũ chúa`],
     watch: ['Hẹn giờ ghi', (n) => `Ghi âm thêm ${n}`],
   };
+  let visit = null; // opening a hive (visit.js), once it is here
+  const lower = (z) => z.replace(/^Khu /, 'khu ');
+  const inZone = (r) => `${r.name}${r.zone ? `, ${lower(r.zone)}` : ''}`;
   function today() {
     const box = $('[data-today]');
     if (!box) return;
     const list = $('[data-today-rows]'),
+      rest = $('[data-today-rest]'),
       sum = $('[data-today-sum]'),
-      hourIn = $('[data-today-hour]'),
-      whenBox = $('[data-today-when]'),
-      whenAt = $('[data-today-at]'),
+      zoneBox = $('[data-today-zones]'),
       msg = $('[data-today-msg]'),
       score = $('[data-score]'),
+      note = $('[data-yard-note]'),
       tagBox = $('[data-yard-tags]'),
+      whole = $('[data-yard-all]'),
       speak = $('[data-today-say]');
     let farm = app.hives().length ? 'own' : 'sample',
       seen = farm === 'own',
-      asking = null,
+      zones = [],
       rows = [];
-    const tags = Array.from({ length: 12 }, () => {
+    const most = touch ? 40 : 60,
+      tags = Array.from({ length: most }, () => {
+        const t = document.createElement('div');
+        t.className = 'fd-tag';
+        t.setAttribute('data-out', '');
+        tagBox.append(t);
+        return t;
+      });
+    // the painted boards in the scene are too small to read on a phone: there each zone carries its name in letters
+    const signs = Array.from({ length: 12 }, () => {
       const t = document.createElement('div');
-      t.className = 'fd-tag';
+      t.className = 'fd-sign';
       t.setAttribute('data-out', '');
       tagBox.append(t);
       return t;
     });
+    /** The example yard: every sample recording is one hive, with the lamp its real hive showed at that hour. */
     function sampleRows() {
-      const h = Number(hourIn.value);
-      return demos.map((d) => {
-        const r = readAt(d, d.lost + h * HOUR),
-          bad = trouble(r.fact),
-          right = r.state === 'none' ? '' : r.state === 'ok' ? (bad ? 'Máy chưa nhận ra.' : 'Máy đúng.') : bad ? 'Máy nhắc đúng.' : 'Máy nhắc nhầm.';
+      return D.yard.hives.map((y) => {
+        const s = D.samples.find((x) => x.id === y.id),
+          bad = trouble(y.fact),
+          lamp = lit({ state: y.st });
         return {
-          id: d.id,
-          name: `Tổ ${d.demo.id}`,
-          state: r.state,
-          words:
-            r.state === 'none'
-              ? ['Chưa đủ bản ghi', `Lúc này máy mới có ${r.recordings} bản trong 24 giờ, cần ${R.monitor_min_recordings}.`]
-              : [
-                  DO[r.state][0],
-                  d.marks < R.mark_min_recordings ? `${DO[r.state][1]} Chưa chắc: tiếng lúc khỏe mới có ${d.marks} bản.` : DO[r.state][1],
-                ],
-          score: r.day,
-          truth: r.fact == null ? '' : `Sổ nuôi: <b>${FACT[r.fact]}</b>. ${right}`,
+          id: y.id,
+          name: `Tổ ${y.n}`,
+          zone: D.yard.zones[y.zone],
+          state: y.st,
+          score: y.score ?? null,
+          since: y.since ?? null,
+          reason: lamp ? reasonOf(y.score, y.since) : '',
+          title: y.st === 'none' ? 'Mới lắp máy, chưa đủ bản ghi' : first(DO[y.st][0]),
+          how: y.st === 'none' ? `Cần ít nhất ${R.monitor_min_recordings} bản trong 24 giờ.` : DO[y.st][1],
+          sample: s,
+          at: y.at,
+          truth: FACT[y.fact],
+          right: String(lamp === bad),
+          verdict:
+            y.st === 'none'
+              ? 'Lúc này máy chưa đủ bản ghi để nói gì.'
+              : lamp
+                ? bad
+                  ? 'Máy báo đúng.'
+                  : 'Máy báo nhầm.'
+                : bad
+                  ? 'Máy để sót.'
+                  : 'Máy đúng.',
         };
       });
     }
     function ownRows() {
       return app.hives().map((h) => {
         const s = stateOf(h);
-        return { id: h.id, name: h.name, state: s.state, words: s.words, score: s.mon.score, own: true, checked: (h.checks || []).at(-1) };
+        return {
+          id: h.id,
+          name: h.name,
+          zone: h.zone || '',
+          state: s.state,
+          score: s.mon.score,
+          since: s.since ?? null,
+          reason: s.reason || '',
+          title: s.words[0],
+          how: s.words[1],
+          need: s.words[1],
+          own: true,
+          station: h.id.startsWith('tram:'),
+          hive: h,
+          ver: `${h.entries.length}:${h.entries.at(-1)?.id}:${s.state}`, // changes when a recording comes in or the lamp turns: the opened hive is then told anew
+          checked: (h.checks || []).at(-1),
+        };
       });
     }
+    const chip = (r) =>
+      `<button type="button" class="fd-chip" data-visit-go="${esc(r.id)}" data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}</button>`;
+    /** One group of quiet hives, zone by zone, folded away until somebody asks. */
+    const fold = (state, words) => {
+      const here = rows.filter((r) => r.state === state);
+      if (!here.length) return '';
+      return `<details><summary><i class="fd-lamp" data-st="${state}"></i><b>${here.length} tổ</b> ${words}</summary>${zones
+        .concat('')
+        .map((z) => {
+          const some = here.filter((r) => r.zone === z);
+          return some.length ? `<p>${z ? `<span>${esc(z)}</span>` : ''}${some.map(chip).join('')}</p>` : '';
+        })
+        .join('')}</details>`;
+    };
     function draw() {
       rows = farm === 'own' ? ownRows() : sampleRows();
-      const order = rows.slice().sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
-        n = (s) => rows.filter((r) => r.state === s).length;
+      const named = [...new Set(rows.map((r) => r.zone).filter(Boolean))];
+      zones = farm === 'own' ? named : D.yard.zones.slice();
+      if (zones.length) for (const r of rows) r.zone ||= farm === 'own' ? 'Chưa chia khu' : '';
+      if (rows.some((r) => r.zone === 'Chưa chia khu')) zones.push('Chưa chia khu');
+      const order = rows.filter((r) => lit(r)).sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
+        n = (s, z) => rows.filter((r) => r.state === s && (z == null || r.zone === z)).length;
       for (const b of $$('[data-farm]', box)) {
         const on = b.dataset.farm === farm;
         b.setAttribute('aria-pressed', String(on));
         if (b.dataset.farm === 'own') b.textContent = `Trại của tôi${app.hives().length ? ` (${app.hives().length})` : ''}`;
       }
-      whenBox.hidden = farm === 'own';
-      const h = Number(hourIn.value);
-      whenAt.textContent =
-        h < 0
-          ? `${-h} giờ trước khi bắt chúa`
-          : h === 0
-            ? 'đúng lúc bắt chúa'
-            : h < 48
-              ? `${h} giờ sau khi bắt chúa`
-              : `${Math.floor(h / 24)} ngày ${h % 24 ? `${h % 24} giờ ` : ''}sau khi bắt chúa`;
-      hourIn.setAttribute('aria-valuetext', whenAt.textContent);
-      sum.textContent = rows.length
-        ? [
-            n('alarm') && `${n('alarm')} tổ cần mở`,
-            n('watch') && `${n('watch')} tổ ghi âm thêm`,
-            n('none') && `${n('none')} tổ chưa đủ bản ghi`,
-            n('ok') && `${n('ok')} tổ chưa cần mở`,
-          ]
-            .filter(Boolean)
-            .join(', ')
-            .replace(/^./, (c) => c.toUpperCase()) + '.'
-        : 'Trại của bạn chưa có tổ nào.';
+      note.hidden = farm === 'own';
+      $('[data-today-add]').hidden = farm !== 'own' || !rows.length;
+      sum.textContent = !rows.length
+        ? 'Trại của bạn chưa có tổ nào.'
+        : n('alarm')
+          ? `${n('alarm')} tổ cần mở hôm nay hoặc ngày mai.`
+          : n('watch')
+            ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
+            : 'Hôm nay chưa tổ nào phải mở.';
+      html(
+        zoneBox,
+        zones
+          .map((z, k) => {
+            const red = n('alarm', z),
+              amber = n('watch', z),
+              green = n('ok', z);
+            return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ cần mở` : amber ? `${amber} tổ ghi thêm` : green ? 'yên' : 'chưa đủ bản ghi'}</span></button></li>`;
+          })
+          .join(''),
+      );
+      zoneBox.hidden = !zones.length;
+      const line = (r) =>
+        `<li class="fd-row" data-st="${r.state}" data-id="${esc(r.id)}"><i class="fd-lamp" role="img" aria-label="Đèn ${LAMP[r.state].toLowerCase()}"></i><div>
+          <p class="fd-row__name"><b>${esc(r.name)}</b>${r.zone ? ` · ${esc(r.zone)}` : ''}</p><p class="fd-row__how">${esc(r.reason)}</p>${r.checked ? `<p class="fd-row__truth">Mở lần cuối ${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.</p>` : ''}</div>
+          <button type="button" class="hv-btn${r.state === 'alarm' ? ' hv-btn--go' : ''}" data-visit-go="${esc(r.id)}" aria-label="${r.state === 'alarm' ? 'Mở' : 'Nghe thử'} ${esc(r.name)}">${r.state === 'alarm' ? 'Mở ra xem' : 'Nghe thử'}</button>
+          ${r.own ? `<p class="fd-row__more"><button type="button" data-plan="${esc(r.id)}">${BOOK[r.state][0]}</button><button type="button" data-open-book="${esc(r.id)}">Mở sổ của tổ</button></p>` : ''}</li>`;
+      const group = (state) => {
+        const some = order.filter((r) => r.state === state);
+        return some.length
+          ? `<li class="fd-group">${first(DO[state][0])}: ${some.length} tổ<span>${DO[state][1]}</span></li>${some.map(line).join('')}`
+          : '';
+      };
       html(
         list,
         rows.length
-          ? order
-              .map(
-                (
-                  r,
-                ) => `<li class="fd-row" data-st="${r.state}" data-id="${esc(r.id)}"><i class="fd-lamp" role="img" aria-label="Đèn ${LAMP[r.state].toLowerCase()}"></i><div><p class="fd-row__name"><b>${esc(r.name)}</b></p><p class="fd-row__do">${esc(r.words[0])}</p><p class="fd-row__how">${esc(r.words[1])}</p>${r.truth ? `<p class="fd-row__truth">${r.truth}</p>` : ''}${r.checked ? `<p class="fd-row__truth">Mở lần cuối ${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.</p>` : ''}</div>
-        <div class="fd-row__act">${r.own ? `<button type="button" class="hv-btn" data-opened="${esc(r.id)}" aria-expanded="${asking === r.id}">Đã mở tổ</button>` : ''}${r.own && BOOK[r.state] ? `<button type="button" class="hv-btn" data-plan="${esc(r.id)}">${BOOK[r.state][0]}</button>` : ''}<button type="button" class="hv-btn" data-open-book="${esc(r.id)}">Mở sổ</button></div>${asking === r.id ? `<div class="fd-ask">${askHTML(r.id)}</div>` : ''}</li>`,
-              )
-              .join('')
+          ? group('alarm') + group('watch')
           : `<li class="fd-none"><p>Thêm tổ đầu tiên, ghi ${R.mark_min_recordings} bản lúc tổ khỏe là máy bắt đầu theo dõi. Sổ nằm ngay trong máy này, không cần tài khoản.</p><button type="button" class="hv-btn hv-btn--go" data-first-hive>Thêm tổ đầu tiên</button></li>`,
       );
+      html(rest, `${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`);
       tags.forEach((t, i) => {
         const r = rows[i];
-        html(t, r ? `<span data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}</span>` : '');
+        html(
+          t,
+          r && lit(r) ? `<span data-st="${r.state}">${/^Tổ \S/.test(r.name) ? `<em>Tổ </em>${esc(r.name.slice(3))}` : esc(r.name)}</span>` : '',
+        );
       });
+      signs.forEach((t, k) => html(t, zones[k] ? `<span>${esc(zones[k])}</span>` : ''));
       yard.with(paint);
       tellScore();
+      visit?.refresh();
     }
-    const paint = (s) => {
-      s.set(rows.length ? rows.map((r) => ({ state: r.state })) : [{ state: 'none' }]);
+    const plain = () => rows.map((r) => ({ state: r.state, zone: Math.max(0, zones.indexOf(r.zone)) }));
+    const paint = (s) => s.set(rows.length ? plain() : [{ state: 'none' }], zones);
+    /** The camera goes to a hive, to a zone, or back to the whole yard. */
+    function look(to) {
+      whole.hidden = to == null;
+      yard.stage?.look(to);
+    }
+    app.rowsNow = () => rows;
+    /** From anywhere on the page to one hive, opened; the yard on show changes when the hive is in the other one. */
+    app.goVisit = (id, step = 1) => {
+      let r = rows.find((x) => x.id === id);
+      if (!r) {
+        farm = farm === 'own' ? 'sample' : 'own';
+        draw();
+        r = rows.find((x) => x.id === id);
+      }
+      if (r) visit?.open(r, { scroll: true, step });
     };
     function tellScore() {
       const line = kept(app.hives().flatMap((h) => h.checks || []));
@@ -654,7 +865,7 @@ export function start(app) {
           ? ''
           : line
             ? `Ở trại của bạn: ${line}.`
-            : 'Máy đúng hay sai ở trại của bạn, chỉ mở tổ mới biết. Mỗi lần mở, bấm “Đã mở tổ” rồi chọn điều bạn thấy; sổ sẽ đếm giúp.';
+            : 'Máy đúng hay sai ở trại của bạn, chỉ mở tổ mới biết. Mở xong, bấm điều bạn thấy ở “Mở tổ ra xem”; sổ sẽ đếm giúp.';
     }
     box.addEventListener('click', (ev) => {
       const b = ev.target.closest('button');
@@ -662,62 +873,49 @@ export function start(app) {
       msg.textContent = '';
       if (b.dataset.farm) {
         farm = b.dataset.farm;
-        asking = null;
+        look(null);
         draw();
-      } else if (b.dataset.openBook) app.openHive(b.dataset.openBook);
+      } else if (b.dataset.visitGo) {
+        look(rows.findIndex((r) => r.id === b.dataset.visitGo));
+        app.goVisit(b.dataset.visitGo);
+      } else if (b.dataset.zone) look({ zone: Number(b.dataset.zone) });
+      else if (b === whole) look(null);
+      else if (b.dataset.openBook) app.openHive(b.dataset.openBook);
       else if ('firstHive' in b.dataset) app.newHive();
-      else if (b.dataset.opened) {
-        asking = asking === b.dataset.opened ? null : b.dataset.opened;
-        remark = null;
-        draw();
-      } else if (b.dataset.plan) {
+      else if (b.dataset.plan) {
         const r = rows.find((x) => x.id === b.dataset.plan),
           when = next($('[data-cal-time]')?.value);
         calendar(
           {
-            title: BOOK[r.state][1](r.name),
-            note: `${r.words[1]} Mở xong, vào Nghe Tổ bấm “Đã mở tổ” để sổ đếm máy đúng hay sai.`,
+            title: BOOK[r.state][1](inZone(r)),
+            note: `${r.reason} ${r.how} Mở xong, vào Nghe Tổ bấm điều bạn thấy để sổ đếm máy đúng hay sai.`,
             at: when,
           },
           'nghe-to-hen',
         );
-        msg.textContent = `Đã hẹn ${pad2(when[0].getHours())}:${pad2(when[0].getMinutes())} ngày ${pad2(when[0].getDate())}/${pad2(when[0].getMonth() + 1)}: ${BOOK[r.state][1](r.name)}. Mở tệp vừa tải để thêm vào lịch của điện thoại.`;
-      } else if (b.dataset.found) {
-        const h = app.hives().find((x) => x.id === asking);
-        if (!h) return;
-        found(h, b.dataset.found);
-        if (!remark) asking = null;
-        app.redraw();
-        draw();
-      } else if (b.dataset.remark) {
-        const h = app.hives().find((x) => x.id === asking);
-        if (h && b.dataset.remark === 'yes')
-          msg.textContent = `Đã đặt ${renew(h)} bản ghi trong 24 giờ qua làm mốc mới của ${h.name}. Đèn sáng lại khi có ${R.monitor_min_recordings} bản ghi mới.`;
-        asking = remark = null;
-        app.redraw();
-        draw();
+        msg.textContent = `Đã hẹn ${pad2(when[0].getHours())}:${pad2(when[0].getMinutes())} ngày ${pad2(when[0].getDate())}/${pad2(when[0].getMonth() + 1)}: ${BOOK[r.state][1](inZone(r))}. Mở tệp vừa tải để thêm vào lịch của điện thoại.`;
       }
     });
-    hourIn.addEventListener('input', draw);
     $('[data-today-send]').addEventListener('click', async () => {
       msg.textContent = await share(letter());
     });
     $('[data-today-print]').addEventListener('click', () => paper(rows));
-    const place = () => (farm === 'own' ? '' : ' (trại mẫu)');
-    /** The list as a short message: which hive, what to do, by when. */
+    const place = () => (farm === 'own' ? '' : ' (trại ví dụ)');
+    /** The list as a short message: which hives and where, why, what to do. */
     function letter() {
       const d = new Date(),
-        pick = (s) =>
-          rows
-            .filter((r) => r.state === s)
-            .map((r) => r.name)
-            .join(', '),
+        pick = (s) => rows.filter((r) => r.state === s),
+        names = (list) => list.map((r) => r.name).join(', '),
         l = [`Nghe Tổ${place()}, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`];
-      if (pick('alarm')) l.push(`MỞ RA XEM trong 1-2 ngày: ${pick('alarm')}. Tìm ong chúa, trứng mới, mũ chúa.`);
-      if (pick('watch')) l.push(`GHI ÂM THÊM 1-2 ngày: ${pick('watch')}.`);
-      if (pick('none')) l.push(`Chưa đủ bản ghi: ${pick('none')}.`);
-      if (pick('ok')) l.push(`Chưa cần mở: ${pick('ok')}.`);
-      l.push('Đây là lời nhắc, có thể sai. Mở tổ mới biết chắc.');
+      if (pick('alarm').length) {
+        l.push('MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có chuyện:');
+        for (const r of pick('alarm')) l.push(`- ${inZone(r)}: ${r.reason.charAt(0).toLowerCase()}${r.reason.slice(1)}`);
+        l.push('Tìm ong chúa, trứng mới, mũ chúa.');
+      }
+      if (pick('watch').length) l.push(`GHI ÂM THÊM 1-2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
+      if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
+      if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
+      l.push('Máy có thể nhầm. Mở tổ mới biết chắc.');
       return l.join('\n');
     }
     app.letter = letter;
@@ -738,7 +936,8 @@ export function start(app) {
           rows
             .slice()
             .sort((a, b) => RANK[a.state] - RANK[b.state])
-            .map((r) => `${r.name}. ${r.words[0]}. ${r.state === 'alarm' ? r.words[1] : ''}`)
+            .filter((r) => r.state !== 'ok')
+            .map((r) => `${inZone(r)}. ${r.title}. ${r.state === 'alarm' ? `${r.reason} ${r.how}` : ''}`)
             .join(' '),
         );
         u.voice = find();
@@ -752,11 +951,18 @@ export function start(app) {
         S.mountYard(host, {
           base,
           tag,
-          hives: rows.map((r) => ({ state: r.state })),
+          hives: plain(),
+          zones,
           tags,
-          max: touch ? 24 : 60,
+          signs,
+          el: 0.56,
+          az: 0.18,
+          max: most,
+          safe: () => [0, 0, host.clientWidth, host.clientHeight - 56],
           onPick: (i) => {
-            const el = rows[i] && list.querySelector(`[data-id="${CSS.escape(rows[i].id)}"]`);
+            if (!rows[i]) return;
+            look(i);
+            const el = list.querySelector(`[data-id="${CSS.escape(rows[i].id)}"]`);
             if (el) {
               el.scrollIntoView({ block: 'nearest', behavior: reduced ? 'auto' : 'smooth' });
               el.animate?.(
@@ -766,7 +972,7 @@ export function start(app) {
                 ],
                 { duration: 1100 },
               );
-            }
+            } else visit?.open(rows[i]);
           },
         }),
       );
@@ -781,6 +987,56 @@ export function start(app) {
     setInterval(() => {
       if (farm === 'own' && !document.hidden) draw();
     }, 60e3);
+  }
+
+  // ================================================================ opening a hive: the sound, the places to look at, what was found
+  async function openHives() {
+    const m = await import(at(D.files.visit));
+    visit = m.start({
+      ...app,
+      calm: reduced,
+      kit: { base, tag },
+      lazy3d,
+      farWord,
+      sinceWord,
+      rowsNow: () => app.rowsNow(),
+      /** The two sounds of a hive: healthy, and the one its lamp rests on, with the second of the marked place. */
+      async soundsOf(r) {
+        if (r.own) return app.soundsFor(r.hive);
+        const well = D.samples.find((x) => x.hive === r.sample.hive && x.notes.status === 0 && x.id !== r.id);
+        return {
+          now: { url: at(r.sample.file), when: r.sample.time, at: r.at },
+          ...(well ? { well: { url: at(well.file), when: well.time, at: null } } : {}),
+        };
+      },
+      /** What the keeper saw goes into the notebook; true when the last day may become the hive's new healthy sound. */
+      found(r, what) {
+        found(r.hive, what);
+        app.redraw();
+        return remark === r.hive.id;
+      },
+      renew: (r) => renew(r.hive),
+    });
+    let wanted = new URLSearchParams(location.search).get('to'); // a tap on a reminder names its hive
+    const seek = () => {
+      if (!wanted || ![...app.hives(), ...D.yard.hives].some((h) => h.id === wanted)) return false;
+      app.goVisit(wanted);
+      wanted = null;
+      return true;
+    };
+    if (!seek()) visit.refresh();
+    document.addEventListener('nghe-to:book', seek); // the station's own hives come in a moment later
+    /** A tap on a reminder while the page is open: the hive it names, or the list of the day. */
+    app.follow = (url) => {
+      const to = new URL(url, location.href);
+      wanted = to.searchParams.get('to');
+      if (!seek()) $(to.hash || '#hom-nay')?.scrollIntoView();
+    };
+    navigator.serviceWorker?.addEventListener('message', (e) => {
+      if (!e.data?.go) return;
+      e.ports[0]?.postMessage('opened');
+      app.follow(e.data.go);
+    });
   }
 
   // ================================================================ reminders that reach the keeper
@@ -800,7 +1056,7 @@ export function start(app) {
       return text;
     }
   }
-  async function tell(title, body, tag, state) {
+  async function tell(title, body, tag, state, id = '') {
     if (!('Notification' in window) || Notification.permission !== 'granted') return false;
     const o = {
       body,
@@ -811,12 +1067,16 @@ export function start(app) {
       icon: at('icons/icon-192.png'),
       badge: at('icons/badge-96.png'),
       vibrate: state === 'alarm' ? [300, 120, 300, 120, 300] : [200],
-      data: { url: at('./#hom-nay') },
+      data: { url: at(id ? `./?to=${encodeURIComponent(id)}#mo-to` : './#hom-nay') },
     };
     try {
       const reg = await navigator.serviceWorker?.getRegistration();
       if (reg) await reg.showNotification(title, o);
-      else new Notification(title, o);
+      else
+        new Notification(title, o).onclick = () => {
+          window.focus();
+          app.follow?.(o.data.url);
+        };
       return true;
     } catch {
       return false;
@@ -869,7 +1129,12 @@ export function start(app) {
         tell('Nghe Tổ đã bật thông báo', 'Tổ nào chuyển vàng hay đỏ, bạn sẽ thấy ở đây.', 'nghe-to-bat', 'ok');
     });
     test.addEventListener('click', async () => {
-      const ok = await tell('Thử: Tổ 4, mở ra xem', DO.alarm[1], 'nghe-to-thu', 'alarm');
+      const ok = await tell(
+        'Thử: Tổ 4, khu B: ong chúa có chuyện',
+        `Vì sao: 20 giờ nay đàn kêu khác rõ so với lúc khỏe. ${DO.alarm[1]}`,
+        'nghe-to-thu',
+        'alarm',
+      );
       msg.textContent = ok
         ? 'Đã gửi. Không thấy gì thì kiểm tra xem điện thoại có đang tắt thông báo của trình duyệt không.'
         : 'Chưa gửi được thông báo trên máy này.';
@@ -910,8 +1175,15 @@ export function start(app) {
       if (s.state !== 'none' && worse[s.state] !== before) {
         h.told = s.state;
         app.save();
-        if (worse[s.state] > before) tell(`${h.name}: ${s.words[0].toLowerCase()}`, s.words[1], `nghe-to-${h.id}`, s.state);
-        else if (s.state === 'ok') tell(`${h.name}: đèn đã xanh lại`, DO.ok[1], `nghe-to-${h.id}`, 'ok');
+        if (worse[s.state] > before)
+          tell(
+            `${inZone(h)}: ${DO[s.state][0]}`,
+            `Vì sao: ${s.reason.charAt(0).toLowerCase()}${s.reason.slice(1)} ${DO[s.state][1]}`,
+            `nghe-to-${h.id}`,
+            s.state,
+            h.id,
+          );
+        else if (s.state === 'ok') tell(`${inZone(h)}: đèn đã xanh lại`, DO.ok[1], `nghe-to-${h.id}`, 'ok', h.id);
       }
     });
     paint();
@@ -923,12 +1195,12 @@ export function start(app) {
     const d = new Date(),
       el = document.createElement('div');
     el.className = 'fd-paper';
-    el.innerHTML = `<h1>Việc hôm nay ở trại, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}</h1><p>Máy chỉ nhắc, có thể sai. Mở tổ xong, đánh dấu vào ô để so lại.</p><table><thead><tr><th>Tổ</th><th>Đèn</th><th>Việc cần làm</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Không thấy chúa</th></tr></thead><tbody>${rows
+    el.innerHTML = `<h1>Trại hôm nay, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}</h1><p>Máy chỉ nhắc, có thể sai. Mở tổ xong, đánh dấu vào ô để so lại.</p><table><thead><tr><th>Tổ</th><th>Khu</th><th>Đèn</th><th>Vì sao, làm gì</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Không thấy chúa</th><th class="fd-tick">Nghi bệnh</th></tr></thead><tbody>${rows
       .slice()
       .sort((a, b) => RANK[a.state] - RANK[b.state])
       .map(
         (r) =>
-          `<tr><td><b>${esc(r.name)}</b></td><td>${LAMP[r.state]}</td><td><b>${esc(r.words[0])}.</b> ${esc(r.words[1])}</td><td></td><td></td></tr>`,
+          `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td><b>${esc(r.title)}.</b> ${esc(r.reason)} ${esc(r.how)}</td><td></td><td></td><td></td></tr>`,
       )
       .join('')}</tbody></table>`;
     document.body.append(el);
@@ -1050,7 +1322,8 @@ export function start(app) {
 
   hero();
   today();
-  checks();
+  openHives();
+  notebook();
   alerts();
   labour();
   light();

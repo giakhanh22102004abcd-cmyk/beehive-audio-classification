@@ -138,6 +138,58 @@ def test_every_critical_question_can_be_checked():
     assert not [q.split("\n", 1)[0] for q in questions if "*Tự kiểm:*" not in q.split("\n## ", 1)[0]]
 
 
+def part(page: str, heading: str) -> str:
+    """One part of a page, from its heading to the next one of the same rank."""
+    mark = heading.split(" ", 1)[0]
+    return text(page).split(f"\n{heading}", 1)[1].split(f"\n{mark} ", 1)[0]
+
+
+def cells(block: str, first: str) -> list[str]:
+    """The cells of the row of a table that opens with ``first``."""
+    line = next(x for x in block.split("\n") if x.startswith(f"| {first} |"))
+    return [c.strip(" *") for c in line.strip("| ").split("|")][1:]
+
+
+def test_reason_of_a_lamp_is_told_as_measured():
+    """README, question 7 and the false alarms of question 19 say what scripts/10_why.py wrote."""
+    why = json.loads(text("reports/why.json"))
+    readme, answer, alarms = part("README.md", "## Máy nghe thấy gì mà báo"), part("docs/phan_bien.md", "### 7. "), part("docs/phan_bien.md", "### 19. ")
+    out = {(r["minutes"], r["band"]): r for r in rows("why_bands.csv")}
+    share = {b: 100 * float(r["put_back_goes_out"]) for (m, b), r in out.items() if m == "every minute"}
+    top, other = share.pop("300_600"), max(share.values())
+    main = out["every minute", "300_600"]
+    right, wrong = (round(float(main[k])) for k in ("largest_in_right_red", "largest_in_wrong_red"))
+    assert f"**{top:.0f}** trên 100 giờ" in readme and f"nhiều nhất **{other:.0f}** giờ" in readme
+    assert f"{top:.0f} trên 100 giờ đèn đỏ tắt" in answer and f"nhiều nhất {other:.0f} giờ tắt" in answer
+    assert (right, wrong, why["lamp"]["red_wrong"]) == (why["lamp"]["red_right"], 74, 77)
+    assert f"{wrong} trong {why['lamp']['red_wrong']} giờ" in readme and f"cả {right} giờ báo đúng, và ở {wrong} trong {why['lamp']['red_wrong']} giờ báo nhầm" in answer
+    assert f"{100 * float(main['alone_still_red']):.0f} trên 100 giờ vẫn đỏ" in answer
+    assert f"{100 * float(out['without the repeats', '300_600']['put_back_goes_out']):.0f} trên 100 giờ tắt" in answer
+    of100 = {k: round(100 * v["right"]) for k, v in why["ladder"].items()}
+    base = round(100 * why["lamp"]["base"])
+    assert f"{of100['piece']} trên 100 đoạn" in readme and f"chọn bừa đã được {base}" in readme and f"Nghe một giờ được {of100['hour']}, nghe cả ngày được **{of100['day']}**" in readme
+    assert f"{of100['piece']} trên 100 đoạn" in answer and f"mới được {of100['day']}" in answer
+    marked = why["pieces"]["pieces"]["1"]
+    assert f"Điểm giảm {vn(marked['marked'])}; bỏ một đoạn bất kỳ, giảm {vn(marked['random'], 3)}" in answer
+    apart = why["plain"]["apart"]
+    assert cells(answer, "AUROC từng phút") == [vn(apart[h]["auroc"]) for h in ("S1", "S3", "S4", "S5")]
+    assert cells(answer, "AUROC của trung bình 24 giờ") == [vn(apart[h]["day_auroc"]) for h in ("S1", "S3", "S4", "S5")]
+    rarer = why["lamp"]["right_if_trouble_is"]
+    assert cells(alarms, "Trong 100 giờ đèn đỏ, số giờ đúng") == [str(of100["day"]), *(str(round(100 * rarer[k])) for k in ("0.20", "0.10", "0.05"))]
+
+
+def test_fault_of_the_source_data_is_told_as_measured():
+    answer, log = part("docs/phan_bien.md", "### 5. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 18")
+    table = {(r["fitted_on"], r["scored_on"], r["split"]): vn(r["all"]) for r in rows("round18_repeated_minutes.csv")}
+    farm = next(r for r in rows("round18_repeated_minutes_urban.csv") if r["measure"].startswith("primary"))
+    hard, every, clean = ("hive", "device", "cohort"), "every minute", "without the repeats"
+    assert cells(answer, "Bản phát hành (học và chấm trên mọi phút)") == [*(table[every, every, k] for k in hard), vn(farm["shipped"])]
+    assert cells(answer, "Bản phát hành, chấm khi bỏ các phút lặp")[:3] == [table[every, clean, k] for k in hard]
+    assert cells(answer, "Học lại khi bỏ các phút lặp") == [*(table[clean, clean, k] for k in hard), vn(farm["candidate"])]
+    for row, key in (("Mọi phút (bản phát hành) | Mọi phút", (every, every)), ("Mọi phút | Bỏ phút lặp", (every, clean)), ("Bỏ phút lặp | Mọi phút", (clean, every)), ("Bỏ phút lặp | Bỏ phút lặp", (clean, clean))):
+        assert cells(log, row)[1:] == [vn(next(r for r in rows("round18_repeated_minutes.csv") if (r["fitted_on"], r["scored_on"], r["split"]) == (*key, k))["all"], 3) for k in hard]
+
+
 def test_reminders_table_of_the_readme():
     readme, block = text("README.md"), json.loads(text("reports/final.json"))["protocols"]["hive"]
     for watch, alarm in zip(block["watch"]["replay"], block["replay"]):

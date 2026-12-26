@@ -1,7 +1,7 @@
 {
   "name": "Nghe Tổ: tổ ong nào cần kiểm tra trước",
   "short_name": "Nghe Tổ",
-  "description": "Việc hôm nay ở trại ong: tổ nào mở ra xem, tổ nào ghi thêm, tổ nào chưa cần mở.",
+  "description": "Trại ong hôm nay: tổ nào ở khu nào cần mở, vì sao, mở ra nhìn chỗ nào.",
   "lang": "vi",
   "id": "./",
   "start_url": "./#hom-nay",
@@ -17,7 +17,7 @@
     { "src": "icons/icon-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "Việc hôm nay", "url": "./#hom-nay" },
+    { "name": "Trại hôm nay", "url": "./#hom-nay" },
     { "name": "Thêm bản ghi", "url": "./#so-to" }
   ]
 }

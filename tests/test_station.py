@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -13,8 +14,9 @@ import numpy as np
 import pytest
 import soundfile as sf
 
+from beehive import keeper
 from beehive.inference import monitor
-from beehive.station import BOOK, Station, flash, for_page, lamp_of, ntfy, recorded_at, senders
+from beehive.station import BOOK, Station, flash, for_page, lamp_of, ntfy, recorded_at, senders, sound_of
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 7, 10, 9, 30)
@@ -28,6 +30,17 @@ class Ear:
 
     def analyze(self, y, sr, with_picture=False):
         return {"verdict": {"score_raw": round(float(np.sqrt(np.mean(np.square(y)))) * 10, 3), "status": "queenright"}}
+
+
+class Reasoning(Ear):
+    """The same, with a reason: the band 300-600 Hz carries the whole score, and speaks loudest in the third window."""
+
+    def analyze(self, y, sr, with_picture=False):
+        a = super().analyze(y, sr)
+        z = a["verdict"]["score_raw"]
+        squares = [[0.0] * 7 for _ in range(4)]
+        squares[2][2] = z
+        return {**a, "why": {"base": 0.0, "parts": [0, 0, z, 0, 0, 0, 0], "squares": squares}, "windows": [{"start": 5.0 * i} for i in range(4)]}
 
 
 def record(path: Path, score: float, when: datetime | None = None) -> None:
@@ -77,9 +90,69 @@ def test_the_red_hive_is_told_once_and_the_calm_one_not_at_all(yard):
     sent: list = []
     station(yard, sent).scan()
     assert [(m["hive"], m["lamp"]) for m in sent] == [("Tổ 4", "alarm")]
-    assert sent[0]["title"] == "Tổ 4: mở ra xem" and "ong chúa" in sent[0]["text"] and "có thể sai" in sent[0]["text"]
+    assert sent[0]["title"] == "Tổ 4: ong chúa có chuyện" and "có thể nhầm" in sent[0]["text"]
     station(yard, sent).scan()  # a new process, the same yard: the notebook remembers
     assert len(sent) == 1
+
+
+def test_a_red_message_says_the_four_things_and_where_to_listen(yard):
+    """Which hive, what is suspected, why, what to do; then the recording and the seconds. The band stays in the notebook."""
+    loud = NOW - timedelta(hours=4, minutes=10)
+    record(yard / "Tổ 4" / f"{loud:%Y%m%d_%H%M%S}.wav", 1.4)   # the recording that says it most clearly
+    sent: list = []
+    s = Station(yard, Reasoning(), {"test": sent.append}, now=lambda: NOW, morning=None)
+    s.scan()
+    assert sent[0]["title"] == "Tổ 4: ong chúa có chuyện"
+    why, do, where, maybe = sent[0]["text"].split("\n")
+    assert re.fullmatch(r"Vì sao: \d+ giờ nay đàn kêu khác (rõ|nhiều) so với lúc khỏe\.", why)
+    assert do == "Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa." and maybe == keeper.MAYBE
+    assert where == f"Nghe thử: tệp {loud:%Y%m%d_%H%M%S}.wav, giây 10 đến 15."
+    assert "Hz" not in sent[0]["text"]
+    now = s.book["hives"]["Tổ 4"]["now"]
+    assert now["band"] == "Vì sao: tiếng ở dải 300–600 Hz (cao vừa, cỡ giọng hát nữ) khác lúc khỏe nhiều nhất."
+    assert s.book["hives"]["Tổ 1"]["now"]["why"] == ""   # a green lamp has nothing to explain
+    assert re.search(r'"parts": \[ 0, 0, [\d.]+, 0, 0, 0, 0 \]', (yard / BOOK).read_text(encoding="utf-8"))
+    entries = for_page(yard)[1]["entries"]
+    assert monitor(entries, RULES)["why"][2] == pytest.approx(monitor(entries, RULES)["score"], abs=1e-3)
+    assert entries[-1]["at"][2] == 10
+
+
+def test_a_hive_in_a_zone_is_named_with_it_and_a_tap_leads_to_it(tmp_path):
+    fill(tmp_path, "Khu B/Tổ 7", [0.2] * 2 + [0.9] * 12)
+    fill(tmp_path, "Khu B/Tổ 8", [0.2] * 12)
+    fill(tmp_path, "Tổ 1", [0.2] * 12)   # a hive that stands in no zone
+    sent: list = []
+    s = Station(tmp_path, Ear(), {"test": sent.append}, now=lambda: NOW, morning=6, page="http://192.168.1.5:8000")
+    s.scan()
+    red, morning = sent
+    assert (red["title"], red["hive"], red["zone"]) == ("Tổ 7, khu B: ong chúa có chuyện", "Tổ 7", "Khu B")
+    assert red["link"] == "http://192.168.1.5:8000/?to=tram%3AKhu%20B%2FT%E1%BB%95%207#mo-to"
+    assert morning["title"] == "Trại hôm nay, 10/07: 1 tổ cần mở (khu B)" and morning["link"].endswith("/#hom-nay")
+    lines = morning["text"].split("\n")
+    assert lines[1].startswith("- Tổ 7, khu B: ") and "Chưa cần mở: Tổ 8, Tổ 1." in lines and lines[-1] == keeper.MAYBE
+    assert [(h["id"], h["name"], h["zone"]) for h in for_page(tmp_path)] == [("tram:Khu B/Tổ 7", "Tổ 7", "Khu B"), ("tram:Khu B/Tổ 8", "Tổ 8", "Khu B"), ("tram:Tổ 1", "Tổ 1", "")]
+    known = for_page(tmp_path)[0]["entries"]
+    assert all(sound_of(tmp_path, "Khu B/Tổ 7", e["file"]).is_file() for e in known)
+
+
+def test_a_hive_moved_into_a_zone_keeps_its_notebook(yard):
+    station(yard, []).scan()
+    was = json.loads((yard / BOOK).read_text(encoding="utf-8"))["hives"]["Tổ 4"]["entries"]
+    (yard / "Khu A").mkdir()
+    (yard / "Tổ 4").rename(yard / "Khu A" / "Tổ 4")
+    sent: list = []
+    s = station(yard, sent)
+    s.scan()
+    assert sorted(s.book["hives"]) == ["Khu A/Tổ 4", "Tổ 1"] and s.book["hives"]["Khu A/Tổ 4"]["entries"] == was
+    assert sent == []   # already told about this one: moving it is no news
+
+
+def test_only_recordings_of_the_notebook_can_be_played(yard):
+    station(yard, []).scan()
+    known = for_page(yard)[0]["entries"]
+    assert all(sound_of(yard, "Tổ 1", e["file"]).is_file() for e in known)
+    (yard / "Tổ 1" / "thư.txt").write_text("riêng", encoding="utf-8")
+    assert [sound_of(yard, *x) for x in (("Tổ 1", "thư.txt"), ("Tổ 1", "../so-tram.json"), ("..", "x.wav"), ("Tổ 9", known[0]["file"]))] == [None] * 4
 
 
 def test_a_lamp_that_wavers_does_not_ring(tmp_path):
@@ -145,11 +218,11 @@ def test_a_message_waits_for_the_network_on_the_way_that_failed_only(yard):
         return Station(yard, Ear(), {"screen": lambda m: good.append(("screen", m["title"])), "phone": shaky}, now=lambda: NOW, morning=None)
 
     make().scan()
-    assert good == [("screen", "Tổ 4: mở ra xem")]
+    assert good == [("screen", "Tổ 4: ong chúa có chuyện")]
     assert json.loads((yard / BOOK).read_text(encoding="utf-8"))["waiting"][0]["to"] == ["phone"]
     down["now"] = False
     make().scan()
-    assert good == [("screen", "Tổ 4: mở ra xem"), ("shaky", "Tổ 4: mở ra xem")]
+    assert good == [("screen", "Tổ 4: ong chúa có chuyện"), ("shaky", "Tổ 4: ong chúa có chuyện")]
     assert json.loads((yard / BOOK).read_text(encoding="utf-8"))["waiting"] == []
 
 
@@ -160,7 +233,7 @@ def test_the_morning_list_comes_once_a_day_with_the_red_hives_first(yard):
     lists = [m for m in sent if m["hive"] is None]
     assert len(lists) == 1
     lines = lists[0]["text"].split("\n")
-    assert lines[0] == "MỞ RA XEM trong 1-2 ngày: Tổ 4." and lines[1] == "Chưa cần mở: Tổ 1." and "có thể sai" in lines[-1]
+    assert lines[0].startswith("MỞ TỔ hôm nay hoặc ngày mai") and lines[1].startswith("- Tổ 4: ") and lines[3] == "Chưa cần mở: Tổ 1." and "có thể nhầm" in lines[-1]
 
 
 def test_ntfy_gets_vietnamese_in_the_body():
@@ -178,8 +251,8 @@ def test_ntfy_gets_vietnamese_in_the_body():
     server = HTTPServer(("127.0.0.1", 0), Catch)
     threading.Thread(target=server.handle_request, daemon=True).start()
     os.environ["NO_PROXY"] = os.environ["no_proxy"] = "127.0.0.1"
-    ntfy(f"http://127.0.0.1:{server.server_port}/trai-ong-7f3k")({"title": "Tổ 4: mở ra xem", "text": "Tìm ong chúa.", "lamp": "alarm"})
-    assert got == [("/", {"topic": "trai-ong-7f3k", "title": "Tổ 4: mở ra xem", "message": "Tìm ong chúa.", "priority": 5})]
+    ntfy(f"http://127.0.0.1:{server.server_port}/trai-ong-7f3k")({"title": "Tổ 4: ong chúa có chuyện", "text": "Tìm ong chúa.", "lamp": "alarm", "link": "http://192.168.1.5:8000/#mo-to"})
+    assert got == [("/", {"topic": "trai-ong-7f3k", "title": "Tổ 4: ong chúa có chuyện", "message": "Tìm ong chúa.", "priority": 5, "click": "http://192.168.1.5:8000/#mo-to"})]
 
 
 def test_senders_come_from_the_environment_only():
@@ -225,7 +298,7 @@ def test_the_messages_told_in_the_guide():
         wrong = [t for t, _ in warned if truth[t] in (0, 3)]
         first, colour = next((t, c) for t, c in warned if truth[t] in (1, 2))
         wait = round((datetime.fromisoformat(first) - lost).total_seconds() / 3600)
-        words = {"watch": "ghi âm thêm", "alarm": "mở ra xem"}[colour]
+        words = keeper.WORDS[colour][0]
         row = f"| {h['id']} | {round(days)} ngày | {turns} | {len(rung)} | {len(warned)} | {len(wrong)} | {wait} giờ, {words} |"
         assert row in guide, row
         all_warned, all_wrong = all_warned + len(warned), all_wrong + len(wrong)

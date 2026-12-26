@@ -7,7 +7,8 @@
 | --- | --- |
 | **Vào** | Âm thanh trong tổ, ghi đều mỗi giờ, mỗi bản ghi từ một phút; giờ ghi; 12 giờ đầu được đánh dấu là lúc tổ còn ổn |
 | **Ra** | Một trong ba mức mỗi ngày: Ổn, Theo dõi, Báo động, kèm điểm và lý do chưa chắc |
-| **Học từ** | 4 tổ, 7.100 đoạn một phút, 118 giờ, California 2022 |
+| **Học từ** | 4 tổ, 7.100 đoạn một phút, 118 giờ, California 2022; 1.135 đoạn trong đó [bị lỗi từ nguồn](#dữ-liệu-học) |
+| **Nghe gì khi báo đỏ** | Dải 300–600 Hz: trả riêng dải này về như lúc khỏe thì 97 trên 100 giờ đỏ tắt |
 | **Tin được tới đâu** | AUROC 0,81 trên tổ lạ; 0,69 ở loại máy ghi lạ, chưa chắc vì một tổ xếp ngược; **0,59 ở đợt thay chúa lạ và 0,56 ở trại lạ, chưa hơn đoán mò** |
 | **Phát hành** | 08/12/2026, không đổi từ đó |
 | **Giấy phép** | MIT; khi phân phối lại cần [ghi công NU-Hive](../../NOTICE.md) |
@@ -71,7 +72,14 @@ Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ l
 | Đợt thay chúa chưa nghe | 0,59 | 0,45–0,73 | 0,58 | 0,60 |
 | Trại chưa nghe (UrBAN, Montréal) | 0,56 | 0,45–0,73 | | |
 
-Tính cả khâu chọn mô hình giữa 24 cấu hình, con số trên tổ lạ là 0,77. Tính lại bảng này: `python scripts/check_report.py`; học lại ba dòng đầu: `python scripts/check_training.py`.
+Tính cả khâu chọn mô hình giữa 24 cấu hình, con số trên tổ lạ là 0,77. Bỏ các đoạn bị lỗi lúc chấm thì là 0,78. Tính lại bảng này: `python scripts/check_report.py`; học lại ba dòng đầu: `python scripts/check_training.py`.
+
+## Vì sao mô hình báo
+
+> **Mục tiêu:** đọc được lý do đứng sau một lần báo, và biết lý do đó nói được gì.\
+> **Điểm nhấn:** lý do chỉ ra máy dựa vào đâu, không chứng minh tổ mất chúa: 74 trong 77 giờ đỏ báo nhầm cũng dựa vào đúng dải này.
+
+Mỗi điểm được chia thành bảy phần cộng lại đúng bằng nó: sáu dải tần và một phần cho dáng chung của cả phổ (quy tắc Shapley, [`explain.py`](../../src/beehive/explain.py)). `analyze` trả bảy phần đó trong mỗi kết quả, `monitor` gộp chúng cho cả ngày. Phép thử, giới hạn và cách tự kiểm nằm ở [câu 7 phần phản biện](../../docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa).
 
 ## Dữ liệu học
 
@@ -80,6 +88,7 @@ Tính cả khâu chọn mô hình giữa 24 cấu hình, con số trên tổ l�
 
 - **Trạng thái ong chúa:** [Smart Bee Colony Monitor](https://www.kaggle.com/datasets/annajyang/beehive-sounds) (CC0), 4 tổ ở California, tháng 6 và 7/2022. Chúa bị bắt đi ngày 8/6 và 25/6, mỗi ngày hai tổ.
 - **Có tiếng ong hay không:** thêm [NU-Hive](https://doi.org/10.5281/zenodo.1321278) (CC BY 4.0), 2 tổ. Bước này thô: AUROC 0,68, chỉ loại được 19% số đoạn vắng ong.
+- **Lỗi có sẵn:** 1.135 trong 7.100 đoạn một phút của bộ này là 4,2 giây lặp lại cho đủ phút. Mô hình đang phát hành đã học cả các đoạn đó; học lại khi bỏ chúng thì 0,90 trên tổ lạ nhưng vẫn 0,57 ở trại mới, nên chưa thay ([câu 5](../../docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 - **Không dùng để học:** nhiệt độ, độ ẩm, thời tiết (chúng nhớ lịch thí nghiệm); dữ liệu Bulić (không ghi giấy phép); UrBAN (chỉ để chấm).
 
 ## Dùng trong Python
@@ -115,6 +124,6 @@ Ví dụ này in `Cần theo dõi` kèm ba lý do chưa chắc, vì chỉ có ha
 | --- | --- | --- |
 | `gbm.joblib` | Hai mô hình, 8 MB. Cần scikit-learn 1.5.0 và LightGBM 4.6.0 | `efb3b0a7d979bf83d70db2fc0960dd3bdc12cd65a5f6d5bbb56f7abf9296401e` |
 | `card.json` | Bộ luật, ngưỡng, độ tin đã đo | `613289f976f955738e3784d94cda7aa073aee213bc496797fc579c2562b31951` |
-| [`nghe-to.bin`](../../web/static/model/nghe-to.bin) | Cùng mô hình cho trình duyệt, 1,3 MB, không phải pickle | `3a2784e87a22ed88f9c93f07d6ce33db3edef37b1408d7dd3ebc8b450e31c79a` |
+| [`nghe-to.bin`](../../web/static/model/nghe-to.bin) | Cùng mô hình cho trình duyệt, 1,3 MB, không phải pickle | `0d7a47d6c29de8caf36f330d84fb2d10868702c7396b9bd72e4eed94f70812e8` |
 
 Mô hình chỉ được thay khi qua [điều kiện nhận một thay đổi](../../docs/quan_ly_van_hanh.md#7-điều-kiện-nhận-một-thay-đổi).

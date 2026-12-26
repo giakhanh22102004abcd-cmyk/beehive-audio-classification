@@ -33,12 +33,20 @@ self.addEventListener('fetch', (e) => {
   e.respondWith((async () => (await kept()) || fetch(e.request).catch(async () => (await kept({ ignoreSearch: true })) || Response.error()))());
 });
 
-// a tap on a reminder opens today's list
+// a tap on a reminder opens the hive it names: in the page that is already open, without loading it again, or in a new one
+const told = (page, to) => new Promise((done) => {
+  const line = new MessageChannel();
+  line.port1.onmessage = () => done(true);
+  setTimeout(() => done(false), 4000);   // a page of an older version does not answer; a slow phone needs a moment
+  page.postMessage({ go: to }, [line.port2]);
+});
+async function follow(to) {
+  const [page] = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  if (!page) return self.clients.openWindow(to);
+  await page.focus().catch(() => {});
+  return (await told(page, to)) || (await page.navigate(to).catch(() => null)) || self.clients.openWindow(to);
+}
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
-  const to = e.notification.data?.url || './#hom-nay';
-  e.waitUntil((async () => {
-    for (const c of await self.clients.matchAll({ type: 'window', includeUncontrolled: true })) if ('focus' in c) { await c.focus(); return c.navigate?.(to); }
-    return self.clients.openWindow(to);
-  })());
+  e.waitUntil(follow(e.notification.data?.url || './#hom-nay'));
 });

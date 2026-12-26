@@ -1,8 +1,11 @@
-// A yard of hives, each with its own recorder and lamp. The page says how many there are and what every lamp shows.
+// A yard of hives by day, each with its own recorder and lamp. The page says how many there are, which zone each
+// stands in, and what every lamp shows. A hive that wants a visit is ringed on the grass, and so is its zone.
 import {
+  BoxGeometry,
   BufferAttribute,
   BufferGeometry,
   CanvasTexture,
+  CylinderGeometry,
   Color,
   DoubleSide,
   DynamicDrawUsage,
@@ -19,9 +22,11 @@ import {
   PointsMaterial,
   Quaternion,
   RepeatWrapping,
+  RingGeometry,
   SRGBColorSpace,
   SphereGeometry,
   Vector3,
+  Vector4,
 } from 'three';
 import { GLOW, LAMP, Swarm, TAU, beeMaterials, clamp, hiveMaterials, lerp, loadKit, seeded, smooth } from './kit.js';
 import { openStage } from './stage.js';
@@ -36,14 +41,16 @@ const M = new Matrix4(),
   C = new Vector3(),
   UP = new Vector3(0, 1, 0);
 
-function soil() {
-  // earth, dry stalks and moss, drawn once
+const MANY = 12; // zones the ground can hold
+
+function meadow() {
+  // mown grass seen from above: tufts, clover, a few dry stalks; drawn once
   const n = 1024,
     c = document.createElement('canvas'),
     r = seeded(8);
   c.width = c.height = n;
   const g = c.getContext('2d');
-  g.fillStyle = '#262a1b';
+  g.fillStyle = '#6d8339';
   g.fillRect(0, 0, n, n);
   const spot = (x, y, w, col, a) => {
     for (const ox of [-n, 0, n])
@@ -56,24 +63,52 @@ function soil() {
         g.fillRect(x + ox - w, y + oy - w, 2 * w, 2 * w);
       }
   };
-  for (let i = 0; i < 150; i++) spot(r() * n, r() * n, 30 + r() * 120, ['62,76,34', '26,28,18', '70,66,40', '46,64,28'][i % 4], 0.46);
-  for (let i = 0; i < 9000; i++) {
+  for (let i = 0; i < 170; i++)
+    spot(r() * n, r() * n, 26 + r() * 110, ['98,122,48', '70,92,36', '138,142,70', '84,112,44', '120,104,58'][i % 5], 0.42);
+  for (let i = 0; i < 26000; i++) {
     const x = r() * n,
       y = r() * n,
       a = r() * TAU,
-      l = 3 + r() * 15,
-      v = 40 + r() * 80;
-    g.strokeStyle = `rgba(${v + 26},${v + 18},${v * 0.72},${0.1 + r() * 0.3})`;
-    g.lineWidth = 0.6 + r() * 1.3;
+      l = 3 + r() * 13,
+      v = r(),
+      dry = r() < 0.12;
+    g.strokeStyle = dry ? `rgba(196,178,112,${0.1 + v * 0.3})` : `rgba(${60 + v * 90},${88 + v * 92},${28 + v * 44},${0.14 + v * 0.34})`;
+    g.lineWidth = 0.6 + r() * 1.5;
     g.beginPath();
     g.moveTo(x, y);
     g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l);
     g.stroke();
   }
+  for (let i = 0; i < 420; i++) spot(r() * n, r() * n, 1.4 + r() * 1.8, i % 3 ? '244,242,228' : '236,206,84', 0.95);
   const t = new CanvasTexture(c);
   t.wrapS = t.wrapT = RepeatWrapping;
   t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 4;
+  t.anisotropy = 8;
+  return t;
+}
+/** The painted board at the corner of a zone. */
+function board(text) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 256;
+  const g = c.getContext('2d');
+  g.fillStyle = '#f4efe2';
+  g.fillRect(0, 0, 512, 256);
+  g.strokeStyle = '#2f4a2b';
+  g.lineWidth = 14;
+  g.strokeRect(14, 14, 484, 228);
+  g.fillStyle = '#2f4a2b';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  let px = 128;
+  do {
+    px -= 6;
+    g.font = `700 ${px}px "Be Vietnam Pro", system-ui, sans-serif`;
+  } while (g.measureText(text).width > 420 && px > 40);
+  g.fillText(text, 256, 134);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.anisotropy = 8;
   return t;
 }
 
@@ -82,7 +117,8 @@ export async function mountYard(
   {
     base = 'hive/',
     tag = '',
-    hives = [],
+    hives = [], // { state, zone }: ``zone`` is a place in ``zones``
+    zones = [],
     safe,
     pointer,
     onPick,
@@ -92,11 +128,13 @@ export async function mountYard(
     fov = 26,
     spread = [1.05, 1.5],
     bees = 5,
-    tags = null,
-    paper = '#111111',
+    tags = null, // one label a hive
+    signs = null, // one label a zone, to the left of it
+    paper = '#8f9f68',
   } = {},
 ) {
   const kit = await loadKit(base, tag),
+    touchy = matchMedia('(pointer: coarse)').matches,
     mat = hiveMaterials(kit),
     rnd = seeded(21),
     z = kit.size,
@@ -104,14 +142,19 @@ export async function mountYard(
     group = new Group(),
     lampAt = kit.parts.side_lamp[0].geometry.boundingSphere.center.clone();
   lampAt.x += 0.006;
+  for (const k of ['wood', 'ply', 'end']) mat[k].color.multiplyScalar(1.45); // in the open the pine is lighter than in a dark room
+  mat.tin.color.set('#dfe5e8');
+  mat.tin.roughness = 0.56;
   // ---- where they stand: rows, a little uneven, the way hives stand on real ground
-  const lean = spread[0] / 2 - spread[1] * Math.tan(az),
-    middle = lean / 2; // the back hives stand in the gaps of the front ones, as the camera sees them
+  const lean = zones.length ? 0 : spread[0] / 2 - spread[1] * Math.tan(az); // the back hives stand in the gaps of the front ones, as the camera sees them
   let list = [],
-    cols = 1,
+    names = zones,
     rows = 1,
-    reach = 1;
-  const spots = [];
+    reach = 1,
+    one = 0, // the hive the camera goes to in the view "one"
+    zone = 0; // and the zone it goes to in the view "zone"
+  const spots = [],
+    plots = []; // a zone on the ground: [x0, z0, x1, z1]
   for (let i = 0; i < max; i++)
     spots.push({
       dx: (rnd() - 0.5) * 0.1,
@@ -128,18 +171,51 @@ export async function mountYard(
       x: 0,
       z: 0,
     });
-  function layout(n) {
-    const wide = host.clientWidth && host.clientHeight ? host.clientWidth / host.clientHeight : 1.4;
-    cols = clamp(Math.round(Math.sqrt(n * wide * 1.15)), 1, n);
-    rows = Math.ceil(n / cols);
-    spots.forEach((s, i) => {
-      const row = Math.floor(i / cols),
-        inRow = Math.min(cols, n - row * cols),
-        k = i % cols;
-      s.x = (k - (inRow - 1) / 2) * spread[0] + s.dx + (row % 2) * lean;
-      s.z = (rows - 1) * spread[1] * 0.5 - row * spread[1] + s.dz;
-    });
-    reach = Math.max(1.2, Math.hypot(cols * spread[0], rows * spread[1]) / 2);
+  const area = { x0: 0, x1: 0, z0: 0, z1: 0 };
+  function layout() {
+    const n = list.length,
+      wide = host.clientWidth && host.clientHeight ? host.clientWidth / host.clientHeight : 1.4,
+      own = names.length ? names.map((_, k) => list.flatMap((h, i) => ((h.zone ?? 0) === k ? [i] : []))) : [list.map((_, i) => i)],
+      most = Math.max(1, ...own.map((q) => q.length)),
+      gap = names.length ? 1.5 : 0,
+      misfit = (c) => {
+        // how far a yard of ``c`` hives in a row is from the shape of the panel, as the camera sees it
+        const deep = own.reduce((t, q) => t + Math.max(1, Math.ceil(q.length / c)) * spread[1] + gap, -gap);
+        return Math.abs(Math.log((c * spread[0] + 0.6) / (deep * Math.sin(el) + 0.8 * Math.cos(el)) / wide));
+      };
+    let cols = clamp(Math.round(Math.sqrt(n * wide * 1.15)), 1, Math.max(n, 1));
+    if (names.length) for (let c = (cols = Math.min(2, most)); c <= most; c++) if (misfit(c) < misfit(cols)) cols = c;
+    plots.length = 0;
+    let z0 = 0;
+    rows = 0;
+    // the first zone stands at the back, as it is read first
+    for (const q of own) {
+      const deep = Math.max(1, Math.ceil(q.length / cols));
+      q.forEach((i, j) => {
+        const s = spots[i],
+          row = Math.floor(j / cols),
+          inRow = Math.min(cols, q.length - row * cols);
+        if (!s) return;
+        s.x = (names.length ? (j % cols) - (cols - 1) / 2 : (j % cols) - (inRow - 1) / 2) * spread[0] + s.dx + (row % 2) * lean;
+        s.z = z0 + row * spread[1] + s.dz;
+      });
+      if (names.length)
+        plots.push([(-(cols - 1) / 2) * spread[0] - 0.62, z0 - 0.66, ((cols - 1) / 2) * spread[0] + 0.62, z0 + (deep - 1) * spread[1] + 0.86]);
+      z0 += deep * spread[1] + gap;
+      rows += deep;
+    }
+    const used = spots.slice(0, Math.max(n, 1)),
+      mid = (Math.min(...used.map((s) => s.z)) + Math.max(...used.map((s) => s.z))) / 2;
+    for (const s of used) s.z -= mid;
+    for (const p of plots) {
+      p[1] -= mid;
+      p[3] -= mid;
+    }
+    area.x0 = Math.min(...used.map((s) => s.x - 0.34), ...plots.map((p) => p[0] - (signs ? 0.8 : 0.4)));
+    area.x1 = Math.max(...used.map((s) => s.x + 0.34), ...plots.map((p) => p[2]));
+    area.z0 = Math.min(...used.map((s) => s.z - 0.34), ...plots.map((p) => p[1]));
+    area.z1 = Math.max(...used.map((s) => s.z + 0.34), ...plots.map((p) => p[3]));
+    reach = Math.max(1.2, Math.hypot(area.x1 - area.x0, area.z1 - area.z0) / 2);
   }
 
   const solid = [],
@@ -188,41 +264,153 @@ export async function mountYard(
   aura.material.size = 0.9;
   aura.renderOrder = 5;
 
-  // ---- the ground fades into the page
+  // a ring on the grass round every hive that wants a visit
+  const ringOf = new RingGeometry(0.44, 0.5, 64).rotateX(-Math.PI / 2),
+    ring = add(new InstancedMesh(ringOf, new MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0.95 }), max));
+  ring.instanceMatrix.setUsage(DynamicDrawUsage);
+  ring.renderOrder = 2;
+  spots.forEach((s, i) => ring.setColorAt(i, s.lamp));
+
+  // ---- the ground: grass, a trodden path round every zone, and a line round the zone in the colour of its worst lamp
   const ground = new Mesh(
       new PlaneGeometry(2, 2).rotateX(-Math.PI / 2),
-      new MeshStandardMaterial({ map: soil(), roughness: 1, transparent: true, depthWrite: false }),
+      new MeshStandardMaterial({ map: meadow(), roughness: 1, transparent: true, depthWrite: false }),
     ),
-    fade = { uReach: { value: 3 } };
+    land = {
+      uReach: { value: 3 },
+      uN: { value: 0 },
+      uPlot: { value: Array.from({ length: MANY }, () => new Vector4()) },
+      uEdge: { value: Array.from({ length: MANY }, () => new Color()) },
+      uHot: { value: new Array(MANY).fill(0) },
+    };
   ground.receiveShadow = true;
   ground.renderOrder = -2;
   ground.material.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, fade);
+    Object.assign(s.uniforms, land);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vG;')
       .replace('#include <begin_vertex>', '#include <begin_vertex>\nvG = (modelMatrix * vec4(position, 1.0)).xyz;');
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vG; uniform float uReach;')
+      .replace(
+        '#include <common>',
+        `#include <common>
+        varying vec3 vG; uniform float uReach; uniform int uN; uniform vec4 uPlot[${MANY}]; uniform vec3 uEdge[${MANY}]; uniform float uHot[${MANY}]; vec3 edge = vec3(0.0);
+        float toPlot(vec2 p, vec4 r) { vec2 q = abs(p - 0.5 * (r.xy + r.zw)) - 0.5 * (r.zw - r.xy) + 0.3; return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - 0.3; }`,
+      )
       .replace(
         '#include <map_fragment>',
-        '#ifdef USE_MAP\n diffuseColor.rgb *= texture2D(map, vG.xz * 0.42).rgb; diffuseColor.rgb *= 0.75 + 0.5 * texture2D(map, vG.zx * 0.07).g * 3.0;\n#endif\n diffuseColor.a = 1.0 - smoothstep(uReach * 0.55, uReach * 1.55, length(vG.xz * vec2(0.86, 1.0)));',
-      );
+        `#ifdef USE_MAP
+        vec3 near = texture2D(map, vG.xz * 0.36).rgb, wide = texture2D(map, vG.zx * 0.061 + 0.3).rgb;
+        vec3 grass = near * (0.62 + 2.1 * wide.g);
+        float d = 9.0;
+        for (int i = 0; i < ${MANY}; i++) {
+          if (i >= uN) break;
+          float k = toPlot(vG.xz, uPlot[i]);
+          d = min(d, k);
+          float line = smoothstep(0.050, 0.030, abs(k)) * mix(0.55, 1.0, uHot[i]), fill = smoothstep(0.02, -0.02, k) * uHot[i] * 0.10;
+          edge += uEdge[i] * line * 0.9;
+          diffuseColor.a = 1.0;
+          grass = mix(grass, uEdge[i], max(line, fill)) * (1.0 - 0.7 * line);
+        }
+        float worn = 0.5 + 1.6 * wide.r + 0.7 * near.g;
+        vec3 earth = vec3(0.30, 0.215, 0.125) * worn;
+        if (uN > 0) grass = mix(grass, earth, smoothstep(0.12, 0.42, d + 0.25 * (near.g - 0.2)) * (1.0 - smoothstep(0.85, 1.35, d + 0.5 * (wide.r - 0.15))) * 0.86);
+        diffuseColor.rgb *= grass;
+        #endif
+        diffuseColor.a = 1.0 - smoothstep(uReach * 3.2, uReach * 6.0, length(vG.xz));`,
+      )
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance += edge;');
   };
   const blades = grass();
   group.add(ground);
+
+  // ---- painted boards at the corner of the zones
+  const posts = new Group(),
+    wood = mat.wood.clone();
+  wood.color.set('#d8c4a4');
+  group.add(posts);
+  function raise() {
+    for (const o of [...posts.children]) {
+      posts.remove(o);
+      o.traverse((q) => {
+        if (q.isMesh) {
+          q.geometry.dispose();
+          for (const m of [q.material].flat())
+            if (m !== wood) {
+              m.map?.dispose();
+              m.dispose();
+            }
+        }
+      });
+    }
+    plots.forEach((p, k) => {
+      const g = new Group(),
+        size = clamp(0.62 + reach * 0.045, 0.7, 1.15),
+        leg = new Mesh(new CylinderGeometry(0.018, 0.022, 0.86 * size, 10), wood),
+        face = new Mesh(new BoxGeometry(0.62 * size, 0.31 * size, 0.018), [
+          wood,
+          wood,
+          wood,
+          wood,
+          new MeshStandardMaterial({ map: board(names[k]), roughness: 0.7 }),
+          wood,
+        ]);
+      leg.position.y = 0.43 * size;
+      face.position.set(0, 0.72 * size, 0.024);
+      for (const m of [leg, face]) m.castShadow = m.receiveShadow = true;
+      g.add(leg, face);
+      g.position.set(p[0] - 0.1, 0, p[3] + 0.04);
+      g.rotation.y = az;
+      posts.add(g);
+    });
+  }
+
+  // ---- fruit trees stand just outside the picture: only their dappled shade falls on the yard
+  const leaf = new BufferGeometry().setAttribute(
+      'position',
+      new BufferAttribute(new Float32Array([0, 0, -1, 0.42, 0, 0, 0, 0, 1, 0, 0, -1, 0, 0, 1, -0.42, 0, 0]), 3),
+    ),
+    shade = new InstancedMesh(leaf, new MeshBasicMaterial({ colorWrite: false, depthWrite: false, side: DoubleSide }), touchy ? 1800 : 5400);
+  shade.castShadow = true;
+  shade.frustumCulled = false;
+  group.add(shade);
+  function plant() {
+    const r = seeded(17),
+      high = 0.39 * Math.max(3.3, 2.6 * Math.max(0.9, reach * 1.12) + 0.6),
+      crowns = [
+        [-1.02, -0.72, 0.62],
+        [0.98, -0.86, 0.55],
+        [-1.12, 0.62, 0.5],
+        [1.14, 0.5, 0.58],
+        [0.1, -1.18, 0.5],
+        [0.3, 1.2, 0.42],
+      ],
+      off = [high * (1.55 / 2.35), high * (1.75 / 2.35)]; // the shade falls where the light comes from the crown
+    for (let i = 0; i < shade.count; i++) {
+      const [x, y, w] = crowns[i % crowns.length],
+        a = r() * TAU,
+        q = Math.sqrt(r()) * w * reach,
+        k = (0.03 + 0.03 * r()) * clamp(reach / 2.6, 0.8, 1.8);
+      M.compose(
+        P.set(x * reach + off[0] + Math.cos(a) * q, high * (0.94 + 0.12 * r()), y * reach + off[1] + Math.sin(a) * q),
+        Q.setFromAxisAngle(A.set(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), r() * TAU),
+        S.set(k, k, k),
+      );
+      shade.setMatrixAt(i, M);
+    }
+    shade.instanceMatrix.needsUpdate = true;
+  }
 
   const swarm = new Swarm(kit.parts.worker_far, bee, Math.min(max, 12) * bees, false).addTo(group),
     fly = [];
   for (let i = 0; i < Math.min(max, 12) * bees; i++)
     fly.push({ t: rnd(), speed: 0.1 + rnd() * 0.08, side: (rnd() - 0.5) * 1.1, high: 0.08 + rnd() * 0.45, far: 0.5 + rnd() * 0.6, w: rnd() * TAU });
-  const box = () => {
-    // how far back the camera must stand for the whole yard to fit, and where its middle then is
-    const hx = ((cols - 1 + (rows > 1 ? 0.5 : 0)) * spread[0]) / 2 + 0.34,
-      hz = ((rows - 1) * spread[1]) / 2 + 0.34,
-      tall = tags ? 0.98 : 0.8,
+  /** How far back the camera must stand for a piece of the ground to fit, hives and all, and where its middle then is. */
+  const fit = (area) => {
+    const tall = tags ? 1.05 : 0.8,
       corner = [];
-    for (const x of [-hx, hx])
-      for (const d of [-hz, hz]) for (const y of [0, d > 0 && rows > 1 ? 0.5 : tall]) corner.push(new Vector3(x + (rows > 1 ? middle : 0), y, d));
+    for (const x of [area.x0, area.x1])
+      for (const d of [area.z0, area.z1]) for (const y of [0, d > 0 && rows > 1 ? 0.5 : tall]) corner.push(new Vector3(x, y, d));
     const [bx0, by0, bx1, by1] = safe?.() || [0, 0, host.clientWidth || 1, host.clientHeight || 1],
       shape = (bx1 - bx0) / (by1 - by0),
       back = new Vector3(Math.cos(el) * Math.sin(az), Math.sin(el), Math.cos(el) * Math.cos(az)),
@@ -259,8 +447,16 @@ export async function mountYard(
     }
     return { at: mid, az, el, fov, w, h, light: Math.max(0.9, reach * 1.12), open: 0 };
   };
+  const close = () => {
+    const s = spots[one] || spots[0];
+    return { at: new Vector3(s.x, 0.4, s.z), az, el: 0.6, fov, w: 2.4, h: 1.7, light: Math.max(0.9, reach * 1.12), open: 0 };
+  };
+  const plot = () => {
+    const p = plots[zone];
+    return p ? { ...fit({ x0: p[0], z0: p[1], x1: p[2], z1: p[3] }), light: Math.max(0.9, reach * 1.12) } : fit(area);
+  };
   const stage = openStage(host, {
-    views: { all: box },
+    views: { all: () => fit(area), one: close, zone: plot },
     view: 'all',
     safe,
     pointer,
@@ -268,19 +464,26 @@ export async function mountYard(
     sway: 0.03,
     tiltRange: [-0.2, 0.45],
     turnRange: 1.1,
-    exposure: 1.18,
+    exposure: 1.3,
+    sky: true,
+    shadow: zones.length ? 4096 : 2048,
   });
   stage.scene.add(group);
   stage.scene.fog = new Fog(paper, 5, 40);
+  stage.key.color.set('#fff0d6'); // the sun of a clear morning
+  stage.key.intensity = 3.9;
+  stage.scene.environmentIntensity = 0.95;
   if (blades) group.add(blades);
 
   function grass() {
-    const n = matchMedia('(pointer: coarse)').matches ? 3600 : 11000,
+    // each blade is bent in three pieces; its seat says where it stands and how it sways
+    const n = touchy ? 9000 : 36000,
       g = new BufferGeometry()
-        .setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, 0.12, 1, 0]), 3))
-        .setAttribute('normal', new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+        .setAttribute('position', new BufferAttribute(new Float32Array([-0.5, 0, 0, 0.5, 0, 0, -0.36, 0.55, 0, 0.36, 0.55, 0, 0.05, 1, 0]), 3))
+        .setAttribute('normal', new BufferAttribute(new Float32Array([0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0]), 3));
+    g.setIndex([0, 1, 2, 1, 3, 2, 2, 3, 4]);
     const seat = new InstancedBufferAttribute(new Float32Array(n * 4), 4),
-      m = new MeshStandardMaterial({ color: '#8fa24a', roughness: 0.95, side: DoubleSide }),
+      m = new MeshStandardMaterial({ color: '#a9bf5e', roughness: 0.9, side: DoubleSide }),
       mesh = new InstancedMesh(g, m, n);
     g.setAttribute('aSeat', seat);
     mesh.frustumCulled = false;
@@ -297,54 +500,80 @@ export async function mountYard(
         );
       s.fragmentShader = s.fragmentShader
         .replace('#include <common>', '#include <common>\nvarying float vUp;')
-        .replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.35 + 0.95 * vUp;')
+        .replace('#include <map_fragment>', 'diffuseColor.rgb *= 0.42 + 0.8 * vUp;')
         .replace('#include <normal_fragment_begin>', 'vec3 normal = normalize(vNormal); vec3 nonPerturbedNormal = normal;');
     };
     mesh.userData.seat = seat;
     return mesh;
   }
   function sow() {
-    // grass grows between the hives, not through them
+    // grass grows between the hives and thinly on the paths, not through the wood
     if (!blades) return;
     const r = seeded(5),
       n = blades.count,
       tone = new Color(),
-      R = reach * 1.35,
-      m4 = new Matrix4();
+      R = reach * 1.7,
+      big = clamp(reach / 2.2, 1, 2.3),
+      m4 = new Matrix4(),
+      stands = spots.slice(0, list.length),
+      toPlot = (x, y, p) => {
+        const a = Math.max(p[0] - x, x - p[2]),
+          b = Math.max(p[1] - y, y - p[3]);
+        return Math.max(a, b);
+      };
     for (let i = 0; i < n; i++) {
       let x = 0,
-        y = 0;
+        y = 0,
+        short = 1;
       for (let k = 0; k < 6; k++) {
         const q = Math.sqrt(r()) * R,
           a = r() * TAU;
         x = q * Math.cos(a) * 1.12;
         y = q * Math.sin(a);
-        if (!list.some((_, j) => Math.abs(x - spots[j].x) < 0.25 && Math.abs(y - spots[j].z) < 0.3)) break;
+        const d = plots.length ? Math.min(...plots.map((p) => toPlot(x, y, p))) : 9;
+        short = d < 0 ? 0.55 : 1; // mown inside a zone
+        if (d > 0.1 && d < 1 && r() < 0.86) continue;
+        if (!stands.some((s) => Math.abs(x - s.x) < 0.25 && Math.abs(y - s.z) < 0.3)) break;
       }
-      const tall = (0.025 + 0.075 * r() ** 2) * (1 - 0.6 * smooth(0.6, 1.25, Math.hypot(x, y) / reach));
-      m4.compose(P.set(x, 0, y), Q.setFromAxisAngle(UP, r() * TAU), S.set(0.0045 + 0.005 * r(), tall, 1));
+      const tall = (0.03 + 0.085 * r() ** 2) * big * short;
+      m4.compose(P.set(x, 0, y), Q.setFromAxisAngle(UP, r() * TAU), S.set((0.005 + 0.005 * r()) * big, tall, 1));
       blades.setMatrixAt(i, m4);
-      blades.setColorAt(i, tone.setHSL(0.13 + 0.1 * r(), 0.35 + 0.25 * r(), 0.42 + 0.3 * r()));
-      blades.userData.seat.setXYZW(i, x, y, (r() - 0.5) * 4, r());
+      blades.setColorAt(i, tone.setHSL(0.19 + 0.075 * r(), 0.34 + 0.24 * r(), 0.46 + 0.26 * r()));
+      blades.userData.seat.setXYZW(i, x, y, (r() - 0.5) * 3, r());
     }
     blades.instanceMatrix.needsUpdate = blades.instanceColor.needsUpdate = blades.userData.seat.needsUpdate = true;
   }
-  function set(next) {
-    const many = next.length !== list.length;
+  let shape = '';
+  function set(next, zonesNow = names) {
     list = next.slice(0, max);
+    names = zonesNow.slice(0, MANY);
+    const was = shape;
+    shape = `${list.length}|${names.join('|')}|${list.map((h) => h.zone ?? 0).join('')}`;
+    const many = shape !== was;
     if (many) {
-      layout(list.length);
+      layout();
       sow();
-      ground.scale.setScalar(reach * 1.7);
-      fade.uReach.value = reach;
-      stage.scene.fog.near = reach * 3.2;
-      stage.scene.fog.far = reach * 13;
+      raise();
+      plant();
+      ground.scale.setScalar(reach * 6.2);
+      land.uReach.value = reach;
+      land.uN.value = plots.length;
+      plots.forEach((p, k) => land.uPlot.value[k].set(...p));
+      stage.scene.fog.near = reach * 5;
+      stage.scene.fog.far = reach * 22;
     }
     spots.forEach((s, i) => {
       s.want = i < list.length ? 1 : 0;
       const k = list[i]?.state || 'none';
       s.goal.set(LAMP[k]);
       s.dim = k === 'none' ? 0.18 : k === 'ok' ? 0.55 : 1;
+    });
+    plots.forEach((_, k) => {
+      // a zone wears the colour of its worst lamp
+      const here = list.filter((h) => (h.zone ?? 0) === k).map((h) => h.state),
+        worst = here.includes('alarm') ? 'alarm' : here.includes('watch') ? 'watch' : null;
+      land.uEdge.value[k].set(worst ? LAMP[worst] : '#f3efdf');
+      land.uHot.value[k] = worst === 'alarm' ? 1 : worst ? 0.5 : 0;
     });
     if (stage.still)
       for (const s of spots) {
@@ -397,14 +626,19 @@ export async function mountYard(
       M.compose(P.set(s.x, up, s.z), Q.identity(), S.setScalar(big));
       ball.setMatrixAt(i, M);
       ball.setColorAt(i, C2.copy(s.lamp).multiplyScalar(1.25));
-      P.toArray(air.attributes.position.array, i * 3);
+      const beat = s.call * s.size * (stage?.still ? 1 : 1 + 0.05 * Math.sin(now / 420)) * (i === one && stage?.view === 'one' ? 1.12 : 1) + 1e-5;
+      M.compose(P.set(s.x, 0.014, s.z + 0.03), Q.identity(), S.set(beat, 1, beat));
+      ring.setMatrixAt(i, M);
+      ring.setColorAt(i, C2.copy(s.lamp));
+      P.set(s.x, up, s.z).toArray(air.attributes.position.array, i * 3);
       C2.copy(s.lamp)
         .multiplyScalar(0.55 * s.call * s.size * pulse)
         .toArray(air.attributes.color.array, i * 3);
     });
-    for (const m of [...solid, lens, spill, ball]) m.count = n;
+    for (const m of [...solid, lens, spill, ball, ring]) m.count = n;
     dots.setDrawRange(0, n);
     air.setDrawRange(0, n);
+    ring.instanceMatrix.needsUpdate = ring.instanceColor.needsUpdate = true;
     ball.instanceMatrix.needsUpdate = ball.instanceColor.needsUpdate = air.attributes.position.needsUpdate = air.attributes.color.needsUpdate = true;
     at.needsUpdate =
       pos.needsUpdate =
@@ -438,6 +672,16 @@ export async function mountYard(
   // ---- names over the hives, and a click that finds the nearest one
   const over = (i) => stage.where(P.set(spots[i].x, 0.84, spots[i].z));
   stage.on('frame', () => {
+    signs?.forEach((t, k) => {
+      const p = plots[k];
+      if (!p) {
+        t.setAttribute('data-out', '');
+        return;
+      }
+      const [x, y, front] = stage.where(P.set(p[0] - 0.1, 0.02, (p[1] + p[3]) / 2));
+      t.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      t.toggleAttribute('data-out', !front);
+    });
     if (!tags) return;
     tags.forEach((t, i) => {
       if (i >= list.length) {
@@ -449,12 +693,12 @@ export async function mountYard(
       t.toggleAttribute('data-out', !front);
     });
   });
-  const area = pointer || host;
+  const surface = pointer || host;
   let start = null;
-  area.addEventListener('pointerdown', (e) => {
+  surface.addEventListener('pointerdown', (e) => {
     start = [e.clientX, e.clientY];
   });
-  area.addEventListener('pointerup', (e) => {
+  surface.addEventListener('pointerup', (e) => {
     if (!start || !onPick || e.target.closest('button, a, input, label') || Math.hypot(e.clientX - start[0], e.clientY - start[1]) > 6) return;
     const b = host.getBoundingClientRect();
     let best = null,
@@ -469,9 +713,7 @@ export async function mountYard(
     }
     if (best != null) onPick(best, list[best]);
   });
-  layout(hives.length);
-  set([]);
-  set(hives);
+  set(hives, zones);
   for (const s of spots) {
     s.size = s.want;
     s.lamp.copy(s.goal);
@@ -482,8 +724,16 @@ export async function mountYard(
   stage.go('all', true);
   return Object.assign(stage, {
     set,
-    setTags(t) {
-      tags = t;
+    /** The camera goes to one hive (its number), to one zone ({ zone }), or back to the whole yard. */
+    look(to) {
+      if (to == null) stage.go('all');
+      else if (typeof to === 'number') {
+        one = to;
+        stage.go('one');
+      } else {
+        zone = to.zone;
+        stage.go('zone');
+      }
     },
   });
 }

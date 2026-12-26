@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 21 câu khó
+# Hỏi và đáp phản biện: 23 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở loại máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -7,11 +7,11 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 
 | Nhóm câu hỏi | Câu |
 | --- | --- |
-| Phép đo có đúng không | [1. AUROC là gì](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác) · [2. Rò rỉ dữ liệu](#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không) · [3. Cỡ mẫu](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì) · [4. Khoảng tin cậy](#4-khoảng-95-được-tính-thế-nào-có-lạc-quan-không) |
-| Mô hình học cái gì | [5. Vì sao tiếng ong đổi](#5-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [6. Mốc riêng](#6-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [7. Học mùa](#7-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [8. Học micro](#8-có-khi-nào-mô-hình-học-chiếc-micro) · [9. Cảm biến](#9-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [10. Học sâu](#10-vì-sao-không-dùng-học-sâu) |
-| So với bên ngoài | [11. Trại khác](#11-đem-sang-trại-khác-thì-sao) · [12. Bài báo 99%](#12-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) |
-| Có chọn số đẹp không | [13. Mô hình điểm cao hơn](#13-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [14. Chọn mô hình](#14-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [15. Luật ghi trước](#15-luật-ghi-trước-có-kiểm-chứng-được-không) · [16. Mốc 3 giờ, 8 bản ghi](#16-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [17. Nhắc nhầm](#17-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [18. Không có tiếng ong](#18-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [19. Trình duyệt và Python](#19-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [20. Tái lập](#20-người-khác-chạy-lại-có-ra-đúng-số-không) · [21. Điều gì đổi kết luận](#21-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
+| Phép đo có đúng không | [1. AUROC là gì](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác) · [2. Rò rỉ dữ liệu](#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không) · [3. Cỡ mẫu](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì) · [4. Khoảng tin cậy](#4-khoảng-95-được-tính-thế-nào-có-lạc-quan-không) · [5. Lỗi trong dữ liệu gốc](#5-dữ-liệu-gốc-có-lỗi-gì-không) |
+| Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
+| So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) |
+| Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Không có tiếng ong](#20-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [21. Trình duyệt và Python](#21-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [22. Tái lập](#22-người-khác-chạy-lại-có-ra-đúng-số-không) · [23. Điều gì đổi kết luận](#23-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
 
 ## Phép đo có đúng không
 
@@ -66,12 +66,28 @@ Với cỡ dữ liệu này, chênh lệch dưới 0,03 giữa hai cách làm đ
 
 *Tự kiểm:* `bootstrap_ci` trong [`evaluation.py`](../src/beehive/evaluation.py); [`round16_noise_column.csv`](../reports/tables/round16_noise_column.csv).
 
+### 5. Dữ liệu gốc có lỗi gì không?
+
+**Có một lỗi, nhóm mới tìm ra ngày 26/12/2026: cứ sáu phút thì có một phút là một đoạn 4,2 giây lặp lại.** Mỗi bản ghi theo giờ của bộ Smart Bee Colony Monitor dài khoảng 304 giây, được cắt thành các tệp 60 giây; 4,2 giây còn thừa bị lặp lại cho đủ tệp cuối. Tổng cộng 1.135 trong 7.100 phút.
+
+| AUROC của điểm ngày | Tổ lạ | Máy ghi lạ | Đợt lạ | Trại mới |
+| --- | ---: | ---: | ---: | ---: |
+| Bản phát hành (học và chấm trên mọi phút) | 0,81 | 0,69 | 0,59 | 0,56 |
+| Bản phát hành, chấm khi bỏ các phút lặp | 0,78 | 0,64 | 0,60 | – |
+| Học lại khi bỏ các phút lặp | **0,90** | 0,73 | 0,56 | **0,57** |
+
+- Lỗi làm mô hình *kém đi* trên bốn tổ, không làm nó đẹp lên. Con số 0,81 vẫn đúng với mô hình đang phát hành; chấm lại trên phần dữ liệu sạch, nó được 0,78.
+- Bản học lại trông tốt hơn hẳn trên bốn tổ, nhưng ở trại mới thì y như cũ: hơn 0,001, khoảng −0,034 đến +0,033. Theo luật ghi trước khi chấm, phép đo này chưa cho biết được, nên **mô hình không đổi**.
+- Nhóm không đưa 0,90 lên trang đầu, vì nó là lần thứ hai một con số đẹp trên bốn tổ không mang ra ngoài được (lần đầu ở [câu 15](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng)).
+
+*Tự kiểm:* [`round18_repeated_minutes.csv`](../reports/tables/round18_repeated_minutes.csv), [`round18_repeated_minutes_urban.csv`](../reports/tables/round18_repeated_minutes_urban.csv); luật ở đầu tệp [`round18_repeated_minutes.py`](../scripts/experiments/round18_repeated_minutes.py), nằm trong một commit trước commit có kết quả.
+
 ## Mô hình học cái gì
 
 > **Mục tiêu:** hiểu vì sao tiếng ong đổi, rồi loại dần những thứ mô hình có thể học thay cho ong chúa: đáp án, mùa, micro, lịch.\
 > **Điểm nhấn:** màu âm học mùa và micro, cảm biến học lịch. Độ dao động bớt được hai thứ đầu nhưng chưa hết hẳn.
 
-### 5. Vì sao mất chúa lại làm tiếng ong đổi?
+### 6. Vì sao mất chúa lại làm tiếng ong đổi?
 
 **Vì cả đàn đổi cách hoạt động, và điều này đã được một nhóm khác đo.** [Kanelis và cộng sự 2023](https://doi.org/10.3390/biology12111392) bắt chúa ra khỏi 5 đàn ở Thessaloniki, Hy Lạp, rồi ghi âm liên tục. Tiếng ong đổi ngay trong giờ đầu, mạnh dần trong 5 giờ rồi giữ nguyên; phần đổi rõ nhất nằm dưới khoảng 1.080 Hz.
 
@@ -89,7 +105,36 @@ Ba điều cần biết khi dùng bài này làm chỗ dựa:
 
 *Tự kiểm:* bài báo đọc được toàn văn trên [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC10669568/); thêm ở [mục 24 của ghi chú tài liệu](../reports/chung_cat/tai_lieu.md#24-tiếng-ong-khi-mất-chúa-và-khi-sắp-chia-đàn-kanelis-2023-ramsey-2020).
 
-### 6. Lấy mốc của chính tổ đem chấm, có phải là nhìn trước đáp án không?
+### 7. Máy báo vì nghe thấy gì, lý do đó đã thử chưa?
+
+**Vì dải 300–600 Hz, và phép thử cho thấy lý do đó có thật: trả riêng dải này về như lúc tổ khỏe thì 97 trên 100 giờ đèn đỏ tắt.** Trả bất cứ dải nào khác về, nhiều nhất 31 giờ tắt.
+
+Cách tìm lý do: chia 522 đặc trưng thành sáu dải tần và một nhóm đọc cả phổ, rồi hỏi chính mô hình phát hành mỗi nhóm góp bao nhiêu vào điểm (quy tắc Shapley, bảy phần cộng lại đúng bằng điểm). Không học thêm mô hình nào để giải thích. Mọi số dưới đây đến từ bản mô hình chưa từng nghe tổ đang xét.
+
+| Phép thử | Kết quả |
+| --- | --- |
+| Dải nào góp nhiều nhất vào đèn đỏ | 300–600 Hz ở cả 160 giờ báo đúng, và ở 74 trong 77 giờ báo nhầm |
+| Chỉ để dải này như đã nghe, trả mọi thứ khác về lúc khỏe | 91 trên 100 giờ vẫn đỏ |
+| Bỏ đoạn 5 giây được tô sáng khỏi phút của nó | Điểm giảm 0,18; bỏ một đoạn bất kỳ, giảm 0,004 |
+| Bỏ các phút lặp lại ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)) rồi thử lại | Vẫn dải này: 94 trên 100 giờ tắt |
+
+**Câu nói với người nuôi có đúng với số đo không?** Trang nói "tiếng rì thường kém đều, lúc to lúc nhỏ". Số đo ứng với câu đó là độ chênh giữa mười hai đoạn 5 giây của một phút, trong dải 300–600 Hz:
+
+| Có chuyện so với yên ổn, trong từng tổ | S1 | S3 | S4 | S5 |
+| --- | ---: | ---: | ---: | ---: |
+| AUROC từng phút | 0,64 | 0,63 | 0,71 | 0,66 |
+| AUROC của trung bình 24 giờ | 0,84 | 0,89 | 0,86 | 0,86 |
+
+Bốn điều phải nói kèm:
+
+- **Một chỗ không đủ để kết luận.** Lấy riêng những đoạn 5 giây đáng ngờ nhất, chỉ 44 trên 100 đoạn đúng là lúc có chuyện, trong khi chọn bừa đã được 35. Nghe cả ngày mới được 68.
+- **Lần nhầm cũng vì chính dải này.** Lý do cho biết máy dựa vào đâu, không chứng minh tổ đã mất chúa.
+- **Chưa có người chuyên môn nghe để gọi tên các tiếng này.** Trang không gọi chúng là "tiếng ong chúa" hay "tiếng ong thợ kêu".
+- **Cả bốn tổ này nhóm đã xem rất nhiều lần.** Số trong bảng mô tả dữ liệu đang có, không phải lời hứa ở trại khác.
+
+*Tự kiểm:* `python scripts/10_why.py` (khoảng hai phút, không cần âm thanh); [`why.json`](../reports/why.json), [`why_bands.csv`](../reports/tables/why_bands.csv); mã ở [`explain.py`](../src/beehive/explain.py).
+
+### 8. Lấy mốc của chính tổ đem chấm, có phải là nhìn trước đáp án không?
 
 **Có dùng một thông tin, và đó là thông tin người nuôi thật sự có: lúc lắp máy, tổ đang ổn.** Mốc là trung bình 12 giờ đầu, trước khi bắt chúa. Các giờ làm mốc không được tính vào điểm. Sau đó máy không biết gì về trạng thái của tổ.
 
@@ -100,7 +145,7 @@ Ba điều cần biết khi dùng bài này làm chỗ dựa:
 
 *Tự kiểm:* các dòng "tính đúng như sổ" của `check_report.py`; `baseline_mask` và `add_scores` trong [`experiment.py`](../src/beehive/experiment.py).
 
-### 7. Có khi nào mô hình học mùa chứ không học ong chúa?
+### 9. Có khi nào mô hình học mùa chứ không học ong chúa?
 
 **Có một phần, và nhóm đo được phần đó.** Nhãn "có chúa" gồm hai giai đoạn: chúa cũ đầu mùa và chúa mới cuối mùa. Mô hình chỉ cần phân biệt đầu mùa với cuối mùa là đã trông có vẻ giỏi.
 
@@ -115,7 +160,7 @@ Mô hình thứ hai đạt 0,84 khi chấm gộp nhưng thật ra chỉ nghe ra 
 
 *Tự kiểm:* [`season_check.csv`](../reports/tables/season_check.csv) có đủ ba cột cho cả 15 mô hình.
 
-### 8. Có khi nào mô hình học chiếc micro?
+### 10. Có khi nào mô hình học chiếc micro?
 
 **Có, nếu dùng màu âm, nên mô hình phát hành không dùng.** Khi đổi loại máy ghi, năm mô hình học từ màu âm đều xếp *ngược chiều* trong từng tổ (AUROC 0,36 đến 0,44). Đặc trưng dao động giữ được chiều đúng (0,54 đến 0,58 khi chấm từng bản ghi).
 
@@ -129,7 +174,7 @@ Dao động không miễn nhiễm hẳn:
 
 *Tự kiểm:* [`ml_zoo_acoustic.csv`](../reports/tables/ml_zoo_acoustic.csv) và [`ml_zoo_motion.csv`](../reports/tables/ml_zoo_motion.csv), các dòng `device`; ba con số cuối ở [`final.json`](../reports/final.json).
 
-### 9. Vì sao bỏ nhiệt độ và độ ẩm?
+### 11. Vì sao bỏ nhiệt độ và độ ẩm?
 
 **Vì chúng học thuộc lịch thí nghiệm.** Chia ngẫu nhiên, cảm biến đạt AUROC 1,00. Sang tổ lạ còn 0,46, sang tổ và đợt lạ còn 0,38, tệ hơn đoán mò. Ngày nào nóng, ngày nào mất chúa đều do lịch quyết định, nên mô hình nhớ ngày chứ không nhớ ong. Ứng dụng chỉ hiện số đo cạnh kết luận để người nuôi đối chiếu.
 
@@ -139,12 +184,12 @@ Ghép cảm biến vào âm thanh cũng không giúp: trên tổ lạ được 0
 
 *Tự kiểm:* [`env_ablation.csv`](../reports/tables/env_ablation.csv) có đủ sáu cách chia.
 
-### 10. Vì sao không dùng học sâu?
+### 12. Vì sao không dùng học sâu?
 
 **Đã thử cả hai kiểu, và chưa kiểu nào đứng vững ngoài bốn tổ.**
 
 - *Học từ đầu* (EfficientNet-B0 trên phổ âm): 0,45 trên tổ lạ khi chấm từng bản ghi, 0,37 sau khi trừ mốc và gộp ngày. Bốn tổ quá ít: mạng học nhanh nhất là "đây là tổ nào".
-- *Biểu diễn học sẵn* (CNN14, đã nghe hai triệu đoạn âm thanh): tuỳ bộ phân loại đặt lên trên, đạt 0,63 đến 0,84 trên tổ lạ. Bản tốt nhất rơi về 0,47 ở trại mới, xem [câu 13](#13-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng).
+- *Biểu diễn học sẵn* (CNN14, đã nghe hai triệu đoạn âm thanh): tuỳ bộ phân loại đặt lên trên, đạt 0,63 đến 0,84 trên tổ lạ. Bản tốt nhất rơi về 0,47 ở trại mới, xem [câu 15](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng).
 
 *Tự kiểm:* [`deep.csv`](../reports/tables/deep.csv), [`season_check.csv`](../reports/tables/season_check.csv).
 
@@ -153,7 +198,7 @@ Ghép cảm biến vào âm thanh cũng không giúp: trên tổ lạ được 0
 > **Mục tiêu:** đặt kết quả cạnh trại khác và cạnh các bài đã công bố, cùng cách chấm.\
 > **Điểm nhấn:** ở nơi mô hình chưa từng nghe, chấm cùng kiểu: bài lớn nhất 0,63, Nghe Tổ 0,50.
 
-### 11. Đem sang trại khác thì sao?
+### 13. Đem sang trại khác thì sao?
 
 **Chưa chứng minh được. AUROC 0,56, khoảng 0,45 đến 0,73.** Nhóm đem nguyên mô hình phát hành chấm ba tổ của bộ UrBAN 2022 ở Montréal: trại khác, máy ghi khác, không chỉnh gì.
 
@@ -170,7 +215,7 @@ Trại Bulić (Slovenia, 2026) chỉ được dùng làm phép thử khói vì q
 
 *Tự kiểm:* bảng "Trại mới" của `check_report.py`; [`round15_urban.py`](../scripts/experiments/round15_urban.py) có luật ở đầu tệp.
 
-### 12. Nhiều bài báo đạt 95–99%, sao ở đây chỉ 0,81?
+### 14. Nhiều bài báo đạt 95–99%, sao ở đây chỉ 0,81?
 
 **Vì cách chia dữ liệu, không phải vì mô hình.** Cũng dữ liệu này, chia ngẫu nhiên thì mô hình của nhóm đạt 0,92, còn LightGBM trên toàn bộ đặc trưng đạt 1,00. Khi đó phút kế bên của cùng bản ghi nằm trong phần học.
 
@@ -187,7 +232,7 @@ Muốn so công bằng phải cùng cách chia và cùng đơn vị chấm. Bài
 > **Mục tiêu:** cho thấy con số công bố không phải con số may mắn nhất.\
 > **Điểm nhấn:** có mô hình điểm cao hơn trên bốn tổ. Nó rơi về 0,47 ở trại mới.
 
-### 13. Trong bảng có mô hình điểm cao hơn. Sao không dùng?
+### 15. Trong bảng có mô hình điểm cao hơn. Sao không dùng?
 
 **Vì đã đem nó ra trại mới, và lợi thế đó biến mất.** Biểu diễn CNN14 với rừng ngẫu nhiên hơn mô hình phát hành ở cả ba phép thử trên bốn tổ, rồi xuống dưới mức đoán mò ở Montréal.
 
@@ -204,9 +249,9 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 *Tự kiểm:* bảng cuối của `check_report.py`; [`season_check.csv`](../reports/tables/season_check.csv); [`round17_shelf_candidate.py`](../scripts/experiments/round17_shelf_candidate.py) có luật ở đầu tệp, chạy lại được không cần âm thanh.
 
-### 14. Thử nhiều lần thì có phải chỉ công bố lần đẹp nhất?
+### 16. Thử nhiều lần thì có phải chỉ công bố lần đẹp nhất?
 
-**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 41 lần thử đều được công bố.**
+**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 42 lần thử đều được công bố.**
 
 - Nhóm so 24 cấu hình, chọn bằng kiểm định lồng nhau: tổ đem chấm không tham gia bước chọn. Tính cả bước chọn, điểm là **0,77**, thấp hơn 0,81. Con số 0,77 mới là giá trị của *cả quy trình*.
 - Vòng tìm kiếm rộng hơn, 41 cấu hình, đạt 0,84 chung nhưng câu mất chúa tụt còn 0,71, nên bị loại.
@@ -214,7 +259,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 *Tự kiểm:* [`ml_nested.csv`](../reports/tables/ml_nested.csv) và [`ml_nested_round2.csv`](../reports/tables/ml_nested_round2.csv), cột `monitor_all`.
 
-### 15. "Luật ghi trước" có kiểm chứng được không?
+### 17. "Luật ghi trước" có kiểm chứng được không?
 
 **Với phép thử mô hình phát hành ở trại mới (vòng 15) thì có dấu vết trên Git. Với các vòng khác thì không.**
 
@@ -226,11 +271,11 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 Kết quả được thêm vào kho ngày 25/12/2026. Giờ của commit do máy người viết ghi, nên đây là bằng chứng yếu hơn việc đăng ký trước ở một bên thứ ba.
 
-Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Những vòng sau sẽ làm như vòng 15: đẩy luật lên trước.
+Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là cách của vòng 15: đẩy luật lên trước.
 
 *Tự kiểm:* mở hai commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py) bây giờ.
 
-### 16. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
+### 18. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
 
 **Vì đổi theo hình là chọn theo may rủi.** Mốc 3 giờ đạt 0,83, mốc 12 giờ đạt 0,81, chênh dưới 0,03. Với bốn tổ, thử đủ nhiều cách thì thế nào cũng có một cách trông tốt hơn. Mốc 12 giờ được định từ đầu để phủ gần trọn một nửa ngày đêm.
 
@@ -245,7 +290,7 @@ Cũng vì lý do đó, 8 bản ghi mỗi ngày (0,76) trông tốt hơn 12 bản
 > **Mục tiêu:** biết trước khi dùng thật thì điều gì sẽ xảy ra.\
 > **Điểm nhấn:** coi lời nhắc là thứ tự ưu tiên khi đi kiểm tra, không phải kết luận về từng tổ.
 
-### 17. Thực tế sẽ nhắc nhầm bao nhiêu?
+### 19. Thực tế sẽ nhắc nhầm bao nhiêu?
 
 **Trên bốn tổ: mức theo dõi nhầm 19% số giờ yên ổn, mức báo động nhầm 11%. Con số này rất khác nhau giữa các tổ.** S3 bị nhắc nhầm 46% số giờ trước khi mất chúa; S1 chỉ 7%. Nhầm nhiều hơn vào buổi tối (27%) và khi trong tổ 25–32 °C (29%).
 
@@ -255,23 +300,29 @@ Tính theo số lần thì dễ hình dung hơn: S1 và S4, hai tổ có hơn 30
 
 ![Nhắc nhầm và bắt đúng theo điều kiện lúc ghi](../reports/figures/weather.png)
 
-Người có 20 tổ nên coi lời nhắc là thứ tự ưu tiên khi đi kiểm tra, không phải kết luận về từng tổ.
+**Đèn đỏ đúng bao nhiêu lần?** Ở bốn tổ này, 68 trên 100 giờ đèn đỏ là đúng. Nhưng chúa bị bắt ra để thử, nên 35% số giờ có vấn đề, nhiều hơn hẳn một trại bình thường. Giữ nguyên tỉ lệ bắt được và nhắc nhầm, chỉ đổi mức hay gặp:
 
-*Tự kiểm:* [`final_replay.csv`](../reports/tables/final_replay.csv); số đợt mỗi tuần ở [`round14_claims_events.csv`](../reports/tables/round14_claims_events.csv).
+| Số giờ có vấn đề trong 100 giờ của trại | 35 (dữ liệu này) | 20 | 10 | 5 |
+| --- | ---: | ---: | ---: | ---: |
+| Trong 100 giờ đèn đỏ, số giờ đúng | 68 | 49 | 30 | 17 |
 
-### 18. Bước nhận ra "không có tiếng ong" tốt tới đâu?
+Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có nút ghi lại điều người nuôi thấy khi mở tổ. Người có 20 tổ nên coi lời nhắc là thứ tự ưu tiên khi đi kiểm tra, không phải kết luận về từng tổ.
+
+*Tự kiểm:* [`final_replay.csv`](../reports/tables/final_replay.csv); số đợt mỗi tuần ở [`round14_claims_events.csv`](../reports/tables/round14_claims_events.csv); hàng cuối của bảng trên là `right_if_trouble_is` trong [`why.json`](../reports/why.json).
+
+### 20. Bước nhận ra "không có tiếng ong" tốt tới đâu?
 
 **Kém. AUROC khoảng 0,68, và chỉ loại được 19% số đoạn không có ong.** Bù lại, nó giữ được 94% số đoạn có ong. Bước này học từ hai tổ NU-Hive vì bốn tổ chính không có đoạn nào vắng ong. Ở trại mới nó còn coi 66% bản ghi tháng 6 của tổ 3693 là vắng ong. Hãy nghe lại bản ghi khi kết luận trông lạ.
 
 *Tự kiểm:* [`ml_bee.csv`](../reports/tables/ml_bee.csv).
 
-### 19. Trang web và bản Python có cho cùng kết quả?
+### 21. Trang web và bản Python có cho cùng kết quả?
 
 **Có. Trên 40 bản ghi thử, hai bên cho cùng kết luận và cùng nhãn từng đoạn 5 giây; xác suất lệch nhau nhiều nhất 0,007.** Toàn bộ phần lệch đến từ một cột đặc trưng chỉ chứa nhiễu làm tròn (`spread:mfcc_mean_0`). Bỏ hẳn cột đó rồi học lại, điểm đổi tối đa 0,01, nằm trong mức nhiễu.
 
 *Tự kiểm:* [`tests/test_browser_engine.py`](../tests/test_browser_engine.py), [`round16_noise_column.csv`](../reports/tables/round16_noise_column.csv).
 
-### 20. Người khác chạy lại có ra đúng số không?
+### 22. Người khác chạy lại có ra đúng số không?
 
 **Có.** Ngày 25/12/2026, nhóm huấn luyện lại từ cùng bộ đặc trưng trên một máy khác hệ điều hành (kết quả gốc làm trên Windows, chạy lại trên Linux). Bảy cách chia và bảng theo số tổ học đều khớp từng ô đã công bố.
 
@@ -285,7 +336,7 @@ Bước cuối cùng nhóm mới chạy trên máy gốc, chưa chạy lại tr�
 
 *Tự kiểm:* hai lệnh đầu trong bảng cũng tự chạy trên GitHub sau mỗi lần đẩy lên: [kết quả các lần chạy](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml).
 
-### 21. Điều gì sẽ làm nhóm đổi kết luận?
+### 23. Điều gì sẽ làm nhóm đổi kết luận?
 
 **Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues).
 

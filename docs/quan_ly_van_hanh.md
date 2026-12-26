@@ -61,12 +61,13 @@ Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng 
 
 | Lời gọi | Gửi gì | Nhận gì |
 | --- | --- | --- |
-| `POST /api/analyze` | Tệp âm thanh; có thể kèm mốc của tổ và số đo cảm biến | Điểm thô, từng đoạn 5 giây, ghi chú, mã truy vết |
+| `POST /api/analyze` | Tệp âm thanh; có thể kèm mốc của tổ và số đo cảm biến | Điểm thô, từng đoạn 5 giây, mỗi dải tần góp bao nhiêu vào điểm, ghi chú, mã truy vết |
 | `POST /api/monitor` | Danh sách bản ghi của một tổ: giờ, điểm thô, có phải mốc không | Mức Ổn, Theo dõi hoặc Báo động, và vì sao |
 | `GET /api/model` | | Thẻ mô hình: luật, ngưỡng, độ tin đã đo |
 | `GET /api/stats?days=7` | | Các con số theo dõi ở mục 4 |
 | `GET /api/trace/<mã>` | | Dòng truy vết của một lần phân tích |
-| `GET /api/yard` | | Đèn mới nhất của mọi tổ mà [trạm](tram_o_trai.md) đang nghe |
+| `GET /api/yard` | | Đèn mới nhất của mọi tổ mà [trạm](tram_o_trai.md) đang nghe: khu, lý do, chỗ nên nghe |
+| `GET /api/yard/<khu>/<tổ>/<tệp>` | | Một bản ghi của trạm để nghe trên trang; chỉ trả tệp có trong sổ của trạm |
 
 Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên trang.
 
@@ -141,8 +142,11 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 | 07. Dữ liệu cho trang web | `python scripts/07_web_data.py` | `web/static/data/`, `web/static/samples/` |
 | 08. Hình | `python scripts/08_figures.py` | `reports/figures/` |
 | 09. Mô hình cho trình duyệt | `python scripts/09_web_model.py` | `web/static/model/` |
+| 10. Lý do của đèn | `python scripts/10_why.py` | `reports/why.json`, `reports/tables/why_bands.csv`, `web/static/data/why.json`. Thêm `--pieces` khi có âm thanh, để lấy lại các đoạn nghe |
 | Trang web | `python web/build_page.py` | `web/static/index.html`, `web/static/sw.js` |
 | Thùng ong 3D, khi muốn đổi hình | `python web/scene/build.py` | `web/static/hive/`, xem [cách dựng](../web/scene/README.md) |
+
+**Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Lời ở phần mở tổ và nguồn của nó nằm ở [`visit.js`](../web/static/visit.js). Hai tệp này không được có thuật ngữ, và không được nói máy nghe ra bệnh; kiểm thử giữ cả hai điều.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 
