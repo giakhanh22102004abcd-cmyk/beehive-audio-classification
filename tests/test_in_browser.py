@@ -93,7 +93,7 @@ def visitor(chromium, address):
         if extra:
             c.add_init_script(extra)
         page = c.new_page()
-        page.faults = []
+        page.faults, page.address = [], start + at
         page.on("pageerror", lambda e: page.faults.append(f"error: {e}"))
         page.on("console", lambda m: m.type == "error" and page.faults.append(f"console: {m.text} {m.location.get('url', '')}"))
         page.on("response", lambda r: r.status >= 400 and page.faults.append(f"{r.status}: {r.url}"))
@@ -412,6 +412,38 @@ def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
         mine = [r for r in rows if key.split("/")[1] in r and "Mở ra xem" in r]
         assert len(mine) == (lamp["lamp"] == "alarm")
         assert all(lamp["why"].split(" so với")[0] in r for r in mine)   # and why, in the station's own words
+
+
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844), (320, 568)], ids=["máy tính", "điện thoại", "điện thoại nhỏ"])
+def test_a_keeper_with_hives_of_his_own_meets_his_day_first(visitor, tmp_path, size):
+    """He opens the page again: which hives, and where, stands above everything else, in the words of the list below. A newcomer never sees that line."""
+    page = visitor(size)
+    line = page.locator(".fd-mine")
+    expect(line).to_be_hidden()
+    lamps = open_notebook(page, tmp_path)
+    page.evaluate("localStorage.setItem('nghe-to:nang', 'on')")
+    for after in ("off", "on"):                                       # the dark ground is looked at second
+        page.goto("about:blank")
+        page.goto(page.address)
+        expect(line).to_contain_text("cần mở ra xem")
+        said = words(page, ".fd-mine")
+        assert words(page, "[data-today-sum]") in said
+        for key, s in lamps.items():
+            zone, hive = key.split("/")
+            assert (hive in said) == (s["lamp"] == "alarm") and (s["lamp"] != "alarm" or zone in said)
+        box = line.bounding_box()
+        assert page.evaluate("scrollY") == 0 and box["y"] + box["height"] <= size[1] * 0.62      # seen before any scrolling, and the page goes on below it
+        seen = page.evaluate(COVERED)
+        assert not seen["wide"] and not seen["out"]
+        if AXE.is_file():
+            page.evaluate(AXE.read_text(encoding="utf-8"))
+            assert not page.evaluate("() => axe.run('.fd-mine', { resultTypes: ['violations'] })")["violations"]
+        page.evaluate("(to) => localStorage.setItem('nghe-to:nang', to)", after)
+    page.locator("[data-farm='sample']").click()                      # the example yard may stand in the list: the line still speaks of his own
+    assert said == words(page, ".fd-mine")
+    line.locator("a").click()
+    expect(page.locator("[data-farm='own']")).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("[data-today-rows] > li", has_text="Mở ra xem").first).to_be_in_viewport()
 
 
 def test_the_seven_minutes_can_be_walked(visitor):

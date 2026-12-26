@@ -26,10 +26,13 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
 <script>
-// before the first paint: the light ground if the keeper chose it, and the part of the page the address asks for
+// before the first paint: the light ground if the keeper chose it, room for his own yard's line, and the part of the page the address asks for
 (() => {
   const html = document.documentElement;
-  try { if (localStorage.getItem('nghe-to:nang') === 'on') html.dataset.sun = 'on'; } catch { /* no storage: the dark ground */ }
+  try {
+    if (localStorage.getItem('nghe-to:nang') === 'on') html.dataset.sun = 'on';
+    if (localStorage.getItem('nghe-to:trai') === 'on') html.dataset.mine = 'on';
+  } catch { /* no storage: the dark ground, and no yard of his own */ }
   html.dataset.show = @@TECH_IDS@@.includes(decodeURIComponent(location.hash.slice(1))) ? 'tech' : 'keeper';
 })();
 </script>
@@ -65,6 +68,10 @@
 </header>
 
 <main id="top">
+  <!-- A keeper with hives of his own meets their day first, in one line; everybody else never sees it. -->
+  <section class="fd-mine" data-part="keeper" aria-label="Trại của bạn hôm nay">
+    <div class="wrap fd-mine__in"><i class="fd-lamp" aria-hidden="true"></i><p><b></b><span></span></p><a class="btn btn--go" href="#mo-truoc">Mở tổ nào trước</a></div>
+  </section>
   <section class="fd-hero" id="noi-dung" data-part="keeper" aria-labelledby="hero-h" data-hero>
     <div class="fd-hero__scene" data-hive3d data-lamp="@@HERO_ST@@" tabindex="0" role="group" aria-label="Mô hình 3D của một thùng ong mười cầu, xoay được. Micro nằm giữa khung cầu ở giữa thùng; hộp có đèn, pin và thẻ nhớ nằm ngoài vách thùng.">
       <div class="fd-hero__still"><img src="hive/poster.webp@@HIVE_V@@" srcset="hive/poster-s.webp@@HIVE_V@@ 760w, hive/poster.webp@@HIVE_V@@ 1500w" sizes="(max-width: 1023px) 62vw, 56vw" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, micro nằm giữa bánh tổ, hộp đèn, pin và thẻ nhớ gắn ngoài vách thùng" fetchpriority="high"><i></i><i></i></div>
@@ -137,7 +144,7 @@
               <button type="button" class="hv-btn" data-farm="sample" aria-pressed="true">Trại ví dụ, @@YARD_N@@ tổ</button>
               <button type="button" class="hv-btn" data-farm="own" aria-pressed="false">Trại của tôi</button>
             </div>
-            <p class="fd-board__sum" data-today-sum aria-live="polite"></p>
+            <p class="fd-board__sum" id="mo-truoc" data-today-sum aria-live="polite"></p>
             <ul class="fd-zones" data-today-zones></ul>
           </div>
           <ol class="fd-rows" data-today-rows></ol>

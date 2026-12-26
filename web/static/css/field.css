@@ -47,6 +47,53 @@ html[data-sun="on"] :is([data-st="alarm"] > .fd-lamp, .fd-lamp[data-st="alarm"],
   background: #dc2f14;
 }
 
+/* ---- the keeper's own yard in one line, above everything else; without hives of his own it is not there */
+.fd-mine {
+  display: none;
+}
+html[data-mine="on"][data-show="keeper"] .fd-mine {
+  display: block;
+  padding-top: var(--nav);
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+html[data-mine="on"] .fd-hero {
+  --nav: 0px; /* the bar at the top stands over the line above, no longer over the first screen */
+}
+.fd-mine__in {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 14px 16px;
+  align-items: center;
+  min-height: 84px;
+  padding-block: 14px;
+}
+.fd-mine .fd-lamp {
+  font-size: 19px;
+}
+.fd-mine p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.4;
+}
+.fd-mine b {
+  display: block;
+  font-size: 19px;
+  font-weight: 600;
+}
+.fd-mine span {
+  color: var(--soft);
+}
+@media (max-width: 639px) {
+  .fd-mine__in {
+    grid-template-columns: auto minmax(0, 1fr);
+    min-height: 164px;
+  }
+  .fd-mine .btn {
+    grid-column: 1 / -1;
+  }
+}
+
 /* ---- the first screen */
 .fd-hero {
   position: relative;

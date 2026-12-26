@@ -38,8 +38,9 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Khâu nào đã thử, khâu nào chưa.** Phần kỹ thuật của trang nay mở đầu bằng [một dải năm khâu](README.md#mục-tiêu-và-đã-tới-đâu): nghe, gửi, so, nhắn, mở tổ. Dưới mỗi khâu ghi phần đã thử và phần chưa, để người chấm khỏi phải tự gom từ nhiều trang.
 
-**Đỡ phải nhớ**
+**Đỡ phải tìm, đỡ phải nhớ**
 
+- **Mở trang là thấy ngay việc của hôm nay.** Trước đây người đã lập trại mở lại trang thì gặp tổ ví dụ của nhóm trước, còn danh sách trại mình nằm dưới hơn hai màn hình điện thoại. Nay dòng đầu trang nói luôn mấy tổ cần mở, tổ nào, ở khu nào, kèm một nút tới danh sách có lý do ([ảnh](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc)). Người mới vào lần đầu không thấy dòng này.
 - **Trang tự đếm lịch mở định kỳ.** Ở hơn mười chỗ, trang và tài liệu dặn "đèn xanh vẫn phải mở định kỳ", mà không chỗ nào giúp giữ lịch đó. Nay tổ nào lâu chưa mở thì hiện ra ở một mục riêng, kèm số ngày, và xếp được luôn vào lượt đi, sau các tổ đỏ. Số ngày do người nuôi chọn.
 
 **Dùng được ở trại lớn**

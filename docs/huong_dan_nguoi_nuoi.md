@@ -143,12 +143,17 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 | Cách | Hợp với ai | Làm gì |
 | --- | --- | --- |
+| Dòng đầu trang | Ai đã lập trại | Không phải làm gì. Vừa mở trang là thấy mấy tổ cần mở, tổ nào, ở khu nào. Bấm **Mở tổ nào trước** để đọc lý do |
 | Thông báo trên điện thoại | Tự ghi, tự thêm bản ghi | Mục **Thông báo**, bấm **Bật thông báo**. Chỉ báo khi trang đang mở |
 | Hẹn giờ mở một tổ | Sợ quên tổ đang đỏ | Mục **Trại hôm nay**, bấm **Hẹn giờ mở** dưới tên tổ rồi thêm vào lịch |
 | Gửi qua Zalo hay tin nhắn | Một người xem máy, người khác ở trại | Mục **Trại hôm nay**, bấm **Gửi danh sách** |
 | Lịch nhắc mỗi sáng | Hay quên giờ ra trại | Mục **Thông báo**, chọn giờ, bấm **Tải lịch**. Nhắc cả khi đã đóng trang |
 | Trạm tự nhắn | Có máy tính nhỏ và micro ở nhiều tổ | [Lắp trạm ở trại](tram_o_trai.md). Bấm vào tin là mở đúng tổ đó |
 | In ra giấy | Không dùng điện thoại ở trại | Mục **Trại hôm nay**, bấm **In ra giấy**: danh sách tổ, có ô để đánh dấu |
+
+<img src="../assets/screenshots/mo-trang.jpg" width="300" alt="Màn hình điện thoại lúc vừa mở trang: dòng đầu ghi 2 tổ kêu khác lúc khỏe, cần mở ra xem, Tổ 5 ở Khu A và Tổ 10 ở Khu B, kèm nút Mở tổ nào trước; bên dưới là thùng ong 3D">
+
+*Dòng đầu trang trên điện thoại. Trại trong ảnh do máy tính dựng.*
 
 Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 6 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
 

@@ -1023,6 +1023,64 @@ export function start(app) {
           : ''
       }</p></details>`;
     };
+    /** The day of a yard in one sentence: the list opens with it, and so does the page of a keeper with hives of his own. */
+    function dayOfYard(rows) {
+      const n = (s) => rows.filter((r) => r.state === s).length,
+        due = rows.filter((r) => r.due).length,
+        late = rows.filter((r) => r.turn).length,
+        red = rows.filter((r) => r.state === 'alarm' && !r.due).length; // a hive that is due stands in its own group
+      if (!rows.length) return 'Trại của bạn chưa có tổ nào.';
+      return [
+        due ? `${due} tổ tới hẹn xem lại.` : '',
+        red
+          ? `${red} tổ kêu khác lúc khỏe, cần mở ra xem.`
+          : due
+            ? ''
+            : n('none') === rows.length
+              ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
+              : n('watch')
+                ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
+                : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${n('none') ? `; ${n('none')} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+        late && !red && !due ? `${late} tổ tới lịch mở định kỳ.` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
+    }
+    /** The keeper's own yard above everything else: what the day asks for, which hives and where, before he has scrolled at all. */
+    function tellMine() {
+      const mine = farm === 'own' ? rows : app.hives().length ? ownRows() : [],
+        on = mine.length > 0,
+        root = document.documentElement;
+      if (on !== (root.dataset.mine === 'on')) {
+        if (on) root.dataset.mine = 'on';
+        else delete root.dataset.mine;
+      }
+      try {
+        localStorage.setItem('nghe-to:trai', on ? 'on' : 'off'); // the next visit keeps the room from the first paint
+      } catch {
+        /* no storage: the line comes in a moment later */
+      }
+      if (!on) return;
+      const line = $('.fd-mine'),
+        some = (test) => mine.filter(test),
+        must = some((r) => r.due).concat(some((r) => r.state === 'alarm' && !r.due)),
+        say = must.length ? must : some((r) => r.state === 'watch'),
+        where = new Map(),
+        last = Math.max(0, ...mine.map((r) => (r.hive.entries.length ? wall(r.hive.entries.at(-1).t) : 0)));
+      for (const r of say.slice(0, 6)) where.set(r.zone, [...(where.get(r.zone) || []), r.name]);
+      $('.fd-lamp', line).dataset.st = must.length
+        ? 'alarm'
+        : say.length
+          ? 'watch'
+          : some((r) => r.state === 'ok').length
+            ? 'ok'
+            : 'none';
+      $('b', line).textContent = dayOfYard(mine);
+      $('span', line).textContent = say.length
+        ? `${[...where].map(([z, names]) => (z ? `${z}: ` : '') + names.join(', ')).join('; ')}${say.length > 6 ? ` và ${say.length - 6} tổ khác` : ''}.`
+        : `${last ? `Bản ghi mới nhất: ${stamp(last)}.` : ''}${some((r) => r.state !== 'none').length ? '' : ' Đưa bản ghi hôm nay vào thì đèn mới sáng.'}`;
+      $('a', line).textContent = must.length > 1 ? 'Mở tổ nào trước' : must.length ? 'Xem vì sao' : 'Xem cả trại';
+    }
     function draw() {
       const own = farm === 'own';
       rows = own ? ownRows() : sampleRows();
@@ -1037,8 +1095,7 @@ export function start(app) {
         order = rows
           .filter((r) => lit(r) && !r.due)
           .sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
-        late = rows.filter((r) => r.turn).length,
-        n = (s, z) => rows.filter((r) => r.state === s && (z == null || r.zone === z)).length;
+        n = (s, z) => rows.filter((r) => r.state === s && r.zone === z).length;
       for (const b of $$('[data-farm]', box)) {
         const on = b.dataset.farm === farm;
         b.setAttribute('aria-pressed', String(on));
@@ -1051,24 +1108,8 @@ export function start(app) {
         : keyText;
       for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
       foot.hidden = !rows.length;
-      const red = rows.filter((r) => r.state === 'alarm' && !r.due).length; // a hive that is due stands in its own group
-      sum.textContent = !rows.length
-        ? 'Trại của bạn chưa có tổ nào.'
-        : [
-            due.length ? `${due.length} tổ tới hẹn xem lại.` : '',
-            red
-              ? `${red} tổ kêu khác lúc khỏe, cần mở ra xem.`
-              : due.length
-                ? ''
-                : n('none') === rows.length
-                  ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
-                  : n('watch')
-                    ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
-                    : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${n('none') ? `; ${n('none')} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
-          ]
-            .concat(late && !red && !due.length ? `${late} tổ tới lịch mở định kỳ.` : '')
-            .filter(Boolean)
-            .join(' ');
+      sum.textContent = dayOfYard(rows);
+      tellMine();
       html(
         zoneBox,
         zones
@@ -1411,6 +1452,7 @@ export function start(app) {
           },
         }),
       );
+    $('.fd-mine a').addEventListener('click', () => app.own()); // the line speaks of his own yard, so the list below does too
     document.addEventListener('nghe-to:book', () => {
       if (app.hives().length && !seen) {
         farm = 'own';
