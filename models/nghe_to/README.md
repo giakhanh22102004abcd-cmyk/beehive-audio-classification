@@ -73,6 +73,8 @@ Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ l
 | Đợt thay chúa chưa nghe | 0,59 | 0,45–0,73 | 0,58 | 0,60 |
 | Trại chưa nghe (UrBAN, Montréal) | 0,56 | 0,45–0,73 | | |
 
+**So với mốc đơn giản nhất.** Một con số duy nhất, chọn trong 24 con số mà không nhìn tổ đem chấm, được 0,67 ở tổ lạ, 0,69 ở máy ghi lạ và 0,66 ở đợt lạ. Vậy 522 đặc trưng chỉ có ích rõ ở tổ lạ ([câu 7 phần phản biện](../../docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
+
 Tính cả khâu chọn mô hình giữa 24 cấu hình, con số trên tổ lạ là 0,77. Bỏ các đoạn bị lỗi lúc chấm thì là 0,78. Tính lại bảng này: `python scripts/check_report.py`; học lại ba dòng đầu: `python scripts/check_training.py`.
 
 ## Vì sao mô hình báo

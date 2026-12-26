@@ -92,6 +92,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **Misses.** The watch level misses 35% of the troubled hours, the alarm level 62%.
 - **An experiment, not an ordinary yard.** The author of the dataset removed the queens on purpose, and the hives were opened every day while the colony was getting used to the new queen. Part of the unusual sound may come from the opening. The oldest healthy sound in the data is 30 days old; how a hive compares after that, or in another season, has not been measured.
 - **0.81 rests on an hour set by a person.** That a colony had accepted its new queen was judged from film, once a day. If the colonies really accepted a day later than logged, 0.81 becomes 0.76, and 0.63 when the model is fitted again; a day earlier changes nothing.
+- **On an unheard recorder it is no better than one plain number.** One of 24 single numbers, chosen without looking at the hive being scored, reaches 0.67 at an unheard hive, less than the model, and 0.69 at an unheard recorder, the same as the model. Chosen after looking at all four hives, one number reaches 0.86: the extra is owed to the looking.
 - **It needs regular recordings.** A single minute reaches an AUROC of 0.64; going from 24 to 4 recordings a day lowers it from 0.81 to 0.66.
 - **Partly luck.** A recorder that starts a few seconds earlier or later changes the lamp in 18 of 100 hours at one minute per hour; at five minutes per hour the estimate is 10.
 - **Rain and wind mislead the lamp.** Computer-made rain, as loud as the bees and laid over the real recordings for six hours, changes the lamp in 53 of 100 hours; wind changes it in 16. Wait for 24 dry hours before trusting a lamp; in weeks of rain, open the hives on schedule. There is no recording of real rain to test with.
@@ -133,7 +134,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 rea
 | --- | --- |
 | 30 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
-| 50 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
+| 53 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |
 | Which question each table and figure answers | [Index of the reports](reports/README.md) |
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |

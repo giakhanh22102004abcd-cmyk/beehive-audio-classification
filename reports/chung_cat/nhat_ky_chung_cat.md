@@ -1,11 +1,72 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 20 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn.
+> **Điểm nhấn:** 23 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 29 (lần 53), 27/12/2026: cũng một con số, nhưng chọn mà không nhìn tổ đem chấm
+
+> **Mục tiêu:** biết 0,86 của vòng 28 có bao nhiêu là nhờ nhìn trước.\
+> **Điểm nhấn:** bỏ phần nhìn trước thì ở tổ lạ còn **0,67**, mô hình được 0,81. Ở máy ghi lạ hai bên cùng **0,69**.
+
+Tệp: `scripts/experiments/round29_number_chosen_blind.py`, luật ở đầu tệp, lên GitHub trong commit [`ca24c50`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/ca24c50) lúc 01:28, trước khi có con số nào. Trước đó mã chỉ được chạy thử bằng nhiễu ngẫu nhiên. Bảng: `round29_number_chosen_blind.csv`, `round29_choices.csv`, `round29_noise.csv`.
+
+**Cách đo.** Một họ 24 con số, bằng số cấu hình mà mô hình phát hành được chọn ra: sáu dải tần, mỗi dải bốn cách đo (độ chênh giữa mười hai đoạn, mức lên xuống trong năm giây, mức đổi giữa hai khoảnh khắc liền nhau, nhịp phồng xẹp). Để riêng một tổ, chọn trên các tổ còn lại con số có AUROC xa 0,5 nhất, lấy luôn chiều và đơn vị ở đó, rồi chấm tổ để riêng. Làm vậy với máy ghi và đợt thay chúa. Phần còn lại dùng chung mã với vòng 27.
+
+| AUROC | Tổ lạ | Máy ghi lạ | Đợt lạ | Montréal |
+| --- | ---: | ---: | ---: | ---: |
+| Mô hình phát hành | 0,811 | 0,691 | 0,594 | 0,565 |
+| Một con số, chọn không nhìn | 0,668 | 0,691 | 0,656 | 0,500 |
+| Vòng 28: một con số, chọn sau khi nhìn | 0,857 | 0,857 | 0,857 | 0,500 |
+
+| Để riêng | Con số được chọn | AUROC nơi chọn | AUROC nơi để riêng |
+| --- | --- | ---: | ---: |
+| S1 | mức lên xuống trong năm giây, 300–600 Hz | 0,93 | 0,52 |
+| S3 | độ chênh giữa mười hai đoạn, 1200–2400 Hz | 0,85 | 0,85 |
+| S4 | độ chênh giữa mười hai đoạn, 1200–2400 Hz | 0,89 | 0,84 |
+| S5 | độ chênh giữa mười hai đoạn, 300–600 Hz | 0,86 | 0,86 |
+| Máy ghi 1 | độ chênh giữa mười hai đoạn, 600–1200 Hz | 0,90 | 0,80 |
+| Máy ghi 2 | mức lên xuống trong năm giây, 300–600 Hz | 0,95 | 0,58 |
+| Đợt A | độ chênh giữa mười hai đoạn, 300–600 Hz | 0,85 | 0,81 |
+| Đợt B | mức lên xuống trong năm giây, 300–600 Hz | 0,90 | 0,72 |
+| Montréal | độ chênh giữa mười hai đoạn, 300–600 Hz | 0,86 | 0,50 |
+
+**Quyết định theo luật.** R1 đòi con số chọn mù không kém mô hình quá 0,03 ở cả ba phép thử trong bốn tổ. Ở tổ lạ nó kém 0,143, nên R1 không đạt. Theo R2, câu 7 phần phản biện và phần giới hạn của README nói 0,86 của vòng 28 là nhờ nhìn trước, và nhờ bao nhiêu: 0,19. Mô hình giữ nguyên.
+
+**Đọc thêm sau khi thấy số** (không nhận hay bỏ gì). Cho chọn trong 24 cột nhiễu ngẫu nhiên, 500 lần. Nơi chọn thì trông có vẻ được: trung vị 0,75 khi chọn trên ba tổ, 0,71 khi chọn trên cả bốn. Nơi để riêng thì trung vị 0,50, nhưng chín phần mười số lần trải từ 0,32 đến 0,70: với bốn tổ, một điểm 0,67 ở tổ lạ vẫn nằm trong tầm của may rủi, còn 0,81 của mô hình thì không.
+
+## Vòng 28 (lần 52), 27/12/2026: con số mạnh nhất nhóm đã có sẵn
+
+> **Mục tiêu:** đem đối thủ đơn giản khó nhất ra so với mô hình, kể cả khi nó làm mô hình trông kém đi.\
+> **Điểm nhấn:** **0,86** ở tổ lạ, máy ghi lạ và đợt lạ, hơn cả mô hình. Ở Montréal **0,50**, không hơn đoán mò. Và nó được chọn sau khi đã nhìn cả bốn tổ.
+
+Tệp: `scripts/experiments/round28_known_number.py`, luật ở đầu tệp, lên GitHub trong commit [`50b78b1`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/50b78b1) lúc 01:25. Bảng: `round28_known_number.csv`, `round28_intervals.csv`, `round28_verdict.csv`.
+
+**Vì sao bỏ một câu của vòng 27.** Vòng 27 viết rằng sau ba con số thì không thử thêm. Viết xong nhóm mới nhớ ra câu 7 phần phản biện đã có sẵn một con số mạnh hơn cả ba: mười hai đoạn năm giây của một phút chênh nhau bao nhiêu. Dừng ở ba là né đúng đối thủ khó nhất, nên bỏ câu ấy một lần, nói rõ lý do trong luật mới, và chỉ cho con số này. Nó chỉ có thể làm mô hình trông kém đi.
+
+| AUROC | Tổ lạ | Máy ghi lạ | Đợt lạ | Montréal |
+| --- | ---: | ---: | ---: | ---: |
+| Hơn mô hình (khoảng 95%) | 0,046 (−0,04 đến 0,13) | 0,166 (0,04 đến 0,29) | 0,262 (0,13 đến 0,39) | −0,064 (−0,33 đến 0,24) |
+
+**Quyết định theo luật.** P1 đòi không kém quá 0,03 ở cả bốn phép; ở Montréal nó kém 0,064, nên P1 không đạt. Theo P4, trại mới đầu tiên có ngày mất chúa ghi rõ sẽ được chấm bằng cả con số này ([câu 30 phần phản biện](../../docs/phan_bien.md#30-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)). Mô hình giữ nguyên.
+
+## Vòng 27 (lần 51), 27/12/2026: một con số có thay được cả mô hình không
+
+> **Mục tiêu:** trả lời câu hỏi đương nhiên sau câu 7: 97 trên 100 giờ đỏ tắt khi trả riêng một dải về như lúc khỏe, vậy 522 số để làm gì?\
+> **Điểm nhấn:** ba con số của đúng dải đó, không con số nào đủ. Con số tốt nhất được **0,77** ở tổ lạ, kém mô hình 0,038; ở Montréal **0,45**.
+
+Tệp: `scripts/experiments/round27_one_number.py`, luật ở đầu tệp, lên GitHub trong commit [`51c0f23`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/51c0f23) lúc 01:17. Trước đó tệp chỉ được chạy với điểm của chính mô hình, và ra đúng bốn con số đã công bố. Lần chạy đầu quên phần khoảng 95% mà luật hứa; phần này thêm vào sau, mọi con số khác không đổi. Bảng: `round27_one_number.csv`, `round27_intervals.csv`, `round27_verdict.csv`.
+
+| AUROC | Tổ lạ | Máy ghi lạ | Đợt lạ | Montréal |
+| --- | ---: | ---: | ---: | ---: |
+| Mức lên xuống trong năm giây | 0,773 | 0,773 | 0,773 | 0,454 |
+| Mức đổi giữa hai khoảnh khắc | 0,466 | 0,674 | 0,538 | 0,594 |
+| Nhịp phồng xẹp | 0,579 | 0,421 | 0,579 | 0,463 |
+
+**Quyết định theo luật.** O1 đòi một trong ba không kém mô hình quá 0,03 ở cả bốn phép thử. Không con số nào đạt, nên theo O3 câu 7 phần phản biện nói rõ kém ở đâu và hơn ở đâu.
 
 ## Vòng 26 (lần 50), 27/12/2026: giờ "đàn đã nhận chúa" sai một ngày thì sao
 

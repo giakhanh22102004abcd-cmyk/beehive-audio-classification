@@ -444,6 +444,43 @@ def test_the_hour_of_acceptance_is_told_as_measured():
     assert f"điểm trung bình {s1} và {s5}, dưới vạch 0,12. S4 thì chưa: {s4}." in answer
 
 
+def test_one_number_against_the_model_is_told_as_measured():
+    """Question 7 and everything that quotes rounds 27 to 29: a single number, picked after looking and picked blind, beside the model."""
+    answer, readme, page = part("docs/phan_bien.md", "### 7. "), part("README.md", "## Giới hạn"), text("web/static/index.html")
+    log = {n: part("reports/chung_cat/nhat_ky_chung_cat.md", f"## Vòng {n}") for n in (27, 28, 29)}
+    tests = ("hive", "device", "cohort", "farm")
+    first = {r["number"]: r for r in rows("round27_one_number.csv")}
+    model, looked = first["model"], {r["number"]: r for r in rows("round28_known_number.csv")}["apart"]
+    blind = {r["test"]: r for r in rows("round29_number_chosen_blind.csv")}
+    unseen = {t: blind[t]["auroc"] for t in tests}
+    assert cells(answer, "Mô hình phát hành, 522 số") == [vn(model[t]) for t in tests]
+    assert cells(answer, "Một con số, chọn *sau khi* nhìn cả bốn tổ") == [vn(looked[t]) for t in tests]
+    assert cells(answer, "Một con số, chọn *không nhìn* tổ đem chấm") == [vn(unseen[t]) for t in tests]
+    for label, k in (("Mức lên xuống trong năm giây", "unsteady"), ("Mức đổi giữa hai khoảnh khắc", "restless"), ("Nhịp phồng xẹp", "rhythm")):
+        assert cells(log[27], label) == [vn(first[k][t], 3) for t in tests]
+    assert cells(log[29], "Một con số, chọn không nhìn") == [vn(unseen[t], 3) for t in tests]
+    for r in rows("round29_choices.csv"):
+        label = {"hive": "", "device": "Máy ghi ", "cohort": "Đợt ", "farm": ""}[r["test"]] + r["left_out"]
+        assert cells(log[29], label)[1:] == [vn(r["auroc_where_chosen"]), vn(r["auroc_left_out"])], label
+    # what the rules decided, and the three sentences that rest on it
+    assert not [r for r in rows("round27_verdict.csv") + rows("round28_verdict.csv") if r["enough"] == "True"]
+    behind = blind["hive"]
+    assert float(behind["behind"]) > 0.03 >= max(float(blind[t]["behind"]) for t in ("device", "cohort"))
+    assert f"kém mô hình {vn(behind['behind'])} (khoảng 95%: {vn(-float(behind['lead_high']))} đến {vn(-float(behind['lead_low']))})" in answer
+    assert f"thổi điểm của con số đơn giản lên {vn(float(looked['hive']) - float(unseen['hive']))}" in answer
+    hive, device, seen = vn(unseen["hive"]), vn(unseen["device"]), vn(looked["hive"])
+    assert device == vn(model["device"]) and f"ở tổ lạ được {hive}, kém mô hình; ở máy ghi lạ được {device}, ngang mô hình" in readme and f"nhìn cả bốn tổ thì được {seen}" in readme
+    dot = lambda x: x.replace(",", ".")  # noqa: E731
+    assert f"reaches {dot(hive)} at an unheard hive, less than the model, and {dot(device)} at an unheard recorder" in text("README.en.md") and f"one number reaches {dot(seen)}" in text("README.en.md")
+    assert f"ở tổ lạ nó xếp đúng {hive[-2:]} trên 100 lần so, mô hình 81; ở máy ghi lạ cả hai cùng {device[-2:]}" in page
+    # picking among columns of noise
+    noise = {(r["test"], float(r["quantile"])): r for r in rows("round29_noise.csv")}
+    best = {q: vn(noise["looked at all four hives", q]["where_chosen"]) for q in (0.5, 0.95)}
+    assert f"trên bốn tổ này cũng được {best[0.5]}, một phần hai mươi số lần được từ {best[0.95]} trở lên" in answer
+    low, high = (noise["hive", q]["left_out"] for q in (0.05, 0.95))
+    assert f"trải từ {vn(low)} đến {vn(high)}" in log[29] and float(unseen["hive"]) < float(high) < float(model["hive"])
+
+
 def test_reminders_table_of_the_readme():
     readme, block = text("README.md"), json.loads(text("reports/final.json"))["protocols"]["hive"]
     for watch, alarm in zip(block["watch"]["replay"], block["replay"]):

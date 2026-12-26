@@ -159,7 +159,21 @@ Năm điều phải nói kèm:
 - **Chưa có người chuyên môn nghe để gọi tên các tiếng này.** Trang không gọi chúng là "tiếng ong chúa" hay "tiếng ong thợ kêu".
 - **Cả bốn tổ này nhóm đã xem rất nhiều lần.** Số trong bảng mô tả dữ liệu đang có, không phải lời hứa ở trại khác.
 
-*Tự kiểm:* `python scripts/10_why.py` (khoảng hai phút, không cần âm thanh); [`why.json`](../reports/why.json), [`why_bands.csv`](../reports/tables/why_bands.csv); mã ở [`explain.py`](../src/beehive/explain.py).
+**Vậy một con số của dải này có thay được cả mô hình không?** Ở tổ lạ thì không. Ở máy ghi lạ thì hai bên ngang nhau. Nhóm thử ba lần, lần nào luật cũng lên GitHub trước ([câu 17](#17-luật-ghi-trước-có-kiểm-chứng-được-không)):
+
+| AUROC của trung bình 24 giờ, một vạch cho mọi tổ | Tổ lạ | Máy ghi lạ | Đợt lạ | Montréal |
+| --- | ---: | ---: | ---: | ---: |
+| Mô hình phát hành, 522 số | 0,81 | 0,69 | 0,59 | 0,56 |
+| Một con số, chọn *sau khi* nhìn cả bốn tổ | 0,86 | 0,86 | 0,86 | 0,50 |
+| Một con số, chọn *không nhìn* tổ đem chấm | 0,67 | 0,69 | 0,66 | 0,50 |
+
+- **Hàng giữa là cái bẫy.** Con số ấy là chính số đo của câu nói với người nuôi: mười hai đoạn của một phút chênh nhau bao nhiêu. Nó gần như không học gì mà hơn cả mô hình, nhưng nhóm chọn nó khi đã nghe hết bốn tổ. Nhìn trước thì cái gì cũng dễ đẹp: chọn một trong 24 cột *nhiễu ngẫu nhiên* trên bốn tổ này cũng được 0,71, một phần hai mươi số lần được từ 0,77 trở lên.
+- **Hàng cuối bỏ phần nhìn đi.** Mỗi tổ được chấm bằng con số chọn trên các tổ còn lại, trong 24 con số: sáu dải tần, bốn cách đo. Ở tổ lạ nó kém mô hình 0,14 (khoảng 95%: 0,02 đến 0,27). Mô hình cũng được chọn giữa 24 cấu hình; tính cả bước chọn đó thì nó được 0,77 ([câu 16](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất)), vẫn hơn. Vậy riêng việc nhìn trước đã thổi điểm của con số đơn giản lên 0,19.
+- **Chỗ mô hình chưa hơn.** Gặp máy ghi lạ hay đợt thay chúa lạ, 522 số không hơn một số chọn mù. Ở Montréal không cách nào hơn đoán mò.
+
+Trại đầu tiên có ngày mất chúa ghi rõ sẽ được chấm bằng cả hai cách, và nếu con số đơn giản không kém thì nhóm dùng nó ([câu 30](#30-điều-gì-sẽ-làm-nhóm-đổi-kết-luận)).
+
+*Tự kiểm:* `python scripts/10_why.py` (khoảng hai phút, không cần âm thanh); [`why.json`](../reports/why.json), [`why_bands.csv`](../reports/tables/why_bands.csv); mã ở [`explain.py`](../src/beehive/explain.py). Một con số so với mô hình: `python scripts/experiments/round29_number_chosen_blind.py` (dưới một phút, không cần âm thanh), [`round29_number_chosen_blind.csv`](../reports/tables/round29_number_chosen_blind.csv), [`round28_known_number.csv`](../reports/tables/round28_known_number.csv), [`round29_noise.csv`](../reports/tables/round29_noise.csv).
 
 ### 8. Lấy mốc của chính tổ đem chấm, có phải là nhìn trước đáp án không?
 
@@ -280,7 +294,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 16. Thử nhiều lần thì có phải chỉ công bố lần đẹp nhất?
 
-**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 50 lần thử đều được công bố.**
+**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 53 lần thử đều được công bố.**
 
 - Nhóm so 24 cấu hình, chọn bằng kiểm định lồng nhau: tổ đem chấm không tham gia bước chọn. Tính cả bước chọn, điểm là **0,77**, thấp hơn 0,81. Con số 0,77 mới là giá trị của *cả quy trình*.
 - Vòng tìm kiếm rộng hơn, 41 cấu hình, đạt 0,84 chung nhưng câu mất chúa tụt còn 0,71, nên bị loại.
@@ -290,26 +304,30 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 17. "Luật ghi trước" có kiểm chứng được không?
 
-**Với phép thử ở trại mới (vòng 15), tệp nén (vòng 19), giây bắt đầu (vòng 21), mưa gió (vòng 22, 24), tiếng lúc khỏe mới (vòng 23) , máy tự chỉnh âm lượng (vòng 25) và giờ nhận chúa (vòng 26) thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
+**Với vòng 15, vòng 19 và mọi vòng từ 21 trở đi thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
 
-| Giờ Việt Nam | Việc | Kiểm ở đâu |
-| --- | --- | --- |
-| 14/12, 21:46 | Luật của vòng 15 lên GitHub | [`a628215`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/a628215), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49313019790): 14:46 UTC |
-| 14/12, 22:03 | Bổ sung phạm vi dữ liệu đã tải, không đổi luật | [`4711ecf`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/4711ecf), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49316556931): 15:03 UTC |
-| 14/12, 22:07 | Tính xong điểm của mô hình | Chỉ có trong máy của nhóm. Kết quả lên kho ngày 25/12 |
-| 26/12, 17:38 | Luật của vòng 19 lên GitHub | [`2c6aa5a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/2c6aa5a), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51935847187): 10:38 UTC |
-| 26/12, 19:21 | Kết quả của vòng 19 lên GitHub | [`944b14c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/944b14c), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51947018414): 12:21 UTC |
-| 26/12, 20:49 | Luật của vòng 21 lên GitHub; kết quả lên sau, trong cùng buổi tối | [`0df8459`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/0df8459), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51956730874): 13:49 UTC |
-| 26/12, 22:29 | Luật của vòng 22 và 23 lên GitHub; kết quả lên sau, trong cùng đêm | [`3fe7259`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3fe7259), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51968353457): 15:29 UTC |
-| 26/12, 23:37 | Luật của vòng 24 lên GitHub; kết quả lên sau, trong cùng đêm | [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51976433640): 16:37 UTC |
-| 27/12, 00:28 | Luật của vòng 25 lên GitHub; kết quả lên sau, trong cùng đêm | [`858f977`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/858f977), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51982636558): 17:28 UTC |
-| 27/12, 01:00 | Luật của vòng 26 lên GitHub; kết quả lên sau, trong cùng đêm | [`7b2151c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/7b2151c), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51986533103): 18:00 UTC |
+| Vòng | Hỏi gì | Luật lên GitHub, giờ Việt Nam | GitHub ghi lúc nhận |
+| --- | --- | --- | --- |
+| 15 | Đem sang trại khác ([câu 13](#13-đem-sang-trại-khác-thì-sao)) | 14/12, 21:46, [`a628215`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/a628215) | [14:46 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49313019790) |
+| 19 | Tệp nén ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)) | 26/12, 17:38, [`2c6aa5a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/2c6aa5a) | [10:38 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51935847187) |
+| 21 | Bắt đầu ghi muộn vài giây ([câu 26](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)) | 26/12, 20:49, [`0df8459`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/0df8459) | [13:49 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51956730874) |
+| 22, 23 | Mưa gió ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)); lấy lại tiếng lúc khỏe ([câu 28](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)) | 26/12, 22:29, [`3fe7259`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3fe7259) | [15:29 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51968353457) |
+| 24 | Biết trước giờ mưa ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)) | 26/12, 23:37, [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda) | [16:37 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51976433640) |
+| 25 | Tự chỉnh âm lượng ([câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)) | 27/12, 00:28, [`858f977`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/858f977) | [17:28 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51982636558) |
+| 26 | Giờ nhận chúa ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)) | 27/12, 01:00, [`7b2151c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/7b2151c) | [18:00 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51986533103) |
+| 27 | Một con số có đủ không ([câu 7](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)) | 27/12, 01:17, [`51c0f23`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/51c0f23) | [18:17 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51988616784) |
+| 28 | Con số mạnh nhất đã có sẵn ([câu 7](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)) | 27/12, 01:25, [`50b78b1`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/50b78b1) | [18:25 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51989569724) |
+| 29 | Con số chọn mà không nhìn ([câu 7](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)) | 27/12, 01:28, [`ca24c50`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/ca24c50) | [18:28 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51989906417) |
+
+Kết quả của mỗi vòng lên sau luật, trong cùng ngày hay cùng đêm. Riêng vòng 15: phần bổ sung phạm vi dữ liệu lên lúc 22:03 ([`4711ecf`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/4711ecf), [15:03 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49316556931)) và không đổi luật; điểm tính xong lúc 22:07, giờ này chỉ có trong máy của nhóm; kết quả lên kho ngày 25/12.
 
 Dấu vết này chứng minh luật có trước lúc *công bố*. Nó không chứng minh nhóm chưa nhìn số ở nhà; muốn chắc tới mức đó thì phải đăng ký trước với một bên thứ ba.
 
-Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15, 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), 21 ([câu 26](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), 22 và 24 ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), 23 ([câu 28](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)), 25 ([câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)) và 26 ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)).
+Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như các vòng trong bảng.
 
-*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py), [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py), [`round21_first_second.py`](../scripts/experiments/round21_first_second.py), [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py), [`round23_healthy_sound_again.py`](../scripts/experiments/round23_healthy_sound_again.py), [`round24_known_rain.py`](../scripts/experiments/round24_known_rain.py), [`round25_automatic_volume.py`](../scripts/experiments/round25_automatic_volume.py) và [`round26_hour_of_acceptance.py`](../scripts/experiments/round26_hour_of_acceptance.py) bây giờ.
+Một lần nhóm bỏ một câu trong luật của chính mình. Vòng 27 viết "không thử con số thứ tư"; vòng 28 thử, vì con số mạnh nhất nhóm đã có sẵn bị bỏ sót, và nó chỉ có thể làm mô hình kém đi. Kết luận của vòng 27 giữ nguyên.
+
+*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp cùng số trong [`scripts/experiments`](../scripts/experiments/) bây giờ.
 
 ### 18. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
 
@@ -538,5 +556,7 @@ Phút đầu của 1.222 bản ghi, kể cả lúc tổ khỏe, đi qua một m�
 ### 30. Điều gì sẽ làm nhóm đổi kết luận?
 
 **Thêm sự kiện độc lập, không phải thêm mô hình.** Nhóm đã tự đặt luật: không thay mô hình cho tới khi có ít nhất 5 lần mất chúa mới, có ghi ngày, ở những ngày và trại khác nhau. UrBAN góp 2 lần: đợt tháng 6 chung cho cả ba tổ, và ngày 12/7 ở tổ 6. Nếu bạn có bản ghi theo giờ kèm sổ kiểm tra tổ và muốn góp, hãy mở một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues). Cách làm từ lúc đặt máy tới lúc chấm nằm ở [thử máy ở một trại thật](thu_o_trai.md).
+
+**Và nếu một con số đơn giản làm tốt không kém thì nhóm bỏ mô hình.** Trại đầu tiên có ngày mất chúa ghi rõ sẽ được chấm cùng lúc bằng mô hình phát hành và hai con số đơn giản của vòng 27 và 28 ([câu 7](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)). Con số nào không kém mô hình ở đó thì nhóm dựng tiếp trên con số ấy, vì nó dễ hiểu và dễ kiểm hơn nhiều. Câu này viết ngày 27/12/2026, khi chưa có trại nào như vậy.
 
 *Tự kiểm:* quy tắc 40 trong [bộ quy tắc](../reports/chung_cat/quy_tac.md), có trong kho từ commit [`1c50329`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/1c50329), trước luật và kết quả của vòng 15.

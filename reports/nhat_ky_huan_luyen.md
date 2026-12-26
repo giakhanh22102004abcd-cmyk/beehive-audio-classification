@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 50 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 53 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 50 lần thử trả lời tám câu hỏi
+## Đọc nhanh: 53 lần thử trả lời tám câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | Chấm thế nào cho đúng? | 1, 2, 9, 35, 37, 50 | Giữ riêng cả tổ, cả máy ghi, cả đợt thay chúa. Chia ngẫu nhiên cho 0,97–1,00 mà không nói lên gì. Nhãn do người định cũng phải dời thử: giờ nhận chúa muộn một ngày thì 0,81 còn 0,76 |
 | Nghe đặc trưng nào? | 3, 4, 5, 6, 8, 23, 24, 26, 32, 39 | Độ dao động của âm thanh. Màu âm phụ thuộc micro, cảm biến nhớ lịch, mạng sâu cần nhiều tổ hơn |
-| Dùng mô hình nào? | 10, 11, 12, 25, 27, 40 | Hồi quy logistic và rừng ngẫu nhiên cùng bỏ phiếu. Tìm thêm trên bốn tổ chỉ là chọn theo may rủi |
+| Dùng mô hình nào? | 10, 11, 12, 25, 27, 40, 51, 52, 53 | Hồi quy logistic và rừng ngẫu nhiên cùng bỏ phiếu. Tìm thêm trên bốn tổ chỉ là chọn theo may rủi. Một con số đơn giản, chọn mà không nhìn, kém mô hình ở tổ lạ (0,67) và ngang ở máy ghi lạ (0,69) |
 | Gộp thành kết luận ra sao? | 7, 14, 15, 28, 29, 47 | Trừ mốc của chính tổ rồi lấy trung bình 24 giờ: từ 0,60 lên 0,81 trên tổ lạ. Giữ mốc ban đầu; đổi mốc sau mỗi lần mở tổ thì bỏ sót nhiều hơn |
 | Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
@@ -89,6 +89,9 @@
 | 48 | Biết trước giờ mưa rồi bỏ những bản ghi lúc đó thì đèn còn dùng được không (vòng 24): bốn tổ SBCM chạy lại từng giờ trên điểm đã công bố, mưa là một danh sách giờ. Hai cách: W1 như trạm làm với bản ghi bị thiếu, W2 lùi thêm cho đủ 24 giờ khô. Luật lên GitHub trước khi có con số nào | Sau sáu giờ mưa: 22,5% số giờ khác màu hoặc tắt đèn với W1, 23,1% với W2 (mức cho phép 10%). Mưa 14 đến 18 giờ mỗi ngày, W1: AUROC 0,807 thành 0,796, cả bốn lần mất chúa vẫn được nhắn, muộn thêm nhiều nhất 4,9 giờ, nhắc nhầm 6 còn 4 | Đạt ba trong bốn điều, thiếu điều đầu. Đèn tự nó đổi màu khá nhiều trong sáu giờ, nên một đèn đứng yên sáu giờ là đã cũ. Phép này đo giờ bị thiếu, không đo tiếng ong lúc mưa | Theo luật ghi trước: không đưa vào sản phẩm, hướng dẫn giữ lời dặn chờ đủ 24 giờ khô; mưa nhiều ngày liền thì mở theo lịch. Không đổi mô hình |
 | 49 | Máy ghi tự chỉnh âm lượng có làm đèn đổi màu không (vòng 25): phút đầu của 1.222 bản ghi SBCM, kể cả 12 giờ ghi mốc, đi qua một máy dựng theo bảng thông số của MAX9814, kiểu chậm và kiểu nhanh; chấm như sản phẩm bằng bản chưa nghe tổ đó. Cùng lượt chạy, thử một dấu hiệu để tự nhận ra loại máy này. Luật lên GitHub trước khi có con số nào | Kiểu chậm: 9,1% số giờ đổi đèn, AUROC 0,700 thành 0,715. Kiểu nhanh: 9,4%, 0,699 (mức cho phép 10% và giảm 0,02). Giờ có vấn đề mà đèn sáng: 53% còn 50% và 46%. Dấu hiệu: không bắt được kiểu chậm lần nào, bắt được kiểu nhanh ở 75% số giờ (luật đòi 80% ở cả hai) | Không hơn mức may rủi của chính cái đèn (12% khi ghi hai lần, lần 45), nhưng sát mức cho phép, và S3 tụt từ 0,59 xuống 0,52 và 0,50. Đây là bảng thông số, chưa phải máy thật | Theo luật ghi trước: không đòi người nuôi tắt tự chỉnh âm lượng, nói rõ là mới thử bằng máy tính; không có lời nhắc tự nhận ra. Không đổi mô hình |
 | 50 | 0,81 dựa bao nhiêu vào giờ "đàn đã nhận chúa", thứ do người xem phim định mỗi ngày một lần (vòng 26): dời giờ đó 12 và 24 giờ, sớm hơn và muộn hơn, ở cả ba tổ có nó; chấm lại điểm đã công bố, rồi học lại từ đầu. Luật lên GitHub trước khi có con số nào | Sớm hơn: không đổi gì, vì 26 đến 51 giờ ngay trước giờ đó không có bản ghi nào. Muộn hơn 12 giờ: 0,789, học lại 0,758. Muộn hơn 24 giờ: 0,756, học lại 0,629 (mức cho phép là đổi 0,03). Bỏ hẳn 24 giờ quanh giờ đó: 0,809, học lại 0,748 | Con số 0,81 đứng trên một nhãn do người định, và chỉ vững theo một hướng. Học lại nhạy hơn chấm lại nhiều: bốn tổ là quá ít giờ yên ổn để học | Theo luật ghi trước: câu 5 phần phản biện và phần giới hạn của README nói rõ mức đổi. Không đổi mô hình, nhãn hay hai vạch; quy tắc 51 |
+| 51 | Một con số của dải 300–600 Hz có thay được cả mô hình không (vòng 27): ba con số có sẵn trong đặc trưng (mức lên xuống trong năm giây, mức đổi giữa hai khoảnh khắc liền nhau, nhịp phồng xẹp), trừ mốc và gộp 24 giờ như mô hình; chỉ học chiều, từ các tổ khác. Luật lên GitHub trước khi có con số nào | Tốt nhất là mức lên xuống trong năm giây: 0,773 ở tổ lạ, máy ghi lạ và đợt lạ, 0,454 ở Montréal. Mô hình: 0,811, 0,691, 0,594, 0,565. Luật đòi không kém quá 0,03 ở cả bốn phép | Thua ở tổ lạ và Montréal, hơn ở hai phép còn lại | Theo luật ghi trước: chưa đủ để thay. Không đổi mô hình |
+| 52 | Con số mạnh nhất nhóm đã có sẵn (vòng 28): mười hai đoạn của một phút chênh nhau bao nhiêu trong dải 300–600 Hz, tức số đo của câu nói với người nuôi. Không phải thử mù, vì đã biết nó được 0,84 đến 0,89 trong từng tổ. Luật lên GitHub trước khi chấm | 0,857 ở tổ lạ, máy ghi lạ và đợt lạ; 0,500 ở Montréal (khoảng 95%: 0,32 đến 0,70) | Trên bốn tổ này nó hơn mô hình; ở trại khác thì không hơn đoán mò | Theo luật ghi trước: chưa đủ, vì Montréal. Trại mới đầu tiên có ngày mất chúa sẽ được chấm bằng cả con số này |
+| 53 | Cũng một con số, nhưng chọn mà không nhìn tổ đem chấm (vòng 29): 24 con số (sáu dải tần, bốn cách đo); mỗi tổ, máy ghi hay đợt được chấm bằng con số chọn trên phần còn lại. Luật lên GitHub trước khi có con số nào | Tổ lạ 0,668, máy ghi lạ 0,691, đợt lạ 0,656, Montréal 0,500. Ở tổ lạ kém mô hình 0,143 (khoảng 95%: 0,02 đến 0,27) | 0,86 của lần 52 có 0,19 là nhờ nhìn trước. Mô hình có ích ở tổ lạ; gặp máy ghi lạ thì chưa hơn một con số | Theo luật ghi trước: câu 7 phần phản biện và phần giới hạn của README nói rõ. Không đổi mô hình; quy tắc 52 |
 
 ## Đính chính ngày 25/12/2026
 
@@ -204,5 +207,8 @@ Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kag
 | 48. Vòng 24 | `round24_known_rain.py` | `round24_*.csv` |
 | 49. Vòng 25 | `round25_automatic_volume.py` | `round25_*.csv` |
 | 50. Vòng 26 | `round26_hour_of_acceptance.py` | `round26_*.csv` |
+| 51. Vòng 27 | `round27_one_number.py` | `round27_*.csv` |
+| 52. Vòng 28 | `round28_known_number.py` | `round28_*.csv` |
+| 53. Vòng 29 | `round29_number_chosen_blind.py`, thêm `noise` để thử với nhiễu | `round29_*.csv` |
 
 Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

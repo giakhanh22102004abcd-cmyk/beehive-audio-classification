@@ -171,6 +171,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 - **Bỏ sót.** Mức theo dõi bỏ sót 35% số giờ có vấn đề, mức báo động bỏ sót 62%.
 - **Thí nghiệm, không phải trại thường.** Chúa do tác giả bộ dữ liệu bắt ra để thử, và tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Một phần tiếng lạ có thể là do tổ bị mở ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Tiếng lúc khỏe cũ nhất trong dữ liệu là 30 ngày; để lâu hơn, hay qua mùa khác, thì chưa đo ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 - **0,81 dựa vào một giờ do người định.** "Đàn đã nhận chúa" do một người xem phim rồi ghi, mỗi ngày một lần. Nếu đàn thật ra nhận muộn hơn một ngày thì 0,81 còn 0,76, học lại từ đầu thì còn 0,63; nhận sớm hơn một ngày thì không đổi ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
+- **Gặp máy ghi lạ thì chưa hơn một con số đơn giản.** Cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ được 0,67, kém mô hình; ở máy ghi lạ được 0,69, ngang mô hình. Cũng một con số, nếu chọn sau khi đã nhìn cả bốn tổ thì được 0,86: phần hơn là nhờ nhìn trước ([câu 7](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 - **Chỉ nghe ra chuyện ong chúa.** Máy chưa học bệnh ấu trùng hay ve, và chưa tách được mất chúa với chúa mới chưa được nhận.
 - **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 - **Một phần là may rủi.** Máy ghi bắt đầu sớm hay muộn vài giây cũng đủ đổi màu đèn: 18 trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn 10 nếu ghi năm phút. Chín phần mười số giờ ấy trang đã ghi "Chưa chắc lắm" ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
@@ -187,7 +188,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
 | **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [30 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 51 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 52 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -202,7 +203,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | 30 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 50 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 53 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

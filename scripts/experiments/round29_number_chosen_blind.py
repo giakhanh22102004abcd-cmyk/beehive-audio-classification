@@ -26,12 +26,16 @@ RULES, FIXED BEFORE ANY OF THESE FIGURES WAS SEEN (2026-12-27).
   R4 The shipped model stays either way: four hives cannot choose between two listeners (rule 40), and P4 of round 28 holds.
   R5 Which number was chosen in each fold, the hives one by one and the intervals are reported and decide nothing. The family is not
      widened after this.
-One run.
+One run. (27/12/2026, 01:28. Written after it, and deciding nothing: ``noise`` asks how good a number looks that was picked from 24
+columns of pure noise, on the hives it was picked on and on the hives left out.)
 
-    python scripts/experiments/round29_number_chosen_blind.py   # a minute; Montréal needs the windows kept by round 22 (audio)
+    python scripts/experiments/round29_number_chosen_blind.py         # a minute; Montréal needs the windows kept by round 22 (audio)
+    python scripts/experiments/round29_number_chosen_blind.py noise   # a minute, no audio
 """
 
 from __future__ import annotations
+
+import sys
 
 import numpy as np
 import pandas as pd
@@ -60,6 +64,30 @@ def choose(days: dict[str, np.ndarray], y: np.ndarray, on: np.ndarray) -> tuple[
     far = {k: r27.auroc(y[on], d[on]) - 0.5 for k, d in days.items()}
     best = max(far, key=lambda k: abs(far[k]))
     return best, float(np.sign(far[best]) / days[best][on & (y == 0)].std())
+
+
+def noise(times: int = 500) -> None:
+    """The same choice among 24 columns that hold nothing: independent draws for every recording, read exactly like the real numbers."""
+    rec = r27.recordings()
+    y, use, rng = rec["y_alarm"].to_numpy(), ~rec["baseline"].to_numpy(), np.random.default_rng(0)
+    reading = np.stack([r27.by_day(rec, one) for one in np.eye(len(rec))], axis=1)   # by_day is linear: its matrix, once
+    rows = []
+    for _ in range(times):
+        days = dict(enumerate((reading @ rng.normal(size=(len(rec), 24))).T))
+        for split in r27.SPLITS:
+            score, where = np.empty(len(rec)), []
+            for g in rec[split].unique():
+                here = (rec[split] == g).to_numpy()
+                best, factor = choose(days, y, use & ~here)
+                score[here] = factor * days[best][here]
+                where.append(r27.auroc(y[use & ~here], np.sign(factor) * days[best][use & ~here]))
+            rows.append({"test": split, "where_chosen": float(np.mean(where)), "left_out": r27.auroc(y[use], score[use])})
+        best, factor = choose(days, y, use)
+        rows.append({"test": "looked at all four hives", "where_chosen": r27.auroc(y[use], factor * days[best][use]), "left_out": np.nan})
+    t = pd.DataFrame(rows).groupby("test", sort=False).quantile([0.05, 0.5, 0.95]).rename_axis(["test", "quantile"]).reset_index()
+    t.insert(1, "times", times)
+    t.to_csv(r27.TABLES / "round29_noise.csv", index=False, float_format="%.4f", lineterminator="\n")
+    print(t.round(3).to_string(index=False))
 
 
 def main() -> None:
@@ -103,4 +131,4 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    noise() if sys.argv[1:] == ["noise"] else main()

@@ -1,0 +1,10 @@
+test,left_out,number,auroc_where_chosen,auroc_left_out
+hive,S1,unsteady 300-600 Hz,0.9336,0.5234
+hive,S3,apart 1200-2400 Hz,0.8470,0.8457
+hive,S4,apart 1200-2400 Hz,0.8915,0.8414
+hive,S5,apart 300-600 Hz,0.8650,0.8611
+device,2,unsteady 300-600 Hz,0.9477,0.5836
+device,1,apart 600-1200 Hz,0.9000,0.7971
+cohort,B,unsteady 300-600 Hz,0.8966,0.7205
+cohort,A,apart 300-600 Hz,0.8462,0.8140
+farm,Montréal,apart 300-600 Hz,0.8566,0.5004
