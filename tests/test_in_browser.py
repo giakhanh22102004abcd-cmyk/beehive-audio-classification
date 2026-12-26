@@ -412,6 +412,19 @@ def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
         assert all(lamp["why"].split(" so với")[0] in r for r in mine)   # and why, in the station's own words
 
 
+def test_the_seven_minutes_can_be_walked(visitor):
+    """docs/xem_trong_7_phut.md on the page itself: every button that it names can be pressed, one after the other."""
+    steps = [line.split(" | ")[1] for line in (ROOT / "docs" / "xem_trong_7_phut.md").read_text(encoding="utf-8").split("\n") if re.match(r"\| \d \| ", line)]
+    page = visitor((1366, 768))
+    for name in [b for step in steps for b in re.findall(r"\*\*([^*]+)\*\*", step)]:
+        page.locator("button:visible, a:visible").filter(has_text=re.compile(rf"^\s*\d?\s*{re.escape(name)}")).first.click()
+        if name == "Mở tổ, từng động tác":
+            page.locator(".fd-moves [data-move='5']").click()
+            assert "nắng" in words(page, "[data-visit]")
+    expect(page.locator("#tron-duong")).to_be_visible()
+    expect(page.locator("#ket-qua-h")).to_be_visible()
+
+
 def test_a_yard_of_a_hundred_hives_stays_quick(visitor, tmp_path):
     """A hundred hives in eight zones, a month of hours each: every lamp stands there, and drawing the list anew, as the page
     does every minute and at every recording that comes in, is not felt."""

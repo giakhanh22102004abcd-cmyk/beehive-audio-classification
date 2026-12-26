@@ -15,7 +15,7 @@
 | **Tự kiểm chứng** | [Một lệnh, 5 giây](#tự-kiểm-chứng): tính lại mọi con số chính từ điểm từng giờ. |
 | **Không dùng để** | Kết luận tổ khỏe, gọi tên bệnh, hoặc thay việc mở tổ. |
 
-**Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu). **Cần một tờ để in** thì có [tóm tắt một trang](docs/tom-tat-mot-trang.pdf).
+**Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu). **Người chấm** có [đường đi trong bảy phút](docs/xem_trong_7_phut.md) và [một tờ tóm tắt để in](docs/tom-tat-mot-trang.pdf).
 
 **Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.0.0
 
@@ -208,6 +208,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Nghe nhiều tổ cùng lúc và tự nhắn điện thoại | [Trạm ở trại](docs/tram_o_trai.md) |
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
+| Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
 | 31 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |

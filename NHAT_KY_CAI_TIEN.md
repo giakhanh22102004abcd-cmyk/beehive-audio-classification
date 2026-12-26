@@ -55,6 +55,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - Trên máy tính bảng, danh sách bản ghi có chữ đè lên nhau, và ô giờ của lượt đi dính vào dòng chữ bên dưới. Đã sửa. Từ nay GitHub tự đo khoảng cách giữa chữ và khung ở năm bề ngang màn hình, trong từng trạng thái của trang ([bộ thử](tests/test_in_browser.py)).
 - Ảnh và phim ngắn trong README chụp lại theo trang bây giờ.
+- Thêm [đường đi bảy phút cho người chấm](docs/xem_trong_7_phut.md): phút nào bấm vào đâu, nhớ câu gì, và bốn câu hay bị hỏi nhất. Bộ thử bấm đúng từng nút mà trang đó nêu tên.
 - Thêm [một tờ A4 tóm tắt cả dự án](docs/tom-tat-mot-trang.pdf) để in hay đưa cho người chấm. Mọi con số trên đó lấy thẳng từ báo cáo; số trong báo cáo đổi mà tờ này chưa in lại thì bộ kiểm báo lỗi.
 - Bóng cây trong hình trại nay có hình lá, mọc thành chùm, nắng lọt qua giữa. Trước đây là những hình thoi to, nhìn gần thấy giả.
 

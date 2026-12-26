@@ -136,6 +136,19 @@ def test_the_english_readme_tells_the_same():
     assert [words[s] for s in status(english)] == status(readme)
 
 
+def test_the_seven_minutes_point_at_things_that_are_there():
+    """docs/xem_trong_7_phut.md: every button that it names stands on the page, and it tells no number of its own."""
+    tour, known = text("docs/xem_trong_7_phut.md"), text("README.md") + text("docs/phan_bien.md")
+    page = "".join(text(f"web/static/{name}") for name in ("index.html", "field.js", "visit.js"))
+    steps = [line for line in tour.split("\n") if re.match(r"\| \d \| ", line)]
+    buttons = [b for line in steps for b in re.findall(r"\*\*([^*]+)\*\*", line.split(" | ")[1])]
+    assert len(steps) == 7 and len(buttons) >= 5 and not [b for b in buttons if b not in page]
+    numbers = lambda s: set(re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)*(?!\w)", re.sub(r"\]\([^)]*\)", "]", FENCE.sub("", s))))
+    others = numbers(tour) - numbers(known)
+    asked = len(re.findall(r"^### \d+\. ", text("docs/phan_bien.md"), flags=re.M))
+    assert f"Còn {asked - 4} câu nữa" in tour and others <= {str(asked - 4)}, others
+
+
 def test_shift_test_of_the_critical_questions():
     page, saved = text("docs/phan_bien.md"), rows("round14_claims_placebo.csv")
     for split, name in (("hive", "Giữ riêng từng tổ"), ("device", "Giữ riêng máy ghi"), ("cohort", "Giữ riêng cả đợt")):
