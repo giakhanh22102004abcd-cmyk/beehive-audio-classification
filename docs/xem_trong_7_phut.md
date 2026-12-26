@@ -17,6 +17,8 @@
 > **Mục tiêu:** người xem tự thấy, không phải nghe kể.\
 > **Điểm nhấn:** cột cuối là câu nên nhớ nếu chỉ nhớ một câu.
 
+![Bảy màn hình theo thứ tự: đầu trang với thùng ong 3D và dải đèn của một tổ thật; trại với bảy tổ đỏ được đánh số; hai tiếng của tổ 6; động tác nghiêng cầu tìm trứng; năm khâu từ micro tới tin nhắn; bốn phép thử với khoảng ước lượng; cửa sổ lệnh báo mọi con số tính lại đều khớp](images/bay-phut.jpg)
+
 | Phút | Mở, rồi bấm | Nhìn thấy | Nhớ một câu |
 | ---: | --- | --- | --- |
 | 1 | Đầu trang, bấm **Chạy** | Ngày giờ của một tổ thật trôi qua: chúa bị bắt ra, đèn từ xanh sang vàng rồi đỏ | Tổ này được nhắc sau 4 giờ; tổ chậm nhất phải 48 giờ |
