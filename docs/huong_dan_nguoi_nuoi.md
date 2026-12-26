@@ -12,7 +12,7 @@
 
 **Máy chỉ nhắc, mở tổ mới biết chắc.** Cứ 100 giờ tổ có vấn đề, máy nhắc được 65 giờ và để sót 35 giờ. Vì vậy đèn xanh không thay được lịch mở định kỳ.
 
-**Máy chỉ nghe ra chuyện ong chúa:** mất chúa, hoặc có chúa mới mà đàn chưa nhận. Bệnh ấu trùng và ve thì máy chưa nghe được; cách nhìn ra bằng mắt nằm ở [mục 6](#6-mở-tổ-nhìn-bốn-chỗ).
+**Máy chỉ nghe ra chuyện ong chúa:** mất chúa, hoặc có chúa mới mà đàn chưa nhận. Bệnh ấu trùng và ve thì máy chưa nghe được; cách nhìn ra bằng mắt nằm ở [mục 7](#7-nhìn-bốn-chỗ-trên-cầu).
 
 ## 1. Đặt máy ghi
 
@@ -21,9 +21,12 @@
 
 <img src="../web/static/hive/step-1.webp" width="560" alt="Máy ghi màu trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
 
-1. Lấy khung cầu nằm giữa thùng, chỗ ong nuôi con.
-2. Treo máy ghi ở giữa khung, sát dưới xà trên.
-3. Trả khung về chỗ cũ, đậy nắp như bình thường.
+1. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác), lấy khung cầu nằm giữa thùng, chỗ ong nuôi con.
+2. Treo máy ở giữa khung, sát dưới thanh trên.
+3. Trả khung về đúng chỗ, đậy nắp như cũ.
+
+✅ *Đúng khi:* Máy nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
+❌ *Hay sai:* Tháng sau đổi máy sang khung khác: tiếng đổi theo, máy so không còn đúng.
 
 Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nhóm mới đo trên hai loại máy của bộ dữ liệu, nên máy khác có thể kém chính xác hơn; bước 2 dưới đây càng quan trọng.
 
@@ -34,9 +37,13 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 
 <img src="../web/static/hive/step-2.webp" width="560" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
 
-1. Mở tổ, thấy ong chúa và trứng mới.
-2. Đậy nắp, chờ ong yên lại, rồi ghi ít nhất 3 bản, mỗi bản một phút. Tốt nhất là mỗi giờ một bản, đủ 12 giờ.
-3. Khi đưa bản ghi vào sổ, tích ô **Tổ đang khỏe**.
+1. Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
+2. Đậy nắp, chờ ong yên lại.
+3. Ghi ít nhất 3 bản, mỗi bản một phút. Tốt nhất là mỗi giờ một bản, đủ 12 giờ.
+4. Đưa vào **Sổ tổ**, đánh dấu **Tổ đang khỏe**. Máy sẽ so mọi ngày sau với tiếng này.
+
+✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
+❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có chuyện làm chuẩn, về sau không báo nữa.
 
 ## 3. Ghi đều mỗi ngày
 
@@ -45,7 +52,12 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 
 <img src="../web/static/hive/step-3.webp" width="560" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
 
-Đưa bản ghi vào sổ của tổ, hoặc để [trạm ở trại](tram_o_trai.md) tự lấy. Đủ bản ghi là đèn của tổ sáng lên.
+1. Ghi mỗi giờ một bản dài một phút; ít nhất 8 bản mỗi ngày.
+2. Đưa vào sổ của tổ, hoặc để [trạm ở trại](tram_o_trai.md) tự lấy.
+3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
+
+✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
+❌ *Hay sai:* Chỉ ghi dồn vào một buổi: tiếng ong đổi theo giờ trong ngày, máy dễ nhầm.
 
 ## 4. Trại nhiều tổ thì chia khu
 
@@ -57,6 +69,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 1. Đặt tên khu theo cách người ở trại vẫn gọi: *Khu A*, *bờ ao*, *dãy trên*.
 2. Trong **Sổ tổ**, chọn tổ rồi điền ô **Tổ nằm ở khu nào**.
 3. Mở mục **Trại hôm nay**: bấm tên khu để hình bay tới khu đó, bấm tổ đỏ để mở tổ ra xem.
+4. Nhiều tổ cùng đỏ thì bấm **Xếp lượt đi**: trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.
 
 ## 5. Nhận lời nhắc
 
@@ -76,14 +89,34 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 | Trạm tự nhắn | Có máy ghi tự động ở nhiều tổ | [Lắp trạm ở trại](tram_o_trai.md). Bấm vào tin là mở đúng tổ đó |
 | In ra giấy | Không dùng điện thoại ở trại | Mục **Trại hôm nay**, bấm **In ra giấy** |
 
-Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 5 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
+Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 6 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
 
-## 6. Mở tổ, nhìn bốn chỗ
+## 6. Mở tổ: tám động tác
 
-> **Mục tiêu:** đứng cạnh thùng ong, cầm điện thoại là biết nhìn vào đâu.\
+> **Mục tiêu:** mở ra xem được mà không dập ong, không mất chúa, không gãy bánh tổ.\
+> **Điểm nhấn:** lấy một cầu ở bìa ra trước cho rộng chỗ, rồi mới nhấc cầu giữa, thẳng lên và thật chậm.
+
+Trên trang, bấm **Mở ra xem** ở tổ đỏ rồi bấm **Mở tổ, từng động tác**. Hình 3D làm mẫu từng động tác; bấm **Tiếp** để sang động tác sau, bấm **Xem lại động tác** để coi lại, điện thoại có giọng tiếng Việt thì bấm **Đọc to**. Màn hình không tự tắt trong lúc bạn đang làm.
+
+| Động tác | Làm thế nào |
+| --- | --- |
+| <img src="../web/static/hive/move-ready.webp" width="300" alt="Thùng ong đóng nắp, bên cạnh là bình khói, dao mở thùng, chổi ong và mũ lưới"> | **1. Chọn giờ, soạn đồ**<br>Chọn lúc nắng ấm, lặng gió, ong đang bay đi làm. Đội mũ lưới trước khi tới gần thùng.<br><br>Khói phải trắng và mát: thổi vào mu bàn tay không thấy nóng.<br>Trời lạnh thì chọn giờ ấm nhất, làm nhanh; cầu có con non chỉ để ngoài một, hai phút.<br><br>✅ *Đúng khi:* Đồ nào cũng trong tầm tay, không phải bỏ thùng đang mở mà đi lấy.<br>❌ *Hay sai:* Mở lúc chiều muộn hay trời sắp giông; đứng chắn trước cửa tổ. Hãy đứng bên hông hoặc phía sau. |
+| <img src="../web/static/hive/move-smoke.webp" width="300" alt="Bình khói đứng bên hông, thổi khói trắng vào cửa tổ"> | **2. Thổi khói cửa tổ**<br>Thổi nhẹ 2 đến 5 hơi vào cửa tổ, rồi chờ nửa phút.<br><br>Đứng bên hông, để vòi bình cách cửa tổ chừng một gang tay.<br>Đang làm mà ong bốc lên thì thổi thêm 2 đến 3 hơi, không hơn.<br><br>✅ *Đúng khi:* Ong ở cửa rút vào trong, tiếng ong dịu xuống.<br>❌ *Hay sai:* Khói nóng, có tàn lửa: ong cháy cánh. |
+| <img src="../web/static/hive/move-lid.webp" width="300" alt="Nắp ngoài đặt ngửa dưới đất, dao đang bẩy một góc nắp trong"> | **3. Mở hai lớp nắp**<br>Nhấc nắp ngoài, đặt ngửa xuống đất. Lùa mũi dao vào khe, bẩy nắp trong lên từng góc một.<br><br>Hé được một góc thì thổi một hơi khói vào rồi mới nhấc hẳn.<br>Nhìn mặt dưới nắp trong: có khi chúa bám ở đó. Để nắp trong cạnh thùng.<br><br>✅ *Đúng khi:* Nắp bong ra êm, thùng không rung.<br>❌ *Hay sai:* Giật mạnh: ong trét keo rất chắc, thùng rung là ong bốc lên. |
+| <img src="../web/static/hive/move-first.webp" width="300" alt="Cầu thứ hai được nhấc thẳng lên khỏi thùng, mũi tên chỉ đường đưa ra ngoài"> | **4. Lấy một cầu ra trước**<br>Tách cầu thứ hai tính từ phía bạn đứng, nhấc thẳng ra, dựng cạnh thùng. Có chỗ trống rồi mới đụng tới cầu giữa.<br><br>Dùng dao tách hai đầu cầu cho bong keo rồi mới nhấc.<br>Dựng đứng trên một đầu, tựa vào hông thùng, xa cửa tổ: chỉ hai góc chạm vào đâu nên ít đè ong.<br>Thùng có ván ngăn thì kéo ván ra 3-4 cm là đủ chỗ.<br><br>✅ *Đúng khi:* Trong thùng hở ra một khoảng rộng bằng một cầu.<br>❌ *Hay sai:* Nhấc cầu giữa khi thùng còn chật: hai mặt cầu quệt nhau, dập ong, có khi chết chúa. |
+| <img src="../web/static/hive/move-lift.webp" width="300" alt="Cầu giữa có máy ghi được nhấc thẳng lên, hai mũi tên chỉ lên ở hai đầu"> | **5. Nhấc cầu giữa**<br>Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.<br><br>Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.<br>Đây là cầu có treo máy ghi: để dây chùng, đừng kéo căng.<br><br>✅ *Đúng khi:* Cầu lên khỏi thùng mà hai mặt không chạm vào đâu.<br>❌ *Hay sai:* Nghiêng hay xoay khi cầu còn nằm trong thùng. |
+| <img src="../web/static/hive/move-sun.webp" width="300" alt="Cầu nghiêng ngay trên miệng thùng, vệt nắng rọi vào các lỗ"> | **6. Soi đáy lỗ tìm trứng**<br>Giữ cầu ngay trên miệng thùng. Để nắng chiếu qua vai bạn, nghiêng cầu tới khi nắng rọi tới đáy lỗ.<br><br>Tìm ở giữa cầu trước. Trứng là que trắng nhỏ xíu, dài hơn 1 mm, dính ở đáy lỗ.<br>Khó nhìn thì chụp ảnh rồi phóng to trên điện thoại.<br><br>✅ *Đúng khi:* Thấy rõ đáy lỗ, không còn bóng tối che.<br>❌ *Hay sai:* Đưa cầu ra ngoài miệng thùng: chúa rơi xuống cỏ là mất. Rơi vào thùng thì không sao. |
+| <img src="../web/static/hive/move-flip.webp" width="300" alt="Cầu dựng đứng, thanh trên thẳng đứng, mũi tên vòng tròn chỉ chiều xoay"> | **7. Lật xem mặt kia**<br>Dựng thanh trên thẳng đứng, xoay cầu như lật trang sách, rồi đưa thanh trên về ngang.<br><br>Mỗi mặt nhìn bốn chỗ: trứng, ong chúa, mũ chúa, nắp nhộng. Bước 3 chỉ từng chỗ.<br>Không thấy gì ở cầu này thì xem tiếp cầu bên, theo đúng thứ tự.<br><br>✅ *Đúng khi:* Từ đầu tới cuối mặt cầu vẫn đứng thẳng.<br>❌ *Hay sai:* Lật nằm ngang như bưng mâm: bánh tổ nặng mật dễ gãy. |
+| <img src="../web/static/hive/move-back.webp" width="300" alt="Các cầu đã về chỗ, bình khói thổi nhẹ ngang đầu cầu trước khi đậy nắp"> | **8. Trả lại như cũ**<br>Hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.<br><br>Đẩy các cầu sát lại, thổi một hơi khói nhẹ cho ong rút xuống, rồi đậy nắp.<br>Ghi điều đã thấy trước khi rời tổ. Rửa dao bằng nước soda giặt nóng rồi mới sang tổ khác.<br><br>✅ *Đúng khi:* Không con nào kẹt dưới cầu hay ở mép nắp.<br>❌ *Hay sai:* Đổi chỗ khung có máy ghi: tiếng sẽ khác đi, máy so không còn đúng. |
+
+Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Culture](https://beeculture.com/?p=31708), [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [Đại học Florida](https://entnemdept.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/39,-July-2017,-Conducting-a-Hive-Inspection%5B1%5D.pdf), [Bee Culture](https://beeculture.com/off-the-wahl-beekeeping-3/), [Đại học Guelph](https://www.uoguelph.ca/oac/sites/uoguelph.ca.oac/files/Opening_Hives_HBRC_DT.txt), [Đơn vị Ong quốc gia Anh](https://www.sruc.ac.uk/media/r4mpseo1/bpg_2_handling_and_examining_with_healthy_comb_v8_layout_1.pdf).
+
+*Hình vẽ để làm mẫu động tác, không phải ảnh chụp.*
+
+## 7. Nhìn bốn chỗ trên cầu
+
+> **Mục tiêu:** cầm cầu ong trên tay là biết nhìn vào đâu.\
 > **Điểm nhấn:** trứng mới quan trọng hơn ong chúa. Thấy trứng mới là ba ngày nay vẫn có chúa đẻ.
-
-Bấm **Mở ra xem** ở tổ đỏ. Trang cho nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo, rồi chỉ từng chỗ trên cầu:
 
 | Nhìn | Tổ khỏe | Đáng ngờ |
 | --- | --- | --- |
@@ -98,23 +131,208 @@ Bấm **Mở ra xem** ở tổ đỏ. Trang cho nghe hai tiếng của chính t�
 
 *Hình vẽ để biết phải tìm cái gì, không phải ảnh chụp.*
 
-## 7. Thấy gì thì làm nấy
+## 8. Thấy gì, làm gì, ngày nào xem lại
 
 > **Mục tiêu:** biết việc phải làm ngay, và cho máy biết nó đúng hay sai.\
-> **Điểm nhấn:** bấm điều bạn thấy ở cuối mục **Mở tổ ra xem**; sổ đếm giúp máy đúng mấy lần ở chính trại của bạn.
+> **Điểm nhấn:** mỗi điều bạn thấy có một phiếu việc: làm gì theo thứ tự, nhớ điều gì, hẹn ngày nào mở xem lại để nhìn cái gì.
 
-| Bạn thấy | Nghĩa là | Làm ngay |
+Ở cuối mục **Mở tổ ra xem**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tới ngày hẹn, tổ đó nằm trên cùng ở *Trại hôm nay*; muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
+
+| Bạn thấy | Nghĩa là | Mở xem lại |
 | --- | --- | --- |
-| Ong chúa, hoặc trứng mới | Chúa còn, máy báo nhầm | Đậy tổ, chờ ong yên rồi ghi lại tiếng lúc khỏe |
-| Không trứng, không thấy chúa | Nghi đã mất chúa | Tìm lại một lượt. Giới thiệu chúa mới trong lồng, hoặc cho một cầu có trứng và ấu trùng nhỏ từ tổ khỏe |
-| Mũ chúa chúc xuống | Đang thay chúa, hoặc sắp chia đàn | Không thấy chúa: để yên, đừng làm gãy mũ. Còn chúa: thêm chỗ hoặc tách đàn |
-| Một lỗ có mấy trứng nằm nghiêng | Nghi ong thợ đẻ, đàn mất chúa đã lâu | Thường phải nhập vào đàn có chúa. Chúa mới tập đẻ cũng có khi như vậy, nên xem lại sau ít ngày |
-| Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | Khoanh tổ lại: mở sau cùng, không chuyển cầu, không dùng chung dụng cụ. Gọi cán bộ thú y |
-| Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | Xem luôn các tổ cùng khu. Hỏi cán bộ thú y cách trị, đừng tự dùng thuốc khi đang mùa lấy mật |
+| Ong chúa, hoặc trứng mới | Chúa còn, máy báo nhầm | 3 ngày sau, nếu chỉ thấy trứng |
+| Không trứng, không thấy chúa | Nghi đã mất chúa | 3 ngày sau khi cho cầu có trứng; hôm sau khi thả chúa trong lồng |
+| Mũ chúa chúc xuống | Đang thay chúa, hoặc sắp chia đàn | Đang thay chúa: 4 tuần sau, giữa chừng đừng mở. Sắp chia đàn: 1 tuần sau |
+| Một lỗ có mấy trứng nằm nghiêng | Nghi ong thợ đẻ, đàn mất chúa đã lâu | 1 tuần sau khi nhập đàn |
+| Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | 3 ngày sau, theo lời thú y |
+| Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | 1 tháng sau, đếm lại |
+| Ong chết nhiều trước cửa, lưỡi thè ra | Nghi trúng thuốc trừ sâu | 3 ngày sau |
+
+Bấm vào từng dòng để xem phải làm gì:
+
+<details>
+<summary><b>Thấy chúa hoặc trứng mới</b>: ong chúa còn. Lần này máy báo nhầm</summary>
+
+*Cho chắc:* Thấy trứng là chúa còn ở đó trong ba ngày qua. Không thấy tận mắt con chúa cũng không sao.
+
+
+1. Đậy tổ lại như cũ, để yên.
+2. Lưu điều vừa thấy vào sổ, để máy đếm một lần báo nhầm.
+3. Đèn hay báo nhầm ở tổ này thì ghi lại tiếng lúc khỏe: chờ ong yên, ghi ít nhất 3 bản.
+
+📅 **3 ngày sau, mở xem lại:** Còn trứng mới không?
+
+- *Còn trứng mới:* Chúa vẫn đẻ. Xong.
+- *Hết trứng:* Lần trước là trứng cũ, chúa vừa mất.
+
+Nguồn: [Đại học Florida](https://entnemdept.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/39,-July-2017,-Conducting-a-Hive-Inspection%5B1%5D.pdf), [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825).
+
+</details>
+
+<details>
+<summary><b>Không trứng, không thấy chúa</b>: nghi đã mất chúa</summary>
+
+*Cho chắc:* Tìm lại một lượt: đủ các cầu, cả hai mặt, vách thùng và mặt dưới nắp trong.
+
+**Cho một cầu có trứng.** Có tổ khỏe để san cầu. Cách này vừa cứu, vừa thử xem có đúng là mất chúa. Cần có: một cầu có trứng và con non nhỏ lấy từ tổ khỏe; phấn hay bút để đánh dấu.
+
+1. Ở tổ khỏe, chọn cầu có trứng và con non nhỏ. Giũ nhẹ cho ong rơi lại, nhìn kỹ để không mang nhầm chúa của nó sang.
+2. Đánh dấu lên thanh trên của cầu.
+3. Đặt cầu vào giữa tổ mất chúa, đậy nắp.
+
+❌ Không thả chúa mới cùng lúc với cách này.
+
+📅 **3 ngày sau, mở xem lại:** Trên cầu đã đánh dấu có mũ chúa mới không?
+
+- *Có mũ chúa:* Đúng là mất chúa, và đàn đang tự nuôi chúa mới.
+- *Không có mũ, vẫn không trứng:* Cho thêm một cầu như vậy, ba ngày nữa xem lại; hoặc nhập đàn.
+- *Không có mũ, đã có trứng mới:* Chúa vẫn còn, lần trước chưa tìm ra.
+
+**Thả chúa mới trong lồng.** Có sẵn chúa. Nhanh hơn, nhưng đàn có thể không nhận. Cần có: một con chúa trong lồng.
+
+1. Xem đủ các cầu, bỏ hết mũ chúa: còn mũ thì đàn giữ chúa của nó, bỏ chúa mới.
+2. Kẹp lồng vào giữa hai cầu, mặt lưới hở ra cho ong tới được.
+3. Đậy nắp, để yên tới hôm sau.
+
+❌ Không mở lồng khi ong còn bám chặt quanh lồng.
+
+📅 **Hôm sau, mở xem lại:** Ong quanh lồng đang làm gì?
+
+- *Thò lưỡi mớm cho chúa:* Đàn đã nhận. Mở lồng cho chúa ra, đậy nắp, để yên.
+- *Bám chặt, cắn lưới:* Chưa nhận. Để nguyên lồng, hôm sau xem lại.
+
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [American Bee Journal](https://americanbeejournal.mydigitalpublication.com/articles/beekeeping-basics-the-queenless-conundrum), [Đại học California, Davis](https://cambp.ucdavis.edu/knowledge-base/requeening), [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825).
+
+</details>
+
+<details>
+<summary><b>Có mũ chúa chúc xuống</b>: đàn đang nuôi chúa mới, hoặc sắp chia đàn</summary>
+
+*Cho chắc:* Vài mũ ở giữa mặt cầu, không thấy chúa: đang thay chúa. Nhiều mũ ở mép dưới cầu mà chúa còn: sắp chia đàn.
+
+**Đang thay chúa.** Vài mũ ở giữa mặt cầu, không thấy chúa.
+
+1. Để nguyên các mũ. Cầu có mũ thì không giũ, không lật ngược, không làm gãy.
+2. Đậy nắp, để tổ yên. Chúa non chưa đẻ mà bị động thì đàn có thể giết nó.
+3. Đèn đỏ trong mấy tuần này là chuyện dễ hiểu, không phải mở thêm.
+
+❌ Không thả thêm chúa vào tổ đang có mũ chúa.
+
+📅 **Bốn tuần sau, mở xem lại:** Đã có trứng mới chưa?
+
+- *Mỗi lỗ một trứng:* Chúa mới đã đẻ. Ghi lại tiếng lúc khỏe.
+- *Chưa có trứng:* Chờ thêm một tuần. Vẫn không có thì coi như mất chúa.
+
+**Sắp chia đàn.** Nhiều mũ ở mép dưới cầu, chúa còn.
+
+1. Thêm chỗ cho đàn: thêm cầu hoặc thêm tầng.
+2. Hoặc tách đàn: chuyển chúa cũ cùng vài cầu ong sang thùng khác, để lại vài mũ đẹp cho thùng cũ.
+
+❌ Không chỉ bẻ mũ rồi thôi: đàn còn chật thì sẽ xây lại.
+
+📅 **Một tuần sau, mở xem lại:** Có thêm mũ chúa mới không?
+
+- *Không:* Đàn đã yên.
+- *Có:* Vẫn muốn chia: tách đàn.
+
+Nguồn: [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825), [Đại học California, Davis](https://cambp.ucdavis.edu/knowledge-base/requeening), [American Bee Journal](https://americanbeejournal.mydigitalpublication.com/articles/beekeeping-basics-the-queenless-conundrum).
+
+</details>
+
+<details>
+<summary><b>Một lỗ có mấy trứng</b>: nghi ong thợ đẻ: đàn mất chúa đã lâu</summary>
+
+*Cho chắc:* Ong thợ đẻ: mỗi lỗ 2 đến 8 trứng, nằm nghiêng, nhiều nắp nhô cao như đầu đạn. Chúa mới tập đẻ cũng có khi đẻ mấy trứng một lỗ: chưa chắc thì ba ngày sau xem lại rồi hãy nhập.
+
+**Nhập vào đàn có chúa.** Đàn đã có ong thợ đẻ thường không nhận chúa mới. Cần có: một đàn mạnh đang có chúa; một tờ báo (thùng chồng tầng), hoặc ván ngăn (thùng một tầng).
+
+1. Chờ chiều tối, ong về đủ.
+2. Thùng chồng tầng: phủ một tờ báo lên mặt cầu của đàn có chúa, rạch vài khe nhỏ, đặt thùng của đàn mất chúa lên trên, đậy nắp.
+3. Thùng một tầng: đặt các cầu của đàn mất chúa sang bên kia ván ngăn của đàn có chúa. Sáng hôm sau rút ván, dồn cầu sát lại.
+
+❌ Không làm ngược lại: đàn không chúa vào đàn có chúa, đàn yếu vào đàn mạnh.
+
+📅 **Một tuần sau, mở xem lại:** Hai đàn đã ở chung yên chưa?
+
+- *Yên, có trứng mới:* Xong. Dồn về một thùng, ghi lại tiếng lúc khỏe.
+- *Không thấy trứng:* Chúa của đàn kia có thể đã chết.
+
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [Khuyến nông Hoa Kỳ](https://ask.extension.org/kb/faq.php?id=937304), [Khuyến nông Hoa Kỳ](https://ask.extension.org/kb/faq.php?id=790722), [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825).
+
+</details>
+
+<details>
+<summary><b>Nắp lõm, thủng; con non vàng, nâu</b>: nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này</summary>
+
+*Cho chắc:* Chọc que nhỏ vào một con chết, khuấy rồi kéo ra thật chậm. Kéo thành sợi dai từ 2,5 cm trở lên: nghi loại nặng (thối ấu trùng châu Mỹ). Con chết đầu nhọn, gắp lên như cái túi nước: nghi ấu trùng túi.
+
+Cần có: que nhỏ; điện thoại để chụp ảnh; số của cán bộ thú y.
+
+1. Chụp rõ ba chỗ: nắp lõm hay thủng, con chết trong lỗ, và cái que lúc kéo ra.
+2. Gọi cán bộ thú y, gửi ảnh, trước khi dùng thuốc hay bỏ cầu.
+3. Khoanh tổ này lại: mở sau cùng, không chuyển cầu sang tổ khác, không dùng chung dao và chổi.
+4. Rửa dao và găng bằng nước xà phòng, rồi ngâm nước tẩy pha 1 phần tẩy với 5 phần nước.
+
+❌ Không tự cho kháng sinh. Không san cầu của tổ này cho tổ nào.
+
+📅 **3 ngày sau, mở xem lại:** Số lỗ bệnh nhiều lên hay bớt đi?
+
+- *Bớt đi:* Làm tiếp theo lời thú y, một tuần sau xem lại.
+- *Nhiều lên:* Gọi lại thú y ngay trong ngày.
+
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [Đại học Florida](https://ask.ifas.ufl.edu/publication/IN1272/pdf), [FAO](https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a), [Tổ chức Thú y thế giới](https://www.woah.org/en/disease/diseases-of-bees/).
+
+</details>
+
+<details>
+<summary><b>Ve (chí) nâu đỏ bám mình ong, ong cụt cánh</b>: nghi ve ký sinh. Máy không nghe ra bệnh này</summary>
+
+*Cho chắc:* Đếm mới biết nhiều hay ít. Cách dễ làm: lắc ong với đường bột, ong không chết. Mức 3 con ở dưới là của Hoa Kỳ, cho ong ngoại; nuôi ong nội thì hỏi cán bộ thú y.
+
+**Đếm ve bằng đường bột.**  Cần có: lọ có nắp lưới; nửa chén ong (chừng 300 con); một thìa canh đường bột; khay trắng có ít nước.
+
+1. Chọn một cầu có con non, nhìn thật kỹ để chắc chắn chúa không ở trên đó.
+2. Gạt chừng nửa chén ong vào lọ, đậy nắp lưới, rắc một thìa canh đường bột qua lưới.
+3. Lăn lọ cho ong phủ trắng đường, để chỗ râm một phút.
+4. Úp lọ, lắc trên khay trắng có nước từ nửa phút tới một phút.
+5. Đếm ve trong khay rồi chia ba: ra số ve trên 100 con ong. Đổ ong về lại tổ.
+
+❌ Không tự dùng thuốc khi đang mùa lấy mật.
+
+📅 **Một tháng sau, mở xem lại:** Đếm lại được bao nhiêu ve trên 100 con ong?
+
+- *Dưới 3 con:* Chưa phải trị. Tháng sau đếm lại.
+- *Từ 3 con trở lên:* Hỏi cán bộ thú y cách trị, xem luôn các tổ cùng khu.
+
+Nguồn: [Bộ Nông nghiệp Hoa Kỳ](https://www.ars.usda.gov/pacific-west-area/tucson-az/carl-hayden-bee-research-center/research/varroa/how-to-monitor-sample-and-treat-for-varroa/sugar-shake/), [Đại học Florida](https://ask.ifas.ufl.edu/publication/IN1257), [FAO](https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a).
+
+</details>
+
+<details>
+<summary><b>Ong chết nhiều trước cửa, lưỡi thè ra</b>: nghi trúng thuốc trừ sâu. Máy không nghe ra chuyện này</summary>
+
+*Cho chắc:* Xem luôn các tổ bên cạnh: nhiều tổ cùng bị một lúc thì càng giống trúng thuốc.
+
+Cần có: nước sạch; đường: 1 phần đường pha 2 phần nước.
+
+1. Giữ đàn ở chỗ mát và tối, tưới nước quanh thùng.
+2. Cho ăn nước đường loãng, mỗi cầu chừng 100 ml.
+3. Hỏi quanh vùng xem ai vừa phun thuốc, phun gì, còn phun tiếp không. Còn phun thì dời tổ đi.
+
+❌ Không lấy mật của tổ này để ăn hay bán khi chưa hỏi cán bộ thú y.
+
+📅 **3 ngày sau, mở xem lại:** Còn ong chết mới không?
+
+- *Hết:* Mở xem chúa và trứng còn không.
+- *Vẫn còn:* Dời tổ và gọi cán bộ thú y.
+
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf).
+
+</details>
 
 Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 lần, đúng 3 lần*. Nếu ở trại bạn máy nhắc nhầm nhiều, hãy ghi lại tiếng lúc khỏe (bước 2) trước khi bỏ máy.
 
-Nguồn của hai bảng trên: [tài liệu kỹ thuật nuôi ong của Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [sổ tay bệnh ong của FAO](https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a), [Tổ chức Thú y thế giới](https://www.woah.org/en/disease/diseases-of-bees/) và [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825). Bảng này giúp nhận ra điều đáng ngờ, không thay cán bộ thú y.
+Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có người nuôi hay cán bộ thú y nào xem lại giúp nhóm. Chúng giúp nhận ra điều đáng ngờ và biết việc đầu tiên phải làm, không thay cán bộ thú y.
 
 ## Khi có gì đó lạ
 

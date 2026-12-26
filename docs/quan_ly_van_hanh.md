@@ -35,7 +35,7 @@ Cập nhật 26/12/2026, cho mô hình 2.0.0.
 
 Sổ tổ mà người dùng tự lập nằm trong bộ nhớ của trình duyệt. Đổi trình duyệt hoặc xoá dữ liệu duyệt web thì sổ mất.
 
-**Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 5 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
+**Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 6 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
 
 Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp mà trình duyệt đọc được, không học lại gì. [Kiểm thử](../tests/test_browser_engine.py) so hai bên trên cùng bản ghi.
 
@@ -146,7 +146,7 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 | Trang web | `python web/build_page.py` | `web/static/index.html`, `web/static/sw.js` |
 | Thùng ong 3D, khi muốn đổi hình | `python web/scene/build.py` | `web/static/hive/`, xem [cách dựng](../web/scene/README.md) |
 
-**Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Lời ở phần mở tổ và nguồn của nó nằm ở [`visit.js`](../web/static/visit.js). Hai tệp này không được có thuật ngữ, và không được nói máy nghe ra bệnh; kiểm thử giữ cả hai điều.
+**Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, bảy phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 

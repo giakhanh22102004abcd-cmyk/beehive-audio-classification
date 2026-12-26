@@ -8,6 +8,7 @@ import {
   CanvasTexture,
   Color,
   CustomBlending,
+  DataTexture,
   DoubleSide,
   DynamicDrawUsage,
   Group,
@@ -23,9 +24,11 @@ import {
   OneFactor,
   PMREMGenerator,
   PlaneGeometry,
+  RGBAFormat,
   RepeatWrapping,
   SRGBColorSpace,
   Scene,
+  ShaderChunk,
   SrcAlphaFactor,
   TextureLoader,
   Vector3,
@@ -64,6 +67,65 @@ export function seeded(s) {
   };
 }
 
+// ---------------------------------------------------------------- fine relief, drawn once in the browser: what a close look needs and a download need not carry
+/** A tile that repeats without a seam. ``draw`` paints it in greys; red and green then lean the light, blue is light and dark. */
+export function tile(seed, strength, draw, n = 512) {
+  const c = document.createElement('canvas');
+  c.width = c.height = n;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#808080';
+  g.fillRect(0, 0, n, n);
+  draw(g, n, seeded(seed));
+  const src = g.getImageData(0, 0, n, n).data,
+    out = new Uint8Array(n * n * 4),
+    k = strength / 255;
+  for (let y = 0; y < n; y++) {
+    const up = ((y + n - 1) % n) * n,
+      down = ((y + 1) % n) * n;
+    for (let x = 0; x < n; x++) {
+      const dx = (src[(y * n + ((x + 1) % n)) * 4] - src[(y * n + ((x + n - 1) % n)) * 4]) * k,
+        dy = (src[(down + x) * 4] - src[(up + x) * 4]) * k,
+        l = 1 / Math.hypot(dx, dy, 1),
+        i = (y * n + x) * 4;
+      out[i] = (0.5 - 0.5 * dx * l) * 255 + 0.5;
+      out[i + 1] = (0.5 - 0.5 * dy * l) * 255 + 0.5;
+      out[i + 2] = src[i];
+      out[i + 3] = 255;
+    }
+  }
+  const t = new DataTexture(out, n, n, RGBAFormat);
+  t.wrapS = t.wrapT = RepeatWrapping;
+  t.minFilter = LinearMipmapLinearFilter;
+  t.magFilter = LinearFilter;
+  t.generateMipmaps = true;
+  t.anisotropy = 16;
+  t.needsUpdate = true;
+  return t;
+}
+/** Long fibres and short dark pores along the board: four centimetres of pine. */
+const grain = () =>
+  (grain.kept ??= tile(9, 1.5, (g, n, r) => {
+    const dash = (x, y, l, bend) => {
+      for (const ox of [0, -n]) {
+        g.beginPath();
+        g.moveTo(x + ox, y);
+        g.quadraticCurveTo(x + ox + l / 2, y + bend, x + ox + l, y);
+        g.stroke();
+      }
+    };
+    for (let i = 0; i < 1500; i++) {
+      const v = r() < 0.5 ? 255 : 0;
+      g.strokeStyle = `rgba(${v},${v},${v},${(0.05 + 0.13 * r()).toFixed(3)})`;
+      g.lineWidth = 0.7 + 2.2 * r() * r();
+      dash(r() * n, r() * n, 70 + r() * 420, (r() - 0.5) * 5);
+    }
+    for (let i = 0; i < 620; i++) {
+      g.strokeStyle = `rgba(0,0,0,${(0.18 + 0.32 * r()).toFixed(3)})`;
+      g.lineWidth = 0.8 + 1.1 * r();
+      dash(r() * n, r() * n, 6 + r() * 34, 0);
+    }
+  }));
+
 // ---------------------------------------------------------------- loading, once for the whole page
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let kit = null,
@@ -84,7 +146,7 @@ async function openKit(base, tag) {
     const t = await new TextureLoader().loadAsync(`${base}${name}.webp${tag}`);
     t.colorSpace = colour ? SRGBColorSpace : NoColorSpace;
     t.flipY = false;
-    t.anisotropy = 8;
+    t.anisotropy = 16;
     t.minFilter = LinearMipmapLinearFilter;
     t.magFilter = LinearFilter;
     if (repeat) t.wrapS = t.wrapT = RepeatWrapping;
@@ -139,9 +201,26 @@ function plain(o) {
 // ---------------------------------------------------------------- wood, tin, plastic, wax
 // Inside the box the sky does not reach: what light there is comes down between the bars. ``hole`` is where that box is.
 export const newHole = () => ({ uTop: { value: 1e3 }, uHalf: { value: new Vector3() } });
-function sunk(m, hole) {
+function sunk(m, hole, fibres = 0) {
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, hole);
+    if (fibres) {
+      // the board's own picture is one metre long: close by, its fibres come from a finer one
+      s.uniforms.uGrain = { value: grain() };
+      s.fragmentShader = s.fragmentShader
+        .replace('#include <common>', '#include <common>\nuniform sampler2D uGrain; vec4 fibre;')
+        .replace(
+          '#include <map_fragment>',
+          `#include <map_fragment>\n fibre = texture2D(uGrain, vMapUv * 25.0); diffuseColor.rgb *= 1.0 + ${fibres.toFixed(3)} * (fibre.z - 0.5) * 2.0;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          ShaderChunk.normal_fragment_maps.replace(
+            'mapN.xy *= normalScale;',
+            `mapN.xy *= normalScale; mapN.xy += (fibre.xy - 0.5) * ${(fibres * 1.5).toFixed(3)};`,
+          ),
+        );
+    }
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt;').replace(
       '#include <begin_vertex>',
       `#include <begin_vertex>
@@ -164,7 +243,7 @@ function sunk(m, hole) {
       #endif`,
       );
   };
-  m.customProgramCacheKey = () => 'sunk';
+  m.customProgramCacheKey = () => `sunk ${fibres}`;
   return m;
 }
 let speckle = null;
@@ -197,7 +276,7 @@ function spangle() {
 export function hiveMaterials(k, hole = newHole()) {
   const ao = { aoMap: k.light, aoMapIntensity: 1 };
   const wood = (color, roughness, n) => {
-    const m = sunk(new MeshPhysicalMaterial({ map: k.wood, normalMap: k.woodN, color, roughness, specularIntensity: 0.55, ...ao }), hole);
+    const m = sunk(new MeshPhysicalMaterial({ map: k.wood, normalMap: k.woodN, color, roughness, specularIntensity: 0.55, ...ao }), hole, 0.42);
     m.normalScale.set(n, n);
     return m;
   };

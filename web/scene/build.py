@@ -1,6 +1,6 @@
 """Rebuild the 3D hive of the web page from its sources.
 
-    python web/scene/build.py                 everything, about four minutes on two cores
+    python web/scene/build.py                 everything, about six minutes on two cores
     python web/scene/build.py code            only the JavaScript, a second
     python web/scene/build.py textures model compress pictures code stills icons      any steps, in this order
 

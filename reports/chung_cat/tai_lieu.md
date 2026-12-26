@@ -247,13 +247,25 @@ Chưng cất không tạo ra thông tin mới. Nó chỉ chuyển thứ thầy b
 
 ### 25. Mở tổ nhìn gì: tài liệu cho người nuôi và thú y
 
-[Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) · [FAO, sổ tay bệnh ong](https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a) · [Tổ chức Thú y thế giới](https://www.woah.org/en/disease/diseases-of-bees/) · [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825) · [Khuyến nông Hoa Kỳ](https://ask.extension.org/kb/faq.php?id=937304)
+Dùng cho phần *Mở tổ ra xem* của trang và mục 6 đến 8 của [hướng dẫn cho người nuôi](../../docs/huong_dan_nguoi_nuoi.md). Lời văn nằm ở [`acts.js`](../../web/static/acts.js) (động tác, phiếu việc) và [`visit.js`](../../web/static/visit.js) (bốn chỗ cần nhìn). Trang ghi nguồn ngay dưới từng động tác và từng phiếu.
 
-- Dùng cho phần *Mở tổ ra xem* của trang và mục 6, 7 của [hướng dẫn cho người nuôi](../../docs/huong_dan_nguoi_nuoi.md). Mỗi lời khuyên trên trang ghi nguồn ngay bên dưới; danh sách nằm ở đầu tệp [`visit.js`](../../web/static/visit.js).
-- Dấu hiệu mất chúa, ong thợ đẻ (nhiều trứng nằm nghiêng trong một lỗ), giới thiệu chúa: Lạng Sơn và Washington. Ấu trùng bệnh, thử kéo sợi, ve: FAO, Lạng Sơn, Tổ chức Thú y thế giới.
-- Hai tài liệu dài (FAO, Lạng Sơn) được đọc qua bản tóm tắt tự động, không phải từng trang. Bản FAO nhóm đọc là bản lưu ở một trang khác; đường dẫn trên là kho chính thức.
-- Phần mở tổ chưa có người nuôi hay cán bộ thú y nào xem lại. Vì vậy trang dùng chữ "nghi", và khuyên gọi thú y trước khi dùng thuốc.
-- Với Nghe Tổ: các tài liệu này tả dấu hiệu nhìn bằng mắt. Mô hình chưa từng học bệnh ấu trùng hay ve, nên trang chỉ cách nhìn, không để máy đoán bệnh.
+| Việc | Con số trên trang | Lấy từ |
+| --- | --- | --- |
+| Mở thùng | Nắng ấm, tránh chiều muộn và trước cơn giông; trời lạnh thì cầu con non ra ngoài 1–2 phút; nắp đặt ngửa, bẩy từng góc, lấy cầu bìa ra trước, giữ trên miệng thùng, xoay quanh thanh trên dựng đứng | [Đại học Delaware, MAAREC](https://canr.udel.edu/maarec/?p=355) · [Đại học Guelph](https://www.uoguelph.ca/oac/sites/uoguelph.ca.oac/files/Opening_Hives_HBRC_DT.txt) |
+| Khói | 2–5 hơi ở cửa, thêm 2–3 hơi khi làm; chờ khoảng 30 giây; khói trắng, mát | [Đại học Florida](https://entnemdept.ufl.edu/media/entnemdeptifasufledu/honeybee/pdfs/39,-July-2017,-Conducting-a-Hive-Inspection%5B1%5D.pdf) · Bee Culture ([chờ khói](https://beeculture.com/off-the-wahl-beekeeping-3/), [khói mát](https://beeculture.com/?p=31708)) |
+| Thùng một tầng có ván ngăn | Kéo ván 3–4 cm; nhập đàn qua ván ngăn, sáng hôm sau rút ván | [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) |
+| Rửa đồ nghề, ấu trùng khỏe trông ra sao | Soda giặt 1 kg pha 4,5 lít nước nóng; ấu trùng trắng, cong chữ C | [Đơn vị Ong quốc gia Anh](https://www.sruc.ac.uk/media/r4mpseo1/bpg_2_handling_and_examining_with_healthy_comb_v8_layout_1.pdf) |
+| Mất chúa | Cầu thử xem lại sau 3 ngày; chúa tự nuôi đẻ sau 21–29 hoặc 25–35 ngày, trang lấy 28; chúa trong lồng xem lại sau 12–24 giờ | [American Bee Journal](https://americanbeejournal.mydigitalpublication.com/articles/beekeeping-basics-the-queenless-conundrum) · [Đại học California, Davis](https://cambp.ucdavis.edu/knowledge-base/requeening) · Lạng Sơn |
+| Ong thợ đẻ | 2–8 trứng một lỗ; nhập qua một tờ báo, xem lại sau khoảng một tuần | Khuyến nông Hoa Kỳ ([dấu hiệu](https://ask.extension.org/kb/faq.php?id=937304), [nhập đàn](https://ask.extension.org/kb/faq.php?id=790722)) · [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-transcripts/?p=825) |
+| Ấu trùng bệnh | Kéo thành sợi từ 2,5 cm; ngâm nước tẩy 1 phần với 5 phần nước; xem lại sau 3 ngày | [Đại học Florida](https://ask.ifas.ufl.edu/publication/IN1272/pdf) · Lạng Sơn · [FAO, sổ tay bệnh ong](https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a) · [Tổ chức Thú y thế giới](https://www.woah.org/en/disease/diseases-of-bees/) |
+| Đếm ve | Nửa chén ong là khoảng 300 con, chia ba; từ 3 con trên 100 thì trị; mỗi tháng đếm một lần | [Bộ Nông nghiệp Hoa Kỳ](https://www.ars.usda.gov/pacific-west-area/tucson-az/carl-hayden-bee-research-center/research/varroa/how-to-monitor-sample-and-treat-for-varroa/sugar-shake/) · [Đại học Florida](https://ask.ifas.ufl.edu/publication/IN1257) |
+| Trúng thuốc trừ sâu | Chỗ mát và tối, nước đường 1 phần đường 2 phần nước, 100 ml mỗi cầu | Lạng Sơn |
+
+- **Đọc tới đâu.** Các trang được đọc qua bản tóm tắt tự động, không phải từng chữ. American Bee Journal và hai bài Bee Culture thì mới đọc phần trích trong kết quả tìm kiếm. Bản FAO nhóm đọc là bản lưu ở một trang khác; đường dẫn trên là kho chính thức.
+- **Phần nhóm tự đặt, không có nguồn:** chụp ảnh rồi phóng to để tìm trứng, giữ nguyên chỗ khung có máy ghi, giờ bắt đầu 8:30, 2 phút đi bộ giữa hai tổ, và không lấy mật của tổ nghi trúng thuốc khi chưa hỏi thú y.
+- **Chưa hợp với mọi nơi.** Mức 3 con ve trên 100 là mức của Hoa Kỳ cho ong ngoại (*Apis mellifera*). Nhiều tài liệu viết cho thùng chồng tầng; phần cho thùng một tầng chỉ dựa vào Lạng Sơn.
+- Chưa có người nuôi hay cán bộ thú y nào xem lại phần này. Vì vậy trang dùng chữ "nghi", và khuyên gọi thú y trước khi dùng thuốc.
+- Với Nghe Tổ: các tài liệu này tả dấu hiệu nhìn bằng mắt. Mô hình chưa từng học bệnh ấu trùng, ve hay ngộ độc, nên trang chỉ cách nhìn và cách làm, không để máy đoán bệnh.
 
 ## Rút ra cho Nghe Tổ
 

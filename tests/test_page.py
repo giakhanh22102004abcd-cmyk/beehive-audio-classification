@@ -189,7 +189,7 @@ def test_words_a_keeper_reads_have_no_jargon():
     text = re.sub(r"<[^>]+>", " ", above).lower()
     for word in ("auroc", "mô hình học", "xác suất", "ngưỡng", "kiểm định", "đặc trưng", "p =", " hz", "tần số", "phổ âm", "điểm ngày", "vạch báo động", "mốc"):
         assert word not in text, word
-    opened = (STATIC / "visit.js").read_text(encoding="utf-8")   # what is written into the page when a hive is opened
+    opened = "\n".join((STATIC / n).read_text(encoding="utf-8") for n in ("visit.js", "acts.js"))   # what is written into the page when a hive is opened
     for words in re.findall(r"'([^'\n]*[à-ỹ][^'\n]*)'|`([^`]*[à-ỹ][^`]*)`", opened):
         assert not re.search(r"\bhz\b|auroc|ngưỡng|điểm ngày|tần số", " ".join(words).lower()), words
 
@@ -198,14 +198,56 @@ def test_the_page_never_names_a_disease_as_heard():
     """The model knows queen trouble only: every sign of disease carries the words that the machine does not hear it, and a source."""
     text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", PAGE))
     assert "Máy chỉ nghe ra chuyện ong chúa . Bệnh ấu trùng và ve thì máy chưa nghe ra" in text
-    code = (STATIC / "visit.js").read_text(encoding="utf-8")
+    code = (STATIC / "acts.js").read_text(encoding="utf-8")
     found = code[code.index("export const FINDINGS") : code.index("export const QUEEN_TROUBLE")]
     blocks = dict(re.findall(r"\n  (\w+): \{(.*?)\n  \},", found, re.S))
-    assert list(blocks) == ["queen", "none", "cells", "laying", "brood", "mite"]
+    assert list(blocks) == ["queen", "none", "cells", "laying", "brood", "mite", "dead"]
     for name, body in blocks.items():
         assert re.search(r"from: \[\w+", body), name
-        assert ("Máy không nghe ra" in body) == (name in ("brood", "mite")), name
+        assert ("Máy không nghe ra" in body) == (name in ("brood", "mite", "dead")), name
     assert not re.search(r"bệnh|ve ký sinh", " ".join(" ".join(w) for w in keeper.WORDS.values()).lower())
+
+
+@pytest.fixture(scope="module")
+def acts(tmp_path_factory) -> dict:
+    """The movements and the sheets of web/static/acts.js, as the browser reads them."""
+    if NODE is None:
+        pytest.skip("Node is not installed")
+    here = tmp_path_factory.mktemp("acts")
+    shutil.copy(STATIC / "acts.js", here / "acts.mjs")
+    (here / "go.mjs").write_text(
+        "const a = await import('./acts.mjs');\n"
+        "console.log(JSON.stringify({ moves: a.MOVES, findings: a.FINDINGS, known: [...a.QUEEN_TROUBLE, ...a.OTHER_TROUBLE], mites: [0, 8, 9, ''].map((n) => a.mitesPer100(n)), line: a.MITE_LINE }));\n",
+        encoding="utf-8")
+    return json.loads(subprocess.run([NODE, "go.mjs"], cwd=here, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+
+
+def test_every_movement_is_shown_told_and_sourced(acts):
+    """The same eight movements in the 3D scene, on the page, in the still pictures and in the guide on paper."""
+    source = {n: (ROOT / "web" / "scene" / "src" / f"{n}.js").read_text(encoding="utf-8") for n in ("opening", "hive")}
+    guide = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8")
+    assert [m["id"] for m in acts["moves"]] == re.findall(r"'(\w+)'", re.search(r"export const MOVES = \[(.*?)\]", source["opening"], re.S).group(1))
+    places = source["hive"][source["hive"].index("anchors = {") :]
+    for m in acts["moves"]:
+        assert (STATIC / "hive" / f"move-{m['id']}.webp").is_file(), m["id"]
+        assert all(m[k] and m[k] in guide for k in ("name", "act", "good", "bad")) and all(x in guide for x in m["how"]), m["id"]
+        assert m["from"] and all(url.startswith("https://") and url in guide for _, url in m["from"]), m["id"]
+        assert m["pins"] and all(re.search(rf"\n\s+{k}: \[", places) for k in m["pins"]), m["id"]
+
+
+def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
+    """A sheet has steps in order, a day to come back, and for each answer of that day the sheet that follows."""
+    guide, found = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8"), acts["findings"]
+    assert sorted(found) == sorted(["queen", *acts["known"]])
+    for name, f in found.items():
+        assert f["sure"] in guide and all(url in guide for _, url in f["from"]), name
+        for w in f["ways"]:
+            again = w["again"]
+            assert len(f["ways"]) == 1 or (w["name"] and w["when"]), name
+            assert w["steps"] and all(step in guide for step in w["steps"]) and w.get("not", "Không").startswith("Không"), name
+            assert again["days"] >= 1 and again["ask"].endswith("?") and again["ask"] in guide, name
+            assert len(again["then"]) >= 2 and all(to in found and do in guide for _, do, to in again["then"]), name
+    assert acts["line"] == 3 and acts["mites"] == [0, pytest.approx(8 / 3), 3, 0]   # of some three hundred bees; three in a hundred is where the guides treat
 
 
 def test_the_3d_hive_owns_up_to_being_a_drawing():

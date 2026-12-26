@@ -83,7 +83,7 @@ function meadow() {
   const t = new CanvasTexture(c);
   t.wrapS = t.wrapT = RepeatWrapping;
   t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   return t;
 }
 /** The painted board at the corner of a zone. */
@@ -108,7 +108,7 @@ function board(text) {
   g.fillText(text, 256, 134);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
-  t.anisotropy = 8;
+  t.anisotropy = 16;
   return t;
 }
 
@@ -543,6 +543,101 @@ export async function mountYard(
     }
     blades.instanceMatrix.needsUpdate = blades.instanceColor.needsUpdate = blades.userData.seat.needsUpdate = true;
   }
+  // ---- the round of the day: chevrons on the grass from hive to hive, in the order they are opened
+  let walk = null, // the line on the ground
+    round = [], // the hives on it, first to last
+    pace = 0;
+  function chevrons() {
+    const c = document.createElement('canvas');
+    c.width = 128;
+    c.height = 64;
+    const g = c.getContext('2d');
+    g.lineJoin = g.lineCap = 'round';
+    for (const [w, colour] of [
+      [27, 'rgba(24,28,14,.5)'],
+      [15, '#ffffff'],
+    ]) {
+      g.strokeStyle = colour;
+      g.lineWidth = w;
+      g.beginPath();
+      g.moveTo(42, 15);
+      g.lineTo(74, 32);
+      g.lineTo(42, 49);
+      g.stroke();
+    }
+    const t = new CanvasTexture(c);
+    t.colorSpace = SRGBColorSpace;
+    t.wrapS = RepeatWrapping;
+    t.anisotropy = 16;
+    return t;
+  }
+  function route(order = []) {
+    round = order.filter((i) => i < list.length);
+    if (walk) {
+      group.remove(walk);
+      walk.geometry.dispose();
+      walk.material.map.dispose();
+      walk.material.dispose();
+      walk = null;
+    }
+    if (round.length) {
+      // the keeper walks behind the rows and stops behind each hive, never in front of its door; from row to row he goes through a gap
+      const behind = 0.5,
+        gap = spread[0] / 2,
+        [first] = round,
+        p = plots[list[first].zone ?? 0],
+        way = [[(p ? p[0] : spots[first].x - 1) - 0.42, spots[first].z - behind]];
+      for (const i of round) {
+        const { x, z: d } = spots[i],
+          [px, pz] = way.at(-1),
+          to = d - behind;
+        if (Math.abs(to - pz) > spread[1] / 2) {
+          const through = px + (x < px - 0.1 ? -gap : gap);
+          way.push([through, pz], [through, to]);
+        }
+        way.push([x, to]);
+      }
+      let line = way.filter((q, i) => !i || Math.hypot(q[0] - way[i - 1][0], q[1] - way[i - 1][1]) > 0.02);
+      for (let k = 0; k < 3; k++)
+        line = line.flatMap((q, i) => {
+          const n = line[i + 1];
+          if (!n) return [q];
+          const long = Math.hypot(n[0] - q[0], n[1] - q[1]),
+            cut = Math.min(0.25, 0.16 / Math.max(long, 1e-6)); // round corners, straight ways between them
+          return [
+            i ? [lerp(q[0], n[0], cut), lerp(q[1], n[1], cut)] : q,
+            [lerp(q[0], n[0], 1 - cut), lerp(q[1], n[1], 1 - cut)],
+            ...(i === line.length - 2 ? [n] : []),
+          ];
+        });
+      const wide = 0.05 + 0.013 * reach,
+        pos = [],
+        uv = [],
+        face = [];
+      let long = 0;
+      line.forEach((q, i) => {
+        const a = line[Math.max(0, i - 1)],
+          b = line[Math.min(line.length - 1, i + 1)],
+          dx = b[0] - a[0],
+          dz = b[1] - a[1],
+          l = Math.hypot(dx, dz) || 1;
+        if (i) long += Math.hypot(q[0] - a[0], q[1] - a[1]);
+        for (const side of [-1, 1]) {
+          pos.push(q[0] - (side * wide * dz) / l, 0.05, q[1] + (side * wide * dx) / l);
+          uv.push(long / (wide * 4), side < 0 ? 0 : 1);
+        }
+        if (i) face.push(2 * i - 2, 2 * i, 2 * i - 1, 2 * i - 1, 2 * i, 2 * i + 1);
+      });
+      const g = new BufferGeometry()
+        .setAttribute('position', new BufferAttribute(new Float32Array(pos), 3))
+        .setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+      g.setIndex(face);
+      walk = new Mesh(g, new MeshBasicMaterial({ map: chevrons(), transparent: true, depthWrite: false, side: DoubleSide, toneMapped: false }));
+      walk.renderOrder = 3;
+      group.add(walk);
+    }
+    stage?.wake();
+  }
   let shape = '';
   function set(next, zonesNow = names) {
     list = next.slice(0, max);
@@ -582,6 +677,7 @@ export async function mountYard(
         s.bright = s.dim;
         s.call = s.dim > 0.9 ? s.want : 0;
       }
+    if (many && round.length) route(round);
     if (many) stage.go('all');
     stage.wake();
   }
@@ -635,6 +731,7 @@ export async function mountYard(
         .multiplyScalar(0.55 * s.call * s.size * pulse)
         .toArray(air.attributes.color.array, i * 3);
     });
+    if (walk && !stage?.still) walk.material.map.offset.x = pace = (pace - dt * 0.35) % 1;
     for (const m of [...solid, lens, spill, ball, ring]) m.count = n;
     dots.setDrawRange(0, n);
     air.setDrawRange(0, n);
@@ -670,8 +767,39 @@ export async function mountYard(
   }
   const C2 = new Color();
   // ---- names over the hives, and a click that finds the nearest one
-  const over = (i) => stage.where(P.set(spots[i].x, 0.84, spots[i].z));
+  const over = (i) => stage.where(P.set(spots[i].x, 0.84, spots[i].z)),
+    lifted = []; // how far each name stands above its usual place
+  /** No two names lie over each other: from the front of the yard to the back, each is lifted above those already placed. */
+  function stack(names) {
+    names.sort((a, b) => b.y - a.y);
+    names.forEach((n, k) => {
+      n.up = 0;
+      for (let more = true, tries = 0; more && tries < 8; tries++) {
+        more = false;
+        for (const q of names.slice(0, k)) {
+          const beside = Math.abs(q.x - n.x) >= (q.w + n.w) / 2 + 4,
+            above = q.y - q.up - q.h - 5; // the lowest place over that name
+          if (beside || n.y - n.up <= above || n.y - n.up - n.h >= q.y - q.up + 5) continue;
+          n.up = n.y - above;
+          more = true;
+        }
+      }
+      if (n.up > 3 * n.h) n.up = 0; // in a very full yard names may touch rather than float away from their hives
+    });
+  }
   stage.on('frame', () => {
+    const names = [];
+    tags?.forEach((t, i) => {
+      const b = t.firstElementChild,
+        [x, y, front] = i < list.length ? over(i) : [];
+      t.toggleAttribute('data-out', !(front && b));
+      if (front && b) names.push({ t, i, x, y, w: b.offsetWidth, h: b.offsetHeight });
+    });
+    stack(names);
+    for (const { t, i, x, y, up } of names) {
+      lifted[i] = stage.still ? up : lerp(lifted[i] ?? up, up, 0.15);
+      t.style.transform = `translate(${x.toFixed(1)}px, ${(y - lifted[i]).toFixed(1)}px)`;
+    }
     signs?.forEach((t, k) => {
       const p = plots[k];
       if (!p) {
@@ -679,16 +807,6 @@ export async function mountYard(
         return;
       }
       const [x, y, front] = stage.where(P.set(p[0] - 0.1, 0.02, (p[1] + p[3]) / 2));
-      t.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      t.toggleAttribute('data-out', !front);
-    });
-    if (!tags) return;
-    tags.forEach((t, i) => {
-      if (i >= list.length) {
-        t.setAttribute('data-out', '');
-        return;
-      }
-      const [x, y, front] = over(i);
       t.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       t.toggleAttribute('data-out', !front);
     });
@@ -722,8 +840,11 @@ export async function mountYard(
   }
   stage.resize();
   stage.go('all', true);
+  stage.loaded();
   return Object.assign(stage, {
     set,
+    /** The round of the day: the numbers of the hives in the order they are opened; none takes the line away. */
+    route,
     /** The camera goes to one hive (its number), to one zone ({ zone }), or back to the whole yard. */
     look(to) {
       if (to == null) stage.go('all');

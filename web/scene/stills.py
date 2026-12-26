@@ -31,7 +31,18 @@ def zones() -> str:
 
 
 def comb(kind: str) -> tuple:
-    return ((1200, 1100), False, f"mountHive(h,{{near:true,view:'comb',comb:'{kind}',queen:{'false' if kind == 'lost' else 'true'},state:'{'alarm' if kind == 'lost' else 'ok'}'}})")
+    view = "porch" if kind == "dead" else "comb"  # poisoned bees lie before the door, not on the comb
+    return ((1200, 1100), ROOM, f"mountHive(h,{{near:true,view:'{view}',comb:'{kind}',queen:{'false' if kind == 'lost' else 'true'},state:'{'alarm' if kind == 'lost' else 'ok'}'}}).then(x=>{{x.comb('{kind}');return x}})")
+
+
+def move(name: str) -> tuple:
+    """One of the eight movements of web/static/acts.js, caught half way, with the arrow that says where it goes."""
+    return ((900, 920), ROOM, f"mountHive(h,{{near:true,view:'{name}',state:'alarm',comb:'ok',queen:true}})")
+
+
+ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css
+MOVES = ("ready", "smoke", "lid", "first", "lift", "sun", "flip", "back")
+STILL = {f"move-{k}" for k in MOVES}  # taken as a reader sees them who asked for no motion
 
 
 FARM = "Array.from({length:40},(_,i)=>({state:[3,11,22,36].includes(i)?'alarm':[7,16,29,34].includes(i)?'watch':'ok'}))"
@@ -42,13 +53,19 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     "step-2": ((1200, 900), False, "mountHive(h,{view:'closed',state:'ok'})"),
     "step-3": ((1200, 900), SKY, "mountYard(h,{hives:[{state:'alarm'},{state:'ok'},{state:'watch'}],el:.36,az:.36})"),
     "yard-zones": ((1200, 1300), SKY, f"mountYard(h,{{{zones()},el:.56,az:.18}})"),
-    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite")},  # the frame the recorder hangs in, four ways it can look
+    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite", "dead")},  # what an opened hive can look like
+    **{f"move-{k}": move(k) for k in MOVES},
     "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
     "icon": ((1024, 1024), True, "mountHive(h,{view:'closed',state:'ok',safe:()=>[90,90,934,934]})"),
 }
 PAGE = """<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:transparent}#h{position:relative;width:100vw;height:100vh;overflow:hidden}
 .h3-canvas{width:100%;height:100%;display:block}</style><div id=h></div><script type=module>import * as S from './hive/hive3d.js'; window.S = S; window.ready = true;</script>"""
+# Without a graphics card one large picture takes seconds, so the clock of the page is stepped by hand: the scene is put up very small,
+# the bees walk for some seconds that nobody draws, and only the last moment is drawn at full size.
+CLOCK = """(() => { let now = 1000, waiting = [], id = 0; performance.now = () => now;
+window.requestAnimationFrame = (f) => { waiting.push([++id, f]); return id; }; window.cancelAnimationFrame = (i) => { waiting = waiting.filter((x) => x[0] !== i); };
+window.step = (ms) => { now += ms; const all = waiting; waiting = []; for (const [, f] of all) f(now); }; })()"""
 
 
 class Quiet(SimpleHTTPRequestHandler):
@@ -67,19 +84,24 @@ class Quiet(SimpleHTTPRequestHandler):
         pass
 
 
-def shoot(browser, port: int, size: tuple[int, int], behind: bool | str, scene: str) -> Image.Image:
+def shoot(browser, port: int, size: tuple[int, int], behind: bool | str, scene: str, still: bool = False) -> Image.Image:
+    """Drawn at twice the size and made smaller, so that thin edges come out clean."""
     w, h = size
-    page = browser.new_context(viewport={"width": w, "height": h}).new_page()
+    context = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, reduced_motion="reduce" if still else "no-preference")
+    context.add_init_script(CLOCK)
+    page = context.new_page()
     page.goto(f"http://127.0.0.1:{port}/__still")
-    page.wait_for_function("window.ready")
+    page.wait_for_function("window.ready", polling=100)
     clear = behind is True
     page.evaluate(f"document.documentElement.style.background = '{'transparent' if clear else behind or '#141312'}'")
-    page.evaluate(f"(async () => {{ const h = document.getElementById('h'); const x = await S.{scene}; if (x.ready) await x.ready; window.up = true; }})()")
-    page.wait_for_function("window.up", timeout=90_000)
-    time.sleep(4)  # the bees settle
-    picture = Image.open(io.BytesIO(page.screenshot(omit_background=clear, timeout=120_000))).convert("RGBA" if clear else "RGB")
-    page.close()
-    return picture
+    page.evaluate(f"""(async () => {{ const h = document.getElementById('h'); h.style.width = h.style.height = '40px'; window.x = await S.{scene}; if (x.ready) await x.ready; window.up = true; }})()""")
+    page.wait_for_function("window.up", polling=200, timeout=120_000)
+    time.sleep(0.5)
+    page.evaluate("""() => { const h = document.getElementById('h'), draw = x.renderer.render; x.renderer.render = () => {}; h.style.width = h.style.height = '';
+        x.resize(); for (let i = 0; i < 240; i++) step(33); x.renderer.render = draw; x.still_frame(9000); }""")
+    picture = Image.open(io.BytesIO(page.screenshot(omit_background=clear, timeout=240_000))).convert("RGBA" if clear else "RGB")
+    context.close()
+    return picture.resize(size, Image.LANCZOS)
 
 
 def lights(browser, port: int) -> None:
@@ -106,9 +128,9 @@ def main(names: list[str]) -> None:
             lights(browser, server.server_port)
         for name in [] if names == ["lights"] else names or SHOTS:
             size, clear, scene = SHOTS[name]
-            picture = shoot(browser, server.server_port, size, clear, scene)
+            picture = shoot(browser, server.server_port, size, clear, scene, name in STILL)
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"
-            picture.save(target, quality=84, method=6)
+            picture.save(target, quality=80 if name[:4] in ("comb", "move") else 84, method=6)
             print(target.name, target.stat().st_size)
         browser.close()
 

@@ -9,16 +9,20 @@
 | `model/hive.py` | Thùng Langstroth 10 cầu theo mét: 505 × 413 × 244 mm, khung 482 × 232 mm, cách nhau 35 mm; máy ghi, hộp đèn, nắp, chân |
 | `model/bee.py` | Ong thợ và ong chúa theo milimét: ba mức chi tiết, sáu chân, cánh có gân |
 | `model/export.py` | Tính bóng khuất bằng Blender Cycles, xuất hai tệp glTF và danh sách ô của bánh tổ |
-| `src/kit.js` | Vật liệu, ánh sáng, đàn ong nhiều bản |
-| `src/stage.js` | Máy quay, xoay bằng chuột hay ngón tay, tự nghỉ khi không ai nhìn. Trên máy chậm tự giảm nét, rồi bớt bóng đổ và lông ong |
-| `src/hive.js` | Một thùng: mở nắp, nhấc khung giữa, ong chúa và đàn vây quanh, đèn, vòng sóng chạy theo tiếng đang phát. Cầu có bốn dáng: khỏe, mất chúa, ấu trùng bệnh, có ve |
-| `src/yard.js` | Cả trại chia khu: biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, bay tới một khu hay một tổ |
+| `src/kit.js` | Vật liệu, ánh sáng, đàn ong nhiều bản; vân mịn của gỗ, vẽ ngay trong trình duyệt nên không phải tải thêm |
+| `src/stage.js` | Máy quay, xoay bằng chuột hay ngón tay, tự nghỉ khi không ai nhìn. Máy còn sức thì tự tăng nét tới khoảng gấp đôi màn hình; máy chậm thì tự giảm nét, rồi bớt bóng đổ và lông ong |
+| `src/comb.js` | Từng lỗ của bánh tổ khi nhìn gần: gờ sáp, đáy ba cánh, trứng, ấu trùng lớn dần, nắp nhộng có thớ, mũ chúa. Nắng chỉ rọi tới đáy lỗ khi cầu được nghiêng, tính cho từng điểm ảnh |
+| `src/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
+| `src/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
+| `src/print.js` | Tên tổ sơn trên thùng, mặt trước của máy ghi |
+| `src/hive.js` | Một thùng: ghép các phần trên, ong chúa và đàn vây quanh, đèn, vòng sóng chạy theo tiếng đang phát. Cầu có năm dáng: khỏe, mất chúa, ấu trùng bệnh, có ve, ong chết trước cửa |
+| `src/yard.js` | Cả trại chia khu: biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, vạch chỉ lượt đi, tên tổ không đè lên nhau, bay tới một khu hay một tổ |
 | `pictures.py`, `stills.py`, `icons.py` | Thu nhỏ ảnh, chụp ảnh tĩnh, vẽ biểu tượng ứng dụng |
 
 ## Dựng lại
 
 > **Mục tiêu:** một lệnh ra đủ mọi tệp.\
-> **Điểm nhấn:** khoảng bốn phút trên máy hai nhân, không cần card đồ họa.
+> **Điểm nhấn:** khoảng sáu phút trên máy hai nhân, không cần card đồ họa.
 
 ```bash
 pip install -r web/scene/requirements.txt      # Python 3.13, có Blender 5.3 dạng thư viện
@@ -27,7 +31,7 @@ python web/scene/build.py                      # hoặc chỉ một bước: pyt
 python web/build_page.py                       # ghi phiên bản mới của các tệp vào trang
 ```
 
-Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giống hệt từng byte trên cùng một máy. Ảnh tĩnh thì khác nhau đôi chút, vì đàn ong đứng mỗi lần một chỗ.
+Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giống hệt từng byte trên cùng một máy. Sang máy có bộ xử lý khác, chỉ tấm bóng khuất `light.webp` lệch nhẹ: trung bình chưa tới 0,1 trên 255 mức sáng. Ảnh tĩnh thì khác nhau đôi chút, vì đàn ong đứng mỗi lần một chỗ. Ảnh tĩnh được vẽ to gấp đôi rồi thu lại cho nét; mỗi động tác có một ảnh `move-*.webp`, dùng khi máy không có 3D và trong [hướng dẫn cho người nuôi](../../docs/huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác).
 
 Ảnh `poster` chụp lúc hai đèn tắt; trang tự vẽ đèn theo màu của giờ đang xem, nên máy không có 3D vẫn thấy đèn đổi màu. Đổi mô hình hay góc nhìn thì chạy `python web/scene/stills.py lights` để lấy lại chỗ của hai đèn, ghi vào `.fd-hero__still` trong `web/static/field.css`.
 
@@ -42,7 +46,8 @@ Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giốn
 | Màu đèn theo điểm ngày của tổ S4 từng giờ | Hình dáng máy ghi và hộp đèn: nhóm chưa có thiết bị riêng |
 | Lúc nào còn chúa, mất chúa, có chúa mới: theo sổ nuôi | Số ong, đường bay, đường đi trên bánh tổ |
 | Chỗ đặt máy: giữa khung cầu ở giữa thùng, như [một nghiên cứu đã làm](https://arxiv.org/abs/2105.10536) | Mức xáo động của ong khi mất chúa: đổi theo điểm ngày để dễ thấy, không phải số đo chuyển động |
-| Tiếng làm vòng sóng chạy: bản ghi thật đang phát | Bốn dáng của cầu ong: vẽ theo [mô tả trong tài liệu thú y](../../reports/chung_cat/tai_lieu.md#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y), chưa có cán bộ thú y nào xem lại |
+| Kích thước bình khói, dao, trứng (dài 1,55 mm), lỗ tổ (rộng 5,35 mm) | Tám động tác: dựng theo sách hướng dẫn, tay người được bỏ đi cho dễ thấy |
+| Tiếng làm vòng sóng chạy: bản ghi thật đang phát | Các dáng của cầu ong: vẽ theo [mô tả trong tài liệu thú y](../../reports/chung_cat/tai_lieu.md#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y), chưa có cán bộ thú y nào xem lại |
 | Màu đèn trong trại mẫu: 29 bản ghi thật, mỗi bản đứng thay một tổ | Trại mẫu có ba khu và chỗ đứng của từng thùng |
 | Chấm vàng trên lưng chúa: màu quốc tế của chúa sinh năm 2022, năm ghi dữ liệu | |
 

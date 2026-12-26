@@ -460,6 +460,7 @@ export function start(app) {
     laying: 'một lỗ mấy trứng',
     brood: 'nghi thối ấu trùng',
     mite: 'nghi có ve',
+    dead: 'ong chết nhiều trước cửa',
     unsure: 'chưa rõ',
   };
   const lostQueen = (c) => ['none', 'cells', 'laying'].includes(c.found);
@@ -468,7 +469,7 @@ export function start(app) {
     return h.entries.filter((e) => wall(e.t) > last - DAY && Number.isFinite(e.score_raw));
   };
   let remark = null; // the hive whose last day may become its new healthy sound
-  function found(h, what) {
+  function found(h, what, { way = 0, again = '', ask = '' } = {}) {
     const s = stateOf(h),
       d = new Date();
     (h.checks ??= []).push({
@@ -476,6 +477,7 @@ export function start(app) {
       found: what,
       st: s.state,
       score: s.mon.score ?? null,
+      ...(again ? { way, again, ask } : {}), // the day to look again, and what for
     });
     remark = what === 'queen' && h.entries.length && lastDay(h).length >= R.mark_min_recordings ? h.id : null;
     app.save();
@@ -494,7 +496,7 @@ export function start(app) {
     const all = list.filter((c) => c.found !== 'unsure' && c.st !== 'none'),
       warned = all.filter((c) => c.st !== 'ok'),
       hit = warned.filter(lostQueen).length,
-      ill = all.filter((c) => c.found === 'brood' || c.found === 'mite').length,
+      ill = all.filter((c) => ['brood', 'mite', 'dead'].includes(c.found)).length,
       quiet = all.filter((c) => c.st === 'ok'),
       miss = quiet.filter(lostQueen).length;
     return all.length
@@ -577,7 +579,8 @@ export function start(app) {
       html(
         rest,
         `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ qua</dt><dd>${s.mon.recordings || 0}<span> cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, cần ${R.mark_min_recordings}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
-        <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="3">Đã mở, ghi điều thấy</button></div>
+        <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button></div>
+        ${c.at(-1)?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(c.at(-1).again)}:</b> ${esc(c.at(-1).ask)}</p>` : ''}
         ${
           c.length
             ? `<div class="hv-block"><p class="hv-block__t">Những lần đã mở</p><ul class="fd-one__log">${c
@@ -666,11 +669,43 @@ export function start(app) {
       ],
     };
   }
+  /** The phone reads aloud where it has a Vietnamese voice: for wet hands and tired eyes. */
+  const reader = (() => {
+    const on = 'speechSynthesis' in window,
+      find = () => (on ? speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang)) : null);
+    return {
+      can: () => !!find(),
+      talking: () => on && speechSynthesis.speaking,
+      stop() {
+        if (on) speechSynthesis.cancel();
+      },
+      say(text) {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.voice = find();
+        u.lang = 'vi-VN';
+        u.rate = 0.95;
+        speechSynthesis.speak(u);
+      },
+      /** Now, and again whenever the list of voices has come in. */
+      ready(f) {
+        f();
+        if (on) speechSynthesis.addEventListener?.('voiceschanged', f);
+      },
+    };
+  })();
   // an appointment with a hive: what its button says, and what the calendar will say
   const BOOK = {
     alarm: ['Hẹn giờ mở', (n) => `Mở ${n}: tìm ong chúa, trứng mới, mũ chúa`],
     watch: ['Hẹn giờ ghi', (n) => `Ghi âm thêm ${n}`],
   };
+  /** A day agreed at the last opening: due once it has come. */
+  const dueOf = (c) => {
+    if (!c?.again) return null;
+    const left = Math.round((new Date(`${c.again}T00:00`) - new Date(new Date().toDateString())) / DAY);
+    return left <= 0 ? { ask: c.ask, late: -left } : null;
+  };
+  const dayOf = (date) => `${date.slice(8)}/${date.slice(5, 7)}`;
   let visit = null; // opening a hive (visit.js), once it is here
   const lower = (z) => z.replace(/^Khu /, 'khu ');
   const inZone = (r) => `${r.name}${r.zone ? `, ${lower(r.zone)}` : ''}`;
@@ -686,7 +721,10 @@ export function start(app) {
       note = $('[data-yard-note]'),
       tagBox = $('[data-yard-tags]'),
       whole = $('[data-yard-all]'),
-      speak = $('[data-today-say]');
+      speak = $('[data-today-say]'),
+      walkOn = $('[data-today-walk]');
+    let walking = false, // the list stands in the order of the round, and the yard shows the way
+      leaves = '08:30'; // when the round begins: bees are out by then
     let farm = app.hives().length ? 'own' : 'sample',
       seen = farm === 'own',
       zones = [],
@@ -759,6 +797,7 @@ export function start(app) {
           hive: h,
           ver: `${h.entries.length}:${h.entries.at(-1)?.id}:${s.state}`, // changes when a recording comes in or the lamp turns: the opened hive is then told anew
           checked: (h.checks || []).at(-1),
+          due: dueOf((h.checks || []).at(-1)),
         };
       });
     }
@@ -782,7 +821,8 @@ export function start(app) {
       zones = farm === 'own' ? named : D.yard.zones.slice();
       if (zones.length) for (const r of rows) r.zone ||= farm === 'own' ? 'Chưa chia khu' : '';
       if (rows.some((r) => r.zone === 'Chưa chia khu')) zones.push('Chưa chia khu');
-      const order = rows.filter((r) => lit(r)).sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
+      const due = rows.filter((r) => r.due),
+        order = rows.filter((r) => lit(r) && !r.due).sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
         n = (s, z) => rows.filter((r) => r.state === s && (z == null || r.zone === z)).length;
       for (const b of $$('[data-farm]', box)) {
         const on = b.dataset.farm === farm;
@@ -791,13 +831,21 @@ export function start(app) {
       }
       note.hidden = farm === 'own';
       $('[data-today-add]').hidden = farm !== 'own' || !rows.length;
+      const red = rows.filter((r) => r.state === 'alarm' && !r.due).length; // a hive that is due stands in its own group
       sum.textContent = !rows.length
         ? 'Trại của bạn chưa có tổ nào.'
-        : n('alarm')
-          ? `${n('alarm')} tổ cần mở hôm nay hoặc ngày mai.`
-          : n('watch')
-            ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
-            : 'Hôm nay chưa tổ nào phải mở.';
+        : [
+            due.length ? `${due.length} tổ tới hẹn xem lại.` : '',
+            red
+              ? `${red} tổ cần mở hôm nay hoặc ngày mai.`
+              : due.length
+                ? ''
+                : n('watch')
+                  ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
+                  : 'Hôm nay chưa tổ nào phải mở.',
+          ]
+            .filter(Boolean)
+            .join(' ');
       html(
         zoneBox,
         zones
@@ -812,27 +860,38 @@ export function start(app) {
       zoneBox.hidden = !zones.length;
       const line = (r) =>
         `<li class="fd-row" data-st="${r.state}" data-id="${esc(r.id)}"><i class="fd-lamp" role="img" aria-label="Đèn ${LAMP[r.state].toLowerCase()}"></i><div>
-          <p class="fd-row__name"><b>${esc(r.name)}</b>${r.zone ? ` · ${esc(r.zone)}` : ''}</p><p class="fd-row__how">${esc(r.reason)}</p>${r.checked ? `<p class="fd-row__truth">Mở lần cuối ${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.</p>` : ''}</div>
-          <button type="button" class="hv-btn${r.state === 'alarm' ? ' hv-btn--go' : ''}" data-visit-go="${esc(r.id)}" aria-label="${r.state === 'alarm' ? 'Mở' : 'Nghe thử'} ${esc(r.name)}">${r.state === 'alarm' ? 'Mở ra xem' : 'Nghe thử'}</button>
-          ${r.own ? `<p class="fd-row__more"><button type="button" data-plan="${esc(r.id)}">${BOOK[r.state][0]}</button><button type="button" data-open-book="${esc(r.id)}">Mở sổ của tổ</button></p>` : ''}</li>`;
+          <p class="fd-row__name"><b>${esc(r.name)}</b>${r.zone ? ` · ${esc(r.zone)}` : ''}</p><p class="fd-row__how">${r.due ? `<b>${r.due.late ? `Quá hẹn ${r.due.late} ngày` : 'Hẹn hôm nay'}:</b> ${esc(r.due.ask)}${r.reason ? '<br>' : ''}` : ''}${esc(r.reason)}</p>${r.checked ? `<p class="fd-row__truth">Mở lần cuối ${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.${r.checked.again && !r.due ? ` Hẹn xem lại ${dayOf(r.checked.again)}.` : ''}</p>` : ''}</div>
+          <button type="button" class="hv-btn${r.state === 'alarm' || r.due ? ' hv-btn--go' : ''}" data-visit-go="${esc(r.id)}"${r.due ? ' data-visit-step-to="4"' : ''} aria-label="${r.state === 'alarm' || r.due ? 'Mở' : 'Nghe thử'} ${esc(r.name)}">${r.state === 'alarm' || r.due ? 'Mở ra xem' : 'Nghe thử'}</button>
+          ${r.own ? `<p class="fd-row__more">${BOOK[r.state] ? `<button type="button" data-plan="${esc(r.id)}">${BOOK[r.state][0]}</button>` : ''}<button type="button" data-open-book="${esc(r.id)}">Mở sổ của tổ</button></p>` : ''}</li>`;
       const group = (state) => {
         const some = order.filter((r) => r.state === state);
         return some.length
           ? `<li class="fd-group">${first(DO[state][0])}: ${some.length} tổ<span>${DO[state][1]}</span></li>${some.map(line).join('')}`
           : '';
       };
+      const way = round();
+      walkOn.hidden = !way.length;
+      if (!way.length) walking = false;
+      walkOn.setAttribute('aria-pressed', String(walking));
+      walkOn.textContent = walking ? 'Cất lượt đi' : 'Xếp lượt đi';
+      box.toggleAttribute('data-walking', walking);
+      if (walking) sum.textContent = `Lượt đi: ${way.length} tổ, chừng ${spent(way.length * each() + (way.length - 1) * WALK)}.`;
       html(
         list,
-        rows.length
-          ? group('alarm') + group('watch')
-          : `<li class="fd-none"><p>Thêm tổ đầu tiên, ghi ${R.mark_min_recordings} bản lúc tổ khỏe là máy bắt đầu theo dõi. Sổ nằm ngay trong máy này, không cần tài khoản.</p><button type="button" class="hv-btn hv-btn--go" data-first-hive>Thêm tổ đầu tiên</button></li>`,
+        walking
+          ? walkList(way)
+          : rows.length
+            ? `${due.length ? `<li class="fd-group">Tới hẹn xem lại: ${due.length} tổ<span>Lần mở trước đã hẹn.</span></li>${due.map(line).join('')}` : ''}${group('alarm')}${group('watch')}`
+            : `<li class="fd-none"><p>Thêm tổ đầu tiên, ghi ${R.mark_min_recordings} bản lúc tổ khỏe là máy bắt đầu theo dõi. Sổ nằm ngay trong máy này, không cần tài khoản.</p><button type="button" class="hv-btn hv-btn--go" data-first-hive>Thêm tổ đầu tiên</button></li>`,
       );
       html(rest, `${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`);
       tags.forEach((t, i) => {
         const r = rows[i];
         html(
           t,
-          r && lit(r) ? `<span data-st="${r.state}">${/^Tổ \S/.test(r.name) ? `<em>Tổ </em>${esc(r.name.slice(3))}` : esc(r.name)}</span>` : '',
+          !r || !(walking ? way.includes(r) : lit(r))
+            ? ''
+            : `<span data-st="${r.state}">${walking ? `<b>${way.indexOf(r) + 1}</b>` : ''}<i>${/^Tổ \S/.test(r.name) ? `<em>Tổ </em>${esc(r.name.slice(3))}` : esc(r.name)}</i></span>`,
         );
       });
       signs.forEach((t, k) => html(t, zones[k] ? `<span>${esc(zones[k])}</span>` : ''));
@@ -840,8 +899,45 @@ export function start(app) {
       tellScore();
       visit?.refresh();
     }
+    /**
+     * The round of the day: every hive to open, zone after zone, the zone with most of them first. A hive that looked ill last time
+     * comes last of all, so that nothing is carried from it to the others.
+     */
+    const sickLast = (r) => ['brood', 'mite'].includes(r.checked?.found);
+    function round() {
+      const open = rows.filter((r) => r.state === 'alarm' || r.due),
+        here = (z) => open.filter((r) => r.zone === z && !sickLast(r)).length,
+        turn = [...zones].sort((a, b) => here(b) - here(a));
+      return open.sort((a, b) => sickLast(a) - sickLast(b) || turn.indexOf(a.zone) - turn.indexOf(b.zone) || rows.indexOf(a) - rows.indexOf(b));
+    }
+    const each = () => Number($('[data-lab-m]')?.value) || 12, // minutes for a hive, as the keeper set them where he counts his hours
+      WALK = 2; // and from one to the next
+    const opened = (r) => r.own && r.checked && r.checked.t.slice(0, 10) === today_();
+    const today_ = () => {
+      const d = new Date();
+      return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+    };
+    const spent = (m) => (m < 60 ? `${m} phút` : `${Math.floor(m / 60)} giờ${m % 60 ? ` ${m % 60} phút` : ''}`);
+    /** The round as a list: a number and an hour for each hive, what to carry, and the way on. */
+    function walkList(list_) {
+      const [from] = next(leaves),
+        step = each() + WALK;
+      return `<li class="fd-group fd-walk__top"><label>Bắt đầu lúc <input class="hv-in" type="time" value="${leaves}" data-walk-from></label><span>Mang theo mũ lưới, bình khói, dao mở thùng, chổi ong, điện thoại. Định cứu tổ mất chúa thì thêm phấn, và một cầu có trứng từ tổ khỏe.</span></li>${list_
+        .map((r, i) => {
+          const at_ = new Date(+from + i * step * 60e3),
+            zone =
+              r.zone && r.zone !== list_[i - 1]?.zone ? `<li class="fd-walk__zone">${esc(r.zone)}${sickLast(r) ? ': mở sau cùng' : ''}</li>` : '';
+          return `${zone}<li class="fd-row fd-walk" data-st="${r.state}" data-id="${esc(r.id)}"${opened(r) ? ' data-done' : ''}><b class="fd-walk__n">${opened(r) ? '✓' : i + 1}</b><div>
+          <p class="fd-row__name"><b>${esc(r.name)}</b> · khoảng ${at_.getHours()}:${pad2(at_.getMinutes())}</p><p class="fd-row__how">${esc(r.due ? r.due.ask : r.reason)}${sickLast(r) ? ' Lần trước nghi bệnh: rửa dao rồi hãy về.' : ''}</p></div>
+          <button type="button" class="hv-btn${i ? '' : ' hv-btn--go'}" data-visit-go="${esc(r.id)}" data-visit-step-to="${r.due ? 4 : 2}" aria-label="Mở ${esc(r.name)}">${i ? 'Mở' : 'Bắt đầu'}</button></li>`;
+        })
+        .join('')}`;
+    }
     const plain = () => rows.map((r) => ({ state: r.state, zone: Math.max(0, zones.indexOf(r.zone)) }));
-    const paint = (s) => s.set(rows.length ? plain() : [{ state: 'none' }], zones);
+    const paint = (s) => {
+      s.set(rows.length ? plain() : [{ state: 'none' }], zones);
+      s.route(walking ? round().map((r) => rows.indexOf(r)) : []);
+    };
     /** The camera goes to a hive, to a zone, or back to the whole yard. */
     function look(to) {
       whole.hidden = to == null;
@@ -877,7 +973,12 @@ export function start(app) {
         draw();
       } else if (b.dataset.visitGo) {
         look(rows.findIndex((r) => r.id === b.dataset.visitGo));
-        app.goVisit(b.dataset.visitGo);
+        app.goVisit(b.dataset.visitGo, Number(b.dataset.visitStepTo) || 1);
+      } else if (b === walkOn) {
+        walking = !walking;
+        look(null);
+        draw();
+        list.scrollTop = 0;
       } else if (b.dataset.zone) look({ zone: Number(b.dataset.zone) });
       else if (b === whole) look(null);
       else if (b.dataset.openBook) app.openHive(b.dataset.openBook);
@@ -896,10 +997,18 @@ export function start(app) {
         msg.textContent = `Đã hẹn ${pad2(when[0].getHours())}:${pad2(when[0].getMinutes())} ngày ${pad2(when[0].getDate())}/${pad2(when[0].getMonth() + 1)}: ${BOOK[r.state][1](inZone(r))}. Mở tệp vừa tải để thêm vào lịch của điện thoại.`;
       }
     });
+    list.addEventListener('change', (ev) => {
+      if (!ev.target.matches('[data-walk-from]') || !ev.target.value) return;
+      leaves = ev.target.value;
+      draw();
+    });
     $('[data-today-send]').addEventListener('click', async () => {
       msg.textContent = await share(letter());
     });
-    $('[data-today-print]').addEventListener('click', () => paper(rows));
+    $('[data-today-print]').addEventListener('click', () => paper(rows, round()));
+    $('[data-lab-m]')?.addEventListener('input', () => {
+      if (walking) draw();
+    });
     const place = () => (farm === 'own' ? '' : ' (trại ví dụ)');
     /** The list as a short message: which hives and where, why, what to do. */
     function letter() {
@@ -908,10 +1017,18 @@ export function start(app) {
         names = (list) => list.map((r) => r.name).join(', '),
         l = [`Nghe Tổ${place()}, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`];
       if (pick('alarm').length) {
-        l.push('MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có chuyện:');
-        for (const r of pick('alarm')) l.push(`- ${inZone(r)}: ${r.reason.charAt(0).toLowerCase()}${r.reason.slice(1)}`);
+        l.push('MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có chuyện. Đi theo thứ tự:');
+        round()
+          .filter((r) => r.state === 'alarm')
+          .forEach((r, i) =>
+            l.push(
+              `${i + 1}. ${inZone(r)}: ${r.reason.charAt(0).toLowerCase()}${r.reason.slice(1)}${sickLast(r) ? ' Lần trước nghi bệnh, mở sau cùng.' : ''}`,
+            ),
+          );
         l.push('Tìm ong chúa, trứng mới, mũ chúa.');
       }
+      const again = rows.filter((r) => r.due);
+      if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
       if (pick('watch').length) l.push(`GHI ÂM THÊM 1-2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
       if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
       if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
@@ -919,33 +1036,23 @@ export function start(app) {
       return l.join('\n');
     }
     app.letter = letter;
-    if ('speechSynthesis' in window) {
-      // for wet hands and tired eyes: the phone reads the list, where it has a Vietnamese voice
-      const find = () => speechSynthesis.getVoices().find((v) => /^vi/i.test(v.lang)),
-        up = () => {
-          speak.hidden = !find();
-        };
-      up();
-      speechSynthesis.addEventListener?.('voiceschanged', up);
-      speak.addEventListener('click', () => {
-        if (speechSynthesis.speaking) {
-          speechSynthesis.cancel();
-          return;
-        }
-        const u = new SpeechSynthesisUtterance(
+    reader.ready(() => {
+      speak.hidden = !reader.can();
+    });
+    speak.addEventListener('click', () => {
+      if (reader.talking()) reader.stop();
+      else
+        reader.say(
           rows
             .slice()
             .sort((a, b) => RANK[a.state] - RANK[b.state])
-            .filter((r) => r.state !== 'ok')
-            .map((r) => `${inZone(r)}. ${r.title}. ${r.state === 'alarm' ? `${r.reason} ${r.how}` : ''}`)
+            .filter((r) => r.state !== 'ok' || r.due)
+            .map(
+              (r) => `${inZone(r)}. ${r.due ? `Tới hẹn xem lại: ${r.due.ask}` : ''} ${r.title}. ${r.state === 'alarm' ? `${r.reason} ${r.how}` : ''}`,
+            )
             .join(' '),
         );
-        u.voice = find();
-        u.lang = 'vi-VN';
-        u.rate = 0.95;
-        speechSynthesis.speak(u);
-      });
-    }
+    });
     const host = $('[data-yard3d]', box),
       yard = lazy3d(host, (S) =>
         S.mountYard(host, {
@@ -991,9 +1098,11 @@ export function start(app) {
 
   // ================================================================ opening a hive: the sound, the places to look at, what was found
   async function openHives() {
-    const m = await import(at(D.files.visit));
+    const [m, acts] = await Promise.all([import(at(D.files.visit)), import(at(D.files.acts))]);
     visit = m.start({
       ...app,
+      acts,
+      reader,
       calm: reduced,
       kit: { base, tag },
       lazy3d,
@@ -1010,12 +1119,26 @@ export function start(app) {
         };
       },
       /** What the keeper saw goes into the notebook; true when the last day may become the hive's new healthy sound. */
-      found(r, what) {
-        found(r.hive, what);
+      found(r, what, next) {
+        found(r.hive, what, next);
         app.redraw();
         return remark === r.hive.id;
       },
       renew: (r) => renew(r.hive),
+      /** The day to look again, for the phone's own calendar: what to look for, and what each answer means. */
+      book(r, day, ask, then) {
+        const [h, m] = ($('[data-cal-time]')?.value || '06:30').split(':').map(Number),
+          from = new Date(`${day}T00:00`);
+        from.setHours(h, m);
+        calendar(
+          {
+            title: `Xem lại ${inZone(r)}: ${ask}`,
+            note: then.map(([k, v]) => `${k}: ${v}`).join(' '),
+            at: [from, new Date(+from + 15 * 60e3)],
+          },
+          'nghe-to-xem-lai',
+        );
+      },
     });
     let wanted = new URLSearchParams(location.search).get('to'); // a tap on a reminder names its hive
     const seek = () => {
@@ -1189,18 +1312,19 @@ export function start(app) {
     paint();
   }
 
-  /** The list on paper, with two boxes to tick beside each hive. */
-  function paper(rows) {
+  /** The list on paper: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
+  function paper(rows, round) {
+    const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100);
     $('.fd-paper')?.remove();
     const d = new Date(),
       el = document.createElement('div');
     el.className = 'fd-paper';
-    el.innerHTML = `<h1>Trại hôm nay, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}</h1><p>Máy chỉ nhắc, có thể sai. Mở tổ xong, đánh dấu vào ô để so lại.</p><table><thead><tr><th>Tổ</th><th>Khu</th><th>Đèn</th><th>Vì sao, làm gì</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Không thấy chúa</th><th class="fd-tick">Nghi bệnh</th></tr></thead><tbody>${rows
+    el.innerHTML = `<h1>Trại hôm nay, ${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}/${d.getFullYear()}</h1><p>Máy chỉ nhắc, có thể sai. Mở tổ xong, đánh dấu vào ô để so lại.</p><table><thead><tr><th>Thứ tự</th><th>Tổ</th><th>Khu</th><th>Đèn</th><th>Vì sao, làm gì</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Không thấy chúa</th><th class="fd-tick">Nghi bệnh</th></tr></thead><tbody>${rows
       .slice()
-      .sort((a, b) => RANK[a.state] - RANK[b.state])
+      .sort((a, b) => turn(a) - turn(b))
       .map(
         (r) =>
-          `<tr><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td><b>${esc(r.title)}.</b> ${esc(r.reason)} ${esc(r.how)}</td><td></td><td></td><td></td></tr>`,
+          `<tr><td>${round.includes(r) ? round.indexOf(r) + 1 : ''}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td><b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}</td><td></td><td></td><td></td></tr>`,
       )
       .join('')}</tbody></table>`;
     document.body.append(el);

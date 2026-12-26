@@ -41,9 +41,9 @@ HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
 RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_MARKS", "PC_METER", "LIMIT_HIVES", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "DATA", "APP_V", "FIELD_CSS", "HIVE_V"}
-VERSIONED = ("app.js", "field.js", "why.js", "visit.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
+VERSIONED = ("app.js", "field.js", "why.js", "visit.js", "acts.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/nghe-to.bin")  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
-OFFLINE = ("app.js", "field.js", "why.js", "visit.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*",
+OFFLINE = ("app.js", "field.js", "why.js", "visit.js", "acts.js", "data/why.json", "field.css", "engine.js", "engine-worker.js", "model/*.bin", "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*",
            "assets/system.*", "assets/ui/*.css", "assets/ui/window/*.css", "assets/motion/*", "assets/layout/*", "assets/icons/*.css", "assets/fonts/*", "assets/moments/*.js",
            "assets/moments/pinned-chapters/*", "assets/moments/counter-rolls/*")
 
@@ -377,7 +377,7 @@ def main(check: bool = False) -> int:
         "hives": [{k: h[k] for k in keep} for h in hives],
         "demo": HERO_HIVE,
         "bands": json.loads((DATA / "why.json").read_text(encoding="utf-8"))["bands"],
-        "files": {**{k: version(STATIC / p) for k, p in (("engine", "engine.js"), ("worker", "engine-worker.js"), ("model", "model/nghe-to.bin"), ("field", "field.js"), ("reason", "why.js"), ("visit", "visit.js"), ("why", "data/why.json"))}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
+        "files": {**{k: version(STATIC / p) for k, p in (("engine", "engine.js"), ("worker", "engine-worker.js"), ("model", "model/nghe-to.bin"), ("field", "field.js"), ("reason", "why.js"), ("visit", "visit.js"), ("acts", "acts.js"), ("why", "data/why.json"))}, "scenes": f"hive/hive3d.js{hive_tag()}", "hive": hive_tag()},
     }
     data_json = json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 

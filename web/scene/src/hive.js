@@ -2,31 +2,31 @@
 import {
   BufferGeometry,
   CanvasTexture,
-  CapsuleGeometry,
   CatmullRomCurve3,
-  CircleGeometry,
   Color,
   DoubleSide,
   Float32BufferAttribute,
   Group,
   InstancedMesh,
-  LatheGeometry,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PointLight,
+  Quaternion,
   RingGeometry,
   SRGBColorSpace,
   SphereGeometry,
   Sprite,
   SpriteMaterial,
   TubeGeometry,
-  Vector2,
   Vector3,
 } from 'three';
 import { GLOW, LAMP, Swarm, TAU, beeMaterials, clamp, ease, hiveMaterials, lerp, loadBees, loadKit, newHole, piece, seeded, smooth } from './kit.js';
-import { openStage, pool } from './stage.js';
+import { CAPS, COMBS, NEST, ROYAL, combCells } from './comb.js';
+import { MOVES, TILT, mountOpening, poseOf, turning } from './opening.js';
+import { nameplate, recorderFace } from './print.js';
+import { coarse, openStage, pool } from './stage.js';
 
 const M = new Matrix4(),
   N = new Matrix4(),
@@ -35,21 +35,12 @@ const M = new Matrix4(),
   S = new Vector3(),
   A = new Vector3(),
   B = new Vector3(),
-  C = new Vector3();
+  C = new Vector3(),
+  UP = new Vector3(0, 1, 0),
+  Q1 = new Quaternion(),
+  Q2 = new Quaternion();
 const OUT = { turn: -0.98, side: 0.03, up: 0.285, back: 0.035 }; // how the middle frame hangs above the open box
-/* What an opened comb can look like. The page chooses; it is a drawing of what to look for, not a picture of a real hive.
-     ok     a laying queen: eggs, round them larvae, round those flat brown caps
-     lost   the queen gone for some days: no eggs, no small larvae, a few queen cells hanging down
-     sick   a brood disease: caps sunken or holed, larvae yellow and brown, gaps everywhere
-     mite   the healthy comb with mites on some of the bees */
-export const COMBS = ['ok', 'lost', 'sick', 'mite'];
-const NEST = { u: -0.056, v: -0.034, r: 0.021 }; // where the queen laid last, from the middle of the comb
-const CAPS = { u: 0.088, v: -0.058 }; // a patch of caps, clear of the queen and of where she laid last
-const ROYAL = [
-  [0.03, -0.03, 1],
-  [0, -0.043, 0.86],
-  [-0.112, -0.072, 0.94],
-]; // the queen cells: along, up, size
+export { COMBS, MOVES };
 
 export function glowPicture() {
   const c = document.createElement('canvas');
@@ -78,6 +69,7 @@ export async function mountHive(
     tag = '',
     view = 'open',
     state = 'ok',
+    name = '',
     queen: hasQueen = true,
     comb = 'ok',
     near: closeUp = false,
@@ -107,19 +99,39 @@ export async function mountHive(
     mid = new Group();
   cover.add(part('lid'), part('tin'));
   hive.add(part('stand'), part('floor'), part('box'), part('side_box'), part('side_lamp', false), cover, inner, inBox, mid);
-  mid.add(part('frame'), part('recorder'), part('recorder_lamp', false));
-  const slots = [0, 1, 2, 3, 4, 6, 7, 8, 9];
+  mid.add(part('frame'), part('recorder'), part('recorder_lamp', false), ...recorderFace(z.rec, z.recZ));
+  const plate = nameplate(z.W, z.L);
+  plate.write(name);
+  hive.add(...plate.parts);
+  // in the inspection the second frame from the keeper's side leaves the box first, so it stands apart from the others
+  const FIRST = 8,
+    slots = [0, 1, 2, 3, 4, 6, 7, 8, 9].filter((i) => !closeUp || i !== FIRST),
+    rows = [];
   for (const name of ['frame', 'comb'])
     for (const p of kit.parts[name]) {
       const m = new InstancedMesh(p.geometry, mat[p.material], slots.length);
       m.castShadow = name === 'frame';
       m.receiveShadow = true;
       inBox.add(m);
-      slots.forEach((i, k) => {
-        m.setMatrixAt(k, M.makeRotationY(i % 2 ? Math.PI : 0).setPosition((i - 4.5) * z.gap, z.hang, 0));
-        m.setColorAt(k, new Color().setScalar(0.92 + 0.06 * (i % 3)));
-      });
+      rows.push(m);
+      slots.forEach((i, k) => m.setColorAt(k, new Color().setScalar(0.92 + 0.06 * (i % 3))));
     }
+  const slide = (i, b) => (i === 7 ? 0.03 * b : i === 6 ? 0.018 * b : 0); // the neighbours move over, so that nothing is rubbed when the middle frame comes up
+  let slid = -1;
+  function push(b) {
+    if (Math.abs(b - slid) < 1e-4) return;
+    slid = b;
+    for (const m of rows) {
+      slots.forEach((i, k) => m.setMatrixAt(k, M.makeRotationY(i % 2 ? Math.PI : 0).setPosition((i - 4.5) * z.gap + slide(i, b), z.hang, 0)));
+      m.instanceMatrix.needsUpdate = true;
+    }
+  }
+  push(0);
+  const first = new Group();
+  if (closeUp) {
+    first.add(part('frame'), part('comb'));
+    hive.add(first);
+  }
   // from afar the middle comb is a picture with a window cut for the recorder; close by it is some three thousand cells a side
   const flat = new MeshStandardMaterial({ map: kit.comb, normalMap: kit.combN, roughness: 0.58, vertexColors: true }),
     cut = [z.rec[1] + 0.0022, z.recZ - z.rec[2] - 0.0022].map((x) => x.toFixed(5));
@@ -139,7 +151,8 @@ export async function mountHive(
     cells = []; // the cells of the comb as it looks now, one group a side
   function wear(kind) {
     if (combNow === kind) return;
-    combs[kind] ??= kind === 'mite' ? (combs.ok ??= combCells(kit, 'ok')) : combCells(kit, kind);
+    const cut_ = (look) => combCells(kit, look, coarse());
+    combs[kind] ??= kind === 'mite' || kind === 'dead' ? (combs.ok ??= cut_('ok')) : cut_(kind);
     for (const c of combs[kind]) if (!c.parent) mid.add(c);
     for (const list of Object.values(combs)) for (const c of list) c.visible = list === combs[kind];
     combNow = kind;
@@ -163,32 +176,49 @@ export async function mountHive(
   mid.add(near);
 
   // ---- views. The middle comb looks along ``yaw`` once it is out.
+  function hold({ up, show, tilt = 0, flip = 0 }) {
+    // it turns about its own middle: round the upright, then back towards the sun; and to see its other side, top bar upright, round like a page, level again
+    const [a, b, c] = turning(flip);
+    Q1.setFromAxisAngle(UP, OUT.turn * show);
+    A.set(1, 0, 0).applyQuaternion(Q1); // where the face looks
+    B.crossVectors(A, UP);
+    if (flip) {
+      Q1.premultiply(Q2.setFromAxisAngle(A, (a * Math.PI) / 2));
+      Q1.premultiply(Q2.setFromAxisAngle(UP, b * Math.PI));
+      Q1.premultiply(Q2.setFromAxisAngle(A, (c * Math.PI) / 2));
+    }
+    if (tilt) Q1.premultiply(Q2.setFromAxisAngle(B, TILT * tilt));
+    mid.quaternion.copy(Q1);
+    mid.position
+      .set(slotX + OUT.side * show, z.hang + z.combZ + OUT.up * up + 0.1 * (a - c), OUT.back * show)
+      .sub(C.set(0, z.combZ, 0).applyQuaternion(Q1));
+    mid.updateMatrixWorld(true);
+  }
   const out = (open) => {
     const b = ease(smooth(0.18, 1, open));
-    mid.position.set(slotX + OUT.side * b, z.hang + OUT.up * b, OUT.back * b);
-    mid.rotation.y = OUT.turn * b;
-    mid.updateMatrixWorld(true);
+    hold({ up: b, show: b });
     return b;
   };
+  /** A place on the middle frame, as it is held at that view, and which way its face looks there. */
+  const inHand = (pose, x, y, u) => {
+      hold(pose);
+      return mid.localToWorld(new Vector3(x, y, u));
+    },
+    facing = (pose) => {
+      hold(pose);
+      const n = new Vector3(1, 0, 0).applyQuaternion(mid.quaternion);
+      return [Math.atan2(n.x, n.z), Math.asin(n.y)];
+    };
   const face = z.combT / 2 + 0.0004,
     REST = { u: 0.058, v: z.combZ - 0.018 },
-    atComb = (x, y, u) => {
-      out(1);
-      return mid.localToWorld(new Vector3(x, y, u));
-    };
-  const spot = (u, v, w, h, turn = 0, el = 0.12) => ({
-    at: atComb(face, z.combZ + v, u),
-    az: yaw + turn,
-    el,
-    fov: 24,
-    w,
-    h,
-    light: Math.max(0.075, w * 0.75),
-    open: 1,
-  });
+    atComb = (x, y, u) => inHand({ up: 1, show: 1 }, x, y, u);
+  const spot = (u, v, w, h, turn = 0, el = 0.12, pose = { up: 1, show: 1 }) => {
+    const [az, high] = facing(pose);
+    return { at: inHand(pose, face, z.combZ + v, u), az: az + turn, el: high + el, fov: 24, w, h, light: Math.max(0.075, w * 0.75), open: 1 };
+  };
   const views = {
     comb: () => spot(0, 0.012, 0.47, 0.262, 0.1, 0.1),
-    eggs: () => spot(NEST.u, NEST.v, 0.062, 0.041, 0.1, 0.16),
+    eggs: () => (closeUp ? spot(NEST.u + 0.004, NEST.v, 0.054, 0.036, 0.03, 0.02, poseOf('eggs')) : spot(NEST.u, NEST.v, 0.062, 0.041, 0.1, 0.16)),
     cells: () => spot(ROYAL[0][0] - 0.004, ROYAL[0][1] - 0.02, 0.098, 0.066, -0.42, 0.1),
     caps: () => spot(CAPS.u, CAPS.v + 0.004, 0.078, 0.052, 0.22, 0.2),
     closed: () => ({ at: B.set(0, z.boxZ + 0.052, 0.015).clone(), az: 0.7, el: 0.27, fov: 24, w: 0.88, h: 0.8, light: 0.62, open: 0 }),
@@ -196,12 +226,42 @@ export async function mountHive(
     recorder: () => ({ at: atComb(face, z.recZ - 0.01, -0.004), az: yaw + 0.3, el: 0.16, fov: 24, w: 0.185, h: 0.128, light: 0.15, open: 1 }),
     queen: () => ({ at: atComb(face, REST.v, REST.u), az: yaw - 0.12, el: 0.24, fov: 24, w: 0.088, h: 0.06, light: 0.075, open: 1 }),
     door: () => ({ at: B.set(0.01, z.boxZ + 0.012, z.L / 2).clone(), az: 0.46, el: 0.2, fov: 25, w: 0.5, h: 0.3, light: 0.36, open: 0 }),
+    // ---- the eight movements of opening.js
+    ready: () => ({ at: B.set(0.25, 0.2, 0.04).clone(), az: 0.72, el: 0.3, fov: 24, w: 1.34, h: 0.8, light: 0.95 }),
+    smoke: () => ({ at: B.set(0.12, 0.23, 0.36).clone(), az: 0.4, el: 0.24, fov: 24, w: 0.86, h: 0.56, light: 0.62 }),
+    lid: () => ({ at: B.set(0.02, 0.33, -0.27).clone(), az: 1.05, el: 0.4, fov: 26, w: 1.36, h: 0.94, light: 1.05 }),
+    first: () => ({ at: B.set(0.11, 0.42, 0.02).clone(), az: 0.98, el: 0.4, fov: 25, w: 0.9, h: 0.96, light: 0.75 }),
+    lift: () => ({ at: B.set(0.02, 0.56, 0).clone(), az: 0.95, el: 0.27, fov: 25, w: 0.8, h: 0.66, light: 0.62 }),
+    sun: () => ({ at: inHand(poseOf('sun'), 0, z.combZ, 0.02), az: yaw + 0.62, el: 0.34, fov: 24, w: 0.62, h: 0.46, light: 0.42 }),
+    flip: () => ({ at: B.set(slotX + 0.03, z.hang + OUT.up - 0.015, 0.03).clone(), az: yaw + 0.16, el: 0.27, fov: 24, w: 0.66, h: 0.76, light: 0.5 }),
+    back: () => ({ at: B.set(0.03, 0.42, -0.04).clone(), az: 0.9, el: 0.38, fov: 26, w: 1.0, h: 0.95, light: 0.9 }),
+    porch: () => ({ at: B.set(0.03, 0.09, 0.4).clone(), az: 0.5, el: 0.5, fov: 24, w: 0.5, h: 0.34, light: 0.36 }),
   };
 
+  // where a close view looks on the comb, and how wide: there the cells are drawn in full
+  const LOOK = {
+    eggs: [NEST.u, NEST.v, 0.054],
+    cells: [ROYAL[0][0], ROYAL[0][1] - 0.02, 0.098],
+    caps: [CAPS.u, CAPS.v, 0.078],
+    recorder: [-0.004, z.recZ - 0.01 - z.combZ, 0.185],
+    queen: [REST.u, REST.v - z.combZ, 0.088],
+  };
+  function sharpen() {
+    const [u, v, w] = LOOK[stage.view] || [0, 0, 0],
+      [W, H] = stage.size;
+    if (!w && stage.moving) return; // until the camera has left, what is near stays drawn in full
+    const wide = Math.max(w, (w * 0.68 * W) / Math.max(H, 1)),
+      r = w ? 0.62 * Math.hypot(wide, (wide * H) / Math.max(W, 1)) + 0.006 : 0;
+    for (const g of cells) g.userData.focus(u, v, Math.round(r * 500) / 500);
+  }
+
   // ---- bees on the comb. They live in the frame's own plane: u along it, v up it; heading 0 is up.
-  const stage = openStage(host, { views, view, safe, pointer, update }),
+  let opening = null, // the movements, once the scene is up
+    fallen = null; // dead bees before the door
+  const stage = openStage(host, { views, view, safe, pointer, update, lasts: (v) => opening?.lasts(v) || 0 }),
     { touch, still, camera } = stage;
   stage.scene.add(hive, pool(1.9, [1, 0.91, 0.8], 0.16));
+  hold({ up: 0, show: 0 });
   const full = { worker: null, queen: null, door: null },
     many = new Swarm(kit.parts.worker_mid, bee, 240).addTo(mid),
     small = new Swarm(kit.parts.worker_far, bee, 240).addTo(mid),
@@ -396,7 +456,8 @@ export async function mountHive(
   for (let i = 0; i < 34; i++)
     idle.push({
       bar: true,
-      x: (slots[Math.floor(rnd() * 9)] - 4.5) * z.gap + (rnd() - 0.5) * 0.014,
+      slot: -1,
+      x: (slots[Math.floor(rnd() * slots.length)] - 4.5) * z.gap + (rnd() - 0.5) * 0.014,
       z: (rnd() - 0.5) * 0.4,
       a: rnd() * TAU,
       phase: rnd() * TAU,
@@ -421,6 +482,7 @@ export async function mountHive(
       w: rnd() * TAU,
       size: 0.001 + rnd() * 0.0001,
     });
+  for (const b of idle) if (b.bar) b.slot = Math.round(b.x / z.gap + 4.5);
   const beat = wingBeat(fliers.length);
   hive.add(beat);
   const flight = (b, t, to) => {
@@ -457,7 +519,7 @@ export async function mountHive(
       (near && !b.bar ? full.door : about).put(
         M.makeRotationY(b.a)
           .scale(S.setScalar(0.001))
-          .setPosition(b.x, b.bar ? z.hang + 0.0002 : board, b.z),
+          .setPosition(b.x + (b.bar ? slide(b.slot, slid) : 0), b.bar ? z.hang + 0.0002 : board, b.z),
         b.phase,
         goes ? 1 : 0,
       );
@@ -490,23 +552,35 @@ export async function mountHive(
   const lead = new Mesh(new BufferGeometry(), new MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.45 }));
   lead.castShadow = true;
   hive.add(lead);
-  let drawn = -1;
+  const drawn = new Matrix4().set(...Array(16).fill(9));
   function wire(open) {
-    if (Math.abs(open - drawn) < 0.0005) return;
-    drawn = open;
+    if (drawn.elements.every((v, i) => Math.abs(v - mid.matrixWorld.elements[i]) < 2e-4)) return;
+    drawn.copy(mid.matrixWorld);
     const p = (x, y, u) => mid.localToWorld(new Vector3(x, y, u)),
       zz = lampAt.z - 0.022 + 0.022,
       edge = new Vector3(z.W / 2 + 0.0012, z.topZ + 0.0016, zz),
       bar = p(0.004, 0.001, -0.232);
+    const aside = new Vector3(0, 1, 0).applyQuaternion(mid.quaternion).setY(0).multiplyScalar(0.05), // away from the comb, whichever way the frame is turned
+      down = (t, y) =>
+        bar
+          .clone()
+          .lerp(edge, t)
+          .setY(edge.y + y * open)
+          .addScaledVector(aside, 1 - t);
     const pts = [
       p(0.004, -0.004, -0.016),
       p(0.011, 0.0012, -0.05),
       bar,
-      bar
-        .clone()
-        .lerp(edge, 0.45)
-        .add(new Vector3(0, -0.08 * open, -0.05 * open)),
-      edge.clone().add(new Vector3(-0.03, 0.001 + 0.004 * open, 0)),
+      // held in the hand, the lead hangs from the end of the top bar and lies over the box
+      ...(opening
+        ? [p(-0.004, 0.012 * open, -0.232 - 0.02 * open), down(0.1, 0.09), down(0.5, 0.012)]
+        : [
+            bar
+              .clone()
+              .lerp(edge, 0.45)
+              .add(new Vector3(0, -0.08 * open, -0.05 * open)),
+          ]),
+      edge.clone().add(opening ? new Vector3(-0.007, 0.002 + 0.003 * open, 0) : new Vector3(-0.03, 0.001 + 0.004 * open, 0)),
       edge,
       new Vector3(z.W / 2 + 0.006, z.topZ - 0.012, zz),
       new Vector3(z.W / 2 + 0.0135, lampAt.y + 0.033, zz),
@@ -558,22 +632,44 @@ export async function mountHive(
       cells: [mid, new Vector3(face + 0.008, z.combZ + ROYAL[0][1] - 0.012, ROYAL[0][0])],
       caps: [mid, new Vector3(face, z.combZ + CAPS.v, CAPS.u)],
       lid: [cover, new Vector3(0.12, z.topZ + 0.03, z.L / 2 + 0.02)],
+      // ---- where the hands and the tools go while a hive is opened
+      entrance: [hive, new Vector3(0.03, z.boxZ + 0.004, z.L / 2 + 0.03)],
+      corner: [hive, new Vector3(z.W / 2 - 0.004, z.topZ + 0.012, z.L / 2 - 0.05)],
+      cover: [cover, new Vector3(-0.16, z.topZ - 0.03, -0.2)],
+      second: [first, new Vector3(0, 0.002, 0.232)],
+      left: [mid, new Vector3(0, -0.004, 0.234)],
+      right: [mid, new Vector3(0, -0.004, -0.234)],
+      nest: [mid, new Vector3(face, z.combZ + NEST.v, NEST.u)],
+      topbar: [mid, new Vector3(0, 0.004, -0.09)],
+      bars: [hive, new Vector3(0.0, z.hang + 0.004, 0.05)],
+      smoker: [hive, new Vector3(0.5, 0.29, 0.34)],
+      bar: [hive, new Vector3(0.3, 0.01, 0.52)],
+      brush: [hive, new Vector3(0.64, 0.03, 0.19)],
+      hat: [hive, new Vector3(0.64, 0.31, -0.06)],
     };
   function update(dt, now, cam) {
-    const a = ease(smooth(0, 0.62, cam.open));
-    cover.position.set(-0.06 * a, 0.415 * a, -0.14 * a);
-    cover.rotation.set(-0.3 * a, 0, 0.05 * a);
-    inner.position.set(0, 0.335 * a, -0.05 * a);
-    inner.rotation.x = -0.1 * a;
-    out(cam.open);
-    wire(cam.open);
-    inBox.visible = cam.open > 0.01;
+    let open = cam.open; // on the front page the lid, the inner cover and one frame hang above the box, to show what is inside
+    if (opening) {
+      opening.run(dt, now, still);
+      open = opening.cur.inner;
+      wire(ease(opening.cur.up));
+    } else {
+      const a = ease(smooth(0, 0.62, open));
+      cover.position.set(-0.06 * a, 0.415 * a, -0.14 * a);
+      cover.rotation.set(-0.3 * a, 0, 0.05 * a);
+      inner.position.set(0, 0.335 * a, -0.05 * a);
+      inner.rotation.x = -0.1 * a;
+      out(open);
+      wire(open);
+    }
+    inBox.visible = open > 0.01;
     for (const g of [cover, inner])
       for (const m of g.isGroup ? g.children.flatMap((c) => (c.isGroup ? c.children : [c])) : [g]) m.castShadow = cam.h > 0.35;
     if (stage?.playing !== false && !still) {
       step(dt);
-      outside(dt, cam.open);
-    } else outside(0, cam.open);
+      outside(dt, open);
+    } else outside(0, open);
+    if (stage) sharpen();
     onComb();
     ripple(dt);
     lampNow.lerp(lampGoal, still ? 1 : 1 - Math.exp(-dt * 5));
@@ -593,18 +689,67 @@ export async function mountHive(
       el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
       const room = (el.lastElementChild?.offsetWidth || 90) + 50,
         want = el.dataset.want, // the page may ask for a side, so that no label covers another
-        left = want === 'left' || k === 'recorder' ? x > room : x + room > stage.size[0] && x > stage.size[0] / 2,
-        side = want === 'under' ? want : k === 'queen' && !closeUp && y > 130 ? 'top' : left ? 'left' : 'right';
+        left = want === 'left' || k === 'recorder' ? x > room - 18 : x + room > stage.size[0] && x > stage.size[0] / 2,
+        side = want === 'under' || want === 'top' ? want : k === 'queen' && !closeUp && y > 130 ? 'top' : left ? 'left' : 'right';
       if (el.dataset.side !== side) el.dataset.side = side;
       el.toggleAttribute('data-out', stage.moving || !front || x < 0 || y < 0 || x > stage.size[0] || y > stage.size[1]);
     }
   });
   for (let i = 0; i < 90; i++) step(0.05);
+  if (closeUp) {
+    // a frame that has come out of a hive is covered with bees
+    const crowd = new Swarm(touch ? kit.parts.worker_far : kit.parts.worker_mid, bee, 92).addTo(first),
+      r = seeded(5),
+      sat = [];
+    for (let i = 0; sat.length < 92 && i < 4000; i++) {
+      const u = (r() * 2 - 1) * LIM.u,
+        v = LIM.lo + r() * (LIM.hi - LIM.lo),
+        f = sat.length % 4 ? 1 : -1;
+      if (Math.hypot(u / 0.2, (v - z.combZ) / 0.09) > 0.5 + 0.7 * r() || sat.some((b) => b.f === f && Math.hypot(b.u - u, b.v - v) < 0.0105))
+        continue;
+      sat.push({ f, u, v, a: r() * TAU });
+    }
+    // poisoned bees fall on the board and on the ground before it, on their backs or on their sides
+    fallen = new Swarm(kit.parts.worker_mid, bee, 170).addTo(hive);
+    fallen.begin();
+    for (let i = 0; i < 170; i++) {
+      const there = i % 6 === 0,
+        far_ = r() ** 0.75, // most of them right under the board
+        turn = r() * TAU;
+      M.makeRotationY(r() * TAU)
+        .multiply(N.makeRotationZ(r() < 0.6 ? Math.PI + 0.5 * (r() - 0.5) : 1.35 * Math.sign(r() - 0.5)))
+        .scale(S.setScalar(0.00098))
+        .setPosition(
+          there ? (r() - 0.5) * 0.3 : 0.02 + 0.26 * far_ * Math.cos(turn),
+          there ? board + 0.0042 : 0.0042,
+          there ? z.L / 2 + 0.012 + r() * 0.046 : 0.43 + 0.15 * far_ * Math.sin(turn),
+        );
+      fallen.put(M, r() * TAU, 0);
+    }
+    fallen.end();
+    for (const m of fallen.meshes) m.visible = combNow === 'dead';
+    crowd.begin();
+    for (const b of sat) crowd.put(stand(b, b.f, 0.00098), b.a, 0);
+    crowd.end();
+    opening = mountOpening({
+      kit,
+      slotX,
+      firstX: (FIRST - 4.5) * z.gap,
+      sunFrom: stage.sun,
+      nest: NEST,
+      at: (pose, x, y, u) => inHand(pose, x, y, u),
+      parts: { cover, inner, first, slide: push, middle: hold },
+    });
+    hive.add(...opening.things);
+    stage.on('view', (v, quick) => opening.go(v, quick, still));
+    opening.go(view, true, still);
+  }
   loadBees(base, tag).then((p) => {
     full.worker = new Swarm(p.worker, bee, touch ? 14 : 30).addTo(mid);
     full.queen = new Swarm(p.queen, bee, 1).addTo(mid);
     full.door = new Swarm(p.worker, bee, 17).addTo(hive);
     stage.wake();
+    stage.loaded();
   });
   stage.resize();
   stage.wake();
@@ -632,6 +777,7 @@ export async function mountHive(
     /** One of COMBS: what the opened comb looks like. */
     comb(k) {
       wear(k);
+      for (const m of fallen?.meshes || []) m.visible = k === 'dead';
       clearOut();
       queen.want = k !== 'lost';
       wish = k === 'lost' ? 1 : 0.15;
@@ -642,6 +788,18 @@ export async function mountHive(
       }
       stage.wake();
     },
+    /** What is painted on the hive. */
+    name(text) {
+      plate.write(text);
+      stage.wake();
+    },
+    /** The movement on show, once more from its start. */
+    again() {
+      opening?.again();
+      stage.wake();
+    },
+    /** What is moving now: a part, a tool at work, or nothing. */
+    doing: () => opening?.doing || '',
     /** The sound the page is playing now: how loud (0 to 1), and whether it is the marked place. */
     hear(level, hot = false, lamp = 'ok') {
       loudGoal = clamp(level, 0, 1);
@@ -650,223 +808,6 @@ export async function mountHive(
     },
     ready: loadBees(base, tag),
   });
-}
-
-/** What every cell holds for one look of the comb. The plan of the healthy comb comes from the model; the other two are drawn from it. */
-function contents(kit, look) {
-  const r = seeded(look === 'sick' ? 77 : 41),
-    out = [];
-  for (const [x, y, up, kind, chance] of kit.plan.cells) {
-    const u = -y / 1e5,
-      v = up / 1e5 - kit.size.combZ,
-      c = [x / 1e5, up / 1e5, u, chance / 99],
-      nest = kind === 1 || kind === 5 || kind === 0,
-      far = Math.hypot(u - NEST.u, (v - NEST.v) * 1.12) + 0.0022 * (r() - 0.5),
-      q = r();
-    let k = { 0: 'open', 1: 'brood', 2: 'honey', 3: 'nectar', 4: 'pollen', 5: 'larva' }[kind];
-    if (nest && look === 'ok') {
-      // she lays outwards from the middle: eggs, then larvae, then caps
-      if (far < NEST.r) k = q < 0.95 ? 'egg' : 'open';
-      else if (far < NEST.r + 0.011) k = q < 0.94 ? 'larva' : 'open';
-      else if (k === 'open') k = q < 0.5 ? 'egg' : 'larva';
-    }
-    if (nest && look === 'lost') {
-      if (far < NEST.r + 0.011) k = q < 0.12 ? 'nectar' : 'open';
-      else if (k === 'larva') k = 'open';
-      else if (k === 'brood' && q < 0.13) k = 'open';
-    }
-    if (nest && look === 'sick') {
-      if (far < NEST.r) k = q < 0.5 ? 'egg' : 'open';
-      else if (k === 'larva') k = q < 0.55 ? 'rotten' : 'larva';
-      else if (k === 'brood') k = q < 0.17 ? 'open' : q < 0.31 ? 'rotten' : q < 0.44 ? 'sunken' : q < 0.55 ? 'holed' : 'brood';
-    }
-    out.push([k, c]);
-  }
-  return out;
-}
-let looks = null;
-function cellLooks(kit) {
-  if (looks) return looks;
-  const wax = (o) => {
-    const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.52, ...o });
-    m.onBeforeCompile = (s) => {
-      s.fragmentShader = s.fragmentShader.replace(
-        '#include <emissivemap_fragment>',
-        '#include <emissivemap_fragment>\n totalEmissiveRadiance += diffuseColor.rgb * diffuseColor.rgb * 0.12;',
-      );
-    };
-    m.customProgramCacheKey = () => 'wax';
-    return m;
-  }; // light seeps through wax
-  const R = 5.35e-3 / Math.sqrt(3),
-    dish = () => {
-      // a cap that has sunk: the rim of the healthy one, a dark hollow in the middle
-      const rings = [
-          [R, -0.0003, [0.36, 0.23, 0.09], 1],
-          [R * 0.9, -0.0001, [0.3, 0.16, 0.06], 0.75],
-          [R * 0.62, -0.0007, [0.17, 0.08, 0.03], 0.2],
-          [R * 0.3, -0.0013, [0.1, 0.045, 0.018], 0],
-        ],
-        p = [],
-        c = [],
-        f = [],
-        n = 12;
-      for (const [q, x, col, square] of rings)
-        for (let k = 0; k < n; k++) {
-          const t = (Math.PI / 6) * k,
-            edge = k % 2 ? q * (Math.cos(Math.PI / 6) * square + 1 - square) : q,
-            w = q * (1 - square) + edge * square;
-          p.push(x, w * Math.cos(t), w * Math.sin(t));
-          c.push(...col);
-        }
-      p.push(-0.0015, 0, 0);
-      c.push(0.08, 0.035, 0.014);
-      for (let i = 0; i < rings.length - 1; i++)
-        for (let k = 0; k < n; k++) {
-          const j = (k + 1) % n;
-          f.push(i * n + k, i * n + j, (i + 1) * n + k, i * n + j, (i + 1) * n + j, (i + 1) * n + k);
-        }
-      const e = (rings.length - 1) * n;
-      for (let k = 0; k < n; k++) f.push(e + k, e + ((k + 1) % n), e + n);
-      const g = new BufferGeometry()
-        .setAttribute('position', new Float32BufferAttribute(p, 3))
-        .setAttribute('color', new Float32BufferAttribute(c, 3));
-      g.setIndex(f);
-      g.computeVertexNormals();
-      return g;
-    };
-  const plain = wax(),
-    sunken = dish(),
-    g = (n) => kit.parts[n][0].geometry;
-  // name: [geometry, material, how deep, the cell round it]
-  looks = {
-    open: [g('cell_open'), plain, 0],
-    brood: [g('cell_brood'), plain, 0],
-    honey: [g('cell_honey'), wax({ roughness: 0.4 }), 0],
-    larva: [g('cell_larva'), new MeshStandardMaterial({ vertexColors: true, roughness: 0.25 }), -0.0066, 'open'],
-    nectar: [
-      g('cell_fill'),
-      new MeshStandardMaterial({ color: '#8a4306', roughness: 0.06, emissive: '#3a1500', emissiveIntensity: 0.5 }),
-      -0.003,
-      'open',
-    ],
-    pollen: [g('cell_fill'), new MeshStandardMaterial({ roughness: 0.95 }), -0.0024, 'open'],
-    egg: [
-      new CapsuleGeometry(0.0002, 0.0012, 4, 8),
-      new MeshStandardMaterial({ color: '#fbf8ef', roughness: 0.35, emissive: '#6a6456', emissiveIntensity: 0.5 }),
-      -0.0082,
-      'open',
-    ],
-    rotten: [g('cell_larva'), new MeshStandardMaterial({ roughness: 0.3 }), -0.0066, 'open'],
-    sunken: [sunken, wax({ roughness: 0.3 }), 0],
-    holed: [sunken, wax({ roughness: 0.3 }), 0],
-    hole: [new CircleGeometry(0.0009, 9).rotateY(Math.PI / 2), new MeshBasicMaterial({ color: '#050302' }), -0.00118],
-  };
-  return looks;
-}
-function combCells(kit, look = 'ok') {
-  // every cell of the middle comb, on both faces
-  const L = cellLooks(kit),
-    dust = ['#c98a2a', '#b0591a', '#8a4a1c', '#d3a03c'],
-    ill = ['#d8c06a', '#c79a45', '#9a6a2c', '#5d3818'],
-    tone = new Color(),
-    lists = {};
-  for (const [k, c] of contents(kit, look)) {
-    (lists[k] ??= []).push(c);
-    if (L[k][3]) (lists[L[k][3]] ??= []).push(c);
-    if (k === 'holed') (lists.hole ??= []).push(c);
-  }
-  const E = new Matrix4();
-  return [0, Math.PI].map((side) => {
-    const g = new Group();
-    for (const [name, list] of Object.entries(lists)) {
-      const [geometry, material, deep] = L[name],
-        m = new InstancedMesh(geometry, material, list.length);
-      m.receiveShadow = true;
-      m.frustumCulled = false;
-      g.add(m);
-      list.forEach(([x, y, u, r], i) => {
-        M.makeRotationY(side).multiply(N.makeTranslation(x + deep, y, u));
-        if (name === 'larva' || name === 'rotten') M.multiply(N.makeRotationX(r * TAU));
-        if (name === 'rotten') M.multiply(N.makeScale(0.6, 1.12, 0.92)); // slumped against the wall
-        if (name === 'egg') {
-          // one egg a cell, glued to the floor by its end, leaning more each day
-          const lean = 0.5 + 0.95 * ((r * 7.3) % 1);
-          M.multiply(N.makeRotationX(r * TAU))
-            .multiply(E.makeRotationZ(-Math.PI / 2 + lean))
-            .multiply(N.makeTranslation(0, 0.0007, 0));
-        }
-        if (name === 'hole')
-          M.multiply(N.makeTranslation(0, 0.0004 * (r - 0.5), 0.0006 * (((r * 5) % 1) - 0.5))).multiply(N.makeScale(1, 0.7 + 0.6 * r, 0.9));
-        m.setMatrixAt(i, M);
-        m.setColorAt(
-          i,
-          name === 'pollen'
-            ? tone.set(dust[Math.floor(r * 3.99)])
-            : name === 'rotten'
-              ? tone.set(ill[Math.floor(((r * 11.7) % 1) * 3.99)])
-              : name === 'brood'
-                ? tone.setRGB(1, 0.98, 0.94).multiplyScalar(0.66 + 0.42 * r + 0.13 * Math.sin(u * 41 + 1) * Math.sin(y * 57))
-                : name === 'egg' || name === 'hole'
-                  ? tone.setScalar(1)
-                  : tone.setScalar(0.84 + 0.28 * r),
-        );
-      });
-    }
-    if (look === 'lost' && !side) for (const q of ROYAL) g.add(queenCell(kit, ...q));
-    return g;
-  });
-}
-/** A queen cell: wax the size and shape of a peanut, hanging down from the face of the comb. */
-function queenCell(kit, u, v, size) {
-  const line = [
-      [0.0001, 0],
-      [0.0046, -0.0004],
-      [0.0059, -0.003],
-      [0.0061, -0.0075],
-      [0.0056, -0.0125],
-      [0.0047, -0.0175],
-      [0.0036, -0.0215],
-      [0.002, -0.0243],
-      [0.0001, -0.0252],
-    ],
-    curve = new CatmullRomCurve3(line.map(([x, y]) => new Vector3(x, y, 0))),
-    g = new LatheGeometry(
-      curve
-        .getPoints(64)
-        .reverse() // from the tip up, so that its outside faces out
-        .map((q) => new Vector2(Math.max(q.x, 0.00005), q.y)),
-      48,
-    ),
-    p = g.attributes.position,
-    colour = [];
-  for (let i = 0; i < p.count; i++) {
-    // dimpled like the shell of a peanut: rows of hollows, each row a half step on
-    const x = p.getX(i),
-      y = p.getY(i),
-      z = p.getZ(i),
-      a = Math.atan2(z, x),
-      row = -y / 0.0027,
-      pit = Math.max(0, Math.cos(a * 9 + (Math.floor(row) % 2) * Math.PI)) * Math.max(0, Math.sin((row % 1) * Math.PI)),
-      k = 1 - 0.115 * pit;
-    p.setXYZ(i, x * k, y, z * k);
-    const t = 0.82 + 0.3 * (1 - pit) - 0.12 * (-y / 0.025);
-    colour.push(0.55 * t, 0.33 * t, 0.125 * t);
-  }
-  g.setAttribute('color', new Float32BufferAttribute(colour, 3));
-  g.computeVertexNormals();
-  const wax = new MeshStandardMaterial({ vertexColors: true, roughness: 0.62 }),
-    body = new Mesh(g, wax),
-    foot = new Mesh(new SphereGeometry(0.0074, 24, 16), new MeshStandardMaterial({ color: '#b98d55', roughness: 0.62 })),
-    all = new Group();
-  body.position.x = 0.0052;
-  foot.scale.set(0.9, 0.55, 0.98);
-  foot.position.set(0.0016, -0.0022, 0);
-  for (const m of [body, foot]) m.castShadow = m.receiveShadow = true;
-  all.add(body, foot);
-  all.scale.setScalar(size);
-  all.position.set(kit.size.combT / 2, kit.size.combZ + v, u);
-  return all;
 }
 
 function wingBeat(count) {

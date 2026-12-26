@@ -1,4 +1,5 @@
-// Nghe Tổ, opening a hive: why the lamp called, the two sounds to compare, where to look on the comb, and what each finding means.
+// Nghe Tổ, opening a hive: why the lamp called, the two sounds to compare, how to open it one movement at a time, where to look on the comb,
+// and for what was found, what to do step by step and when to look again. The words of the last two are in acts.js.
 //
 // This is the keeper's side of an alert, so it holds no measure of the model: bands, scores and lines are in the
 // technical part of the page (why.js), which opens at the very same recording. The sounds, the lamp and the keeper's
@@ -44,88 +45,6 @@ export const PLACES = {
   },
 };
 
-const FAO = ['FAO', 'https://openknowledge.fao.org/items/73af12ee-b21b-4dd7-a0a5-6e9701cfbb2a'],
-  LS = ['Sở KHCN Lạng Sơn', 'https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf'],
-  WSU = ['Đại học bang Washington', 'https://cahnrs.wsu.edu/descriptive-transcripts/?p=825'],
-  WOAH = ['Tổ chức Thú y thế giới', 'https://www.woah.org/en/disease/diseases-of-bees/'],
-  EXT = ['Khuyến nông Hoa Kỳ', 'https://ask.extension.org/kb/faq.php?id=937304'];
-/** What the keeper may find: its picture (look and place), what it means, what to do now, and who says so. */
-export const FINDINGS = {
-  queen: {
-    say: 'Thấy chúa hoặc trứng mới',
-    look: 'ok',
-    at: 'queen',
-    means: 'Ong chúa còn. Lần này máy báo nhầm.',
-    todo: [
-      'Đậy tổ lại, chờ ong yên rồi ghi lại tiếng lúc khỏe.',
-      'Chỉ thấy trứng mà không thấy chúa thì ba ngày sau xem lại, vì trứng cũ nở sau ba ngày.',
-    ],
-    from: [WSU],
-  },
-  none: {
-    say: 'Không trứng, không thấy chúa',
-    look: 'lost',
-    at: 'eggs',
-    means: 'Nghi đã mất chúa.',
-    todo: [
-      'Tìm lại một lượt cho chắc: đủ các cầu, cả vách thùng.',
-      'Giới thiệu chúa mới trong lồng, hoặc cho đàn một cầu có trứng và ấu trùng nhỏ từ tổ khỏe để đàn tự nuôi chúa.',
-      'Cho ăn đủ, ít ngày sau mở xem đàn đã nhận chúa chưa.',
-    ],
-    from: [LS, WSU],
-  },
-  cells: {
-    say: 'Có mũ chúa chúc xuống',
-    look: 'lost',
-    at: 'cells',
-    means: 'Đàn đang nuôi chúa mới, hoặc sắp chia đàn.',
-    todo: [
-      'Không thấy chúa, vài mũ nằm giữa mặt cầu (mũ cấp tạo): đàn đang thay chúa. Để yên, đừng làm gãy mũ.',
-      'Còn chúa, nhiều mũ ở mép cầu: sắp chia đàn. Thêm chỗ hoặc tách đàn.',
-    ],
-    from: [WSU],
-  },
-  laying: {
-    say: 'Một lỗ có mấy trứng',
-    look: 'lost',
-    at: 'eggs',
-    means: 'Nghi ong thợ đẻ: đàn mất chúa đã lâu.',
-    todo: [
-      'Nhìn kỹ: mỗi lỗ 2 đến 8 trứng nằm nghiêng, nhiều lỗ ong đực vít nắp cao là ong thợ đẻ.',
-      'Đàn như vậy khó nhận chúa mới; cách hay dùng là nhập vào một đàn có chúa.',
-      'Chúa mới tập đẻ cũng có khi đẻ mấy trứng một lỗ: xem lại sau ít ngày trước khi nhập.',
-    ],
-    from: [LS, WSU, EXT],
-  },
-  brood: {
-    say: 'Nắp lõm, thủng; con non vàng, nâu',
-    look: 'sick',
-    at: 'caps',
-    means: 'Nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này.',
-    todo: [
-      'Khoanh tổ này lại: mở sau cùng, không chuyển cầu, không dùng chung dụng cụ với tổ khác.',
-      'Chọc que vào con non chết rồi kéo ra: kéo thành sợi dai là dấu hiệu loại nặng.',
-      'Gọi cán bộ thú y trước khi dùng thuốc hay bỏ cầu.',
-    ],
-    from: [LS, FAO, WOAH],
-  },
-  mite: {
-    say: 'Ve (chí) nâu đỏ bám mình ong, ong cụt cánh',
-    look: 'mite',
-    at: 'queen',
-    means: 'Nghi ve ký sinh. Máy không nghe ra bệnh này.',
-    todo: [
-      'Mở vài nắp nhộng xem có ve nâu đỏ bám con non không.',
-      'Xem luôn các tổ cùng khu, nhất là tổ yếu và tổ bị ong khác vào cướp mật.',
-      'Hỏi cán bộ thú y cách trị; đang mùa lấy mật thì đừng tự dùng thuốc.',
-    ],
-    from: [FAO],
-  },
-};
-/** Findings that make a call about the queen right, and those that are a trouble the machine does not listen for. */
-export const QUEEN_TROUBLE = ['none', 'cells', 'laying'],
-  OTHER_TROUBLE = ['brood', 'mite'];
-
 const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8L19.4 12z" fill="currentColor"/></svg>',
   STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>';
 
@@ -167,24 +86,39 @@ export function strip(y, rate, bars = BARS) {
 }
 
 export function start(app) {
-  const { D, $, $$, esc, stamp, at, lazy3d, Ear, decode, rowsNow, farWord, sinceWord } = app;
+  const { D, $, $$, esc, stamp, at, lazy3d, Ear, decode, rowsNow, farWord, sinceWord, reader } = app,
+    { MOVES, FINDINGS, OTHER_TROUBLE, mitesPer100, MITE_LINE } = app.acts;
   const box = $('[data-visit]');
   if (!box) return { open() {}, refresh() {} };
   const host = $('[data-visit3d]', box),
     who = $('[data-visit-who]', box),
     pick = $('[data-visit-hive]', box),
     whyBox = $('[data-visit-why]', box),
+    handBox = $('[data-visit-hands]', box),
     lookBox = $('[data-visit-look]', box),
     foundBox = $('[data-visit-found]', box),
     back = $('[data-visit-back]', box),
     pins = Object.fromEntries($$('[data-pin]', box).map((el) => [el.dataset.pin, el])),
     still = $('.fd-visit__still', box);
+  // words on the picture while a hive is opened: one mark for every place that a movement names
+  for (const k of new Set(MOVES.flatMap((m) => Object.keys(m.pins)))) {
+    const el = Object.assign(document.createElement('div'), { className: 'fd-pin fd-pin--move', innerHTML: '<i></i><span></span>', hidden: true });
+    el.dataset.pin = k;
+    el.dataset.want =
+      { hat: 'top', smoker: 'left', bar: 'under', brush: 'under', left: 'top', right: 'top', topbar: 'left', cover: 'under', bars: 'top' }[k] || ''; // so that no two names meet
+    host.append(el);
+    pins[k] = el;
+  }
   const LAMP = { alarm: 'đèn đỏ', watch: 'đèn vàng', ok: 'đèn xanh', none: 'chưa có đèn' };
   let row = null, // the hive being visited
     step = 1,
+    move = 0, // which of the eight movements
     comb = 'lost',
     place = 'comb', // where the camera is on the comb
     chosen = null, // what the keeper says he saw
+    way = 0, // which way on, where there are two
+    ticks = {}, // the steps already done, by finding and way
+    kept = null, // what has just been written into the notebook
     told = false, // whether the log of an example hive has been opened
     sounds = {},
     live = null;
@@ -198,41 +132,57 @@ export function start(app) {
       comb,
       queen: comb !== 'lost',
       state: row?.state || 'none',
+      name: row?.name || '',
       marks: pins,
-      safe: () => [0, 0, host.clientWidth, host.clientHeight - (innerWidth < 640 ? 100 : 60)],
+      // the name of the hive stands over the picture; under it, room for the words of a movement, or in the last two steps for four buttons
+      safe: () => {
+        const w = host.clientWidth,
+          h = host.clientHeight,
+          low = h < 500; // a phone, or a tablet held upright
+        return [0, step > 1 && low ? (w < 560 ? 72 : 46) : 0, w, h - (step !== 2 ? 58 : low ? 48 : 14)];
+      },
     }),
   );
   scene.with((s) => {
     live = s;
     s.on('lost', () => {
       live = null;
+      show();
     });
     show();
   });
-  /** The picture follows the words: which look of the comb, how close, which pins. */
+  /** The picture follows the words: which movement, which look of the comb, how close, which pins. */
   function show() {
     const near = place !== 'comb',
-      view = step === 1 ? 'recorder' : near ? place : 'comb';
+      act = step === 2 ? MOVES[move] : null,
+      view = step === 1 ? 'recorder' : act ? act.id : near ? place : 'comb';
     for (const b of $$('[data-comb]', box)) b.setAttribute('aria-pressed', String(b.dataset.comb === comb));
-    $('[data-visit-combs]', box).hidden = step === 1;
-    back.hidden = step === 1 || !near;
+    $('[data-visit-combs]', box).hidden = step < 3;
+    back.hidden = !live || step < 3 || !near; // without 3D the picture is always the whole comb
     for (const [k, el] of Object.entries(pins)) {
-      el.hidden = k === 'recorder' ? step !== 1 : step === 1 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && comb === 'lost');
+      const word = act?.pins[k];
+      if (el.classList.contains('fd-pin--move')) {
+        el.hidden = !word;
+        if (word) el.lastElementChild.textContent = word;
+        continue;
+      }
+      el.hidden = k === 'recorder' ? step !== 1 : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && comb === 'lost');
       if (k !== 'recorder') el.lastElementChild.textContent = pinWord(k);
       el.dataset.bad = String(bad(k));
     }
     if (live) {
       live.lamp(row?.state || 'none');
+      live.name(row?.name || '');
       live.comb(comb);
-      if (live.view !== view) live.go(view);
+      if (live.view !== view) live.go(view, act?.id === 'ready' && !MOVES.some((m) => m.id === live.view)); // the first movement begins with a closed hive: cut to it
     }
-    const src = at(`hive/comb-${comb}.webp`);
-    if (still.getAttribute('src') !== src && !still.src.endsWith(src)) still.src = src;
+    const src = at(act ? `hive/move-${act.id}.webp` : `hive/comb-${comb}.webp`);
+    if (!live && still.getAttribute('src') !== src && !still.src.endsWith(src)) still.src = src;
     for (const b of $$('[data-place]', lookBox)) {
       const on = b.dataset.place === place;
       b.setAttribute('aria-pressed', String(on));
       b.dataset.bad = String(bad(b.dataset.place));
-      $('span', b).textContent = PLACES[b.dataset.place][comb];
+      $('span', b).textContent = PLACES[b.dataset.place][comb] || PLACES[b.dataset.place].ok;
     }
   }
   const bad = (k) => (comb === 'lost' && k !== 'caps') || (comb === 'sick' && k === 'caps') || (comb === 'mite' && k === 'queen');
@@ -356,7 +306,7 @@ export function start(app) {
       ${sounds.well ? voice('well', 'Lúc tổ khỏe', stamp(sounds.well.when)) : ''}${sounds.now ? voice('now', s === 'ok' || s === 'none' ? 'Lúc này' : 'Lúc máy báo', stamp(sounds.now.when)) : ''}
       ${sounds.now ? `<p class="hv-hint">${s === 'alarm' || s === 'watch' ? 'Nghe lần lượt hai tiếng. Chỗ tô đỏ là chỗ máy thấy lạ nhất.' : 'Nghe lần lượt hai tiếng để quen tiếng của tổ.'}</p>` : `<p class="hv-hint">${row.own ? 'Tiếng của tổ này chưa được giữ trong máy. Thêm một bản ghi ở Sổ tổ là nghe được ở đây.' : ''}</p>`}
       <dl class="fd-means">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
-      <div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="2">Mở tổ, nhìn chỗ nào</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Dân kỹ thuật: xem phổ của bản ghi này</a>' : ''}</div>`;
+      <div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="2">Mở tổ, từng động tác</button><button type="button" class="hv-btn" data-step-go="3">Đã mở rồi, nhìn đâu</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Dân kỹ thuật: xem phổ của bản ghi này</a>' : ''}</div>`;
     for (const k of ['well', 'now'])
       if (sounds[k])
         load(k).then(
@@ -364,31 +314,98 @@ export function start(app) {
           () => {},
         );
   }
+  /** One movement: what to do, what helps, how to know it went well, what goes wrong. */
+  function hands() {
+    const m = MOVES[move],
+      last = move === MOVES.length - 1;
+    handBox.innerHTML = `<ol class="fd-moves" aria-label="Tám động tác">${MOVES.map(
+      (x, i) =>
+        `<li><button type="button" data-move="${i}" aria-label="Động tác ${i + 1}: ${x.name}"${i === move ? ' aria-current="step"' : ''}${i < move ? ' data-done' : ''}>${i + 1}</button></li>`,
+    ).join('')}</ol>
+      <div class="fd-act" aria-live="polite"><p class="fd-act__name">${m.name}</p><p class="fd-act__do">${m.act}</p>
+      <ul class="fd-act__how">${m.how.map((x) => `<li>${x}</li>`).join('')}</ul>
+      <p class="fd-act__good"><b>Đúng khi</b>${m.good}</p><p class="fd-act__bad"><b>Hay sai</b>${m.bad}</p></div>
+      <div class="fd-act__go"><button type="button" class="hv-btn" data-move="${move - 1}"${move ? '' : ' disabled'}>Trước</button>${
+        last
+          ? '<button type="button" class="hv-btn hv-btn--go" data-step-go="3">Xong, nhìn bốn chỗ</button>'
+          : `<button type="button" class="hv-btn hv-btn--go" data-move="${move + 1}">Tiếp: ${MOVES[move + 1].name}</button>`
+      }</div>
+      <div class="fd-act__more"><button type="button" class="hv-btn hv-btn--sm" data-move-again${move ? '' : ' hidden'}>Xem lại động tác</button><button type="button" class="hv-btn hv-btn--sm" data-move-say${reader.can() ? '' : ' hidden'}>Đọc to</button></div>
+      <p class="hv-hint">Theo ${links(m.from)}.</p>`;
+  }
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const links = (list) => list.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ');
   function look() {
     lookBox.innerHTML = `<p>Bấm một chỗ để phóng to, bấm tên dưới hình để so.</p><ul class="fd-places">${Object.entries(PLACES)
       .map(
         ([k, p], i) =>
           `<li><button type="button" data-place="${k}" aria-pressed="false"><i>${i + 1}</i><b>${p.name}</b><em>${p.where}</em><span></span></button></li>`,
       )
-      .join('')}</ul><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="3">Đã nhìn xong</button></div>`;
+      .join('')}</ul><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="4">Đã nhìn xong</button></div>`;
+  }
+  const later = (days) => ({ 1: 'Hôm sau', 7: 'Một tuần sau', 28: 'Bốn tuần sau', 30: 'Một tháng sau' })[days] || `${days} ngày sau`,
+    dayAfter = (days) => {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return d;
+    },
+    dayWord = (d) => `${['Chủ nhật', 'thứ Hai', 'thứ Ba', 'thứ Tư', 'thứ Năm', 'thứ Sáu', 'thứ Bảy'][d.getDay()]} ${d.getDate()}/${d.getMonth() + 1}`,
+    dayText = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  /** What was agreed at the last opening: a day to look again, and what to look for. */
+  function promised() {
+    const c = row?.own && row.checked;
+    if (!c?.again || !FINDINGS[c.found]) return null;
+    const w = FINDINGS[c.found].ways[c.way || 0] || FINDINGS[c.found].ways[0];
+    return { date: new Date(`${c.again}T00:00`), ...w.again };
+  }
+  /** The sheet of one finding: how to be sure, which way on, what is needed, the steps to tick, what to leave alone, when to look again. */
+  function sheet(f) {
+    const w = f.ways[way] || f.ways[0],
+      done = (ticks[`${chosen}:${way}`] ??= new Set()),
+      a = w.again;
+    return `<div class="fd-verdict" data-kind="${chosen === 'queen' ? 'ok' : OTHER_TROUBLE.includes(chosen) ? 'sick' : 'lost'}">
+      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>
+      ${
+        f.ways.length > 1
+          ? `<div class="fd-choice" role="group" aria-label="Chọn cách làm">${f.ways
+              .map((x, i) => `<button type="button" class="hv-btn" data-way="${i}" aria-pressed="${i === way}">${x.name}</button>`)
+              .join('')}</div>`
+          : ''
+      }${w.when ? `<p>${w.when}</p>` : ''}${w.need ? `<p><b>Cần có</b>${cap(w.need.join('; '))}.</p>` : ''}
+      <ol class="fd-todo">${w.steps
+        .map(
+          (t, i) =>
+            `<li><label><input type="checkbox" data-tick="${i}"${done.has(i) ? ' checked' : ''}><i>${i + 1}</i><span>${t}</span></label></li>`,
+        )
+        .join('')}</ol>
+      ${
+        f.count
+          ? `<div class="fd-count"><label for="fd-mites">Số ve đếm được trong khay</label><input class="hv-in" id="fd-mites" type="number" inputmode="numeric" min="0" max="999" placeholder="0" data-mites><output for="fd-mites" data-mites-out>Chia ba là ra số ve trên 100 con ong.</output></div>`
+          : ''
+      }${w.not ? `<p><b>Nhớ</b>${w.not}</p>` : ''}
+      <div class="fd-again"><p><b>${row.own ? `${later(a.days)}, ${dayWord(dayAfter(a.days))}` : later(a.days)}, mở xem lại:</b> ${a.ask}</p><dl>${a.then.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>
+      <p class="hv-hint">Theo ${links(f.from)}.</p>${
+        row.own
+          ? `<button type="button" class="hv-btn hv-btn--go" data-find-save>Lưu vào sổ, hẹn ${dayWord(dayAfter(a.days))}</button>`
+          : '<p class="hv-hint">Ở tổ của bạn, chỗ này có nút lưu vào sổ và hẹn ngày xem lại trên lịch điện thoại.</p>'
+      }</div>`;
   }
   function found() {
-    const f = chosen && FINDINGS[chosen];
-    foundBox.innerHTML = `<div class="fd-finds" role="group" aria-label="Bạn thấy gì">${Object.entries(FINDINGS)
-      .map(([k, x]) => `<button type="button" class="hv-btn" data-find="${k}" aria-pressed="${k === chosen}">${x.say}</button>`)
-      .join('')}</div>${
-      f
-        ? `<div class="fd-verdict" data-kind="${chosen === 'queen' ? 'ok' : OTHER_TROUBLE.includes(chosen) ? 'sick' : 'lost'}"><p><b>${f.means}</b></p><ol>${f.todo
-            .map((t) => `<li>${t}</li>`)
-            .join(
-              '',
-            )}</ol><p class="hv-hint">Theo ${f.from.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ')}.</p>${
-            row.own ? '<button type="button" class="hv-btn hv-btn--go" data-find-save>Lưu vào sổ của tổ</button>' : ''
-          }</div>`
+    const f = chosen && FINDINGS[chosen],
+      p = promised();
+    foundBox.innerHTML = `${
+      p && !kept
+        ? `<div class="fd-due"><p><b>Hẹn xem lại ${dayWord(p.date)}:</b> ${p.ask}</p><div>${p.then.map(([k, , to], i) => `<button type="button" class="hv-btn" data-answer="${i}" data-to="${to}">${k}</button>`).join('')}</div><p data-answer-out role="status"></p></div>`
         : ''
     }${
+      f
+        ? `<div class="fd-picked"><p><span>Bạn thấy</span><b>${f.say}</b></p><button type="button" class="hv-btn hv-btn--sm" data-find="${chosen}">Đổi</button></div>`
+        : `<div class="fd-finds" role="group" aria-label="Bạn thấy gì">${Object.entries(FINDINGS)
+            .map(([k, x]) => `<button type="button" class="hv-btn" data-find="${k}">${x.say}</button>`)
+            .join('')}</div>`
+    }${kept ? `<div class="fd-kept" role="status">${kept}</div>` : f ? sheet(f) : ''}${
       row.own
-        ? '<p class="hv-hint" data-find-msg role="status"></p>'
+        ? ''
         : told
           ? `<p class="fd-truth" data-right="${row.right}">Sổ nuôi thật của tổ này ghi: <b>${row.truth}</b>. ${row.verdict}</p>`
           : '<button type="button" class="hv-btn" data-tell>Người nuôi thật đã thấy gì?</button>'
@@ -414,13 +431,49 @@ export function start(app) {
   function go(n, quiet = false) {
     step = n;
     if (n !== 1 && playing) ear.stop();
+    reader.stop();
     place = 'comb';
+    if (n === 4 && chosen) ({ look: comb, at: place } = FINDINGS[chosen]);
+    if (n === 2) hands();
+    keepLight();
     box.dataset.step = n;
     for (const b of $$('h3 [data-step-go]', box)) b.setAttribute('aria-expanded', String(Number(b.dataset.stepGo) === n));
     for (const s of $$('[data-visit-step]', box)) s.toggleAttribute('data-open', Number(s.dataset.visitStep) === n);
     show();
-    if (!quiet && innerWidth < 1024) box.scrollIntoView({ block: 'start', behavior: app.calm ? 'auto' : 'smooth' });
+    if (!quiet) toTop();
   }
+  /** On a phone the words stand under the picture: a new step starts at its first line. */
+  function toTop() {
+    if (innerWidth < 1024) box.scrollIntoView({ block: 'start', behavior: app.calm ? 'auto' : 'smooth' });
+  }
+  /** The screen stays on while the hands are in the hive; where the browser cannot do that, nothing is lost. */
+  let light = null;
+  async function keepLight() {
+    const want = (step === 2 || step === 3) && !document.hidden && seen;
+    try {
+      if (want && !light) {
+        light = await navigator.wakeLock?.request('screen');
+        light?.addEventListener('release', () => {
+          light = null;
+        });
+      } else if (!want && light) await light.release();
+    } catch {
+      light = null;
+    }
+  }
+  let seen = false;
+  function turnTo(i) {
+    move = Math.max(0, Math.min(MOVES.length - 1, i));
+    const talking = reader.talking();
+    hands();
+    show();
+    toTop();
+    if (talking) reader.say(aloud());
+  }
+  const aloud = () => {
+    const m = MOVES[move];
+    return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Hay sai: ${m.bad}`;
+  };
   /** Go and see one hive. */
   async function open(next, { scroll = false, quiet = false, step: to = 1 } = {}) {
     if (!next) return;
@@ -429,7 +482,9 @@ export function start(app) {
     if (playing && !heard) ear.stop();
     row = next;
     if (!same) {
-      chosen = null;
+      chosen = kept = null;
+      way = move = 0;
+      ticks = {};
       told = false;
       comb = row.state === 'ok' || row.state === 'none' ? 'ok' : 'lost';
     }
@@ -443,19 +498,56 @@ export function start(app) {
       sounds = got;
     }
     why();
+    hands();
     look();
     found();
     paintVoices();
     go(same && quiet ? step : to, true);
   }
 
+  /** A finding is chosen: the comb shows what it looks like, and its sheet opens. */
+  function choose(what) {
+    kept = null;
+    way = 0;
+    chosen = what;
+    if (chosen) {
+      comb = FINDINGS[chosen].look;
+      place = FINDINGS[chosen].at;
+    } else place = 'comb';
+    found();
+    show();
+    toTop();
+  }
+
   // ================================================================ what the keeper presses
+  box.addEventListener('change', (ev) => {
+    const t = ev.target.closest('[data-tick]');
+    if (!t) return;
+    const done = ticks[`${chosen}:${way}`];
+    if (t.checked) done.add(Number(t.dataset.tick));
+    else done.delete(Number(t.dataset.tick));
+  });
+  box.addEventListener('input', (ev) => {
+    if (!ev.target.matches('[data-mites]')) return;
+    const n = mitesPer100(ev.target.value),
+      out = $('[data-mites-out]', box);
+    out.dataset.high = String(n >= MITE_LINE);
+    out.textContent =
+      ev.target.value === ''
+        ? 'Chia ba là ra số ve trên 100 con ong.'
+        : `${(Math.round(n * 10) / 10).toString().replace('.', ',')} con ve trên 100 con ong. ${n >= MITE_LINE ? 'Từ 3 trở lên: hỏi cán bộ thú y cách trị.' : 'Dưới 3: chưa phải trị, tháng sau đếm lại.'}`;
+  });
   box.addEventListener('click', (ev) => {
     const b = ev.target.closest('button, a');
     if (!b) return;
     const d = b.dataset;
     if (d.stepGo) go(Number(d.stepGo));
-    else if (b.closest('[data-voice]')) listen(b.closest('[data-voice]').dataset.voice);
+    else if (d.move) turnTo(Number(d.move));
+    else if ('moveAgain' in d) live?.again();
+    else if ('moveSay' in d) {
+      if (reader.talking()) reader.stop();
+      else reader.say(aloud());
+    } else if (b.closest('[data-voice]')) listen(b.closest('[data-voice]').dataset.voice);
     else if (d.comb) {
       comb = d.comb;
       if (place === 'cells' && comb !== 'lost') place = 'comb';
@@ -470,22 +562,30 @@ export function start(app) {
       place = 'comb';
       show();
     } else if (d.find) {
-      chosen = chosen === d.find ? null : d.find;
-      if (chosen) {
-        comb = FINDINGS[chosen].look;
-        place = FINDINGS[chosen].at;
-      } else place = 'comb';
+      choose(chosen === d.find ? null : d.find);
+    } else if (d.way) {
+      way = Number(d.way);
       found();
-      show();
+    } else if (d.answer) {
+      const [, text, to] = promised().then[Number(d.answer)];
+      choose(to);
+      $('[data-answer-out]', foundBox).textContent = text;
+      $(`[data-answer="${d.answer}"]`, foundBox)?.setAttribute('aria-pressed', 'true');
     } else if ('findSave' in d) {
-      const fresh = app.found(row, chosen),
-        p = $('[data-find-msg]', foundBox);
-      b.remove();
-      p.innerHTML = fresh
-        ? 'Đã lưu. Tổ đang khỏe: dùng tiếng trong 24 giờ qua làm tiếng lúc khỏe mới? <button type="button" class="hv-btn hv-btn--sm" data-renew="yes">Dùng</button> <button type="button" class="hv-btn hv-btn--sm" data-renew="no">Giữ tiếng cũ</button>'
-        : 'Đã lưu. Sổ sẽ đếm máy báo đúng mấy lần ở trại của bạn.';
+      const a = FINDINGS[chosen].ways[way].again,
+        day = dayAfter(a.days),
+        fresh = app.found(row, chosen, { way, again: dayText(day), ask: a.ask });
+      kept = `<p><b>Đã lưu.</b> Hẹn xem lại ${dayWord(day)}: ${a.ask} Tới ngày, tổ này sẽ nằm trên cùng ở “Trại hôm nay”.</p><div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-find-cal="${dayText(day)}">Thêm vào lịch điện thoại</button></div>${
+        fresh
+          ? '<p data-renew-box>Tổ đang khỏe: dùng tiếng trong 24 giờ qua làm tiếng lúc khỏe mới? <button type="button" class="hv-btn hv-btn--sm" data-renew="yes">Dùng</button> <button type="button" class="hv-btn hv-btn--sm" data-renew="no">Giữ tiếng cũ</button></p>'
+          : '<p>Sổ sẽ đếm máy báo đúng mấy lần ở trại của bạn.</p>'
+      }`;
+      found();
+    } else if (d.findCal) {
+      const a = FINDINGS[chosen].ways[way].again;
+      app.book(row, d.findCal, a.ask, a.then);
     } else if (d.renew) {
-      const p = $('[data-find-msg]', foundBox);
+      const p = $('[data-renew-box]', foundBox);
       if (d.renew === 'yes') app.renew(row);
       p.textContent = d.renew === 'yes' ? 'Đã đổi tiếng lúc khỏe. Đèn sáng lại khi có đủ bản ghi mới.' : 'Giữ tiếng lúc khỏe cũ.';
     } else if ('tell' in d) {
@@ -498,10 +598,18 @@ export function start(app) {
   });
   pick.addEventListener('change', () => open(rowsNow().find((r) => r.id === pick.value)));
   new IntersectionObserver((e) => {
-    if (!e.at(-1).isIntersecting && playing) ear.stop();
+    seen = e.at(-1).isIntersecting;
+    if (!seen && playing) ear.stop();
+    if (!seen && step === 2) reader.stop();
+    keepLight();
   }).observe(box);
   document.addEventListener('visibilitychange', () => {
     if (document.hidden && playing) ear.stop();
+    keepLight();
+  });
+  reader.ready(() => {
+    const b = $('[data-move-say]', box);
+    if (b) b.hidden = !reader.can();
   });
 
   return {

@@ -631,7 +631,8 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
           <ol class="fd-rows" data-today-rows></ol>
           <div class="fd-rest" data-today-rest></div>
           <div class="fd-board__foot">
-            <button type="button" class="hv-btn hv-btn--go" data-today-send>Gửi danh sách</button>
+            <button type="button" class="hv-btn hv-btn--go" data-today-walk aria-pressed="false">Xếp lượt đi</button>
+            <button type="button" class="hv-btn" data-today-send>Gửi danh sách</button>
             <button type="button" class="hv-btn" data-today-say hidden>Đọc to</button>
             <button type="button" class="hv-btn" data-today-print>In ra giấy</button>
             <button type="button" class="hv-btn" data-first-hive data-today-add hidden>Thêm tổ</button>
@@ -647,9 +648,9 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
   <section class="section fd-sec" id="mo-to" aria-labelledby="mo-to-h">
     <div class="wrap">
       <div class="grid">
-        <h2 id="mo-to-h" class="span-5">Mở tổ ra xem: vì sao báo, nhìn chỗ nào</h2>
+        <h2 id="mo-to-h" class="span-5">Mở tổ ra xem: từng động tác, từng việc</h2>
         <div class="span-6 start-7">
-          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Đứng cạnh thùng ong, cầm điện thoại là biết nhìn vào đâu.</dd></div><div><dt>Điểm nhấn</dt><dd>Máy chỉ nghe ra chuyện <b>ong chúa</b>. Bệnh ấu trùng và ve thì máy chưa nghe ra, phải nhìn bằng mắt; hình ở đây chỉ cách nhìn.</dd></div></dl>
+          <dl class="hv-brief"><div><dt>Mục tiêu</dt><dd>Đứng cạnh thùng ong, cầm điện thoại là biết tay làm gì, mắt nhìn đâu, thấy gì thì xử lý ra sao.</dd></div><div><dt>Điểm nhấn</dt><dd>Máy chỉ nghe ra chuyện <b>ong chúa</b>. Bệnh ấu trùng và ve thì máy chưa nghe ra, phải nhìn bằng mắt; hình ở đây chỉ cách nhìn.</dd></div></dl>
         </div>
       </div>
       <div class="fd-visit fill ui ui-panel hv-dark" data-visit data-step="1" data-right="@@WHY_RIGHT@@">
@@ -672,15 +673,19 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         <div class="fd-visit__side">
           <div class="fd-visit__pick"><label for="fd-visit-hive">Đang xem</label><select class="hv-in" id="fd-visit-hive" data-visit-hive></select></div>
           <section class="fd-ask1" data-visit-step="1">
-            <h3><button type="button" data-step-go="1" aria-expanded="true"><i>1</i>Vì sao máy báo</button></h3>
+            <h3><button type="button" data-step-go="1" aria-expanded="true"><i>1</i><span>Vì sao máy báo</span><span>Vì sao</span></button></h3>
             <div class="fd-ask1__in" data-visit-why></div>
           </section>
           <section class="fd-ask1" data-visit-step="2">
-            <h3><button type="button" data-step-go="2" aria-expanded="false"><i>2</i>Mở tổ, nhìn bốn chỗ</button></h3>
-            <div class="fd-ask1__in" data-visit-look></div>
+            <h3><button type="button" data-step-go="2" aria-expanded="false"><i>2</i><span>Mở tổ, tám động tác</span><span>Mở tổ</span></button></h3>
+            <div class="fd-ask1__in" data-visit-hands></div>
           </section>
           <section class="fd-ask1" data-visit-step="3">
-            <h3><button type="button" data-step-go="3" aria-expanded="false"><i>3</i>Thấy gì thì bấm cái đó</button></h3>
+            <h3><button type="button" data-step-go="3" aria-expanded="false"><i>3</i><span>Nhìn bốn chỗ trên cầu</span><span>Nhìn đâu</span></button></h3>
+            <div class="fd-ask1__in" data-visit-look></div>
+          </section>
+          <section class="fd-ask1" data-visit-step="4">
+            <h3><button type="button" data-step-go="4" aria-expanded="false"><i>4</i><span>Thấy gì, làm gì</span><span>Làm gì</span></button></h3>
             <div class="fd-ask1__in" data-visit-found></div>
           </section>
         </div>
@@ -701,17 +706,23 @@ html:not([data-motion="off"]) :is(.nav, .hero, main) .btn--primary:hover { backg
         <li>
           <img src="hive/step-1.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Máy ghi màu trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
           <h3><span>1</span>Đặt máy ghi vào giữa thùng</h3>
-          <p>Treo máy ở giữa khung cầu nằm giữa thùng, gần chỗ ong nuôi con. Đậy nắp lại như cũ. Đã đặt chỗ nào thì giữ nguyên chỗ đó.</p>
+          <ol class="fd-steps__do"><li>Mở tổ theo <a href="#mo-to">tám động tác ở trên</a>, lấy khung cầu nằm giữa thùng, chỗ ong nuôi con.</li><li>Treo máy ở giữa khung, sát dưới thanh trên.</li><li>Trả khung về đúng chỗ, đậy nắp như cũ.</li></ol>
+          <p class="fd-act__good"><b>Đúng khi</b>Máy nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.</p>
+          <p class="fd-act__bad"><b>Hay sai</b>Tháng sau đổi máy sang khung khác: tiếng đổi theo, máy so không còn đúng.</p>
         </li>
         <li>
           <img src="hive/step-2.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
           <h3><span>2</span>Ghi tiếng lúc tổ khỏe</h3>
-          <p>Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất @@MIN_MARK@@ bản, tốt nhất là đủ @@MARK_HOURS@@ giờ, và đánh dấu “Tổ đang khỏe”. Máy sẽ so mọi ngày sau với tiếng này.</p>
+          <ol class="fd-steps__do"><li>Mở tổ, thấy ong chúa và trứng mới thì mới ghi.</li><li>Đậy nắp, chờ ong yên lại.</li><li>Ghi ít nhất @@MIN_MARK@@ bản, mỗi bản một phút. Tốt nhất là mỗi giờ một bản, đủ @@MARK_HOURS@@ giờ.</li><li>Đưa vào <a href="#so-to">Sổ tổ</a>, đánh dấu “Tổ đang khỏe”. Máy sẽ so mọi ngày sau với tiếng này.</li></ol>
+          <p class="fd-act__good"><b>Đúng khi</b>Trong sổ, dòng “Tiếng lúc khỏe” đã đủ @@MIN_MARK@@ bản.</p>
+          <p class="fd-act__bad"><b>Hay sai</b>Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có chuyện làm chuẩn, về sau không báo nữa.</p>
         </li>
         <li>
           <img src="hive/step-3.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Ba thùng ong trên cỏ, đèn đỏ và đèn vàng nổi trên hai thùng cần chú ý">
           <h3><span>3</span>Ghi đều mỗi ngày, xem màu đèn</h3>
-          <p>Mỗi giờ một bản dài một phút; ít nhất @@MIN_REC@@ bản mỗi ngày. Đèn đỏ thì mở tổ trong 1-2 ngày, tìm ong chúa và trứng mới.</p>
+          <ol class="fd-steps__do"><li>Ghi mỗi giờ một bản dài một phút; ít nhất @@MIN_REC@@ bản mỗi ngày.</li><li>Đưa vào sổ của tổ, hoặc để <a href="@@REPO@@/blob/main/docs/tram_o_trai.md">trạm ở trại</a> tự lấy.</li><li>Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.</li></ol>
+          <p class="fd-act__good"><b>Đúng khi</b>Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.</p>
+          <p class="fd-act__bad"><b>Hay sai</b>Chỉ ghi dồn vào một buổi: tiếng ong đổi theo giờ trong ngày, máy dễ nhầm.</p>
         </li>
       </ol>
       <p class="fd-note">Nhóm chưa có máy ghi riêng: máy trong hình là minh họa. Máy ghi âm bỏ túi, điện thoại cũ hay bo mạch có micro đều đưa tệp vào được, nhưng số đo của trang này đến từ hai loại máy trong bộ dữ liệu; loại khác chưa được đo.</p>

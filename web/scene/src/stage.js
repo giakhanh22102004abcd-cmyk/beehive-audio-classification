@@ -63,6 +63,7 @@ export function pool(radius, tint, power) {
 /*
   views   { name: () => ({ at, az, el, fov, w, h, light, ... }) }   where to look, from which side, how much must fit
   safe    () => [left, top, right, bottom]                          the free part of the canvas, in px, where the subject belongs
+  lasts   (view) => seconds                                         the least time the camera may take to get there
   update  (dt, now, cam) => void                                    moves the scene; called before every frame
 */
 export function openStage(
@@ -79,6 +80,7 @@ export function openStage(
     exposure = 1.22,
     pointer = host,
     sky = false,
+    lasts,
   },
 ) {
   const touch = coarse(),
@@ -130,7 +132,12 @@ export function openStage(
     due = 3,
     raf = 0,
     slow = 0,
-    dpr = Math.min(devicePixelRatio || 1, touch ? 1.75 : 2),
+    dpr = Math.min(devicePixelRatio || 1, 2), // dots drawn for one of the page's
+    kept = dpr, // the last count that ran smoothly
+    beat = 0,
+    beatAt = 0,
+    good = 0,
+    tested = false,
     W = 0,
     H = 0,
     lit = 0,
@@ -156,9 +163,10 @@ export function openStage(
       1.1,
       2.7,
     );
+    time = Math.max(time, lasts?.(next) || 0); // the camera arrives together with what it goes to see
     if (move === 1) take(cam, goal);
     due = 3;
-    for (const f of on.view) f(name);
+    for (const f of on.view) f(name, move === 1);
     wake();
   }
   function aim(now) {
@@ -195,6 +203,33 @@ export function openStage(
     key.target.position.copy(cam.at);
     rim.position.copy(toRim).add(cam.at);
     rim.target.position.copy(cam.at);
+  }
+  /** The most dots worth drawing: twice what an ordinary screen shows, so that thin edges, eggs and hairs come out clean. */
+  const finest = () => {
+    const own = devicePixelRatio || 1;
+    return Math.max(1, Math.min(touch ? Math.min(own, 2.5) : clamp(own * 1.5, 2, 2.5), Math.sqrt(6e6 / Math.max(1, W * H)))); // six million at most, or the picture takes too much memory
+  };
+  /** More dots as long as the browser keeps its pace; the first time it does not, back to the last count that ran smoothly, for good. */
+  function sharpen(now) {
+    const gap = now - beatAt;
+    beatAt = now;
+    if (gap > 250 || move < 1) return void (good = 0);
+    beat = lerp(beat || gap, gap, 0.08);
+    if (tested) return;
+    good = beat < 21 ? good + 1 : 0;
+    if (dpr > kept && beat > 25) {
+      dpr = kept;
+      tested = true;
+      resize();
+    } else if (good > 45) {
+      kept = dpr;
+      good = 0;
+      const next = Math.min(finest(), dpr + 0.5);
+      if (next > dpr + 0.1) {
+        dpr = next;
+        resize();
+      } else tested = true;
+    }
   }
   function resize() {
     W = host.clientWidth;
@@ -235,6 +270,7 @@ export function openStage(
     const live = running && seen && !document.hidden;
     if (live || due > 0 || move < 1 || held) raf = requestAnimationFrame(tick);
     else raf = 0;
+    if (live) sharpen(now);
     const gap = now - last,
       quiet = move >= 1 && !held && Math.abs(spin) < 0.01;
     if (quiet && gap < (touch ? 30 : 15)) return;
@@ -245,8 +281,9 @@ export function openStage(
       slow = lerp(slow, Math.min(gap, 200), 0.06);
       if (slow > 42) {
         slow = 20;
+        tested = true;
         if (dpr > 1) {
-          dpr = Math.max(1, dpr - 0.25);
+          dpr = kept = Math.max(1, dpr - 0.25);
           resize();
         } else lean = Math.min(3, lean + 1);
       }
@@ -316,6 +353,16 @@ export function openStage(
     };
   io.observe(host);
   ro.observe(host);
+  if (still)
+    on.ready.push(() => {
+      const t = performance.now(),
+        g = renderer.getContext();
+      draw(t, 0.001);
+      g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, new Uint8Array(4)); // waits for the picture
+      if (performance.now() - t > 90) return;
+      dpr = finest();
+      resize();
+    });
   document.addEventListener('visibilitychange', shown);
   canvas.addEventListener('webglcontextlost', (e) => {
     e.preventDefault();
@@ -343,6 +390,11 @@ export function openStage(
     },
     get lean() {
       return lean;
+    },
+    sun: toKey, // from which side the light comes
+    /** Everything has been loaded. */
+    loaded() {
+      for (const f of on.ready.splice(0)) f();
     },
     get moving() {
       return move < 0.98;
