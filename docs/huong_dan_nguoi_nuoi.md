@@ -146,7 +146,9 @@ Ra trại không có sóng vẫn mở được trang, nếu đã mở một lầ
 > **Mục tiêu:** mở ra xem được mà không dập ong, không mất chúa, không gãy bánh tổ.\
 > **Điểm nhấn:** lấy một cầu ở bìa ra trước cho rộng chỗ, rồi mới nhấc cầu giữa, thẳng lên và thật chậm.
 
-Trên trang, bấm **Mở ra xem** ở tổ đỏ rồi bấm **Mở tổ, từng động tác**. Hình 3D làm mẫu từng động tác; bấm **Tiếp** để sang động tác sau, bấm **Xem lại động tác** để coi lại, điện thoại có giọng tiếng Việt thì bấm **Đọc to**. Màn hình không tự tắt trong lúc bạn đang làm.
+Trên trang, bấm **Mở ra xem** ở tổ đỏ rồi bấm **Mở tổ, từng động tác**. Hình 3D làm mẫu từng động tác; bấm **Tiếp** để sang động tác sau, bấm **Xem lại động tác** để coi lại. Màn hình không tự tắt trong lúc bạn đang làm.
+
+**Đang đeo găng, tay dính mật?** Bấm **Đọc to** ở góc hình. Từ đó điện thoại đọc từng động tác: làm xong bấm **Tiếp** là nó đọc động tác sau, qua cả phần nhìn bốn chỗ và phiếu việc; các nút cũng to ra. Nút này chỉ hiện khi điện thoại có giọng đọc tiếng Việt. Găng dày thường không bấm được màn hình cảm ứng, lúc đó nhờ một người cầm máy.
 
 | Động tác | Làm thế nào |
 | --- | --- |

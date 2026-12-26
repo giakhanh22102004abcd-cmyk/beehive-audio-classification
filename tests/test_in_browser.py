@@ -82,13 +82,15 @@ def visitor(chromium, address):
     """Opens the page at a size. Whatever a test does, at its end the page has logged no error, missed no file and called no other site."""
     pages, contexts = [], []
 
-    def come(size=(390, 844), at="", card=False, workers="block", start=address):
+    def come(size=(390, 844), at="", card=False, workers="block", start=address, extra=""):
         small = size[0] < 900 or size[1] < 500
         c = chromium.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=small, has_touch=small, locale="vi-VN",
                                  timezone_id="Asia/Ho_Chi_Minh", reduced_motion="reduce", service_workers=workers)
         contexts.append(c)
         if card:
             c.add_init_script(CARD)
+        if extra:
+            c.add_init_script(extra)
         page = c.new_page()
         page.faults = []
         page.on("pageerror", lambda e: page.faults.append(f"error: {e}"))
@@ -216,6 +218,42 @@ def test_a_keeper_goes_from_the_red_hive_to_what_must_be_done(visitor, size):
     page.locator("[data-find='none']:visible").click()
     expect(box).to_contain_text("Cho một cầu có trứng")
     expect(box).to_contain_text("mở xem lại")
+
+
+VOICE = """(() => {   // a phone with a Vietnamese voice; window.said keeps what it has said, and it has always just finished
+  window.said = [];
+  window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+  Object.defineProperty(window, 'speechSynthesis', { value: { speaking: false, getVoices: () => [{ lang: 'vi-VN' }], speak: (u) => window.said.push(u.text), cancel() {}, addEventListener() {} } });
+})();"""
+
+
+def test_the_phone_reads_on_while_the_hands_are_in_the_hive(visitor):
+    """Reading aloud is switched on once: every movement, the four places and the sheet of what to do are read as they come up, and the buttons grow."""
+    page = visitor(extra=VOICE)
+    page.locator("[data-today-rows] [data-visit-go]").first.click()
+    page.locator("[data-visit] [data-step-go='2']:visible").first.click()
+    said = lambda: page.evaluate("window.said.splice(0).join(' ')")  # noqa: E731
+    say, next_ = page.locator("[data-visit-say]"), page.locator(".fd-act__go .hv-btn--go")
+    height = "document.querySelector('.fd-act__go .hv-btn--go').getBoundingClientRect().height"      # a new height counts from the next frame on
+    assert not said()
+    say.click()
+    assert re.search(r"Động tác 1\. .*Đúng khi: .*Hay sai: ", said())
+    page.wait_for_function(f"{height} >= 72")
+    next_.click()
+    assert said().startswith("Động tác 2. Thổi khói cửa tổ.")      # the voice had finished the first one long ago
+    page.locator("[data-move='3']").first.click()
+    assert "3 đến 4 xăng ti mét" in said()
+    page.locator("[data-visit] h3 [data-step-go='3']").click()
+    assert said().startswith("Nhìn bốn chỗ.")
+    page.locator("[data-place='eggs']").click()
+    assert re.match(r"Trứng mới\. .*Tổ khỏe: Mỗi lỗ một que trắng", said())
+    page.locator("[data-visit] h3 [data-step-go='4']").click()
+    page.locator("[data-find='none']:visible").click()
+    assert re.search(r"Nghi đã mất chúa\. .*Bước 1: .*Bước 3: .*mở xem lại: ", said())
+    say.click()
+    page.locator("[data-visit] h3 [data-step-go='2']").click()
+    assert not said()
+    page.wait_for_function(f"{height} < 72")
 
 
 def notebook(name: str, now: datetime = NOW, older: int = 0) -> tuple[dict, dict]:

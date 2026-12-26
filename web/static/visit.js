@@ -98,6 +98,7 @@ export function start(app) {
     lookBox = $('[data-visit-look]', box),
     foundBox = $('[data-visit-found]', box),
     back = $('[data-visit-back]', box),
+    sayOn = $('[data-visit-say]', box),
     pins = Object.fromEntries($$('[data-pin]', box).map((el) => [el.dataset.pin, el])),
     still = $('.fd-visit__still', box);
   // words on the picture while a hive is opened: one mark for every place that a movement names
@@ -134,6 +135,7 @@ export function start(app) {
     ticks = {}, // the steps already done, by finding and way
     kept = null, // what has just been written into the notebook
     told = false, // whether the log of an example hive has been opened
+    loud = false, // the phone reads every step aloud, until the keeper turns it off
     sounds = {},
     live = null;
 
@@ -153,7 +155,7 @@ export function start(app) {
         const w = host.clientWidth,
           h = host.clientHeight,
           low = h < 500; // a phone, or a tablet held upright
-        return [0, step > 1 && low ? (w < 560 ? 72 : 46) : 0, w, h - (step !== 2 ? 58 : low ? 48 : 14)];
+        return [0, step > 1 && low ? (w < 560 ? 80 : 46) : 0, w, h - (step !== 2 ? 58 : low ? 48 : 14)];
       },
     }),
   );
@@ -375,7 +377,7 @@ export function start(app) {
           ? '<button type="button" class="hv-btn hv-btn--go" data-step-go="3">Xong, nhìn bốn chỗ</button>'
           : `<button type="button" class="hv-btn hv-btn--go" data-move="${move + 1}">Tiếp: ${MOVES[move + 1].name}</button>`
       }</div>
-      <div class="fd-act__more"><button type="button" class="hv-btn hv-btn--sm" data-move-again${move ? '' : ' hidden'}>Xem lại động tác</button><button type="button" class="hv-btn hv-btn--sm" data-move-say${reader.can() ? '' : ' hidden'}>Đọc to</button></div>
+      <div class="fd-act__more"><button type="button" class="hv-btn hv-btn--sm" data-move-again${move ? '' : ' hidden'}>Xem lại động tác</button></div>
       <p class="hv-hint">Theo ${links(m.from)}.</p>`;
   }
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -499,7 +501,9 @@ export function start(app) {
       b.setAttribute('aria-expanded', String(Number(b.dataset.stepGo) === n));
     for (const s of $$('[data-visit-step]', box)) s.toggleAttribute('data-open', Number(s.dataset.visitStep) === n);
     show();
-    if (!quiet) toTop();
+    if (quiet) return; // the list has changed, not the keeper's mind
+    toTop();
+    aloud();
   }
   /** On a phone the words stand under the picture: a new step starts at its first line. */
   function toTop() {
@@ -523,16 +527,40 @@ export function start(app) {
   let seen = false;
   function turnTo(i) {
     move = Math.max(0, Math.min(MOVES.length - 1, i));
-    const talking = reader.talking();
     hands();
     show();
     toTop();
-    if (talking) reader.say(aloud());
+    aloud();
   }
-  const aloud = () => {
-    const m = MOVES[move];
-    return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Hay sai: ${m.bad}`;
-  };
+  /** What the step on the screen says, for a keeper whose hands and eyes are in the hive. */
+  function inWords() {
+    if (step === 2) {
+      const m = MOVES[move];
+      return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
+    }
+    if (step === 3) {
+      const p = PLACES[place],
+        seen = $(`[data-comb="${comb}"]`, box).textContent;
+      return p
+        ? `${p.name}. ${p.where} Tổ khỏe: ${p.ok}${comb === 'ok' ? '' : ` ${seen}: ${p[comb]}`}`
+        : `Nhìn bốn chỗ. ${Object.values(PLACES)
+            .map((x) => `${x.name}: ${x.where}`)
+            .join(' ')}`;
+    }
+    const f = FINDINGS[chosen],
+      w = f?.ways[way];
+    if (step !== 4) return '';
+    if (!f)
+      return `Bạn thấy gì? ${Object.values(FINDINGS)
+        .map((x) => `${x.say}.`)
+        .join(' ')}`;
+    return `${f.say}. ${f.means} Cho chắc: ${f.sure} ${w.name ? `${w.name}. ` : ''}${w.need ? `Cần có: ${w.need.join('; ')}. ` : ''}${w.steps
+      .map((x, i) => `Bước ${i + 1}: ${x}`)
+      .join(' ')}${w.not ? ` Nhớ: ${w.not}` : ''} ${later(w.again.days)} mở xem lại: ${w.again.ask}`;
+  }
+  function aloud() {
+    if (loud && !kept) reader.say(inWords());
+  }
   /** Go and see one hive. */
   async function open(next, { scroll = false, quiet = false, step: to = 1 } = {}) {
     if (!next) return;
@@ -576,6 +604,7 @@ export function start(app) {
     found();
     show();
     toTop();
+    aloud();
   }
 
   // ================================================================ what the keeper presses
@@ -603,9 +632,12 @@ export function start(app) {
     if (d.stepGo) go(Number(d.stepGo));
     else if (d.move) turnTo(Number(d.move));
     else if ('moveAgain' in d) live?.again();
-    else if ('moveSay' in d) {
-      if (reader.talking()) reader.stop();
-      else reader.say(aloud());
+    else if (b === sayOn) {
+      loud = !loud;
+      b.setAttribute('aria-pressed', String(loud));
+      box.toggleAttribute('data-loud', loud); // and the buttons grow, for a finger in a glove
+      if (loud) aloud();
+      else reader.stop();
     } else if (b.closest('[data-voice]')) listen(b.closest('[data-voice]').dataset.voice);
     else if (d.comb) {
       comb = d.comb;
@@ -617,6 +649,7 @@ export function start(app) {
       place = place === p ? 'comb' : p;
       if (place === 'cells' && comb !== 'lost') comb = 'lost';
       show();
+      aloud();
     } else if (b === back) {
       place = 'comb';
       show();
@@ -625,6 +658,7 @@ export function start(app) {
     } else if (d.way) {
       way = Number(d.way);
       found();
+      aloud();
     } else if (d.answer) {
       const [, text, to] = promised().then[Number(d.answer)];
       choose(to);
@@ -651,7 +685,7 @@ export function start(app) {
   new IntersectionObserver((e) => {
     seen = e.at(-1).isIntersecting;
     if (!seen && playing) ear.stop();
-    if (!seen && step === 2) reader.stop();
+    if (!seen) reader.stop();
     keepLight();
   }).observe(box);
   document.addEventListener('visibilitychange', () => {
@@ -659,8 +693,7 @@ export function start(app) {
     keepLight();
   });
   reader.ready(() => {
-    const b = $('[data-move-say]', box);
-    if (b) b.hidden = !reader.can();
+    sayOn.hidden = !reader.can();
   });
 
   return {

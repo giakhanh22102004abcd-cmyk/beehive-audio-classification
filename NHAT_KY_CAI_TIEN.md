@@ -27,6 +27,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Máy ghi tự chỉnh âm lượng (49).** Nhiều máy tự vặn to vặn nhỏ, mà mô hình lại nghe độ đều của tiếng. Dựng một máy như vậy bằng máy tính rồi cho cả bộ bản ghi đi qua: đèn đổi màu ở 9 trong 100 giờ, luật cho phép 10. Người nuôi không phải làm gì thêm ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Dấu hiệu để trang tự nhận ra loại máy này thì không đạt, nên không đưa vào.
 - **Tiếng lúc khỏe dùng được bao lâu.** Chưa ai hỏi, và dữ liệu chỉ trả lời tới ngày thứ 30: tới đó đèn vẫn đúng như trước. Nay README, hướng dẫn và sổ của tổ nói rõ giới hạn này ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 
+**Dùng được lúc đang đeo găng**
+
+- *Đọc to* nay là một chế độ. Trước đây đọc xong một động tác là im, phải mò lại đúng cái nút nhỏ dưới chân trang. Nay bật một lần ở góc hình; bấm *Tiếp* tới đâu máy đọc tới đó, qua cả bốn chỗ cần nhìn và phiếu việc phải làm. Các nút phải bấm to thành 72 điểm ảnh.
+
 ## 26/12/2026
 
 > **Mục tiêu:** người nuôi ong nhìn là biết tổ nào ở khu nào cần mở, vì sao, mở ra nhìn chỗ nào; người làm kỹ thuật kiểm lại được từng lời máy nói.\

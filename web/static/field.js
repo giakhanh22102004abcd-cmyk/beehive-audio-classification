@@ -788,6 +788,12 @@ export function start(app) {
       words: [first(DO[state][0]), doubt ? `${DO[state][1]} Chưa chắc lắm: ${doubt}` : DO[state][1]],
     };
   }
+  /** Words as they are said: "3-4 cm" is "3 đến 4 xăng ti mét". */
+  const said = (t) =>
+    t
+      .replace(/<[^>]+>/g, '')
+      .replace(/(\d) ?[-–] ?(?=\d)/g, '$1 đến ')
+      .replace(/(\d) (cm|mm|ml)\b/g, (_, n, u) => `${n} ${{ cm: 'xăng ti mét', mm: 'mi li mét', ml: 'mi li lít' }[u]}`);
   /** The phone reads aloud where it has a Vietnamese voice: for wet hands and tired eyes. */
   const reader = (() => {
     const on = 'speechSynthesis' in window,
@@ -800,11 +806,14 @@ export function start(app) {
       },
       say(text) {
         speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.voice = find();
-        u.lang = 'vi-VN';
-        u.rate = 0.95;
-        speechSynthesis.speak(u);
+        // one sentence at a time: a long text in one piece is cut off after some seconds in Chrome
+        for (const part of said(text).match(/[^.?!]+[.?!]*/g) || []) {
+          const u = new SpeechSynthesisUtterance(part.trim());
+          u.voice = find();
+          u.lang = 'vi-VN';
+          u.rate = 0.95;
+          speechSynthesis.speak(u);
+        }
       },
       /** Now, and again whenever the list of voices has come in. */
       ready(f) {
