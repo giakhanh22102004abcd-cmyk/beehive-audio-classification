@@ -174,9 +174,10 @@ def test_the_test_above_sees_a_covered_button(visitor):
     """A check that never fails proves nothing: here a sheet lies over the first button, and a table is wider than the phone."""
     page = visitor((390, 844))
     page.evaluate("""() => {
-      const b = document.querySelector('.fd-hero .btn--go'), r = b.getBoundingClientRect(), d = document.createElement('div');
-      d.style.cssText = `position:absolute;z-index:99;left:${r.left}px;top:${r.top + scrollY}px;width:${r.width}px;height:${r.height}px`;
-      document.body.append(d);
+      const row = document.querySelector('.fd-hero .btn--go').parentElement, d = document.createElement('div');
+      row.style.position = 'relative'; // the sheet goes where the button goes, also when a letter arrives late and the page moves
+      d.style.cssText = 'position:absolute;z-index:99;inset:0;pointer-events:auto';
+      row.append(d);
       const w = document.createElement('div'); w.style.width = '700px'; w.textContent = 'x'; document.querySelector('main').append(w);
     }""")
     seen = page.evaluate(COVERED)
