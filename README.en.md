@@ -37,6 +37,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 
 - **A whole memory card at once.** The microphone sits inside the hive, the battery and the card in a box outside, so changing a card does not open the hive. The page reads folder and file names to learn which hive, zone and hour a recording belongs to.
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
+- **The regular opening is counted too.** A green lamp does not replace it, so the page lists the hives that nobody has opened for longer than the beekeeper's own schedule, and adds them to the round after the red ones.
 - **Step by step.** Eight movements for opening a hive are shown in 3D, followed by seven cards for what may be found. With gloves on, the phone reads each movement aloud.
 - **Messages on the phone.** A small computer in the yard can record all hives through its microphones, listen and write to the phone by itself. This has not run in a real yard yet.
 - **Is it worth the money?** At 30,000 VND an hour, the labour saved in two years is worth 170,000 to 300,000 VND a hive. That is 56 to 98% of the four circuit boards of a [recorder built by hand](docs/may_ghi_tu_rap.md) (307,000 VND) and 7 to 13% of a bought one (2.3 million VND), so try one or two hives first.

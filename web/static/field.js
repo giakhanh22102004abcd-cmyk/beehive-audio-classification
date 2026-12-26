@@ -753,6 +753,7 @@ export function start(app) {
         mon,
         since: sinceOf(line, lit),
         last: h.entries.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
+        well: h.entries.reduce((a, e) => (e.mark && e.t > a ? e.t : a), ''), // when its healthy sound was taken
         pressed: !!app.pressedOf(h),
       };
       heard.set(h, d);
@@ -854,6 +855,20 @@ export function start(app) {
     const left = Math.round((new Date(`${c.again}T00:00`) - new Date(new Date().toDateString())) / DAY);
     return left <= 0 ? { ask: c.ask, late: -left } : null;
   };
+  // ---- the regular opening, which a green lamp does not replace: the page counts the days, so that nobody has to
+  const EVERY = [7, 10, 14, 21, 30, 45, 60];
+  let every = 30; // days: the month in which mites want to be counted once, until the keeper sets his own
+  try {
+    every = EVERY.find((d) => d === Number(localStorage.getItem('nghe-to:lich'))) || every;
+  } catch {
+    /* a browser that keeps nothing: a month, then */
+  }
+  /** Days since somebody looked into a hive: its last opening in the notebook, or its healthy sound, for which it was opened too. */
+  const idleOf = (h) => {
+    const t = [(h.checks || []).at(-1)?.t || '', hearing(h).well].sort().at(-1),
+      noon = (date) => new Date(`${date}T12:00`);
+    return t ? Math.round((noon(today_()) - noon(t.slice(0, 10))) / DAY) : null;
+  };
   const dayOf = (date) => `${date.slice(8)}/${date.slice(5, 7)}`;
   let visit = null, // opening a hive (visit.js), once it is here
     card = null; // a memory card, a new yard, the notebook in a file (card.js)
@@ -879,6 +894,7 @@ export function start(app) {
       cardOn = $('[data-card-go]', box),
       foot = $('.fd-board__foot', box);
     let walking = false, // the list stands in the order of the round, and the yard shows the way
+      regular = false, // the round takes along the hives whose regular opening has come
       leaves = '08:30'; // when the round begins: bees are out by then
     let farm = app.hives().length ? 'own' : 'sample',
       seen = farm === 'own',
@@ -943,7 +959,9 @@ export function start(app) {
             a.name.localeCompare(b.name, 'vi', { numeric: true }),
         );
       return inOrder.map((h) => {
-        const s = stateOf(h);
+        const s = stateOf(h),
+          due = dueOf((h.checks || []).at(-1)),
+          idle = idleOf(h);
         return {
           id: h.id,
           name: h.name,
@@ -960,7 +978,9 @@ export function start(app) {
           hive: h,
           ver: `${h.entries.length}:${h.entries.at(-1)?.id}:${s.state}`, // changes when a recording comes in or the lamp turns: the opened hive is then told anew
           checked: (h.checks || []).at(-1),
-          due: dueOf((h.checks || []).at(-1)),
+          due,
+          idle,
+          turn: !due && s.state !== 'alarm' && idle >= every, // not opened for longer than the keeper's own schedule
           lot: h.lot === today_(),
         };
       });
@@ -983,6 +1003,26 @@ export function start(app) {
           : ''
       }</details>`;
     };
+    /** The regular opening: the hives whose turn has come, the longest unopened first; or how many days are left. */
+    const schedule = () => {
+      const known = rows.filter((r) => r.idle != null);
+      if (!known.length) return '';
+      const late = known.filter((r) => r.turn).sort((a, b) => b.idle - a.idle),
+        left = every - Math.max(0, ...known.filter((r) => r.idle < every).map((r) => r.idle));
+      return `<details data-regular${$('[data-regular]', rest)?.open ? ' open' : ''}><summary><svg class="fd-cal" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v13H4zM4 10.5h16M8.5 4v4M15.5 4v4"/></svg>${
+        late.length
+          ? `<b>${late.length} tổ</b> tới lịch mở định kỳ`
+          : `<b>Lịch mở định kỳ</b> ${known.every((r) => r.idle >= every) ? 'đã tới, đi cùng tổ đỏ' : `còn ${left} ngày`}`
+      }</summary><p><span>Đèn xanh không thay được lượt này: máy không nghe ra bệnh và ve, và có lúc để sót.</span></p>${
+        late.length
+          ? `<p>${late.map((r) => `<button type="button" class="fd-chip" data-visit-go="${esc(r.id)}" data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}<small>${r.idle} ngày</small></button>`).join('')}</p>`
+          : ''
+      }<p><label class="fd-every">Mở cả trại mỗi <select class="hv-in" data-every>${EVERY.map((d) => `<option value="${d}"${d === every ? ' selected' : ''}>${d} ngày</option>`).join('')}</select></label>${
+        late.length && !(walking && regular)
+          ? '<button type="button" class="hv-btn hv-btn--sm" data-turn>Xếp vào lượt đi hôm nay</button>'
+          : ''
+      }</p></details>`;
+    };
     function draw() {
       const own = farm === 'own';
       rows = own ? ownRows() : sampleRows();
@@ -996,6 +1036,7 @@ export function start(app) {
         order = rows
           .filter((r) => lit(r) && !r.due)
           .sort((a, b) => RANK[a.state] - RANK[b.state] || (b.score ?? -9) - (a.score ?? -9)),
+        late = rows.filter((r) => r.turn).length,
         n = (s, z) => rows.filter((r) => r.state === s && (z == null || r.zone === z)).length;
       for (const b of $$('[data-farm]', box)) {
         const on = b.dataset.farm === farm;
@@ -1020,8 +1061,9 @@ export function start(app) {
                   ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
                   : n('watch')
                     ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
-                    : `Hôm nay chưa tổ nào phải mở${n('none') ? `; ${n('none')} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+                    : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${n('none') ? `; ${n('none')} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
           ]
+            .concat(late && !red && !due.length ? `${late} tổ tới lịch mở định kỳ.` : '')
             .filter(Boolean)
             .join(' ');
       html(
@@ -1070,7 +1112,7 @@ export function start(app) {
         $('[data-book-save]', box).textContent =
           `Sao lưu sổ${much && (old == null || old > 6) ? (old == null ? ' (chưa lưu lần nào)' : ` (lần cuối ${old} ngày trước)`) : ''}`;
       }
-      html(rest, `${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`);
+      html(rest, `${own ? schedule() : ''}${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`);
       tags.forEach((t, i) => {
         const r = drawn[i];
         html(
@@ -1088,17 +1130,21 @@ export function start(app) {
     }
     /**
      * The round of the day: every hive to open, zone after zone, the zone with most of them first. A hive that looked ill last time
-     * comes last of all, so that nothing is carried from it to the others.
+     * comes last of all, so that nothing is carried from it to the others. The regular openings, when taken along, follow the red hives.
      */
     const sickLast = (r) => ['brood', 'mite'].includes(r.checked?.found),
-      calls = (r) => r.state === 'alarm' || !!r.due || r.lot;
+      calls = (r) => r.state === 'alarm' || !!r.due || r.lot || (regular && (r.turn || opened(r)));
     function round() {
       const open = rows.filter(calls),
+        calm = (r) => r.state !== 'alarm' && !r.due && !r.lot, // there for the regular opening only: after the red ones
         here = (z) => open.filter((r) => r.zone === z && !sickLast(r)).length,
         turn = [...zones].sort((a, b) => here(b) - here(a));
       return open.sort(
         (a, b) =>
-          sickLast(a) - sickLast(b) || turn.indexOf(a.zone) - turn.indexOf(b.zone) || rows.indexOf(a) - rows.indexOf(b),
+          sickLast(a) - sickLast(b) ||
+          calm(a) - calm(b) ||
+          turn.indexOf(a.zone) - turn.indexOf(b.zone) ||
+          rows.indexOf(a) - rows.indexOf(b),
       );
     }
     const each = () => Number($('[data-lab-m]')?.value) || 12, // minutes for a hive, as the keeper set them where he counts his hours
@@ -1135,7 +1181,7 @@ export function start(app) {
                 ? `<li class="fd-walk__zone">${esc(r.zone)}${sickLast(r) ? ': mở sau cùng' : ''}</li>`
                 : '';
           return `${zone}<li class="fd-row fd-walk" data-st="${r.state}" data-id="${esc(r.id)}"${opened(r) ? ' data-done' : ''}><b class="fd-walk__n">${opened(r) ? '✓' : i + 1}</b><div>
-          <p class="fd-row__name"><b>${esc(r.name)}</b> · khoảng ${at_.getHours()}:${pad2(at_.getMinutes())}</p><p class="fd-row__how">${esc(r.due ? r.due.ask : r.lot && !r.reason ? 'Đèn xanh, bốc thăm để soát xem máy có bỏ sót không.' : r.reason)}${sickLast(r) ? ' Lần trước nghi bệnh: rửa dao rồi hãy về.' : ''}</p></div>
+          <p class="fd-row__name"><b>${esc(r.name)}</b> · khoảng ${at_.getHours()}:${pad2(at_.getMinutes())}</p><p class="fd-row__how">${esc(r.due ? r.due.ask : r.reason ? r.reason : r.lot ? 'Đèn xanh, bốc thăm để soát xem máy có bỏ sót không.' : r.turn ? `${r.idle} ngày chưa mở. Lượt định kỳ: nhìn cả bệnh và ve.` : 'Đã mở hôm nay.')}${sickLast(r) ? ' Lần trước nghi bệnh: rửa dao rồi hãy về.' : ''}</p></div>
           <button type="button" class="hv-btn${i ? '' : ' hv-btn--go'}" data-visit-go="${esc(r.id)}" data-visit-step-to="${r.due ? 4 : 2}" aria-label="Mở ${esc(r.name)}">${i ? 'Mở' : 'Bắt đầu'}</button></li>`;
         })
         .join('')}${
@@ -1224,11 +1270,14 @@ export function start(app) {
         const i = drawn.findIndex((r) => r.id === b.dataset.visitGo);
         look(i < 0 ? null : i);
         app.goVisit(b.dataset.visitGo, Number(b.dataset.visitStepTo) || 1);
-      } else if (b === walkOn) {
-        walking = !walking;
+      } else if (b === walkOn || 'turn' in b.dataset) {
+        walking = b !== walkOn || !walking;
+        regular = b !== walkOn;
+        if (regular) $('[data-regular]', rest).open = false; // the round needs the room
         look(null);
         draw();
         list.scrollTop = 0;
+        if (regular && innerWidth < 1024) sum.scrollIntoView({ block: 'start' }); // on a phone the button lies below the list
       } else if (b.dataset.zone) look({ zone: Number(b.dataset.zone) });
       else if (b === whole) look(null);
       else if (b.dataset.openBook) app.openHive(b.dataset.openBook);
@@ -1250,6 +1299,17 @@ export function start(app) {
       if (!ev.target.matches('[data-walk-from]') || !ev.target.value) return;
       leaves = ev.target.value;
       draw();
+    });
+    rest.addEventListener('change', (ev) => {
+      if (!ev.target.matches('[data-every]')) return;
+      every = Number(ev.target.value);
+      try {
+        localStorage.setItem('nghe-to:lich', String(every));
+      } catch {
+        /* then it holds until the page is closed */
+      }
+      draw();
+      $('[data-every]', rest)?.focus(); // the list was written anew under the hand
     });
     $('[data-today-send]').addEventListener('click', async () => {
       msg.textContent = await share(letter());
@@ -1288,6 +1348,8 @@ export function start(app) {
       const again = rows.filter((r) => r.due);
       if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
       if (pick('watch').length) l.push(`GHI ÂM THÊM 1–2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
+      const turn = rows.filter((r) => r.turn);
+      if (turn.length) l.push(`TỚI LỊCH MỞ ĐỊNH KỲ, quá ${every} ngày chưa mở: ${turn.map(inZone).join('; ')}.`);
       if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
       if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
       l.push('Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.');

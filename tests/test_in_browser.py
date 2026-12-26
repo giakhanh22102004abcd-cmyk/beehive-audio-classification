@@ -32,6 +32,7 @@ except ImportError:
         raise
     pytest.skip("Playwright is not installed", allow_module_level=True)
 
+expect.set_options(timeout=30_000)   # GitHub's machines are at times several times slower than usual, and five seconds were too few for them once
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 STATIC, AXE = ROOT / "web" / "static", ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
@@ -456,6 +457,31 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     own.locator("[data-one-micro='yes']").click()
     expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("0 bản")
     expect(own).to_contain_text("Ghi tiếng lúc khỏe")
+
+
+def test_the_page_counts_the_days_to_the_regular_opening(visitor, tmp_path):
+    """A green lamp does not replace it, so the page says whose turn has come, by the keeper's own schedule, and takes them along in the round."""
+    page = visitor((1366, 768))
+    lamps = open_notebook(page, tmp_path, older=30)
+    calm = [k.split("/")[1] for k, s in lamps.items() if s["lamp"] != "alarm"]
+    red = len(lamps) - len(calm)
+    fold = page.locator("[data-regular]")
+    expect(fold.locator("summary")).to_contain_text(f"{len(calm)} tổ tới lịch mở định kỳ")
+    fold.locator("summary").click()
+    assert sorted(re.match(r"Tổ \d+", w).group() for w in fold.locator(".fd-chip").all_inner_texts()) == calm
+    fold.locator("[data-every]").select_option("60")
+    expect(fold.locator("summary")).to_contain_text(re.compile(r"Lịch mở định kỳ còn \d+ ngày"))
+    fold.locator("[data-every]").select_option("30")
+    fold.locator("[data-turn]").click()
+    way = page.locator("[data-today-rows] .fd-walk")
+    assert way.count() == len(lamps) and "Lượt định kỳ" not in way.nth(red - 1).inner_text() and "ngày chưa mở. Lượt định kỳ" in way.nth(red).inner_text()   # red ones first
+    way.nth(red).locator("[data-visit-go]").click()
+    page.locator("[data-visit] h3 [data-step-go='4']").click()
+    page.locator("[data-find='queen']:visible").click()
+    page.locator("[data-find-save]").click()
+    left = f"{len(calm) - 1} tổ tới lịch" if len(calm) > 1 else "Lịch mở định kỳ còn 30 ngày"
+    expect(fold.locator("summary")).to_contain_text(left)
+    expect(way.nth(red)).to_contain_text("Đã mở hôm nay")
 
 
 @pytest.mark.parametrize("older", [0, 20])

@@ -802,6 +802,7 @@ html[data-sun="on"] .fd-play {
   gap: 8px;
 }
 .fd-board__sum {
+  scroll-margin-top: calc(var(--nav) + 14px);
   font-size: 20px;
   font-weight: 600;
   line-height: 1.35;
@@ -1232,6 +1233,30 @@ html[data-sun="on"] .fd-play {
 }
 .fd-rest summary b {
   font-weight: 600;
+}
+.fd-cal {
+  flex: none;
+  width: 21px;
+  height: 21px;
+  margin: 0 -1px;
+  fill: none;
+  stroke: var(--u-text-2);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+}
+.fd-chip small {
+  color: var(--u-text-2);
+  font-size: 13px;
+}
+.fd-every {
+  display: inline-flex;
+  gap: 8px;
+  align-items: center;
+  margin-right: 10px;
+}
+.fd-every select {
+  width: auto;
+  min-height: 40px;
 }
 .fd-rest p {
   display: flex;
@@ -2836,7 +2861,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     gap: 6px;
   }
   .fd-zones button {
-    padding-inline: 10px;
+    padding-inline: 8px;
     font-size: 14px;
   }
   .fd-switch .hv-btn {
