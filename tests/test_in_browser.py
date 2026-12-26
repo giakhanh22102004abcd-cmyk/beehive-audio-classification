@@ -411,6 +411,29 @@ def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
         assert all(lamp["why"].split(" so với")[0] in r for r in mine)   # and why, in the station's own words
 
 
+def test_a_yard_of_a_hundred_hives_stays_quick(visitor, tmp_path):
+    """A hundred hives in eight zones, a month of hours each: every lamp stands there, and drawing the list anew, as the page
+    does every minute and at every recording that comes in, is not felt."""
+    def score(i: int, k: int) -> float:
+        lost = 0.5 * min(1, max(0, (k - 660) / 36)) if i % 9 == 3 else 0   # every ninth hive loses its queen two and a half days ago
+        return round(0.3 + 0.05 * ((k * 7 + i) % 5 - 2) + lost, 4)
+
+    times = [(NOW - timedelta(hours=720 - k)).isoformat(timespec="minutes") for k in range(720)]
+    hives = {f"Khu {'ABCDEFGH'[i * 8 // 100]}/Tổ {i + 1}": {"entries": [{"t": t, "mark": k < 12, "file": "", "score_raw": score(i, k)} for k, t in enumerate(times)], "checks": []}
+             for i in range(100)}
+    (tmp_path / "so-trai-lon.json").write_text(json.dumps({"app": "Nghe Tổ", "form": 1, "model": "thử", "hives": hives}, ensure_ascii=False), encoding="utf-8")
+    page = visitor((1366, 768))
+    page.click("[data-farm='own']")
+    with page.expect_file_chooser() as chooser:
+        page.locator("[data-book-open]:visible").click()
+    chooser.value.set_files(tmp_path / "so-trai-lon.json")
+    expect(page.locator("[data-today-msg]")).to_contain_text("72.000 bản ghi", timeout=20000)
+    assert page.locator("[data-today-rows] .fd-row[data-st='alarm']").count() == sum(i % 9 == 3 for i in range(100))
+    assert page.locator("[data-today-zones] button").count() == 8
+    took = page.evaluate("() => { const t = performance.now(); for (let i = 0; i < 20; i++) document.dispatchEvent(new Event('nghe-to:book')); return performance.now() - t; }")
+    assert took < 2000, f"{took / 20:.0f} ms for one list"   # 190 ms when every hive was worked out anew each time, and a phone is several times slower
+
+
 def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     """After an inspection the page keeps the first healthy sound (docs/phan_bien.md, question 28); only another microphone starts again."""
     page = visitor((390, 844))

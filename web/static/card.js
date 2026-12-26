@@ -11,12 +11,15 @@ const STAMP = /(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)[ T_-]*(\d\d)[-_:.h]?(\d\d)/;
 const WELL = /^(tieng)?(luc)?(to)?(con|dang|ro)?khoe$|^healthy$/; // keyOf() of the folder that holds a hive's healthy sound
 const NOISE =
   /^(20\d\d|\d{6}|\d{8}|data|dcim|rec|record(s|ing|ings)?|audio|sounds?|voices?|music|mono|stereo|private|folder\d*|ste\d*|zoom\d*|tascam\d*|newfolder|untitled|noname|card|sdcard|thenho|ghiam|thuam|banghi)$/; // folders a recorder makes by itself
-const MOST = 20000, // files of one card
+const MOST = 200000, // files of one card: forty hives and a month of hours are 28,800
   HEAVY = 80e6, // bytes: a compressed file past this opens to more sound than a phone can hold
   LONG = 30 * 60, // seconds the engine hears in one go (engine.js)
   PIECE = 5 * 60, // of a longer WAV file: the first five minutes of every hour, about as much as the measurements had
   LEAST = 60, // and nothing shorter than this at its end
   HOUR = 3600e3;
+
+/** A count as it is written here: 28.800. */
+const dots = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 
 // ---------------------------------------------------------------- when
 const iso = (x) => x.toISOString().slice(0, 16);
@@ -347,9 +350,13 @@ export function start(app) {
   /** Read what the names and the first bytes say; no sound is opened yet. ``to`` is the hive the keeper already named. */
   async function take(list, to = null) {
     app.own();
-    show('read', `${top('Đưa bản ghi vào')}<p class="hv-hint" role="status">Đang đọc tên tệp…</p>`);
-    const sounds = list.filter((x) => SOUND.test(x.path) && !/(^|\/)\./.test(x.path)).slice(0, MOST),
-      odd = list.length - sounds.length,
+    show(
+      'read',
+      `${top('Đưa bản ghi vào')}<p class="hv-hint" role="status">Đang đọc tên tệp… <span data-read></span></p>`,
+    );
+    const every = list.filter((x) => SOUND.test(x.path) && !/(^|\/)\./.test(x.path)),
+      sounds = every.slice(0, MOST),
+      odd = list.length - every.length,
       items = [],
       fault = [];
     let k = 0;
@@ -357,6 +364,8 @@ export function start(app) {
       while (k < sounds.length) {
         const { file, path } = sounds[k++],
           empty = !file.size;
+        if (k % 1000 === 0 && stage === 'read')
+          $('[data-read]', box).textContent = `${dots(k)} trên ${dots(sounds.length)}`;
         if (empty || (!WAV.test(file.name) && file.size > HEAVY)) {
           fault.push([path, empty ? 'tệp rỗng' : 'tệp nén dài quá, hãy cắt ngắn hơn 30 phút hoặc ghi bằng WAV']);
           continue;
@@ -390,6 +399,8 @@ export function start(app) {
       );
       return;
     }
+    if (every.length > MOST)
+      fault.push([`${dots(every.length - MOST)} bản ghi`, `một lần trang nhận ${dots(MOST)} bản; hãy chọn từng khu`]);
     plan = { groups: sortCard(items, app.hives(), B, to), odd, fault };
     check();
   }
@@ -484,14 +495,14 @@ export function start(app) {
     };
     show(
       'check',
-      `${top(n ? `${n} bản ghi của ${list.length} tổ` : lost ? `${lost} bản ghi` : 'Không có bản ghi mới')}
+      `${top(n ? `${dots(n)} bản ghi của ${list.length} tổ` : lost ? `${lost} bản ghi` : 'Không có bản ghi mới')}
       ${lost ? `<p class="fd-card__ask"><b>${lost} bản chưa rõ của tổ nào.</b> Tên thư mục và tên tệp không nói. Chọn tổ ở dưới.</p>` : ''}
       ${need.length ? `<p class="fd-card__ask"><b>Tổ nào khỏe lúc bắt đầu ghi?</b> Bạn đã mở ra, thấy chúa và trứng mới thì đánh dấu: máy lấy ${R.mark_hours} giờ đầu làm tiếng lúc khỏe để so. Chưa chắc thì để trống.${need.length > 2 ? ` <button type="button" class="fd-link" data-card-all>${need.every((g) => g.well) ? 'Bỏ hết dấu' : 'Đánh dấu cả trại'}</button>` : ''}</p>` : ''}
       ${late ? `<p class="hv-msg" data-kind="warn">${late} bản ghi có giờ ở tương lai. Xem lại đồng hồ của máy ghi.</p>` : ''}
       <ul>${plan.groups.map(row).join('')}</ul>
       ${filed ? `<p class="hv-hint">${filed} tệp không có giờ trong tên: lấy giờ của tệp.</p>` : ''}
       ${skipped.length ? `<details class="fd-card__skip"><summary>Bỏ qua ${known + bad + plan.odd + plan.fault.length + blurred.length} tệp</summary><ul>${skipped.map((x) => `<li>${esc(x)}</li>`).join('')}</ul></details>` : ''}
-      <div class="fd-card__do">${n ? `<button type="button" class="hv-btn hv-btn--go" data-card-run>Nghe ${n} bản ghi</button>` : ''}<button type="button" class="hv-btn" data-card-open="pick">Chọn lại</button></div>
+      <div class="fd-card__do">${n ? `<button type="button" class="hv-btn hv-btn--go" data-card-run>Nghe ${dots(n)} bản ghi</button>` : ''}<button type="button" class="hv-btn" data-card-open="pick">Chọn lại</button></div>
       ${n ? `<p class="hv-hint">${time}</p>` : ''}`,
     );
   }
@@ -537,7 +548,7 @@ export function start(app) {
     show(
       'run',
       `<div class="fd-card__head"><h3 tabindex="-1">Đang nghe</h3><button type="button" class="hv-btn hv-btn--sm" data-card-stop>Dừng</button></div>
-      <p class="fd-card__n"><b data-n>0</b> trên ${all} bản ghi</p>
+      <p class="fd-card__n"><b data-n>0</b> trên ${dots(all)} bản ghi</p>
       <div class="fd-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${all}" aria-valuenow="0" aria-label="Số bản ghi đã nghe"><i style="--w:0%"></i></div>
       <p class="hv-hint" data-now>Bản đầu tiên mất vài giây.</p>
       <ul class="fd-card__done" data-lamps aria-label="Đèn hôm nay của những tổ đã nghe xong"></ul>`,
@@ -545,7 +556,7 @@ export function start(app) {
     const step = (turn) => {
       done++;
       if (stage !== 'run') return;
-      $('[data-n]', box).textContent = done;
+      $('[data-n]', box).textContent = dots(done);
       const bar = $('.fd-bar', box);
       bar.setAttribute('aria-valuenow', done);
       bar.firstElementChild.style.setProperty('--w', `${((done / all) * 100).toFixed(1)}%`);
@@ -640,7 +651,7 @@ export function start(app) {
     show(
       'done',
       `${top(broken ? 'Chưa nghe hết' : me.stop && need ? 'Đã dừng' : 'Xong')}
-      <p>${broken ? 'Chưa tải được bộ phân tích. Kiểm tra mạng rồi đưa thẻ vào lại, bản nào nghe rồi sẽ được bỏ qua. ' : ''}<b>${heard} bản ghi</b> của ${touched.length} tổ đã vào sổ.${kept ? '' : ' Trình duyệt hết chỗ lưu: hãy bấm “Sao lưu sổ” ngay, trước khi đóng trang.'}${me.stop && !need ? ` Còn ${all - done} bản của những ngày trước chưa nghe; lần sau đưa lại cả thẻ thì trang nghe tiếp.` : ''}</p>
+      <p>${broken ? 'Chưa tải được bộ phân tích. Kiểm tra mạng rồi đưa thẻ vào lại, bản nào nghe rồi sẽ được bỏ qua. ' : ''}<b>${dots(heard)} bản ghi</b> của ${touched.length} tổ đã vào sổ.${kept ? '' : ' Trình duyệt hết chỗ lưu: hãy bấm “Sao lưu sổ” ngay, trước khi đóng trang.'}${me.stop && !need ? ` Còn ${all - done} bản của những ngày trước chưa nghe; lần sau đưa lại cả thẻ thì trang nghe tiếp.` : ''}</p>
       <ul class="fd-card__lamps">${words.join('')}</ul>
       ${surer.map((x) => `<p class="hv-msg" data-kind="warn">${x}</p>`).join('')}
       ${
@@ -679,18 +690,18 @@ export function start(app) {
       setTimeout(() => URL.revokeObjectURL(a.href), 4000);
     }
     app.lent(day);
-    return `Đã lưu ${hives.length} tổ, ${sum(hives, (h) => h.entries.length)} bản ghi vào tệp ${name}. Cất tệp ở Zalo, Drive hay máy tính; cần thì bấm “Mở sổ đã lưu”. Tệp không có tiếng ong, chỉ có số đo và những lần đã mở tổ.`;
+    return `Đã lưu ${hives.length} tổ, ${dots(sum(hives, (h) => h.entries.length))} bản ghi vào tệp ${name}. Cất tệp ở Zalo, Drive hay máy tính; cần thì bấm “Mở sổ đã lưu”. Tệp không có tiếng ong, chỉ có số đo và những lần đã mở tổ.`;
   }
   const unpack = (done) =>
     ask('book', async ([f]) => {
       try {
-        if (f.size > 120e6) throw new Error('Tệp lớn quá, không giống sổ của Nghe Tổ.');
+        if (f.size > 400e6) throw new Error('Tệp lớn quá, không giống sổ của Nghe Tổ.');
         const told = B.join(app.hives(), B.unpack(await f.text()));
         await app.save();
         app.settle(app.hives(), true);
         app.own();
         done(
-          `Đã mở sổ: ${told.hives ? `thêm ${told.hives} tổ` : 'không có tổ mới'}${told.met ? `, gộp vào ${told.met} tổ đã có` : ''}; thêm ${told.entries} bản ghi và ${told.checks} lần mở tổ.`,
+          `Đã mở sổ: ${told.hives ? `thêm ${told.hives} tổ` : 'không có tổ mới'}${told.met ? `, gộp vào ${told.met} tổ đã có` : ''}; thêm ${dots(told.entries)} bản ghi và ${told.checks} lần mở tổ.`,
         );
       } catch (e) {
         done(e.message);

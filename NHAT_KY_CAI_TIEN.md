@@ -38,6 +38,11 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Khâu nào đã thử, khâu nào chưa.** Phần kỹ thuật của trang nay mở đầu bằng [một dải năm khâu](README.md#mục-tiêu-và-đã-tới-đâu): nghe, gửi, so, nhắn, mở tổ. Dưới mỗi khâu ghi phần đã thử và phần chưa, để người chấm khỏi phải tự gom từ nhiều trang.
 
+**Dùng được ở trại lớn**
+
+- **Dựng một cuốn sổ 100 tổ, tám khu, ba tháng ghi mỗi giờ (216.000 bản)** rồi mở trang ra dùng, thì lộ ba lỗi. Danh sách trại mất 0,6 giây để vẽ lại, mà nó vẽ lại mỗi phút và sau mỗi bản ghi mới; nay mất một phần trăm giây. Thẻ nhớ có hơn 20.000 tệp thì phần dư bị bỏ mà trang không nói, nên trại 40 tổ ghi một tháng sẽ mất tiếng của hơn mười tổ; nay nhận tới 200.000 tệp, đã thử với 28.800. Sổ nặng hơn 120 MB thì lưu ra được mà không mở lại được; nay mở được tới 400 MB.
+- Trại có hơn sáu khu thì nút khu thu lại một dòng, để danh sách tổ không bị đẩy khuất ([ảnh trại 100 tổ](docs/huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)).
+
 **Dùng được lúc đang đeo găng**
 
 - *Đọc to* nay là một chế độ. Trước đây đọc xong một động tác là im, phải mò lại đúng cái nút nhỏ dưới chân trang. Nay bật một lần ở góc hình; bấm *Tiếp* tới đâu máy đọc tới đó, qua cả bốn chỗ cần nhìn và phiếu việc phải làm. Các nút phải bấm to thành 72 điểm ảnh.

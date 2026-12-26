@@ -651,7 +651,7 @@ export function start(app) {
         unfolded = shown === h.id && $('.fd-one__recs', rest)?.open; // painting again must not fold what the keeper has opened
       shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
-      const lamps = s.mon.series.map((x) => ({
+      const lamps = monitorLocal(h.entries).series.map((x) => ({
         ms: wall(x.t),
         state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
       }));
@@ -730,12 +730,38 @@ export function start(app) {
   }
 
   // ================================================================ today: which hive first
+  const heard = new WeakMap(); // a hive -> what its recordings say, kept until they change
+  /** The day of one hive, worked out once: a hundred hives over three months are 216,000 recordings, and the list is drawn anew
+   *  every minute and at every recording that comes in. */
+  function hearing(h) {
+    let marks = 0,
+      scores = 0;
+    h.entries.forEach((e, i) => {
+      if (e.mark) marks += i + 1;
+      scores += (Number(e.score_raw) || 0) * ((i % 89) + 1); // two recordings that change places change the sum
+    });
+    const key = `${h.entries.length} ${marks} ${scores} ${h.entries.at(-1)?.t}`;
+    let d = heard.get(h);
+    if (d?.key !== key) {
+      const { series, ...mon } = monitorLocal(h.entries), // the line of all its days is heavy, and only the opened hive shows it
+        line = series.map((x) => ({
+          ms: wall(x.t),
+          state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
+        }));
+      d = {
+        key,
+        mon,
+        since: sinceOf(line, lit),
+        last: h.entries.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
+        pressed: !!app.pressedOf(h),
+      };
+      heard.set(h, d);
+    }
+    return d;
+  }
   function stateOf(h, now = Date.now()) {
     // a hive of the keeper's own notebook, in words he can act on
-    const mon = monitorLocal(
-        h.entries.map((e) => ({ t: e.t, score_raw: e.score_raw, mark: !!e.mark, parts: e.parts })),
-      ),
-      last = h.entries.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
+    const { mon, since, last, pressed } = hearing(h),
       local = now - new Date(now).getTimezoneOffset() * 60e3,
       old = (local - last) / DAY;
     const checked = (h.checks || []).at(-1);
@@ -767,12 +793,7 @@ export function start(app) {
         words: ['Ghi cho đủ', `24 giờ qua mới có ${mon.recordings} bản, cần ${R.monitor_min_recordings}.`],
       };
     const state = KEY[mon.status],
-      line = mon.series.map((x) => ({
-        ms: wall(x.t),
-        state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
-      })),
-      since = sinceOf(line, lit),
-      doubt = app.pressedOf(h)
+      doubt = pressed
         ? `tệp ghi bị nén mạnh quá. ${app.B.KEEP_WHOLE}`
         : mon.confident
           ? ''
@@ -1010,7 +1031,7 @@ export function start(app) {
             const red = n('alarm', z),
               amber = n('watch', z),
               green = n('ok', z);
-            return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ cần mở` : amber ? `${amber} tổ ghi thêm` : green ? 'yên' : 'chưa đủ bản ghi'}</span></button></li>`;
+            return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ<i> cần mở</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : green ? 'yên' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
           })
           .join(''),
       );

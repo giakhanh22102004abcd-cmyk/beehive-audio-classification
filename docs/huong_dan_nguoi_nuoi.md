@@ -107,7 +107,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
    Viết *To 1*, *Tổ 01* hay *to_1* đều được. Tên tệp cứ để như máy ghi đặt, miễn có ngày giờ. Máy ghi một mạch cả ngày thành một tệp WAV dài thì trang tự lấy năm phút của mỗi giờ.
 3. **Đưa cả thẻ vào.** Bấm **Đưa bản ghi vào** rồi chọn thư mục của thẻ, hoặc kéo thả vào trang. Trang cho xem nó hiểu thế nào: tổ nào, mấy bản, từ lúc nào đến lúc nào. Lần đầu thì đánh dấu những **tổ khỏe lúc bắt đầu ghi**.
-4. **Bấm Nghe.** Trang nghe ngày mới nhất trước, nên đèn hôm nay của cả trại sáng lên sớm. Những ngày trước nghe sau, để biết tổ kêu lạ từ bao giờ; bận thì bấm Dừng. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua.
+4. **Bấm Nghe.** Trang nghe ngày mới nhất trước, nên đèn hôm nay của cả trại sáng lên sớm. Những ngày trước nghe sau, để biết tổ kêu lạ từ bao giờ; bận thì bấm Dừng. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua. Trước khi nghe, trang báo mất chừng bao lâu: trên máy tính hai nhân, một bản năm phút mất 1,2 giây, nên 40 tổ ghi cả ngày mất chừng 20 phút. Điện thoại chậm hơn nhiều; trại vài chục tổ thì dùng máy tính, hoặc [lắp trạm](tram_o_trai.md) để máy tự nghe.
 5. **Nhiều tổ cùng đỏ thì bấm Xếp lượt đi.** Trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.
 
 ✅ *Đúng khi:* Trang ghi đúng số bản của từng tổ, tổ nào cũng sáng đèn.\
@@ -115,9 +115,15 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 **Giữ sổ cho chắc.** Sổ nằm trong máy đang mở trang, không gửi đi đâu.
 
-- Mỗi tuần bấm **Sao lưu sổ**. Ra một tệp nhỏ: gửi vào Zalo của mình, hoặc cất trong máy tính.
+- Mỗi tuần bấm **Sao lưu sổ**. Ra một tệp: gửi vào Zalo của mình, hoặc cất trong máy tính. Bốn mươi tổ ghi mỗi giờ thì sau một tháng tệp nặng chừng 6 MB.
 - Đổi điện thoại, hay muốn xem trên máy tính: mở trang ở máy mới, bấm **Mở sổ đã lưu**.
 - Dùng iPhone thì thêm trang vào **Màn hình chính** rồi luôn mở từ đó. Nếu chỉ mở trong Safari, bảy ngày không vào lại là Safari có thể tự xóa sổ.
+
+**Trại nhiều tổ.** Trang được thử với một cuốn sổ dựng sẵn: 100 tổ ở tám khu, ghi mỗi giờ suốt ba tháng, 216.000 bản. Trên máy tính hai nhân, trang mở sổ đó mất hơn một giây, vẽ lại danh sách mất khoảng một phần trăm giây. Làm chậm máy bốn lần cho giống điện thoại thì sổ 40 tổ mở mất hơn hai giây. Chưa thử trên điện thoại thật.
+
+![Trại 100 tổ ở tám khu trên hình 3D, mười một tổ có vòng đỏ và nhãn số; bên cạnh là danh sách: khu nào mấy tổ, tổ nào mở trước, vì sao](../assets/screenshots/trai-lon.jpg)
+
+*Sổ trong ảnh do máy tính dựng ra để thử sức trang, đèn không phải của tổ thật.*
 
 **Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ, và phải in lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được, như địa chỉ của [trạm](tram_o_trai.md). Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
 
