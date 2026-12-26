@@ -618,6 +618,17 @@ html[data-sun="on"] .fd-play {
   background: #ffb01f;
   color: #111;
 }
+/* a name lifted out of the way of another stays tied to its hive */
+.fd-tag::before {
+  content: "";
+  position: absolute;
+  top: -2px;
+  left: -1px;
+  width: 2px;
+  height: calc(var(--up, 0px) + 2px);
+  background: #fff;
+  box-shadow: 0 0 3px rgb(0 0 0 / 45%);
+}
 .fd-tag :is(em, i) {
   font-style: normal;
 }
@@ -631,9 +642,21 @@ html[data-sun="on"] .fd-play {
   background: #fff;
   color: #111;
 }
-:is(.fd-tag, .fd-sign)[data-out],
-.fd-sign {
+:is(.fd-tag, .fd-sign)[data-out] {
   display: none;
+}
+/* the painted boards are too small to read: each zone carries its name in letters, over its board or beside it */
+.fd-sign span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 3px 9px;
+  border-radius: 6px;
+  background: rgb(17 17 17 / 82%);
+  color: #fff;
+  font: 600 14px/1.3 var(--font-text);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
 }
 /* one's own yard from above, flat: a square a hive, ringed in the colour of its lamp */
 .fd-plan {
@@ -2513,12 +2536,11 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     border-right: 0;
   }
   .fd-yard {
-    min-height: 420px;
+    min-height: clamp(420px, min(56vw, 60svh), 560px);
   }
   .fd-steps {
     grid-template-columns: minmax(0, 1fr);
     gap: 40px;
-    max-width: 640px;
   }
   .fd-steps > li {
     display: block;
@@ -2697,21 +2719,6 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
   [data-walking] .fd-tag > span > b {
     margin: 0;
-  }
-  .fd-sign:not([data-out]) {
-    display: block;
-  }
-  .fd-sign span {
-    position: absolute;
-    top: 0;
-    right: 0;
-    padding: 3px 8px;
-    border-radius: 6px;
-    background: rgb(17 17 17 / 78%);
-    color: #fff;
-    font: 600 13.5px/1.3 var(--font-text);
-    white-space: nowrap;
-    transform: translateY(-50%);
   }
   .fd-key {
     margin: 0;

@@ -563,7 +563,7 @@ export function start(app) {
         if (e.at(-1).isIntersecting)
           load().then((d) => {
             if (!d || spots.length) return;
-            spots = d.spots;
+            spots = d.spots.sort((a, b) => a.time.localeCompare(b.time));
             const label = { calm: 'Lúc tổ khỏe', lost: 'Lúc máy báo', wrong: 'Lần máy nhầm' };
             pick.innerHTML = spots
               .map(

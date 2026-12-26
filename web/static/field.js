@@ -836,6 +836,8 @@ export function start(app) {
       msg = $('[data-today-msg]'),
       score = $('[data-score]'),
       note = $('[data-yard-note]'),
+      key = $('[data-board-key]'),
+      keyText = key.textContent, // what the example yard shows
       tagBox = $('[data-yard-tags]'),
       plan = $('[data-yard-plan]'),
       whole = $('[data-yard-all]'),
@@ -858,7 +860,7 @@ export function start(app) {
         tagBox.append(t);
         return t;
       });
-    // the painted boards in the scene are too small to read on a phone: there each zone carries its name in letters
+    // the painted boards in the scene are too small to read: each zone carries its name in letters
     const signs = Array.from({ length: 12 }, () => {
       const t = document.createElement('div');
       t.className = 'fd-sign';
@@ -969,6 +971,7 @@ export function start(app) {
           b.textContent = `Trại của tôi${app.hives().length ? ` (${app.hives().length})` : ''}`;
       }
       note.hidden = own;
+      key.textContent = own ? 'Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.' : keyText;
       for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
       foot.hidden = !rows.length;
       const red = rows.filter((r) => r.state === 'alarm' && !r.due).length; // a hive that is due stands in its own group

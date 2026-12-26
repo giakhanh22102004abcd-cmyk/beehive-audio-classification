@@ -416,3 +416,28 @@ def test_the_hive_stands_there_in_three_dimensions(visitor):
     page.wait_for_timeout(2500)
     after = canvas.screenshot()
     assert before != after and min(len(before), len(after)) > 40_000   # a picture with a hive in it does not press into a few bytes
+
+
+NAMES = """() => {
+  const box = (e) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.right, r.bottom]; };
+  const all = (css) => [...document.querySelectorAll(css)].map((e) => [e.textContent, ...box(e)]);
+  return { yard: box(document.querySelector('[data-yard3d]')), hives: all('.fd-tag:not([data-out]) > span'), zones: all('.fd-sign:not([data-out]) span') };
+}"""
+
+
+@pytest.mark.parametrize("size", [(390, 844), (820, 1180), (1366, 768)], ids=["điện thoại", "máy tính bảng", "máy tính"])
+def test_every_name_in_the_yard_can_be_read(visitor, size):
+    """A hive that calls and whose name is cut off, or lies under another, is a hive nobody finds."""
+    page = visitor(size, "#hom-nay", card=True)
+    page.locator("[data-yard3d][data-live]").wait_for(timeout=90_000)
+    page.wait_for_timeout(1500)
+    seen = page.evaluate(NAMES)
+    calling = page.locator("[data-today-rows] [data-id]").count()   # the same hives as in the list beside the picture
+    assert calling > 5 and len(seen["hives"]) == calling and len(seen["zones"]) == 3
+    left, top, right, bottom = seen["yard"]
+    names = seen["hives"] + seen["zones"]
+    for name, x0, y0, x1, y1 in names:
+        assert left <= x0 and x1 <= right and top <= y0 and y1 <= bottom, f"{name} is cut off"
+    for k, (a, ax0, ay0, ax1, ay1) in enumerate(names):
+        for b, bx0, by0, bx1, by1 in names[k + 1:]:
+            assert min(ax1, bx1) - max(ax0, bx0) < 1 or min(ay1, by1) - max(ay0, by0) < 1, f"{a} lies over {b}"

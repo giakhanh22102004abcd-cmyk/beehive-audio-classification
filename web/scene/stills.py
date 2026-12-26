@@ -51,7 +51,7 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     "poster": ((1500, 1500), True, "mountHive(h,{view:'open',state:'off'})"),  # its two lights are drawn by the page, in the colour of the moment
     "step-1": ((1200, 900), False, "mountHive(h,{view:'recorder',state:'ok'})"),
     "step-2": ((1200, 900), False, "mountHive(h,{view:'closed',state:'ok'})"),
-    "step-3": ((1200, 900), SKY, "mountYard(h,{hives:[{state:'alarm'},{state:'ok'},{state:'watch'}],el:.36,az:.36})"),
+    "step-3": ((1200, 750), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'watch'},{state:'alarm'}],across:3,spread:[1.16,1.5],el:.32,az:.5,fov:13,safe:()=>[24,70,1176,690]})"),
     "yard-zones": ((1200, 1300), SKY, f"mountYard(h,{{{zones()},el:.56,az:.18}})"),
     **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite", "dead")},  # what an opened hive can look like
     **{f"move-{k}": move(k) for k in MOVES},

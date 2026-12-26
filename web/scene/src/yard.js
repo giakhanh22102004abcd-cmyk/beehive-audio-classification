@@ -135,9 +135,10 @@ export async function mountYard(
     az = 0.42,
     fov = 26,
     spread = [1.05, 1.5],
+    across = 0, // hives in a row; 0: as many as suit the shape of the picture
     bees = 5,
     tags = null, // one label a hive
-    signs = null, // one label a zone, to the left of it
+    signs = null, // one label a zone: over its board, or to the left of it where the picture is narrow
     paper = '#8f9f68',
   } = {},
 ) {
@@ -193,7 +194,7 @@ export async function mountYard(
         const deep = own.reduce((t, q) => t + Math.max(1, Math.ceil(q.length / c)) * spread[1] + gap, -gap);
         return Math.abs(Math.log((c * spread[0] + 0.6) / (deep * Math.sin(el) + 0.8 * Math.cos(el)) / wide));
       };
-    let cols = clamp(Math.round(Math.sqrt(n * wide * 1.15)), 1, Math.max(n, 1));
+    let cols = across || clamp(Math.round(Math.sqrt(n * wide * 1.15)), 1, Math.max(n, 1));
     if (names.length) for (let c = (cols = Math.min(2, most)); c <= most; c++) if (misfit(c) < misfit(cols)) cols = c;
     plots.length = 0;
     let z0 = 0;
@@ -365,6 +366,7 @@ export async function mountYard(
     wood = mat.wood.clone();
   wood.color.set('#d8c4a4');
   group.add(posts);
+  const boardSize = () => clamp(0.62 + reach * 0.045, 0.7, 1.15);
   function raise() {
     for (const o of [...posts.children]) {
       posts.remove(o);
@@ -381,7 +383,7 @@ export async function mountYard(
     }
     plots.forEach((p, k) => {
       const g = new Group(),
-        size = clamp(0.62 + reach * 0.045, 0.7, 1.15),
+        size = boardSize(),
         leg = new Mesh(new CylinderGeometry(0.018, 0.022, 0.86 * size, 10), wood),
         face = new Mesh(new BoxGeometry(0.62 * size, 0.31 * size, 0.018), [
           wood,
@@ -452,10 +454,47 @@ export async function mountYard(
       far: 0.5 + rnd() * 0.6,
       w: rnd() * TAU,
     });
-  /** How far back the camera must stand for a piece of the ground to fit, hives and all, and where its middle then is. */
+  // ---- names over the hives: they keep their size on the screen, however far the camera stands
+  const NAME = 0.84, // how high over the ground a name points
+    POINTER = 8; // and how far above that its letters begin, in px
+  /** The names that ``seen`` finds a place for, with the room each takes; the others are put away. */
+  const plates = (seen) =>
+    (tags || []).flatMap((t, i) => {
+      const b = t.firstElementChild,
+        at = b && i < list.length && seen(i);
+      t.toggleAttribute('data-out', !at);
+      return at ? [{ t, i, x: at[0], y: at[1], w: b.offsetWidth, h: b.offsetHeight, up: 0 }] : [];
+    });
+  /** No two names lie over each other: from the front of the yard to the back, each is lifted above those already placed. */
+  function stack(names) {
+    names.sort((a, b) => b.y - a.y);
+    names.forEach((n, k) => {
+      n.up = 0;
+      for (let more = true, tries = 0; more && tries < 8; tries++) {
+        more = false;
+        for (const q of names.slice(0, k)) {
+          const beside = Math.abs(q.x - n.x) >= (q.w + n.w) / 2 + 4,
+            above = q.y - q.up - q.h - 5; // the lowest place over that name
+          if (beside || n.y - n.up <= above || n.y - n.up - n.h >= q.y - q.up + 5) continue;
+          n.up = n.y - above;
+          more = true;
+        }
+      }
+      if (n.up > 3 * n.h) n.up = 0; // in a very full yard names may touch rather than float away from their hives
+    });
+  }
+  /** A zone's name stands over its painted board; in a narrow picture beside its middle, where there is room. */
+  const slim = () => host.clientWidth < 440,
+    signAt = (k) => {
+      const [x0, z0, , z1] = plots[k];
+      return slim() ? P.set(x0 - 0.1, 0.02, (z0 + z1) / 2) : P.set(x0 - 0.1, 0.72 * boardSize(), z1 + 0.06);
+    };
+  /** How far back the camera must stand for a piece of the ground to fit, hives and names and all, and where its middle then is. */
   const fit = (area) => {
-    const tall = tags ? 1.05 : 0.8,
-      corner = [];
+    const tall = 0.8,
+      corner = [],
+      inside = (s) => s.x > area.x0 && s.x < area.x1 && s.z > area.z0 && s.z < area.z1,
+      named = plates((i) => inside(spots[i]) && [0, 0]);
     for (const x of [area.x0, area.x1])
       for (const d of [area.z0, area.z1])
         for (const y of [0, d > 0 && rows > 1 ? 0.5 : tall]) corner.push(new Vector3(x, y, d));
@@ -465,7 +504,8 @@ export async function mountYard(
       right = new Vector3(Math.cos(az), 0, -Math.sin(az)),
       up = new Vector3().crossVectors(back, right),
       mid = new Vector3(0, 0.3, 0),
-      t = 2 * Math.tan((fov * Math.PI) / 360);
+      t = 2 * Math.tan((fov * Math.PI) / 360),
+      dots_ = (by1 - by0) / t; // px in one unit of the picture plane
     let far = 4 * reach,
       w = 1,
       h = 1;
@@ -474,18 +514,31 @@ export async function mountYard(
         x1 = -9,
         y0 = 9,
         y1 = -9;
+      const on = (p) => {
+        A.copy(p).sub(mid);
+        const deep = far - A.dot(back);
+        return [A.dot(right) / deep, A.dot(up) / deep];
+      };
       for (const c of corner) {
-        A.copy(c).sub(mid);
-        const deep = far - A.dot(back),
-          px = A.dot(right) / deep,
-          py = A.dot(up) / deep;
+        const [px, py] = on(c);
         x0 = Math.min(x0, px);
         x1 = Math.max(x1, px);
         y0 = Math.min(y0, py);
         y1 = Math.max(y1, py);
       }
+      for (const n of named) {
+        const [px, py] = on(P.set(spots[n.i].x, NAME, spots[n.i].z));
+        n.x = px * dots_;
+        n.y = -py * dots_;
+      }
+      stack(named);
+      for (const n of named) {
+        x0 = Math.min(x0, (n.x - n.w / 2) / dots_);
+        x1 = Math.max(x1, (n.x + n.w / 2) / dots_);
+        y1 = Math.max(y1, (n.up + n.h + POINTER - n.y) / dots_);
+      }
       mid.addScaledVector(right, ((x0 + x1) / 2) * far * 0.9).addScaledVector(up, ((y0 + y1) / 2) * far * 0.9);
-      const need = Math.max((x1 - x0) / (t * shape), (y1 - y0) / t) * 1.08;
+      const need = Math.max((x1 - x0) / (t * shape), (y1 - y0) / t) * 1.06;
       far = lerp(far, far * need, 0.75);
       w = h = 0;
       if (k > 11) {
@@ -716,12 +769,15 @@ export async function mountYard(
     }
     stage?.wake();
   }
-  let shape = '';
+  let shape = '',
+    wording = ''; // what the names over the hives say
   function set(next, zonesNow = names) {
     list = next.slice(0, max);
     names = zonesNow.slice(0, MANY);
-    const was = shape;
+    const was = shape,
+      said = wording;
     shape = `${list.length}|${names.join('|')}|${list.map((h) => h.zone ?? 0).join('')}`;
+    wording = (tags || []).map((t) => t.textContent).join('|');
     const many = shape !== was;
     if (many) {
       layout();
@@ -756,7 +812,7 @@ export async function mountYard(
         s.call = s.dim > 0.9 ? s.want : 0;
       }
     if (many && round.length) route(round);
-    if (many) stage.go('all');
+    if (many || (wording !== said && stage.view === 'all')) stage.go('all'); // other names need other room
     stage.wake();
   }
   const flight = (b, t, to) => {
@@ -853,49 +909,40 @@ export async function mountYard(
     swarm.end();
   }
   const C2 = new Color();
-  // ---- names over the hives, and a click that finds the nearest one
-  const over = (i) => stage.where(P.set(spots[i].x, 0.84, spots[i].z)),
-    lifted = []; // how far each name stands above its usual place
-  /** No two names lie over each other: from the front of the yard to the back, each is lifted above those already placed. */
-  function stack(names) {
-    names.sort((a, b) => b.y - a.y);
-    names.forEach((n, k) => {
-      n.up = 0;
-      for (let more = true, tries = 0; more && tries < 8; tries++) {
-        more = false;
-        for (const q of names.slice(0, k)) {
-          const beside = Math.abs(q.x - n.x) >= (q.w + n.w) / 2 + 4,
-            above = q.y - q.up - q.h - 5; // the lowest place over that name
-          if (beside || n.y - n.up <= above || n.y - n.up - n.h >= q.y - q.up + 5) continue;
-          n.up = n.y - above;
-          more = true;
-        }
-      }
-      if (n.up > 3 * n.h) n.up = 0; // in a very full yard names may touch rather than float away from their hives
-    });
-  }
+  // ---- where the names stand in this frame, and a click that finds the nearest hive
+  const lifted = []; // how far each name stands above its usual place
   stage.on('frame', () => {
-    const names = [];
-    tags?.forEach((t, i) => {
-      const b = t.firstElementChild,
-        [x, y, front] = i < list.length ? over(i) : [];
-      t.toggleAttribute('data-out', !(front && b));
-      if (front && b) names.push({ t, i, x, y, w: b.offsetWidth, h: b.offsetHeight });
+    const names = plates((i) => {
+      const at = stage.where(P.set(spots[i].x, NAME, spots[i].z));
+      return at[2] && at;
     });
     stack(names);
     for (const { t, i, x, y, up } of names) {
-      lifted[i] = stage.still ? up : lerp(lifted[i] ?? up, up, 0.15);
-      t.style.transform = `translate(${x.toFixed(1)}px, ${(y - lifted[i]).toFixed(1)}px)`;
+      const high = (lifted[i] = stage.still ? up : lerp(lifted[i] ?? up, up, 0.15));
+      t.style.transform = `translate(${x.toFixed(1)}px, ${(y - high).toFixed(1)}px)`;
+      t.style.setProperty('--up', `${high.toFixed(1)}px`); // a line ties a lifted name to its hive
+      t.style.zIndex = high > 1 ? 0 : 1; // and passes behind the names in front
     }
+    // a few hives seen from near: there the painted boards can be read, and a name over them would only be in the way
+    const legible = (at) =>
+        (0.62 * boardSize() * host.clientHeight) / (2 * at[3] * Math.tan((fov * Math.PI) / 360)) > 66,
+      boards = (signs || []).map((t, k) => (t.firstElementChild && plots[k] ? [...stage.where(signAt(k))] : null)),
+      spare = !slim() && boards.every((at) => !at || legible(at));
     signs?.forEach((t, k) => {
-      const p = plots[k];
-      if (!p) {
-        t.setAttribute('data-out', '');
-        return;
-      }
-      const [x, y, front] = stage.where(P.set(p[0] - 0.1, 0.02, (p[1] + p[3]) / 2));
-      t.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      t.toggleAttribute('data-out', !front);
+      const b = t.firstElementChild,
+        at = boards[k];
+      t.toggleAttribute('data-out', spare || !at?.[2]);
+      if (spare || !at?.[2]) return;
+      const w = b.offsetWidth,
+        h = b.offsetHeight;
+      let x = at[0] - (slim() ? w / 2 + 4 : 0);
+      for (const q of names)
+        if (
+          Math.abs(q.x - x) < (q.w + w) / 2 + 4 &&
+          Math.abs(q.y - q.up - POINTER - q.h / 2 - at[1]) < (q.h + h) / 2 + 3
+        )
+          x = q.x - (q.w + w) / 2 - 6; // a hive that calls comes first: the zone's name steps aside
+      t.style.transform = `translate(${Math.max(w / 2 + 6, x).toFixed(1)}px, ${at[1].toFixed(1)}px)`;
     });
   });
   const surface = pointer || host;
