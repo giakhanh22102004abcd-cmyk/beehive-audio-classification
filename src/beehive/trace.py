@@ -143,7 +143,9 @@ def summary(records: list[dict]) -> dict:
 
     ok = [r for r in records if r.get("ok")]
     analyses = [r for r in ok if r.get("kind") == "analyze" and "output" in r]
-    status, errors, models = {}, {}, {}
+    status: dict[str, int] = {}
+    errors: dict[str, int] = {}
+    models: dict[str, int] = {}
     for r in ok:
         s = (r.get("output") or {}).get("status")
         if s:

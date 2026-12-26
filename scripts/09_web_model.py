@@ -73,7 +73,12 @@ def forest(model) -> dict[str, np.ndarray]:
 
 def boosted(model) -> dict[str, np.ndarray]:
     """The LightGBM trees of the bee gate, in the same form."""
-    root, feature, threshold, left, right, value = [], [], [], [], [], []
+    root: list[int] = []
+    feature: list[int] = []
+    threshold: list[float] = []
+    left: list[int] = []
+    right: list[int] = []
+    value: list[float] = []
 
     def add(node: dict) -> int:
         if "leaf_value" in node:

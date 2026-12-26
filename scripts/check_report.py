@@ -231,8 +231,8 @@ def main() -> int:
     with (REPORTS / "tables" / "round17_shelf_candidate.csv").open(encoding="utf-8", newline="") as f:
         shelf = {r["measure"]: r for r in csv.DictReader(f)}
     for r in every:  # the other model's raw score; the mark and the 24 hours are worked out as the product does
-        p = min(max(1 - said[r["hive"], r["time"]], 1e-4), 1 - 1e-4)
-        r.update(t=datetime.fromisoformat(r["time"]), raw=math.log(p / (1 - p)))
+        risk = min(max(1 - said[r["hive"], r["time"]], 1e-4), 1 - 1e-4)
+        r.update(t=datetime.fromisoformat(r["time"]), raw=math.log(risk / (1 - risk)))
     for hive in {r["hive"] for r in every}:
         mine = [r for r in every if r["hive"] == hive]
         marks, later = [r["raw"] for r in mine if r["is_mark"] == "True"], [r for r in mine if r["is_mark"] == "False"]

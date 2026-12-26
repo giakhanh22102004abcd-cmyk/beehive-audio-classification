@@ -11,10 +11,10 @@ import json
 import time
 import urllib.parse
 import urllib.request
+from collections.abc import Callable, Iterable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable, Iterable
 
 MANIFEST_PATH = Path(__file__).with_name("zenodo_1321278_nuhive.json")
 USER_AGENT = "beehive-audio-classification/1.0 (dataset download)"

@@ -151,15 +151,14 @@ def app_block(name: str, protocol: str = "hive") -> dict | None:
         return {"threshold": thr, "auroc": auroc(y[scored], score[scored]), "sensitivity": s["sensitivity"], "specificity": s["specificity"],
                 "margin": float(0.25 * np.std(score[scored & (y == 0)])), "clips": int(scored.sum())}
 
-    out = {"absolute": point(z), "marks": []}
+    marks = []
     for n in (1, 3, 6, 12):
         mark_rec = rec.loc[baseline_mask(rec, n), ["hive", "recording"]]
         rel = z.copy()
         for h, g in mark_rec.groupby("hive"):
             rel[hive == h] -= z[np.isin(clip_rec, g["recording"])].mean()
-        out["marks"].append({"mark_recordings": n, **point(rel)})
-    out["own_mark"] = next(m for m in out["marks"] if m["mark_recordings"] == 3)
-    return out
+        marks.append({"mark_recordings": n, **point(rel)})
+    return {"absolute": point(z), "marks": marks, "own_mark": next(m for m in marks if m["mark_recordings"] == 3)}
 
 
 def sampling_effect(raw: pd.DataFrame) -> pd.DataFrame:
@@ -180,7 +179,9 @@ def sampling_effect(raw: pd.DataFrame) -> pd.DataFrame:
                 mark = g["score_raw"].to_numpy()[base].mean() if base.any() else full.loc[(full["hive"] == h) & full["baseline"], "score_raw"].mean()
                 t.loc[g.index, "score_smooth"] = smooth_causal(g["time"].to_numpy(), g["score_raw"].to_numpy() - mark, SMOOTH_HOURS)
             r = ranking(t, "score_smooth", ci=False)
-            scores.append(r["auroc"]), inside.append(r["auroc_within_hive"]), extra.append(strict(t, "score_smooth"))
+            scores.append(r["auroc"])
+            inside.append(r["auroc_within_hive"])
+            extra.append(strict(t, "score_smooth"))
         rows.append({"per_day": per_day, "auroc": float(np.mean(scores)), "auroc_min": float(np.min(scores)), "auroc_max": float(np.max(scores)),
                      "auroc_within_hive": float(np.mean(inside)), **pd.DataFrame(extra).mean().to_dict()})
     return pd.DataFrame(rows)
@@ -245,7 +246,7 @@ def main() -> None:
             continue
         rec = add_scores(raw)
         rec.to_csv(PREDICTIONS_DIR / f"final_{protocol}.csv", index=False, float_format="%.5f")
-        block = {v: ranking(rec, c) for v, c in VARIANTS}
+        block: dict = {v: ranking(rec, c) for v, c in VARIANTS}
         block["contrasts"] = contrasts(rec, "score_smooth")
         block["contrasts_raw"] = contrasts(rec, "score_raw")
         thr = nested_thresholds(rec, "score_smooth")

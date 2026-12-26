@@ -133,7 +133,8 @@ def main() -> None:
             p, b = predict_network(net, scaler, audio, starts, env_values[test], device, use_env=(v == "sensors"))
             proba[v][test] = p
             bee[test] = b
-        np.savez(done, bee=bee[test], history=json.dumps(history), **{v: proba[v][test] for v in variants})
+        fold: dict = {"bee": bee[test], "history": json.dumps(history), **{v: proba[v][test] for v in variants}}
+        np.savez(done, **fold)
         rec = per_recording(table.iloc[test].reset_index(drop=True), proba[variants[0]][test])
         s = score_recordings(rec)
         print(f"[{args.mode}={g}] alarm AUROC {s['alarm_auroc']:.3f} queenless {s['queenless_auroc']:.3f} "

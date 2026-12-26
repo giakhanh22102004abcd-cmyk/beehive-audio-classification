@@ -38,6 +38,8 @@ Cập nhật 26/12/2026, cho mô hình 2.0.0.
 
 **Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 7 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
 
+**Trang có nhẹ không?** Lighthouse 13.9 của Google, giả làm điện thoại tầm trung trên mạng 4G chậm, cho tốc độ 95–97 trên 100; ba mục dễ tiếp cận, đúng chuẩn và dễ tìm đều 100. Lần mở đầu tải 0,7 MB. Mô hình 3D (1,7 MB) tải sau, khi trang đã hiện; lần đo này chưa có nó vì máy đo không có chip đồ họa. Máy chủ lúc đo nén tệp như GitHub Pages; lệnh `http.server` ở trên không nén nên tốc độ còn 86–88. Chưa đo trên điện thoại thật.
+
 Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp mà trình duyệt đọc được, không học lại gì. [Kiểm thử](../tests/test_browser_engine.py) so hai bên trên cùng bản ghi.
 
 ## 2. Giới hạn đầu vào
@@ -163,6 +165,8 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 **Mã trang nằm ở đâu.** Trong `web/static/`: `engine.js` phân tích âm thanh, `app.js` sổ và phần kỹ thuật, `field.js` phần của người nuôi, `card.js` đưa cả thẻ nhớ vào, `book.js` cất và sao lưu sổ, `visit.js` mở tổ, `why.js` lý do của đèn. Khung trang ở `web/page/index.template.html`.
 
 **Sửa mã trang** (`web/static/*.js`, `web/static/css/`, `web/scene/src/`) thì soi lại bằng `cd web && npm install && npm run lint`: ESLint tìm lỗi, Prettier giữ một kiểu viết. GitHub chạy lại lệnh này ở mỗi lần đẩy lên. Trang không cần Node để chạy.
+
+**Sửa mã Python** thì soi lại bằng `pip install -e ".[dev]"`, rồi `ruff check .` và `mypy`: lệnh trước tìm lỗi, lệnh sau xem kiểu dữ liệu có khớp từ đầu tới cuối không. GitHub cũng chạy lại cả hai.
 
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 

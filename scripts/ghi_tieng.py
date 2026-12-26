@@ -81,8 +81,8 @@ def main() -> int:
         faults = [f"{said(k)}: {m}" for k, m in recorder.look().items() if isinstance(m, MicroError)]
         if faults:
             raise MicroError("\n".join(faults))
-    except MicroError as fault:
-        print(fault, file=sys.stderr)
+    except MicroError as wrong:
+        print(wrong, file=sys.stderr)
         return 1
     for key, micro in recorder.look().items():
         loose = isinstance(micro, Micro) and hives[key] == str(micro.no)

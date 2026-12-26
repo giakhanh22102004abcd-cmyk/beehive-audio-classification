@@ -91,7 +91,7 @@ def test_rolling_never_looks_at_the_future_or_at_another_hive():
 
 def test_sensor_notes_speak_only_about_what_was_measured():
     assert sensor_notes() == []
-    levels = {n["key"]: n["level"] for n in sensor_notes(hive_temp=34.5, hive_humidity=55, weather_temp=22, weather_humidity=60)}
+    levels = {n["key"]: n["level"] for n in sensor_notes(hive_temp=34.5, hive_humidity=55, weather_temp=22)}
     assert levels == {"hive_temp": "ok", "hive_humidity": "ok", "temp_gap": "ok"}
     hot = sensor_notes(hive_temp=41.0)
     assert [n["level"] for n in hot] == ["warn"] and "41,0 °C" in hot[0]["text"]  # decimals as Vietnamese writes them

@@ -209,14 +209,14 @@ def train_network(audio, table, env_values, train_rows, settings: DeepSettings =
                 g["lr"] = base * lr_scale
             rows = train_rows[rng.choice(len(train_rows), s.batch_size, p=prob)]
             st = np.clip(start[rows] + rng.integers(-jitter, jitter + 1, len(rows)), lo[rows], hi[rows])
-            wave = np.stack([audio[a : a + WINDOW_SAMPLES] for a in st])
-            wave = torch.from_numpy(int16_to_float(wave)).to(device)
+            cuts = np.stack([audio[a : a + WINDOW_SAMPLES] for a in st])
+            wave = torch.from_numpy(int16_to_float(cuts)).to(device)
             ys = torch.from_numpy(y_state[rows]).to(device)
             yb = torch.from_numpy(bee[rows]).to(device)
             with torch.no_grad():
                 db = augment_db(logmel(wave, relative=False), s, gen)
             env = mask = None
-            if n_env:
+            if scaler is not None:
                 e, m = scaler.transform(env_values[rows])
                 off = rng.random(len(rows)) < s.env_dropout
                 m[off] = 0.0

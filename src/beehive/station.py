@@ -31,9 +31,10 @@ import json
 import os
 import re
 import urllib.request
+from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta, timezone
+from functools import partial
 from pathlib import Path
-from typing import Callable
 from urllib.parse import quote
 
 from . import keeper
@@ -73,7 +74,8 @@ def recorded_at(path: Path) -> datetime:
     m = STAMP.search(path.stem)
     if m:
         try:
-            t, clock = datetime(*map(int, m.groups())), clock_of(path)
+            year, month, day, hour, minute = map(int, m.groups())
+            t, clock = datetime(year, month, day, hour, minute), clock_of(path)
             return t if clock is None else t.replace(tzinfo=clock).astimezone().replace(tzinfo=None)
         except ValueError:
             pass
@@ -131,7 +133,7 @@ def screen(message: dict) -> None:
     print(f"[{message['time']}] {message['title']}\n    " + message["text"].replace("\n", "\n    "), flush=True)
 
 
-def senders(env: dict | None = None) -> dict[str, Callable[[dict], None]]:
+def senders(env: Mapping[str, str] | None = None) -> dict[str, Callable[[dict], None]]:
     """The ways set in the environment, so that no key is ever written on a command line or in the notebook."""
     env = os.environ if env is None else env
     ways: dict[str, Callable[[dict], None]] = {}
@@ -272,7 +274,7 @@ class Station:
             return [self.entry({"t": began.isoformat(timespec="minutes"), **note}, lambda: decode(path.read_bytes()))]
         if not STAMP.search(path.stem):
             began -= timedelta(seconds=long)   # the file's own date is when the recorder closed it
-        return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, lambda s=s: piece_of(path, s))
+        return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, partial(piece_of, path, s))
                 for s in range(0, int(long) - LEAST + 1, HOUR)]
 
     def entry(self, entry: dict, sound: Callable[[], tuple]) -> dict:
@@ -371,7 +373,9 @@ class Station:
 
 def flash(series: list[dict], least: int) -> list[tuple[str, str]]:
     """The messages a whole series of a hive would have caused: (time, colour). For checking the rule on old notebooks."""
-    told, held, out = "ok", [], []
+    told = "ok"
+    held: list[str] = []
+    out: list[tuple[str, str]] = []
     for s in series:
         held = [*held, LAMP[s["level"]] if s["recordings"] >= least else "none"][-STEADY:]
         if len(held) == STEADY and len(set(held)) == 1 and held[-1] not in ("none", told):

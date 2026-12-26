@@ -109,7 +109,8 @@ def split(a: Heard) -> np.ndarray:
 
 def bands(a: Heard, own: np.ndarray) -> tuple[pd.DataFrame, dict]:
     """The put-back test on every minute, and again without the minutes that repeat."""
-    rows, note = [], {}
+    rows: list[dict] = []
+    note: dict = {}
     for name, keep in (("every minute", np.ones(len(a.x), bool)), ("without the repeats", ~a.repeats)):
         clips = np.flatnonzero(keep)
         z, table = a.z[clips], a.table.iloc[clips].reset_index(drop=True)
@@ -219,11 +220,11 @@ def pieces(a: Heard, share: float, feats: np.ndarray, windows: pd.DataFrame) -> 
             left = np.ones((n, 12))
             np.put_along_axis(left, order[:, :k], 0, 1)
             return float((full - answer(rows(left)))[lean].mean())
-        left = np.ones((n, 12 * WHOLE))
-        np.put_along_axis(left, order[:, :k], 0, 1)
-        left, v = left.reshape(n, 12, WHOLE), a.x.copy()
+        flat_left = np.ones((n, 12 * WHOLE))
+        np.put_along_axis(flat_left, order[:, :k], 0, 1)
+        squares, v = flat_left.reshape(n, 12, WHOLE), a.x.copy()
         for g in range(WHOLE):
-            keep = left[:, :, g].copy()
+            keep = squares[:, :, g].copy()
             keep[keep.sum(axis=1) == 0] = 1
             v[:, a.group == g] = rows(keep)[:, a.group == g]
         return float((full - answer(v))[lean].mean())
@@ -357,7 +358,10 @@ def main() -> None:
         copies = samples(a, *store)
         first, trust, found = pieces(a, share, *store)
         ladder, examples = {**first, **ladder}, write_spots(found)
-    digits = lambda v: {k: digits(x) for k, x in v.items()} if isinstance(v, dict) else round(v, 4) if isinstance(v, float) else v  # noqa: E731
+
+    def digits(v):
+        return {k: digits(x) for k, x in v.items()} if isinstance(v, dict) else round(v, 4) if isinstance(v, float) else v
+
     write(REPORTS_DIR / "why.json", digits({
         "what": "Leave-one-hive-out models of the shipped recipe. Shares: Shapley's rule over seven groups of features. See scripts/10_why.py.",
         "lamp": note, "plain": even, "shares_add_up_to": float(gap), "repeated_minutes": int(a.repeats.sum()), "minutes": len(a.repeats),

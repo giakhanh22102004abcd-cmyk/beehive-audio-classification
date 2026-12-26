@@ -120,7 +120,7 @@ def vn(x: float, digits: int) -> str:
     return f"{x:.{digits}f}".replace(".", ",").replace("-", "−")
 
 
-def sensor_notes(hive_temp=None, hive_humidity=None, weather_temp=None, weather_humidity=None) -> list[dict]:
+def sensor_notes(hive_temp=None, hive_humidity=None, weather_temp=None) -> list[dict]:
     """Plain-language reading of the sensors for the app. ``level`` is ok / watch / warn.
     ``sensorNotes`` in web/static/engine.js says the same words; a test compares the two."""
     notes: list[dict] = []

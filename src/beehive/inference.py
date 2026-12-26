@@ -101,9 +101,8 @@ def clean_sensors(sensors: dict | None) -> dict:
         lo, hi = SENSOR_RANGE[key]
         if np.isfinite(v) and lo <= v <= hi:
             out[key] = v
-    hour = (sensors or {}).get("hour")
     try:
-        hour = float(hour)
+        hour = float((sensors or {}).get("hour", "nan"))
         if 0 <= hour < 24:
             out["hour"] = hour
     except (TypeError, ValueError):
@@ -145,7 +144,7 @@ def verdict(p_state: np.ndarray, p_bee: np.ndarray, rules: dict | None = None, m
     p_alarm = float(1.0 - mean[STATE_INDEX["queenright"]]) if has_bee.any() else float("nan")
     judged = n > 0 and nobee_share < r["nobee_share"]
     mode = "own_mark" if mark is not None else "absolute"
-    score = threshold = margin = None
+    score = threshold = margin = float("nan")
     if judged:
         if mark is not None:
             score, threshold, margin = raw_score(p_alarm) - float(mark), float(r["own_threshold"]), float(r["own_margin"])
@@ -174,8 +173,8 @@ def verdict(p_state: np.ndarray, p_bee: np.ndarray, rules: dict | None = None, m
         "p": {k: (round(float(mean[i]), 4) if np.isfinite(mean[i]) else None) for i, k in enumerate(STATE_KEYS)},
         "p_alarm": round(p_alarm, 4) if np.isfinite(p_alarm) else None,
         "score_raw": round(raw_score(p_alarm), 4) if np.isfinite(p_alarm) else None,
-        "score": round(float(score), 4) if score is not None else None,
-        "threshold": round(threshold, 4) if threshold is not None else None,
+        "score": round(float(score), 4) if judged else None,
+        "threshold": round(threshold, 4) if judged else None,
         "mark": round(float(mark), 4) if mark is not None else None,
         "nobee_share": round(nobee_share, 4),
         "confident": not close,
@@ -183,10 +182,10 @@ def verdict(p_state: np.ndarray, p_bee: np.ndarray, rules: dict | None = None, m
     }
 
 
-def _parts(v) -> list[float] | None:
-    """The shares a notebook entry carries, or None for one written before they existed."""
+def _parts(v) -> list[float]:
+    """The shares a notebook entry carries, or nothing for one written before they existed."""
     ok = isinstance(v, (list, tuple)) and len(v) == N_GROUPS and all(isinstance(x, (int, float)) and np.isfinite(x) for x in v)
-    return [float(x) for x in v] if ok else None
+    return [float(x) for x in v] if ok else []
 
 
 def monitor(entries: list[dict], rules: dict | None = None) -> dict:
@@ -227,7 +226,7 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
     def level(mean: float) -> str:
         return "alarm" if mean >= alarm_line else "watch" if mean >= watch_line else "queenright"
 
-    out = {"status": "need_mark", "alarm": False, "mark": None, "mark_recordings": len(marks), "score": None,
+    out: dict = {"status": "need_mark", "alarm": False, "mark": None, "mark_recordings": len(marks), "score": None,
            "threshold": round(alarm_line, 4), "watch_threshold": round(watch_line, 4), "hours": float(r["monitor_hours"]), "recordings": 0,
            "from": None, "to": None, "confident": False, "close_call": [], "why": None, "series": []}
     if marks:
@@ -267,7 +266,7 @@ def spectrogram_png(db: np.ndarray, width: int = 1200, height: int = 96) -> str:
     full = np.concatenate(list(db), axis=1) if len(db) else np.full((64, 8), -80.0)
     img = np.clip((full + 80.0) / 80.0, 0.0, 1.0)[::-1]
     rgba = (colormaps["magma"](img) * 255).astype(np.uint8)
-    pic = Image.fromarray(rgba, "RGBA").convert("RGB").resize((width, height), Image.BILINEAR)
+    pic = Image.fromarray(rgba, "RGBA").convert("RGB").resize((width, height), Image.Resampling.BILINEAR)
     buf = io.BytesIO()
     pic.save(buf, format="PNG", optimize=True)
     return "data:image/png;base64," + base64.b64encode(buf.getvalue()).decode("ascii")
@@ -327,15 +326,16 @@ class HiveAnalyzer:
         """State probabilities per window from the tree model. A ``clip`` model reads up to a
         minute at a time (the mean and the spread of its windows) and every window of that
         minute gets the minute's answer; a ``window`` model answers each window by itself."""
-        model = self.gbm["state"]
-        if self.gbm.get("unit", "window") == "window":
-            if self.gbm.get("uses_env"):
+        gbm = self.gbm or {}
+        model = gbm["state"]
+        if gbm.get("unit", "window") == "window":
+            if gbm.get("uses_env"):
                 e = np.full((len(x), len(INSTANT)), np.nan, np.float32) if env is None else np.repeat(np.asarray(env, np.float32)[None], len(x), 0)
                 x = np.hstack([x, e])
             return model.predict_proba(x)
         from .features import clip_columns, clip_vector
 
-        cols = clip_columns(self.gbm.get("family", "acoustic"))
+        cols = clip_columns(gbm.get("family", "acoustic"))
         cuts = minutes(len(x))
         out = np.empty((len(x), len(STATE_KEYS)), np.float32)
         for lo, hi in zip(cuts[:-1], cuts[1:]):
@@ -350,16 +350,20 @@ class HiveAnalyzer:
             from .deep import predict_waves
 
             ps, pb = predict_waves(self.net, self.scaler, waves, env, self.device)
-            states.append(ps), w_state.append(weights.get("cnn", 1.0))
-            bees.append(pb), w_bee.append(1.0)
+            states.append(ps)
+            w_state.append(weights.get("cnn", 1.0))
+            bees.append(pb)
+            w_bee.append(1.0)
         if self.gbm is not None:
             from .features import acoustic_features
 
             x = self._tools["heard"] = acoustic_features(waves, self._acoustic())   # kept for ``_why``
             if self.gbm.get("state") is not None:
-                states.append(self._gbm_state(x, env)), w_state.append(weights.get("gbm", 1.0))
+                states.append(self._gbm_state(x, env))
+                w_state.append(weights.get("gbm", 1.0))
             if self.gbm.get("bee") is not None and self.net is None:
-                bees.append(self.gbm["bee"].predict_proba(x)[:, 1]), w_bee.append(1.0)
+                bees.append(self.gbm["bee"].predict_proba(x)[:, 1])
+                w_bee.append(1.0)
         p_state = np.average(np.stack(states), axis=0, weights=w_state)
         p_bee = np.average(np.stack(bees), axis=0, weights=w_bee) if bees else np.ones(len(waves))
         return p_state.astype(np.float32), p_bee.astype(np.float32)
@@ -367,11 +371,12 @@ class HiveAnalyzer:
     def _why(self, silent: np.ndarray, bee: np.ndarray, state_model=None) -> dict | None:
         """The reason of the recording just read (``explain.why``), its squares in step with every window. Only for
         the shipped kind of model: trees on one-minute clips, alone."""
-        model = state_model if state_model is not None else (self.gbm or {}).get("state")
-        if self.net is not None or model is None or self.gbm.get("unit") != "clip" or silent.all():
+        gbm = self.gbm or {}
+        model = state_model if state_model is not None else gbm.get("state")
+        if self.net is not None or model is None or gbm.get("unit") != "clip" or silent.all():
             return None
         x = self._tools["heard"]
-        out = why(model, x, bee[~silent], minutes(len(x)), self.gbm.get("family", "acoustic"))
+        out = why(model, x, bee[~silent], minutes(len(x)), gbm.get("family", "acoustic"))
         if out:
             squares = [[0.0] * N_GROUPS for _ in silent]
             for i, row in zip(np.flatnonzero(~silent), out["squares"]):
@@ -471,7 +476,7 @@ class HiveAnalyzer:
             },
             "mark": {"used": mark is not None, "source": mark_source, "value": v["mark"]},
             "sensors": {"used": has_env, "values": {k: sensors[k] for k in SENSOR_FIELDS if k in sensors},
-                        "notes": sensor_notes(sensors.get("hive_temp"), sensors.get("hive_humidity"), sensors.get("weather_temp"), sensors.get("weather_humidity"))},
+                        "notes": sensor_notes(sensors.get("hive_temp"), sensors.get("hive_humidity"), sensors.get("weather_temp"))},
             "windows": windows,
             "why": reason,
             "picture": picture,

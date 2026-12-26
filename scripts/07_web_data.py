@@ -110,7 +110,7 @@ def texts() -> None:
     for path in sorted((STATIC / "data" / "samples").glob("*.json")):
         sample = json.loads(path.read_text(encoding="utf-8"))
         sensors = sample["analysis"]["sensors"]
-        sensors["notes"] = sensor_notes(*(sensors["values"].get(k) for k in ("hive_temp", "hive_humidity", "weather_temp", "weather_humidity")))
+        sensors["notes"] = sensor_notes(*(sensors["values"].get(k) for k in ("hive_temp", "hive_humidity", "weather_temp")))
         write_json(path, sample, separators=(",", ":"))
 
 

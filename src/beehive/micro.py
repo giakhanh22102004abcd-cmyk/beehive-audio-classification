@@ -20,13 +20,13 @@ import re
 import threading
 import wave
 from array import array
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import median
-from typing import Callable
 
 from .keeper import key_of, named, nice
 

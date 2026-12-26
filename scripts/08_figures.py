@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import sys
+from typing import Any
 
 import matplotlib
 
@@ -24,6 +25,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+from matplotlib.artist import Artist
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.font_manager import fontManager
 from matplotlib.lines import Line2D
@@ -97,7 +99,7 @@ def save(fig, name: str) -> None:
 
 
 FIGURES: dict[str, plt.Figure] = {}
-CLEAR = {"path_effects": [withStroke(linewidth=3, foreground="white")]}  # a number that may stand on a line keeps clear of it
+CLEAR: dict[str, Any] = {"path_effects": [withStroke(linewidth=3, foreground="white")]}  # a number that may stand on a line keeps clear of it
 
 
 def auroc_axis(ax, lo: float = 0.25, hi: float = 1.0, ticks=(0.25, 0.5, 0.75, 1.0), label: str = "AUROC", guess: bool = True) -> None:
@@ -203,7 +205,7 @@ def three_steps(final: dict) -> None:
     lo, hi = np.percentile(db, (20, 99.7))
     listen.imshow(db, origin="lower", aspect="auto", extent=extent, vmin=lo, vmax=hi, cmap=LinearSegmentedColormap.from_list("sound", ("#ffffff", "#9cc3f3", BLUE, "#0d2f5c")), interpolation="antialiased")
     listen.set_xticks([0, 15, 30, 45, 60], ["0", "15", "30", "45", "60 giây"])
-    listen.get_xticklabels()[-1].set_ha("right")
+    listen.get_xticklabels()[-1].set_horizontalalignment("right")
     listen.set_yticks([0, 2, 4], ["0", "2 kHz", "4 kHz"])
     listen.set_title(f"Phổ âm của một phút ghi trong tổ, {listened}", loc="left", fontsize=SMALL, color=MUTED, pad=5)
 
@@ -250,7 +252,7 @@ def per_hundred(final: dict) -> None:
     levels = [(name, round(b["operating_point"]["sensitivity"] * 100), round((1 - b["operating_point"]["specificity"]) * 100)) for name, b in (("theo dõi", block["watch"]), ("báo động", block))]
     each = sorted((r["caught_share"], r["hive"]) for r in block["watch"]["replay"])
     good, bad = BLUE, ORANGE
-    square = {"marker": "s", "ls": "", "ms": 7, "mew": 1.3}
+    square: dict[str, Any] = {"marker": "s", "ls": "", "ms": 7, "mew": 1.3}
     names = [Line2D([], [], color=good, label="nhắc đúng", **square), Line2D([], [], color=bad, mfc="white", label="bỏ sót", **square),
              Line2D([], [], color=bad, label="nhắc nhầm", **square), Line2D([], [], color=GREY, mfc="white", label="để yên, đúng", **square)]
     fig, axes = sheet(4.35, f"Trong 100 giờ có vấn đề, mức theo dõi nhắc được {levels[0][1]}, mức báo động {levels[1][1]}",
@@ -282,7 +284,7 @@ def timeline(final: dict) -> None:
     rec = pd.read_csv(PREDICTIONS_DIR / "final_hive.csv", parse_dates=["time"]).sort_values(["hive", "time"])
     block = final["protocols"]["hive"]
     hives = sorted(rec["hive"].unique())
-    names = [Patch(fc=c, alpha=a + 0.12, lw=0, label=n) for (c, a), n in ((BAND[0], "Có chúa"), (BAND[1], "Mất chúa"), (BAND[2], "Chúa mới chưa được nhận"))]
+    names: list[Artist] = [Patch(fc=c, alpha=a + 0.12, lw=0, label=n) for (c, a), n in ((BAND[0], "Có chúa"), (BAND[1], "Mất chúa"), (BAND[2], "Chúa mới chưa được nhận"))]
     names += [Patch(fc="white", ec=GREY, hatch="////", lw=0, label="Giờ làm mốc"), Line2D([], [], color=INK, lw=1, ls=(0, (1, 2)), label="Vạch theo dõi"),
               Line2D([], [], color=INK, lw=1, ls=(0, (5, 3)), label="Vạch báo động")]
     fig, axes = sheet(8.4, "Sau khi mất chúa, S3, S4 và S5 có lúc vượt vạch báo động, S1 thì không",
@@ -374,7 +376,7 @@ def published(final: dict) -> None:
     nuhive = pd.read_csv(TABLES_DIR / "round13c_full_files.csv").groupby("arm")["auroc"].mean()  # both directions, same number of seeds
     farm = farm_summary().loc["S2 per recording, no mark, pooled", "auroc"]
     of = lambda split, hives: papers.query("split == @split and hives == @hives")["auroc"].tolist()
-    rows = (
+    rows: tuple = (
         ("Chia ngẫu nhiên", "phút kế bên đã nằm trong phần học", [], "các bài chỉ báo độ đúng: 95 đến 99%", [(ours["random"], False), (everything, False)]),
         ("Tổ lạ: 2 tổ NU-Hive", "mỗi trạng thái đúng một ngày ghi", of("unseen hive", 2), "", [(nuhive["motion_units"], False), (nuhive["svm_file"], True)]),
         ("Tổ lạ: 4 tổ ở California", "bộ dữ liệu của Nghe Tổ", [], "bài cùng bốn tổ chỉ báo độ đúng: 34 đến 80%", [(final["protocols"]["hive"]["raw"]["auroc"], False)]),

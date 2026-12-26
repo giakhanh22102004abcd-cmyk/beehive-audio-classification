@@ -29,7 +29,7 @@ dependencies = [
 web = ["fastapi>=0.115", "uvicorn>=0.30", "python-multipart>=0.0.12"]
 figures = ["matplotlib>=3.9", "pillow>=10.4"]
 experiments = ["timm>=1.0", "xgboost>=3.0", "requests>=2.31", "h5py>=3.11"]
-dev = ["pytest>=8.2", "httpx>=0.28", "ruff==0.16.9"]
+dev = ["pytest>=8.2", "httpx>=0.28", "ruff==0.16.9", "mypy==2.5.0"]
 
 [project.urls]
 Repository = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
@@ -61,3 +61,10 @@ ignore = ["E731"]
 
 [tool.ruff.lint.per-file-ignores]
 "scripts/experiments/*" = ["E401", "E402", "E701", "E702"] # mỗi tệp là một lần thử đã chạy, giữ nguyên như lúc chạy
+
+[tool.mypy]
+python_version = "3.11"
+files = ["src/beehive", "scripts", "web"]
+exclude = ["scripts/experiments/", "web/scene/", "node_modules/"] # mã đã ra số giữ nguyên; cảnh 3D chạy trong Blender
+ignore_missing_imports = true
+follow_imports = "silent"

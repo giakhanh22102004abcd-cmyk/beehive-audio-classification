@@ -134,7 +134,7 @@ def yard(samples: list[dict], hives: list[dict], rules: dict) -> list[dict]:
 
         state, score = lamp(now)
         one = {"id": s["id"], "n": i + 1, "zone": i // each, "st": state, "fact": s["notes"]["status"]}
-        if state in ("alarm", "watch"):
+        if state in ("alarm", "watch") and score is not None:
             began = now
             for x in reversed([x for x, m in zip(t, h["baseline"]) if not m and x <= now]):
                 if lamp(x)[0] not in ("alarm", "watch"):
@@ -277,7 +277,7 @@ def reasons() -> dict:
     why = measured_reason()
     with (ROOT / "reports" / "tables" / "why_bands.csv").open(encoding="utf-8", newline="") as f:
         out = {r["band"]: float(r["put_back_goes_out"]) for r in csv.DictReader(f) if r["minutes"] == "every minute"}
-    main_band = max(out, key=out.get)
+    main_band = max(out, key=out.__getitem__)
     if main_band != "300_600":
         raise SystemExit(f"the page names the band 300-600 Hz, the measurement now says {main_band}")
     steps = [("Chọn bừa", why["lamp"]["base"])] + [(name, why["ladder"][k]["right"]) for k, name in (("piece", "Nghe 5 giây"), ("minute", "Một phút"), ("hour", "Một giờ"), ("day", "Cả ngày"))]
@@ -378,13 +378,13 @@ def main(check: bool = False) -> int:
     one_mark = next(m for m in one["marks"] if m["mark_recordings"] == rules["mark_min_recordings"])
     recorder, cohort = measured["other_recorder"]["contrasts"]["all"], measured["other_cohort"]["contrasts"]["all"]
     p_shift = {k: float(table("round14_claims_placebo.csv", protocol=k)["p_combined"]) for k in ("hive", "device", "cohort")}
-    trials = [(name, how, m["auroc"], *m["ci"], p) for name, how, m, p in (
+    trials = [(name, how, m["auroc"], m["ci"][0], m["ci"][1], p) for name, how, m, p in (
         ("Tổ chưa từng nghe", f"Học {trained['hives'] - 1} tổ, chấm tổ còn lại", contrasts["all"], p_shift["hive"]),
         ("Máy ghi chưa từng nghe", "Học một máy, chấm máy kia cùng kiểu", recorder, p_shift["device"]),
         ("Đợt thay chúa chưa từng nghe", "Giấu cả hai tổ bị bắt chúa cùng ngày", cohort, p_shift["cohort"]),
         ("Trại mới ở Montréal, Canada", "Trại khác, máy ghi khác, mô hình giữ nguyên", farm, None))]
     result_rows, result_axis = results(trials)
-    known, other, unseen, far = (believed(lo, p) for *_, lo, _, p in trials)
+    known, other, unseen, far = (believed(lo, p) for _, _, _, lo, _, p in trials)
     chosen, sensors = measured["selection"], float(table("env_ablation.csv", features="env", protocol="hive")["alarm_auroc"])
     goal_rows, goals_count = goals([
         (known, "Nhận ra vấn đề ở tổ chưa từng nghe",

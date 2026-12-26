@@ -68,6 +68,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Phút lặp làm đèn trông êm hơn thật.** Bỏ chúng ra thì trong 100 giờ yên ổn, đèn vàng hoặc đỏ sáng nhầm 25 giờ, không phải 20 ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 - **Luật viết trước có đồng hồ của GitHub làm chứng,** thay cho giờ do máy nhóm tự ghi ([câu 17](docs/phan_bien.md#17-luật-ghi-trước-có-kiểm-chứng-được-không)).
 - **Màn hình thấp và máy tính bảng.** Máy tính xách tay có màn hình thấp thì hàng nút chọn góc nhìn đè lên hai nút chính của màn hình đầu; ở bề ngang 640–715 điểm ảnh, hai cột của sổ tổ lấn nhau. Đã sửa, rồi dò 21 cỡ màn hình: không còn nút nào bị che.
+- **Người đọc ngoài Việt Nam.** Bộ dữ liệu là của người nước ngoài, nên có thêm [README tiếng Anh](README.en.md) một trang. Kiểm thử giữ cho mọi con số ở đó cũng có trong bản tiếng Việt.
+- **Máy soi thêm mã và trang.** Mã Python sạch với `mypy`, GitHub chạy lại mỗi lần đẩy lên. Lighthouse của Google chấm trang 95–97 trên 100 về tốc độ ở điện thoại, các mục còn lại 100 ([cách đo và chỗ chưa đo](docs/quan_ly_van_hanh.md#1-chạy-sản-phẩm)).
 
 **Trạm ở trại**
 
@@ -168,7 +170,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - Ghép 5 mô hình (31): hơn trên bộ gốc (0,677) nhưng ở trại ngoài chỉ 0,519 so với 0,660. *Sửa cùng ngày:* nó đã không qua điều kiện lấy mẫu lại ngay trên bộ gốc (84%, cần 90%), nên không nhận vì lý do đó; trại ngoài sau này được đo là chỉ chặn được mô hình sụp hẳn, không đủ để xếp hạng hai mô hình.
 - Độ to của tổ làm dấu hiệu mất chúa (32), ý từ một bài báo trên 3.285 tổ: không lặp lại được, 0,505.
 - Cho mô hình nghe qua máy ghi giả lập (33): kết quả gần nhất từ trước tới nay, 0,700 so với 0,605, qua 4 trong 5 điều kiện đặt trước. Dừng ở điều kiện thứ năm (82% so với 90% cần có), nên chưa nhận. Sẽ chạy lại đúng luật này khi có thêm tổ.
-- Lưu lại [ghi chú tài liệu](reports/chung_cat/tai_lieu.md) (nay 23 nhóm) và [quy tắc không được làm](reports/chung_cat/quy_tac.md) rút từ các lần thua (nay 44).
+- Lưu lại [ghi chú tài liệu](reports/chung_cat/tai_lieu.md) và [quy tắc không được làm](reports/chung_cat/quy_tac.md) rút từ các lần thua.
 
 ## 09/12/2026
 

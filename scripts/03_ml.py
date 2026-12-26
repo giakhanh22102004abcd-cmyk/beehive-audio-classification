@@ -38,7 +38,7 @@ PCA_DIM = 128
 ALL_PROTOCOLS = (*PROTOCOLS, "device")
 FAMILIES = ("acoustic", "resnet50", "cnn14")
 NESTED_FAMILIES = ("acoustic", "motion")
-NESTED_GRID = {
+NESTED_GRID: dict[str, tuple[dict, ...]] = {
     "logreg": ({"C": 0.01}, {"C": 0.1}, {"C": 1.0}),
     "random_forest": ({"min_samples_leaf": 3}, {"min_samples_leaf": 15}, {"min_samples_leaf": 15, "max_features": 0.1}, {"min_samples_leaf": 3, "max_depth": 6}),
     "lightgbm": ({"num_leaves": 15, "min_child_samples": 40}, {"num_leaves": 7, "min_child_samples": 80},
@@ -89,7 +89,7 @@ def sweep(data, jobs, table_name: str, prefix: str) -> None:
 
 
 # Two members that vote with their probabilities: a linear model and a tree model fail on different hives.
-NESTED_BLENDS = (
+NESTED_BLENDS: tuple[dict[str, dict], ...] = (
     {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 15}},
     {"logreg": {"C": 0.01}, "lightgbm": {"num_leaves": 15, "min_child_samples": 40}},
 )
@@ -101,7 +101,7 @@ NESTED_BLENDS = (
 # Appended after round 1, so the index of every round-1 candidate (and its cached fits) is unchanged.
 HIVE = {"_balance": "hive"}
 ALARM_TARGET = {"_target": "alarm"}
-ROUND2_SINGLE = (
+ROUND2_SINGLE: tuple[tuple[str, dict], ...] = (
     ("logreg", {"C": 0.003}), ("logreg", {"C": 0.001}),
     ("logreg", {"C": 0.01, **HIVE}), ("logreg", {"C": 0.003, **HIVE}),
     ("random_forest", {"min_samples_leaf": 40}),
@@ -109,7 +109,7 @@ ROUND2_SINGLE = (
     ("extra_trees", {"min_samples_leaf": 15}),
     ("logreg", {"C": 0.01, **ALARM_TARGET}), ("random_forest", {"min_samples_leaf": 15, **ALARM_TARGET}),
 )
-ROUND2_BLENDS = (
+ROUND2_BLENDS: tuple[dict, ...] = (
     {"logreg": {"C": 0.003}, "random_forest": {"min_samples_leaf": 15}},
     {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 40}},
     {"logreg": {"C": 0.01}, "random_forest": {"min_samples_leaf": 15}, "lightgbm": {"num_leaves": 15, "min_child_samples": 40}},
@@ -147,7 +147,7 @@ def monitor(table: pd.DataFrame, proba: np.ndarray, ci: bool = False) -> dict:
     per contrast (all hours, queen loss, recovery), ``balanced`` (the mean of the last two)
     and ``weakest`` (the lower of the two)."""
     rec = add_scores(per_recording(table, proba))
-    out = {c: ranking(rec, "score_smooth", ci=ci, contrast=c) for c in CONTRASTS}
+    out: dict = {c: ranking(rec, "score_smooth", ci=ci, contrast=c) for c in CONTRASTS}
     two = [out[c]["auroc"] for c in ("loss", "recovery") if np.isfinite(out[c]["auroc"])]
     out["balanced"] = float(np.mean(two)) if two else float("nan")
     out["weakest"] = float(np.min(two)) if two else float("nan")
@@ -312,7 +312,7 @@ def final(data) -> None:
             rec.to_csv(PREDICTIONS_DIR / f"{name}_{protocol}.csv", index=False, float_format="%.5f")
             np.save(PREDICTIONS_DIR / f"{name}_{protocol}_units.npy", rec.attrs["units"].astype(np.float16))
             scored = add_scores(rec)
-            m = {c: ranking(scored, "score_smooth", ci=True, contrast=c) for c in CONTRASTS}
+            m: dict = {c: ranking(scored, "score_smooth", ci=True, contrast=c) for c in CONTRASTS}
             two = [m[c]["auroc"] for c in ("loss", "recovery") if np.isfinite(m[c]["auroc"])]
             m |= {"balanced": float(np.mean(two)) if two else float("nan"), "weakest": float(np.min(two)) if two else float("nan")}
             rows.append({"name": name, **row, "params": json.dumps(params), **monitor_columns(m)})
