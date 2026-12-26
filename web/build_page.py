@@ -139,7 +139,7 @@ def yard(samples: list[dict], hives: list[dict], rules: dict) -> list[dict]:
                 if lamp(x)[0] not in ("alarm", "watch"):
                     break
                 began = x
-            one |= {"score": round(score, 4), "since": round((now - began).total_seconds() / 3600)}
+            one.update(score=round(score, 4), since=round((now - began).total_seconds() / 3600))
         squares = json.loads((DATA / "samples" / f"{s['id']}.json").read_text(encoding="utf-8"))["analysis"]["why"]["squares"]
         lead = 2   # 300-600 Hz, the band the lamp rests on (reasons() stops the build if that changes)
         one["at"] = round(max(range(len(squares)), key=lambda w: squares[w][lead]) * s["duration_s"] / len(squares))
