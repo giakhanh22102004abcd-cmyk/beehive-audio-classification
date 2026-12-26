@@ -86,9 +86,9 @@ def test_tables_render(path):
 @pytest.mark.parametrize("path", PAGES, ids=names)
 def test_every_part_opens_with_its_goal_and_its_highlight(path):
     parts = re.split(r"^(?=## )", FENCE.sub("", path.read_text(encoding="utf-8")), flags=re.M)
-    opening = parts[0]
-    assert "Mục tiêu" in opening and "Điểm nhấn" in opening
-    missing = [p.split("\n", 1)[0] for p in parts[1:] if not re.match(r"## .+\n\n> \*\*Mục tiêu:\*\* .+\\\n> \*\*Điểm nhấn:\*\* .+\n", p)]  # the backslash keeps them on two lines
+    goal, highlight = ("Goal", "Highlight") if path.name.endswith(".en.md") else ("Mục tiêu", "Điểm nhấn")
+    assert goal in parts[0] and highlight in parts[0]
+    missing = [p.split("\n", 1)[0] for p in parts[1:] if not re.match(rf"## .+\n\n> \*\*{goal}:\*\* .+\\\n> \*\*{highlight}:\*\* .+\n", p)]  # the backslash keeps them on two lines
     assert not missing
 
 
@@ -120,6 +120,19 @@ def test_goals_are_told_the_same_way_everywhere():
     assert "Bốn việc đã đạt, hai việc đạt một phần, một việc chưa đạt" in page
     words = {"yes": "● Đạt", "part": "◐ Một phần", "no": "○ Chưa đạt"}
     assert [words[k] for k in re.findall(r'<tr data-done="(\w+)">', page)] == status
+
+
+def test_the_english_readme_tells_the_same():
+    """README.en.md is a summary: every number in it also stands in README.md, and every goal has the same status."""
+    english, readme = text("README.en.md"), text("README.md")
+    plain = lambda page: re.sub(r"\]\([^)]*\)", "]", FENCE.sub("", page))
+    numbers = lambda page: set(re.findall(r"(?<![\w.,])\d+(?:[.,]\d+)*(?!\w)", plain(page)))
+    as_vietnamese = {n: n.translate(str.maketrans(".,", ",.")) for n in numbers(english)}
+    known = numbers(readme)
+    assert len(as_vietnamese) > 50 and not [n for n, v in as_vietnamese.items() if v not in known and n not in known]
+    words = {"● Met": "● Đạt", "◐ In part": "◐ Một phần", "○ Not met": "○ Chưa đạt"}
+    status = lambda page: [line.rstrip(" |").rsplit("| ", 1)[1] for line in page.split("\n") if re.match(r"\| \d\. ", line)]
+    assert [words[s] for s in status(english)] == status(readme)
 
 
 def test_shift_test_of_the_critical_questions():
@@ -308,6 +321,7 @@ def test_counts_quoted_on_the_pages():
         assert f"{len(trials)} lần thử" in text(path)
     assert f"{len(rules)} quy tắc" in text("README.md") and f"{len(rules)} quy tắc" in text("reports/chung_cat/quy_tac.md")
     assert f"{len(questions)} câu" in text("README.md")
+    assert f"{len(trials)} experiments" in text("README.en.md") and f"{len(questions)} hard questions" in text("README.en.md")
 
 
 def test_every_table_and_figure_is_indexed():

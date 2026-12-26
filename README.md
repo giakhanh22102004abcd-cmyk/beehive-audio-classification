@@ -2,7 +2,7 @@
 
 # Nghe Tổ · Phân loại âm thanh tổ ong
 
-[Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) · [Nhật ký dự án](https://app.notion.com/p/Ph-n-lo-i-m-thanh-t-ong-71f9a2d45069831b8726812e0b46d84c) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf)
+[Portfolio](https://giakhanh22102004abcd-cmyk.github.io/) · [Dự án trên website](https://giakhanh22102004abcd-cmyk.github.io/#du-an-hive) · [Nhật ký dự án](https://app.notion.com/p/Ph-n-lo-i-m-thanh-t-ong-71f9a2d45069831b8726812e0b46d84c) · [CV PDF](https://giakhanh22102004abcd-cmyk.github.io/assets/Dang-Gia-Khanh-CV.pdf) · [English](README.en.md)
 
 **Tổ ong nào cần kiểm tra trước?** Nghe Tổ so tiếng ong trong 24 giờ gần nhất với lúc chính tổ đó còn khỏe, rồi báo bốn điều: tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì.
 

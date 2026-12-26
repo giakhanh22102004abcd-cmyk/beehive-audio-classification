@@ -1,0 +1,152 @@
+# Nghe Tổ · Beehive audio classification
+
+[Tiếng Việt](README.md) · English
+
+**Which hive should be opened first?** *Nghe Tổ* ("listen to the hive") compares the sound of a hive over the last 24 hours with the sound the same hive made while it was known to be healthy. It then tells the beekeeper four things: which hive in which zone, what is suspected, why, and what to do.
+
+| At a glance | In one sentence |
+| --- | --- |
+| **Goal** | Help a beekeeper open the hive that needs opening, instead of opening every hive in turn. |
+| **Highlight** | Given one troubled hour and one calm hour of a hive it has never heard, the model ranks them correctly **81** times in 100. In another requeening round and on another farm it is **no better than guessing** (50). |
+| **What it hears** | Queen problems only: a lost queen, or a new queen that the colony has not accepted yet. Brood diseases and mites have to be looked for by eye. |
+| **Try it** | [The page](#try-it) runs entirely in the browser; no sound leaves the computer. |
+| **Check it** | [One command, 5 seconds](#check-it-yourself): every headline number is worked out again from the hourly scores. |
+| **Not for** | Declaring a hive healthy, naming a disease, or replacing an inspection. |
+
+**Đặng Gia Khánh** · Team lead · Course project DPL302, FPT University Da Nang · Version 2.0.0
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/screenshots/trai-hom-nay.jpg">
+  <img src="assets/screenshots/thung-ong-3d.webp" alt="Short film: a yard of hives in 3D with seven hives ringed in red. The hives are numbered in the order of the visit and the path is drawn on the grass. Hive 6 is opened: its sound at the moment of the reminder, the movements of opening a hive, the bottom of the cells where eggs should be, and the card that says what to do">
+</picture>
+
+*Lamps, sounds, dates and reasons are real, taken from 29 recordings of four hives. The hive, the combs, the recorder and the movements are illustrations. Hive 6 in the film is S4, the hive that the model hears best: S4 was flagged 4 hours after it lost its queen, S1 only after 48.*
+
+The app, the documents and the labels in the figures are in Vietnamese. This page is a summary of them; a test checks that every number here also stands in the [Vietnamese README](README.md).
+
+## In the yard
+
+> **Goal:** look at the phone in the morning and know which zone to walk to, which hive to open, and what to do about what is found there.\
+> **Highlight:** the lamp is only a reminder; opening the hive settles it. The beekeeper taps what was found, and the notebook counts how often the lamp was right in that very yard.
+
+| Lamp | Meaning | What to do |
+| --- | --- | --- |
+| 🟢 Green | The hive still sounds as it did when healthy | No need to open it yet; keep the regular inspections |
+| 🟡 Amber | It sounds somewhat different | Record for another 1–2 days |
+| 🔴 Red | Suspected queen problem | Open it today or tomorrow: look for the queen, fresh eggs and queen cells |
+
+- **A whole memory card at once.** The microphone sits inside the hive, the battery and the card in a box outside, so changing a card does not open the hive. The page reads folder and file names to learn which hive, zone and hour a recording belongs to.
+- **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
+- **Step by step.** Eight movements for opening a hive are shown in 3D, followed by seven cards for what may be found.
+- **Messages on the phone.** A small computer in the yard can record all hives through its microphones, listen and write to the phone by itself. This has not run in a real yard yet.
+
+## Goals and status
+
+> **Goal:** build a monitor that a beekeeper can use, and say plainly how far it can be trusted.\
+> **Highlight:** four of the seven goals are met and two are met in part. The hardest one, holding on another date and another farm, is **not met**.
+
+| What it has to do | How it was measured | Result | Status |
+| --- | --- | --- | --- |
+| 1. Notice trouble in **a hive it never heard** | Train on three hives, score the fourth | AUROC **0.81** (0.70–0.91) | ● Met |
+| 2. Hold when **the recorder changes** | Train on one recorder, score the other (two units of the same model) | 0.69 (0.56–0.82), but one of the four hives is ranked backwards | ◐ In part |
+| 3. Hold on **another date and another farm** | Leave out a whole requeening round; take the unchanged model to Montréal | **0.59** (0.45–0.73) and **0.56** (0.45–0.73) | ○ Not met |
+| 4. **Choose the model** without peeking at the scored hive | Compare 24 configurations with nested cross-validation | 0.77 with the choice included | ● Met |
+| 5. Find out whether **sensors** help | Learn from temperature and humidity, score unseen hives | No: only 0.46, so they are not in the model | ● Met |
+| 6. **Usable by a beekeeper** with nothing to install | Open the page and see which hive, why and how | It works, offline too; no real beekeeper has tried it yet | ◐ In part |
+| 7. **Anyone can check** every number | One command recomputes them; retrain on another computer | Every number matches; only the step from raw audio has been run on our machine alone | ● Met |
+
+*AUROC: take one troubled hour and one calm hour; how often does the model rank them correctly? 0.50 is guessing, 1.00 is always right. In rows 1 to 3, "met" means that the 95% interval lies above 0.50 and that the score follows the real dates of queen removal better than shifted dates.*
+
+## How it works
+
+> **Goal:** understand why the model sends a reminder or stays silent.\
+> **Highlight:** comparing a hive with itself and then averaging over a day raises the AUROC on unseen hives from **0.60** to **0.81**.
+
+![Three steps: listen to one minute of sound, subtract the baseline of the same hive, average over 24 hours and read the mean against two lines](reports/figures/three_steps.png)
+
+1. **Listen.** Each minute of sound becomes 522 numbers that describe how the hum *fluctuates*. A logistic regression and a random forest together score the chance of trouble.
+2. **Compare the hive with itself.** The baseline is subtracted: the mean score of the first 12 recorded hours, when the beekeeper knew that the hive was in order.
+3. **Average over a day, then remind.** The hum changes between day and night, so the verdict rests on a mean over 24 hours and not on a single recording.
+
+**What makes a lamp red?** When only the 300–600 Hz band is put back to its healthy state, **97** of 100 red hours turn off; with any other band it is **31** at most. The false red hours come from the same band (74 of 77). The reason shows what the model listens to; it does not prove that the queen is gone.
+
+## Results
+
+> **Goal:** know how much still holds when the model meets something it never heard.\
+> **Highlight:** it works on unseen hives (**0.81**), is uncertain on an unseen recorder (**0.69**), and is no better than guessing in an unseen requeening round (**0.59**) and on an unseen farm (**0.56**).
+
+![Four trials with their 95% intervals: unseen hives 0.81, unseen recorder 0.69, unseen requeening round 0.59, new farm 0.56](reports/figures/results.png)
+
+- **Data.** First three rows: 4 hives in California, June and July 2022, 118 hours of audio, 1,184 scored hours of which 417 in trouble, **2 requeening rounds**. Last row: 3 hives in Montréal, 1,315 recordings. The 95% intervals resample whole days.
+- **Why both 0.81 and 0.59?** In each round, two hives lost their queen on the same day. Leaving out one hive keeps the other hive of that day in the training part; leaving out both gives 0.59.
+- **Is there a model with a higher score?** Yes, 0.84 on these four hives. On the new farm it drops to **0.47**, so it is not used.
+- **Faults in the source data.** In 1,135 of 7,100 minutes a piece of 4.2 seconds repeats; without those minutes 0.81 becomes 0.78. Every recording opens with 0.4 seconds of switch-on noise.
+- **Two levels.** Of 100 troubled hours the watch level (amber or red) catches **65**, and it wrongly flags **19** of 100 calm hours. The alarm level (red) catches 38 and wrongly flags 11.
+
+## Limits
+
+> **Goal:** use it where it fits.\
+> **Highlight:** no reminder does not mean that the hive is healthy.
+
+- **Few events.** Two requeening rounds in one place and two queen losses on another farm. A new model will only be considered after 5 more independent queen losses with known dates; so far there are 2.
+- **Misses.** The watch level misses 35% of the troubled hours, the alarm level 62%.
+- **An experiment, not an ordinary yard.** The author of the dataset removed the queens on purpose, and the hives were opened every day while the colony was getting used to the new queen. Part of the unusual sound may come from the opening.
+- **It needs regular recordings.** A single minute reaches an AUROC of 0.64; going from 24 to 4 recordings a day lowers it from 0.81 to 0.66.
+- **Partly luck.** A recorder that starts a few seconds earlier or later changes the lamp in 18 of 100 hours at one minute per hour; at five minutes per hour the estimate is 10.
+- **Not tried in the field.** No real beekeeper has used it, it has not been measured on *Apis cerana*, there is no recorder of our own, and no veterinarian has reviewed the part on diseases. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
+
+## Try it
+
+> **Goal:** listen, look, and add a recording of your own.\
+> **Highlight:** Python 3.8 or later is enough; there is no library to install.
+
+```bash
+git clone https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification.git
+cd beehive-audio-classification
+python -m http.server 8000 --bind 127.0.0.1 --directory web/static
+```
+
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 real recordings is already there. Your own recordings are analysed in the browser, with the same verdict as the Python version. WAV files of five minutes every hour are the safest choice.
+
+## Check it yourself
+
+> **Goal:** nobody has to take our word for it.\
+> **Highlight:** retraining on another computer gave exactly the published numbers.
+
+| To check | Command | Needs | Time |
+| --- | --- | --- | --- |
+| The numbers on this page | `python scripts/check_report.py` | Python 3.8 or later, nothing else | about 5 seconds |
+| The first three trials, trained again | `python scripts/check_training.py` | `requirements.txt` | about 3 minutes |
+| Why a lamp is red | `python scripts/10_why.py` | `requirements.txt` | about 2 minutes |
+| Browser and Python agree; documents match the tables | `python -m pytest` | `requirements.txt`, Node | about 1 minute |
+
+## Read more
+
+> **Goal:** one page for each question.\
+> **Highlight:** start with the critical questions if you want to find the weak points.
+
+| To learn | Open (in Vietnamese) |
+| --- | --- |
+| 27 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
+| 45 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
+| How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |
+| Which question each table and figure answers | [Index of the reports](reports/README.md) |
+| How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |
+| How to place the microphone, read the lamps and open a hive | [Guide for beekeepers](docs/huong_dan_nguoi_nuoi.md) |
+| How one small computer listens to a whole yard | [Yard station](docs/tram_o_trai.md) |
+
+## Data and licences
+
+> **Goal:** reuse it within the terms.\
+> **Highlight:** code, model and documents are under the MIT licence; each dataset keeps its own.
+
+| Dataset | Used for | Licence |
+| --- | --- | --- |
+| [Smart Bee Colony Monitor](https://www.kaggle.com/datasets/annajyang/beehive-sounds), Anna Yang | Training, testing, the example recordings of the page | CC0 1.0 |
+| [NU-Hive](https://doi.org/10.5281/zenodo.1321278), Nolasco and Benetos | Only to tell whether bees can be heard at all | CC BY 4.0 |
+| [UrBAN](https://doi.org/10.20383/103.0972), Abdollahi et al. | Only to score the model on a new farm | CC BY 4.0 |
+| [Bulić 2026](https://github.com/bulicp/beehive_dataset) | Only for comparison; not used for training, not redistributed | None stated |
+| [Bee Together](https://www.mdpi.com/1424-8220/24/18/6067), Bricout et al. | Only in an experiment, not in the released model | Not verified |
+
+Terms and credits of each part: [NOTICE.md](NOTICE.md). How to cite the project: [CITATION.cff](CITATION.cff). Licence text: [LICENSE](LICENSE).
