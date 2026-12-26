@@ -28,6 +28,10 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
   /** The list of the day: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
   const list = (rows, round) => {
     const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100),
+      told = (r) =>
+        r.turn && round.includes(r)
+          ? `<b>Tới lịch mở định kỳ.</b> ${r.idle} ngày chưa mở. Nhìn cả bệnh và ve.`
+          : `<b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}`,
       d = new Date();
     return put(
       'list',
@@ -36,7 +40,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
         .sort((a, b) => turn(a) - turn(b))
         .map(
           (r) =>
-            `<tr><td>${round.includes(r) ? round.indexOf(r) + 1 : ''}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td><b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}</td><td></td><td></td><td></td></tr>`,
+            `<tr><td>${round.includes(r) ? round.indexOf(r) + 1 : ''}</td><td><b>${esc(r.name)}</b></td><td>${esc(r.zone || '')}</td><td>${LAMP[r.state]}</td><td>${told(r)}</td><td></td><td></td><td></td></tr>`,
         )
         .join('')}</tbody></table>`,
     );

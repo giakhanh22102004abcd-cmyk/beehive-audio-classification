@@ -32,7 +32,7 @@ except ImportError:
         raise
     pytest.skip("Playwright is not installed", allow_module_level=True)
 
-expect.set_options(timeout=30_000)   # GitHub's machines are at times several times slower than usual, and five seconds were too few for them once
+expect.set_options(timeout=30_000)   # five seconds by itself, and GitHub's machines are at times several times slower than usual
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 STATIC, AXE = ROOT / "web" / "static", ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
@@ -475,6 +475,10 @@ def test_the_page_counts_the_days_to_the_regular_opening(visitor, tmp_path):
     fold.locator("[data-turn]").click()
     way = page.locator("[data-today-rows] .fd-walk")
     assert way.count() == len(lamps) and "Lượt định kỳ" not in way.nth(red - 1).inner_text() and "ngày chưa mở. Lượt định kỳ" in way.nth(red).inner_text()   # red ones first
+    page.evaluate(PRINTED)
+    page.locator("[data-print='list']:visible").click()
+    page.wait_for_function("window.printed > 0")
+    assert re.search(r"Tới lịch mở định kỳ\. \d+ ngày chưa mở", page.locator(".fd-paper").text_content())   # and on paper
     way.nth(red).locator("[data-visit-go]").click()
     page.locator("[data-visit] h3 [data-step-go='4']").click()
     page.locator("[data-find='queen']:visible").click()
