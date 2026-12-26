@@ -33,9 +33,9 @@ Cập nhật 26/12/2026, cho mô hình 2.0.0.
 | Đèn của trạm hiện trên trang | Không | Có, khi đặt `NGHE_TO_TRAI` là thư mục của trại |
 | Đưa lên mạng | GitHub Pages hoặc bất kỳ nơi nào chứa tệp tĩnh | Phải chặn `/api/stats` và `/api/trace` trước |
 
-Sổ tổ mà người dùng tự lập nằm trong bộ nhớ của trình duyệt. Đổi trình duyệt hoặc xoá dữ liệu duyệt web thì sổ mất.
+Sổ tổ mà người dùng tự lập nằm trong bộ nhớ của trình duyệt. Đổi trình duyệt hoặc xóa dữ liệu duyệt web thì sổ mất.
 
-**Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 6 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
+**Trên điện thoại,** thông báo và mở khi mất mạng chỉ chạy khi trang nằm ở địa chỉ `https`; trình duyệt không cho phép ở địa chỉ `http` thường, trừ `127.0.0.1`. Bản lưu để mở khi mất mạng (khoảng 7 MB, không gồm 29 bản ghi mẫu) do `web/static/sw.js` giữ. Tệp này được `build_page.py` ghi lại mỗi lần dựng trang, kèm phiên bản mới, nên người dùng nhận bản mới ở lần mở kế tiếp có mạng.
 
 Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp mà trình duyệt đọc được, không học lại gì. [Kiểm thử](../tests/test_browser_engine.py) so hai bên trên cùng bản ghi.
 
@@ -46,11 +46,11 @@ Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hìn
 
 | Giới hạn | Trang tĩnh | Có máy chủ |
 | --- | --- | --- |
-| Định dạng | WAV luôn được; FLAC, OGG, MP3, M4A tuỳ trình duyệt | WAV, FLAC, OGG, MP3 |
-| Dung lượng | Tuỳ bộ nhớ của máy | 200 MB |
+| Định dạng | WAV luôn được; FLAC, OGG, MP3, M4A tùy trình duyệt | WAV, FLAC, OGG, MP3 |
+| Dung lượng | Tùy bộ nhớ của máy | 200 MB |
 | Độ dài | 1 giây tới 30 phút | 1 giây tới 30 phút |
 | Tần số lấy mẫu | Bất kỳ, tự đổi về 8 kHz | Như bên trái |
-| Số bản ghi trong một sổ | Tuỳ bộ nhớ của trình duyệt | 5.000 |
+| Số bản ghi trong một sổ | Tùy bộ nhớ của trình duyệt | 5.000 |
 
 Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng Việt, nói rõ phải làm gì.
 
@@ -148,6 +148,8 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 
 **Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, bảy phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
 
+**Sửa mã trang** (`web/static/*.js`, `web/static/css/`, `web/scene/src/`) thì soi lại bằng `cd web && npm install && npm run lint`: ESLint tìm lỗi, Prettier giữ một kiểu viết. GitHub chạy lại lệnh này ở mỗi lần đẩy lên. Trang không cần Node để chạy.
+
 Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
 
 `06_export.py` ghi đè mô hình đang phát hành. Chỉ chạy sau khi qua mục 7.
@@ -187,7 +189,7 @@ Nhóm có dùng trợ lý lập trình AI. Phạm vi của nó được đặt s
 | Mức | Việc |
 | --- | --- |
 | Tự làm | Đọc mã và dữ liệu, viết và chạy thí nghiệm, chạy kiểm thử, ghi nhật ký, tìm tài liệu, đẩy thay đổi làm kho tốt hơn |
-| Phải hỏi trước | Đổi `models/nghe_to/`, đổi luật trong `card.json`, tải bộ dữ liệu mới, cài thư viện mới, sửa README hay trang web, xoá tệp của người khác |
+| Phải hỏi trước | Đổi `models/nghe_to/`, đổi luật trong `card.json`, tải bộ dữ liệu mới, cài thư viện mới, sửa README hay trang web, xóa tệp của người khác |
 | Không bao giờ | Học trên dữ liệu không có giấy phép, đổi luật sau khi thấy số, đưa mật khẩu vào tệp, ghi âm thanh hay tên tệp của người dùng vào log |
 
 Một phiên làm việc được coi là xong khi người đọc sau trả lời được bốn câu, chỉ bằng tệp trong kho: đã thử gì, luật có ghi trước không, số có chạy lại được không, sản phẩm có bị đổi không. Đổi kết quả hay tính năng thì README phải được sửa trong cùng lần đó.

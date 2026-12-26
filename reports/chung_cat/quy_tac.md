@@ -5,6 +5,8 @@
 
 Đọc trước khi đổi bất cứ thứ gì trong khâu huấn luyện. "Lần N" là dòng N trong [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng); "vòng N" có chi tiết trong [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
+*Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
 ## Đọc nhanh: tám quy tắc quan trọng nhất
 
 > **Mục tiêu:** nếu chỉ nhớ tám điều thì nhớ tám điều này.\
@@ -49,7 +51,7 @@
 > **Điểm nhấn:** độ dao động của âm thanh, không phải màu âm; mốc trừ ở mức điểm, không phải ở mức đặc trưng.
 
 - **10. Không dùng họ đặc trưng màu âm (acoustic) cho mô hình xuất, cũng không cho làm thầy.** Lần 6: gặp máy ghi lạ thì đảo chiều, 0,24 đến 0,30 ở bốn trong năm mô hình.
-- **11. Không chuẩn hoá hay trừ mốc ở mức đặc trưng.** Lần 8, 24: xếp hạng trong tổ từ 0,651 xuống 0,573. Mốc chỉ trừ ở mức điểm.
+- **11. Không chuẩn hóa hay trừ mốc ở mức đặc trưng.** Lần 8, 24: xếp hạng trong tổ từ 0,651 xuống 0,573. Mốc chỉ trừ ở mức điểm.
 - **12. Không thử lại mạng sâu hay biểu diễn học sẵn cỡ lớn khi mới có 4 tổ.** Lần 4: 0,45. Lần 5: CNN14 với LightGBM không hơn đặc trưng tự làm mà nặng 327 MB. Lần 40, 41: CNN14 với rừng ngẫu nhiên hơn trên bốn tổ nhưng rơi về 0,47 ở trại mới.
 - **13. Không mở rộng tìm kiếm mô hình hay siêu tham số.** Lần 12: 41 phương án cho câu mất chúa 0,71, thấp hơn 24 phương án (0,76). Chọn giữa nhiều thứ trên 3 tổ là chọn may.
 - **14. Không kết luận từ một đoạn ghi lẻ, không bỏ mốc.** Lần 15: 0,57. Lần 18: ở trại mới mức tuyệt đối lệch hẳn, mọi phiên quanh 0,7.

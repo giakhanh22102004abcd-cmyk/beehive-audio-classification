@@ -1,7 +1,7 @@
 # Hỏi và đáp phản biện: 24 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
-> **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở loại máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
+> **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
 
 Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ cần Python: `python scripts/check_report.py`.
 
@@ -30,10 +30,10 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 
 **Tổ đem chấm không bao giờ nằm trong phần học. Nhưng ở phép thử giữ riêng từng tổ, "người anh em" của nó thì có, và nhóm nói rõ điều đó.**
 
-- Mọi bước chuẩn hoá được tính lại trong từng lượt, chỉ từ các tổ dùng để học.
+- Mọi bước chuẩn hóa được tính lại trong từng lượt, chỉ từ các tổ dùng để học.
 - Hai vạch nhắc của mỗi tổ được đặt từ ba tổ còn lại.
-- S1 và S4 bị bắt chúa trong cùng một buổi chiều, S3 và S5 vào một ngày khác. Giữ riêng S4 thì S1 vẫn ở phần học. Đó là lý do phải có phép thử thứ ba: giấu cả hai tổ cùng đợt, điểm còn **0,59**.
-- Mỗi loại máy ghi cũng dùng cho hai tổ. Giấu cả loại máy ghi, điểm còn **0,69**.
+- S1 và S4 bị bắt chúa trong cùng một buổi chiều, S3 và S5 vào một ngày khác, vì tác giả tráo chúa giữa hai tổ ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)). Giữ riêng S4 thì S1 vẫn ở phần học. Đó là lý do phải có phép thử thứ ba: giấu cả hai tổ cùng đợt, điểm còn **0,59**.
+- Mỗi máy ghi cũng dùng cho hai tổ. Giấu cả hai tổ của một máy, điểm còn **0,69**.
 
 *Tự kiểm:* cách chia ở [`src/beehive/protocols.py`](../src/beehive/protocols.py); học lại cả ba phép thử bằng `python scripts/check_training.py`.
 
@@ -46,12 +46,12 @@ Nhóm kiểm bằng **phép dịch thời gian**: giữ nguyên điểm của m�
 | Phép thử | S1 | S3 | S4 | S5 | p một phía | Đọc là |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |
 | Giữ riêng từng tổ | 0,72 | 0,72 | 0,86 | 0,86 | **0,017** | Khó giải thích bằng may rủi |
-| Giữ riêng loại máy ghi | 0,59 | **0,33** | 0,80 | 0,82 | **1,00** | Chưa chắc: S3 xếp ngược |
+| Giữ riêng máy ghi | 0,59 | **0,33** | 0,80 | 0,82 | **1,00** | Chưa chắc: S3 xếp ngược |
 | Giữ riêng cả đợt | 0,39 | 0,62 | 0,59 | 0,82 | **0,121** | May rủi vẫn giải thích được |
 
 Hai điều cần nói thẳng:
 
-- **p = 1,00 là số suy biến.** S3 thấp hơn mọi lần trượt nên p của riêng nó bằng 1, và cách gộp đã ghi trước biến cả phép thử thành 1. Nhóm không đổi cách gộp sau khi đã thấy. Vì vậy 0,69 ở loại máy ghi lạ chỉ được đọc là *chưa chắc*, dù khoảng 95% của nó nằm trên 0,50.
+- **p = 1,00 là số suy biến.** S3 thấp hơn mọi lần trượt nên p của riêng nó bằng 1, và cách gộp đã ghi trước biến cả phép thử thành 1. Nhóm không đổi cách gộp sau khi đã thấy. Vì vậy 0,69 ở máy ghi lạ chỉ được đọc là *chưa chắc*, dù khoảng 95% của nó nằm trên 0,50.
 - **p = 0,017 cũng có giới hạn.** Một điểm giả chỉ tăng đều theo giờ cũng cho S3 p = 0,006. Riêng S1 và S4, nơi điểm giả kiểu đó không qua được, p là 0,06.
 
 Vì vậy trang này không viết "phát hiện mất chúa", chỉ viết "nhắc kiểm tra".
@@ -60,9 +60,9 @@ Vì vậy trang này không viết "phát hiện mất chúa", chỉ viết "nh�
 
 ### 4. Khoảng 95% được tính thế nào, có lạc quan không?
 
-**Lấy mẫu lại 1.000 lần theo từng ngày của từng tổ, vì các giờ trong một ngày giống nhau. Có, khoảng này vẫn lạc quan.** Nó giữ nguyên bốn tổ và hai loại máy ghi, nên không tính phần dao động khi gặp tổ khác. Hãy đọc nó như cận dưới của độ bất định.
+**Lấy mẫu lại 1.000 lần theo từng ngày của từng tổ, vì các giờ trong một ngày giống nhau. Có, khoảng này vẫn lạc quan.** Nó giữ nguyên bốn tổ và hai máy ghi, nên không tính phần dao động khi gặp tổ khác. Hãy đọc nó như cận dưới của độ bất định.
 
-Với cỡ dữ liệu này, chênh lệch dưới 0,03 giữa hai cách làm được coi là nhiễu. Một ví dụ: chỉ làm tròn các đặc trưng xuống 16 bit, một việc không liên quan gì tới ong, đã làm điểm ở loại máy ghi lạ đổi từ 0,691 thành 0,703.
+Với cỡ dữ liệu này, chênh lệch dưới 0,03 giữa hai cách làm được coi là nhiễu. Một ví dụ: chỉ làm tròn các đặc trưng xuống 16 bit, một việc không liên quan gì tới ong, đã làm điểm ở máy ghi lạ đổi từ 0,691 thành 0,703.
 
 *Tự kiểm:* `bootstrap_ci` trong [`evaluation.py`](../src/beehive/evaluation.py); [`round16_noise_column.csv`](../reports/tables/round16_noise_column.csv).
 
@@ -80,7 +80,16 @@ Với cỡ dữ liệu này, chênh lệch dưới 0,03 giữa hai cách làm đ
 - Bản học lại trông tốt hơn hẳn trên bốn tổ, nhưng ở trại mới thì y như cũ: hơn 0,001, khoảng −0,034 đến +0,033. Theo luật ghi trước khi chấm, phép đo này chưa cho biết được, nên **mô hình không đổi**.
 - Nhóm không đưa 0,90 lên trang đầu, vì nó là lần thứ hai một con số đẹp trên bốn tổ không mang ra ngoài được (lần đầu ở [câu 15](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng)).
 
-*Tự kiểm:* [`round18_repeated_minutes.csv`](../reports/tables/round18_repeated_minutes.csv), [`round18_repeated_minutes_urban.csv`](../reports/tables/round18_repeated_minutes_urban.csv); luật ở đầu tệp [`round18_repeated_minutes.py`](../scripts/experiments/round18_repeated_minutes.py), nằm trong một commit trước commit có kết quả.
+**Ngoài lỗi đó, cách làm thí nghiệm có bốn giới hạn**, theo [trang của bộ dữ liệu](https://www.kaggle.com/datasets/annajyang/beehive-sounds) và [lời kể của tác giả](https://www.beekeepingtodaypodcast.com/davidson-fellow-2023-scholarship-recipient-anna-yang-queen-assessment-s6-e33/):
+
+| Điều cần biết | Vì sao quan trọng |
+| --- | --- |
+| Tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa; bảng dữ liệu không ghi giờ mở | Một phần tiếng "có vấn đề" có thể là tiếng đàn bị quấy rầy. Bốn tổ này không tách được hai thứ |
+| "Chúa mới" là chúa của tổ kia: tác giả tráo chúa giữa hai tổ | Mỗi đợt có đúng hai tổ, và hai tổ đó không độc lập với nhau |
+| "Đàn đã nhận chúa" do một giáo sư xem phim quay lồng chúa mà định, mỗi ngày một lần | Mốc này chỉ đúng tới khoảng một ngày |
+| Hai máy ghi cùng một thiết kế (ESP32, micro INMP441, cảm biến BME280); không ghi máy nằm ở đâu trong thùng | "Máy ghi lạ" ở đây là chiếc khác cùng kiểu, không phải kiểu khác ([câu 10](#10-có-khi-nào-mô-hình-học-chiếc-micro)) |
+
+*Tự kiểm:* nguồn và cách đọc ở [mục 26 của ghi chú tài liệu](../reports/chung_cat/tai_lieu.md#26-bộ-smart-bee-colony-monitor-được-ghi-thế-nào); [`round18_repeated_minutes.csv`](../reports/tables/round18_repeated_minutes.csv), [`round18_repeated_minutes_urban.csv`](../reports/tables/round18_repeated_minutes_urban.csv); luật ở đầu tệp [`round18_repeated_minutes.py`](../scripts/experiments/round18_repeated_minutes.py), nằm trong một commit trước commit có kết quả.
 
 ## Mô hình học cái gì
 
@@ -93,7 +102,7 @@ Với cỡ dữ liệu này, chênh lệch dưới 0,03 giữa hai cách làm đ
 
 | Bài đó thấy | Bốn tổ của nhóm |
 | --- | --- |
-| Đổi trong 1 đến 5 giờ | S4 được nhắc sau 4 giờ, S3 sau 18 giờ, S1 sau 48 giờ |
+| Đổi trong 1 đến 5 giờ | S4 được nhắc sau 4 giờ, S3 sau 18 giờ. S1 phải 48 giờ, chỉ 4 giờ trước khi chúa mới được thả vào |
 | Đàn ồn hơn | Không lặp lại được: độ to chỉ đạt AUROC 0,505 ([vòng 9](../reports/chung_cat/nhat_ky_chung_cat.md)) |
 | Trả chính chúa cũ về, 9–10 ngày sau tiếng ong mới như trước | Ở đây là chúa mới. S4 gần giống: mọi lần nhắc nhầm sau khi đàn nhận chúa đều nằm trong 6 ngày đầu. S1 thì không |
 
@@ -101,7 +110,7 @@ Ba điều cần biết khi dùng bài này làm chỗ dựa:
 
 - Bài so bằng hình, không đưa độ chính xác hay phép kiểm thống kê, và cũng chỉ đo ở một trại.
 - Chính bài đó dẫn một nhóm khác (Cejrowski) thấy điều ngược lại: 15 ngày sau khi thả chúa mới, tiếng ong vẫn chưa như cũ.
-- Bắt chúa phải mở tổ, mà bảng dữ liệu của bốn tổ không ghi những lần mở tổ khác. Vài giờ đầu có thể lẫn tiếng đàn bị quấy rầy.
+- Bắt chúa phải mở tổ, và bốn tổ của nhóm còn bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Tiếng đàn bị quấy rầy vì vậy lẫn vào phần "có vấn đề" ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 
 *Tự kiểm:* bài báo đọc được toàn văn trên [PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC10669568/); thêm ở [mục 24 của ghi chú tài liệu](../reports/chung_cat/tai_lieu.md#24-tiếng-ong-khi-mất-chúa-và-khi-sắp-chia-đàn-kanelis-2023-ramsey-2020).
 
@@ -127,7 +136,7 @@ Cách tìm lý do: chia 522 đặc trưng thành sáu dải tần và một nhó
 
 Bốn điều phải nói kèm:
 
-- **Một chỗ không đủ để kết luận.** Lấy riêng những đoạn 5 giây đáng ngờ nhất, chỉ 44 trên 100 đoạn đúng là lúc có chuyện, trong khi chọn bừa đã được 35. Nghe cả ngày mới được 68.
+- **Một chỗ không đủ để kết luận.** Lấy riêng những đoạn 5 giây đáng ngờ nhất, chỉ 44 trên 100 đoạn đúng là lúc có vấn đề, trong khi chọn bừa đã được 35. Nghe cả ngày mới được 68.
 - **Lần nhầm cũng vì chính dải này.** Lý do cho biết máy dựa vào đâu, không chứng minh tổ đã mất chúa.
 - **Chưa có người chuyên môn nghe để gọi tên các tiếng này.** Trang không gọi chúng là "tiếng ong chúa" hay "tiếng ong thợ kêu".
 - **Cả bốn tổ này nhóm đã xem rất nhiều lần.** Số trong bảng mô tả dữ liệu đang có, không phải lời hứa ở trại khác.
@@ -162,7 +171,7 @@ Mô hình thứ hai đạt 0,84 khi chấm gộp nhưng thật ra chỉ nghe ra 
 
 ### 10. Có khi nào mô hình học chiếc micro?
 
-**Có, nếu dùng màu âm, nên mô hình phát hành không dùng.** Khi đổi loại máy ghi, năm mô hình học từ màu âm đều xếp *ngược chiều* trong từng tổ (AUROC 0,36 đến 0,44). Đặc trưng dao động giữ được chiều đúng (0,54 đến 0,58 khi chấm từng bản ghi).
+**Có, nếu dùng màu âm, nên mô hình phát hành không dùng.** Khi đổi máy ghi, năm mô hình học từ màu âm đều xếp *ngược chiều* trong từng tổ (AUROC 0,36 đến 0,44). Đặc trưng dao động giữ được chiều đúng (0,54 đến 0,58 khi chấm từng bản ghi).
 
 Dao động không miễn nhiễm hẳn:
 
@@ -170,7 +179,9 @@ Dao động không miễn nhiễm hẳn:
 - Gặp máy ghi lạ, điểm tụt từ 0,81 xuống 0,69, và tổ S3 xếp ngược chiều (0,33, xem [câu 3](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).
 - Ở phép thử này, trừ mốc của tổ không giúp: 0,64 xuống 0,59. Chỉ việc gộp cả ngày mới kéo lên 0,69.
 
-![Đổi loại máy ghi: màu âm xếp ngược chiều, độ dao động thì không](../reports/figures/recorder.png)
+**Phép thử này còn nhẹ hơn tên gọi của nó.** Hai máy ghi của bộ dữ liệu cùng một thiết kế, nên đây là đổi sang một chiếc khác cùng kiểu. Kiểu máy khác thật sự mới chỉ gặp ở Montréal, cùng lúc với trại khác: 0,56 ([câu 13](#13-đem-sang-trại-khác-thì-sao)). Trước ngày 26/12/2026 nhóm viết "loại máy ghi lạ", tức là nói quá; nay đã sửa.
+
+![Đổi máy ghi: màu âm xếp ngược chiều, độ dao động thì không](../reports/figures/recorder.png)
 
 *Tự kiểm:* [`ml_zoo_acoustic.csv`](../reports/tables/ml_zoo_acoustic.csv) và [`ml_zoo_motion.csv`](../reports/tables/ml_zoo_motion.csv), các dòng `device`; ba con số cuối ở [`final.json`](../reports/final.json).
 
@@ -180,7 +191,7 @@ Dao động không miễn nhiễm hẳn:
 
 ![Cảm biến học thuộc lịch](../reports/figures/environment.png)
 
-Ghép cảm biến vào âm thanh cũng không giúp: trên tổ lạ được 0,51, còn chỉ âm thanh được 0,52 (cùng một mô hình LightGBM, chấm từng bản ghi, chưa trừ mốc). Có một con số trông khá hơn, 0,65 ở loại máy ghi lạ. Nhưng ở phép thử đó, tổ bị bắt chúa cùng ngày vẫn nằm trong phần học, nên lịch vẫn lọt vào.
+Ghép cảm biến vào âm thanh cũng không giúp: trên tổ lạ được 0,51, còn chỉ âm thanh được 0,52 (cùng một mô hình LightGBM, chấm từng bản ghi, chưa trừ mốc). Có một con số trông khá hơn, 0,65 ở máy ghi lạ. Nhưng ở phép thử đó, tổ bị bắt chúa cùng ngày vẫn nằm trong phần học, nên lịch vẫn lọt vào.
 
 *Tự kiểm:* [`env_ablation.csv`](../reports/tables/env_ablation.csv) có đủ sáu cách chia.
 
@@ -189,7 +200,7 @@ Ghép cảm biến vào âm thanh cũng không giúp: trên tổ lạ được 0
 **Đã thử cả hai kiểu, và chưa kiểu nào đứng vững ngoài bốn tổ.**
 
 - *Học từ đầu* (EfficientNet-B0 trên phổ âm): 0,45 trên tổ lạ khi chấm từng bản ghi, 0,37 sau khi trừ mốc và gộp ngày. Bốn tổ quá ít: mạng học nhanh nhất là "đây là tổ nào".
-- *Biểu diễn học sẵn* (CNN14, đã nghe hai triệu đoạn âm thanh): tuỳ bộ phân loại đặt lên trên, đạt 0,63 đến 0,84 trên tổ lạ. Bản tốt nhất rơi về 0,47 ở trại mới, xem [câu 15](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng).
+- *Biểu diễn học sẵn* (CNN14, đã nghe hai triệu đoạn âm thanh): tùy bộ phân loại đặt lên trên, đạt 0,63 đến 0,84 trên tổ lạ. Bản tốt nhất rơi về 0,47 ở trại mới, xem [câu 15](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng).
 
 *Tự kiểm:* [`deep.csv`](../reports/tables/deep.csv), [`season_check.csv`](../reports/tables/season_check.csv).
 
@@ -239,7 +250,7 @@ Muốn so công bằng phải cùng cách chia và cùng đơn vị chấm. Bài
 | Phép thử | CNN14 + rừng ngẫu nhiên | Mô hình phát hành |
 | --- | ---: | ---: |
 | Tổ lạ | **0,84** | 0,81 |
-| Loại máy ghi lạ | **0,77** | 0,69 |
+| Máy ghi lạ | **0,77** | 0,69 |
 | Đợt thay chúa lạ | **0,80** | 0,59 |
 | **Trại mới ở Montréal** | 0,47 | **0,56** |
 
@@ -281,7 +292,7 @@ Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng lu
 
 ![Có mốc hơn hẳn không có mốc; mốc dài hơn không tốt hơn](../reports/figures/mark_sweep.png)
 
-Cũng vì lý do đó, 8 bản ghi mỗi ngày (0,76) trông tốt hơn 12 bản (0,71) không có nghĩa là nên ghi ít đi. Ghi ít thì kết quả tuỳ vào giờ ghi: [hình theo số bản ghi mỗi ngày](../reports/figures/per_day.png) vẽ cả khoảng từ tệ nhất tới tốt nhất.
+Cũng vì lý do đó, 8 bản ghi mỗi ngày (0,76) trông tốt hơn 12 bản (0,71) không có nghĩa là nên ghi ít đi. Ghi ít thì kết quả tùy vào giờ ghi: [hình theo số bản ghi mỗi ngày](../reports/figures/per_day.png) vẽ cả khoảng từ tệ nhất tới tốt nhất.
 
 *Tự kiểm:* [`final_sweep.csv`](../reports/tables/final_sweep.csv), [`final_sampling.csv`](../reports/tables/final_sampling.csv).
 

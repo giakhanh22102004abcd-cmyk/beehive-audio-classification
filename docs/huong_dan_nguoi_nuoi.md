@@ -5,9 +5,9 @@
 
 | Đèn | Nghĩa là | Việc cần làm |
 | :---: | --- | --- |
-| ✅ Xanh, *ổn* | Tiếng vẫn giống lúc tổ khỏe | Chưa cần mở. Vẫn giữ lịch mở định kỳ |
-| 🟡 Vàng, *theo dõi* | Tiếng hơi lạ | Ghi âm thêm 1-2 ngày. Chuyển sang đỏ thì mở |
-| 🔴 Đỏ, *báo động* | Nghi ong chúa có chuyện | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
+| 🟢 Xanh, *ổn* | Tiếng vẫn giống lúc tổ khỏe | Chưa cần mở. Vẫn giữ lịch mở định kỳ |
+| 🟡 Vàng, *theo dõi* | Tiếng hơi lạ | Ghi âm thêm 1–2 ngày. Chuyển sang đỏ thì mở |
+| 🔴 Đỏ, *báo động* | Nghi ong chúa có vấn đề | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 | ⚪ Chưa sáng | Chưa đủ bản ghi | Ghi cho đủ 8 bản trong 24 giờ |
 
 **Máy chỉ nhắc, mở tổ mới biết chắc.** Cứ 100 giờ tổ có vấn đề, máy nhắc được 65 giờ và để sót 35 giờ. Vì vậy đèn xanh không thay được lịch mở định kỳ.
@@ -28,7 +28,7 @@
 ✅ *Đúng khi:* Máy nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
 ❌ *Hay sai:* Tháng sau đổi máy sang khung khác: tiếng đổi theo, máy so không còn đúng.
 
-Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nhóm mới đo trên hai loại máy của bộ dữ liệu, nên máy khác có thể kém chính xác hơn; bước 2 dưới đây càng quan trọng.
+Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên máy khác có thể kém chính xác hơn. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
 
 ## 2. Ghi tiếng lúc tổ khỏe
 
@@ -43,7 +43,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 4. Đưa vào **Sổ tổ**, đánh dấu **Tổ đang khỏe**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
-❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có chuyện làm chuẩn, về sau không báo nữa.
+❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa.
 
 ## 3. Ghi đều mỗi ngày
 
@@ -76,7 +76,7 @@ Chưa có máy ghi thì dùng điện thoại cũ hay máy ghi âm bỏ túi. Nh
 > **Mục tiêu:** không phải ngồi canh màn hình.\
 > **Điểm nhấn:** lời nhắc nói đủ bốn điều: tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì.
 
-> **Tổ 6, khu A: ong chúa có chuyện**\
+> **Tổ 6, khu A: ong chúa có vấn đề**\
 > Vì sao: 2 ngày nay đàn kêu khác nhiều so với lúc khỏe.\
 > Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa.
 
@@ -120,7 +120,7 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 
 | Nhìn | Tổ khỏe | Đáng ngờ |
 | --- | --- | --- |
-| **1. Trứng mới**, đáy lỗ ở giữa cầu | Mỗi lỗ một que trắng nhỏ xíu | Lỗ trống: ít nhất ba ngày rồi không có chúa đẻ. Mới mất 1-2 ngày thì trứng cũ vẫn còn, ba ngày sau xem lại |
+| **1. Trứng mới**, đáy lỗ ở giữa cầu | Mỗi lỗ một que trắng nhỏ xíu | Lỗ trống: ít nhất ba ngày rồi không có chúa đẻ. Mới mất 1–2 ngày thì trứng cũ vẫn còn, ba ngày sau xem lại |
 | **2. Ong chúa**, đủ hai mặt từng cầu | Con dài nhất, ong thợ quay đầu về phía nó | Không thấy, ong chạy lung tung |
 | **3. Mũ chúa**, mặt cầu và mép dưới cầu | Không có mũ nào | Khối sáp như củ lạc, chúc đầu xuống |
 | **4. Nắp nhộng**, mảng nâu ở giữa cầu | Hơi phồng, nâu đều, liền một mảng | Lõm, sẫm màu, có lỗ thủng |
@@ -136,7 +136,7 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 > **Mục tiêu:** biết việc phải làm ngay, và cho máy biết nó đúng hay sai.\
 > **Điểm nhấn:** mỗi điều bạn thấy có một phiếu việc: làm gì theo thứ tự, nhớ điều gì, hẹn ngày nào mở xem lại để nhìn cái gì.
 
-Ở cuối mục **Mở tổ ra xem**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tới ngày hẹn, tổ đó nằm trên cùng ở *Trại hôm nay*; muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
+Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tới ngày hẹn, tổ đó nằm trên cùng ở *Trại hôm nay*; muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
 
 | Bạn thấy | Nghĩa là | Mở xem lại |
 | --- | --- | --- |

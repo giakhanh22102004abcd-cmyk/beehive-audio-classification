@@ -3,11 +3,11 @@
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
 > **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 42 lần thử, một bản phát hành.
 
-Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, loại máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
+Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [26/12/2026](#26122026) | Trang chia hai phần: người nuôi thấy tổ nào, khu nào, vì sao, mở ra làm từng động tác thế nào; người kỹ thuật kiểm được từng lời đó. Không đổi mô hình |
+| [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Sửa một lời nói quá về máy ghi. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
 | [15 và 16/12/2026](#15-và-16122026) | Viết lại README và trang web cho gọn, thêm mục năng lực |
@@ -23,24 +23,25 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Phần cho người nuôi** (không có thuật ngữ, có kiểm thử giữ điều đó)
 
-- Ba màu đèn đi cùng ba việc: xanh chưa cần mở, vàng ghi thêm, đỏ mở ra xem.
-- *Trại hôm nay:* trại xếp theo khu, tổ có chuyện được khoanh đỏ ngay trên mặt đất; danh sách bên cạnh nói tổ nào, khu nào, vì sao. Gửi danh sách, hẹn giờ mở, in ra giấy, nền sáng để xem ngoài nắng.
-- *Xếp lượt đi:* các tổ cần mở được đánh số, đường đi vẽ trên cỏ, kèm giờ và đồ mang theo. Tổ lần trước nghi bệnh xếp sau cùng.
-- *Mở tổ ra xem:* bấm tổ đỏ thì thấy máy nằm ở đâu, nghe tiếng lúc khỏe và lúc máy báo của chính tổ đó. Rồi hình 3D làm mẫu tám động tác mở tổ: thổi khói, bẩy nắp, lấy cầu bìa ra trước, nhấc cầu giữa, nghiêng cho nắng rọi đáy lỗ, lật mặt kia, trả lại. Mỗi động tác nói làm gì, đúng khi nào, hay sai chỗ nào.
-- *Thấy gì, làm gì:* bảy phiếu việc, có bước để tích, đồ cần có, điều phải nhớ và ngày mở xem lại. Lưu vào sổ thì tới ngày tổ đó tự lên đầu danh sách. Có ô đếm ve.
-- *Đặt máy vào tổ:* ba bước, mỗi bước chia thành từng việc nhỏ, kèm lúc nào là đúng và lỗi hay gặp.
-- *Hình nhìn gần sắc nét hơn hẳn:* sáp có thớ, gờ lỗ, trứng dài 1,55 mm, ấu trùng lớn dần theo tuổi. Nắng chỉ tới đáy lỗ khi nghiêng cầu, đúng như ngoài thật. Máy còn sức thì tự vẽ nét gấp đôi.
-- *Tin trên điện thoại* nói đủ bốn điều: tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì. Bấm vào tin là mở đúng tổ đó.
-- Bệnh ấu trùng và ve có hình để so bằng mắt. Trang nói rõ máy không nghe ra hai thứ này.
-- Mở tổ xong bấm điều đã thấy: sổ đếm máy nhắc đúng mấy lần ở chính trại đó.
-- Cài được lên màn hình chính, mở được khi mất mạng. Phần tính công: trại 40 tổ đỡ khoảng 12 đến 19 giờ mỗi tháng, kèm cách tính và nguồn của từng con số.
+- *Trại hôm nay:* trại 3D chia theo khu, tổ có vấn đề được khoanh đỏ, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau, kèm giờ và đồ mang theo.
+- *Mở tổ:* nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, mỗi động tác nói làm gì, đúng khi nào, hay sai chỗ nào.
+- *Thấy gì, làm gì:* bảy phiếu việc, có bước để tích, đồ cần có và ngày mở xem lại; tới ngày, tổ đó tự lên đầu danh sách. Bệnh ấu trùng và ve có hình để so bằng mắt; trang nói rõ máy không nghe ra hai thứ này.
+- *Thông báo:* tin nói đủ tổ nào ở khu nào, nghi chuyện gì, vì sao, phải làm gì. Bấm vào tin là mở đúng tổ đó.
+- *Sổ tổ:* mở tổ xong bấm điều đã thấy, sổ đếm máy nhắc đúng mấy lần ở chính trại đó.
+- Dùng được ngoài trại: nền sáng để đọc dưới nắng, in ra giấy, mở được khi mất mạng.
 
 **Phần kỹ thuật, nói về cùng những tổ và cùng những bản ghi**
 
 - Một bảng nối cách nói của hai bên, ví dụ "đàn kêu khác nhiều" là điểm ngày từ 1,5 lần vạch đỏ.
-- *Vì sao máy báo:* phổ âm, đoạn máy chú ý, nghe riêng từng đoạn, đặt cạnh lúc tổ khỏe, và phép thử rằng lý do đó có thật.
-- Điểm của mỗi bản ghi tách thành bảy phần theo dải tần, trình duyệt và Python cho cùng kết quả.
-- Từ bất kỳ tổ nào ở phần trên, một nút đưa tới đúng bản ghi đó ở phần dưới.
+- *Vì sao báo:* phổ âm, chỗ máy để ý, nghe riêng từng chỗ, và phép thử rằng lý do đó có thật. Điểm của mỗi bản ghi tách thành bảy phần theo dải tần, trình duyệt và Python cho cùng kết quả.
+- Từ bất kỳ tổ nào ở phần người nuôi, một nút đưa tới đúng bản ghi đó.
+
+**Gọn lại và sửa lời (chiều)**
+
+- **Sửa một lời nói quá.** Trang của bộ dữ liệu mô tả một thiết kế máy ghi chung, nên hai máy ghi là hai chiếc cùng kiểu, không phải hai loại. Mọi nơi viết "loại máy ghi lạ" nay viết "máy ghi lạ"; con số 0,69 giữ nguyên, nhưng nói được ít hơn ([câu 10](docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).
+- **Nêu thêm ba giới hạn của thí nghiệm gốc,** theo lời tác giả bộ dữ liệu: tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa, chúa mới là chúa của tổ kia, và giờ "đàn đã nhận chúa" chỉ đúng tới khoảng một ngày ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Bộ dữ liệu cũng không ghi máy nằm ở đâu, nên chỗ đặt trên trang theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536).
+- Trang tách hẳn hai phần bằng một nút ở đầu trang; mỗi phần dài chưa tới 40% trang cũ. Mục nào cũng mở bằng mục tiêu và điểm nhấn, có địa chỉ riêng. README ngắn đi khoảng một phần ba.
+- Giao diện viết riêng, thay bộ có sẵn; mã trang có một kiểu viết, được soi tự động bằng ESLint và Prettier mỗi lần đẩy lên.
 
 **Đo thêm**
 
@@ -56,10 +57,6 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - Chưa có người nuôi thật nào dùng, chưa chạy dài ngày ở trại, chưa đo trên ong nội (*Apis cerana*).
 - Nhóm chưa có máy ghi riêng: máy, hộp đèn và cầu ong trong hình 3D là minh họa. Phần dạy mở tổ và nhìn bệnh chưa có người nuôi hay cán bộ thú y nào xem lại.
-
-**Tài liệu**
-
-- Trang mới: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md), [trạm ở trại](docs/tram_o_trai.md), [cách dựng mô hình 3D](web/scene/README.md). Phần phản biện thêm ba câu, thành 24. Đoạn phim thùng ong 3D trong README thay cho ảnh động cũ.
 
 ## 25/12/2026
 
@@ -157,7 +154,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 > **Điểm nhấn:** trong từng tổ ở trại mới đạt 0,66, nhưng không hướng nào hơn mô hình đang phát hành.
 
 - Tìm được bộ dữ liệu mới nhất có nhãn ong chúa (Bulić 2026, máy ESP32) và đem mô hình ra chấm ở trại hoàn toàn mới này (18, 19): trong từng tổ đạt 0,66. Từ đây mọi thay đổi phải qua thêm phép thử ở trại ngoài. *(Ngày 14/12 đo lại: bộ này chỉ đủ làm phép thử khói.)*
-- Thử thêm tổ từ bộ NU-Hive, đổi tiền xử lý, phổ điều biến, chuẩn hoá trong tổ, đổi mục tiêu học, đổi cách gộp điểm (20 đến 28): không cách nào hơn, giữ mô hình.
+- Thử thêm tổ từ bộ NU-Hive, đổi tiền xử lý, phổ điều biến, chuẩn hóa trong tổ, đổi mục tiêu học, đổi cách gộp điểm (20 đến 28): không cách nào hơn, giữ mô hình.
 - Học trực tiếp độ lệch khỏi mốc của chính tổ (29): không vượt ngưỡng, giữ mô hình.
 
 ## 08/12/2026

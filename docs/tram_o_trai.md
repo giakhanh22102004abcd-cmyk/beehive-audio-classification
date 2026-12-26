@@ -81,7 +81,7 @@ Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào s�
 Một tin thật, trạm vừa nghe xong mười hai bản ghi của một tổ mất chúa:
 
 ```text
-To 1, khu A: ong chúa có chuyện
+To 1, khu A: ong chúa có vấn đề
 Vì sao: 4 giờ nay đàn kêu khác nhiều so với lúc khỏe.
 Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa.
 Nghe thử: tệp 20261225_235429.ogg, giây 5 đến 10.
@@ -92,7 +92,7 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 
 | Tin | Khi nào |
 | --- | --- |
-| **To 4, khu A: ong chúa có chuyện** | Đèn đỏ ba bản ghi liền |
+| **To 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
 | **To 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |
 | **To 4, khu A: đèn đã xanh lại** | Đèn xanh ba bản ghi liền sau khi đã nhắc |
 | **To 5, khu B: không có bản ghi** | Quá 36 giờ không có tệp mới. Hết pin không được trông giống tổ yên ổn |

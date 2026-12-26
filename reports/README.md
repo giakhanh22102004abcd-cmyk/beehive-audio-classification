@@ -24,7 +24,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | Hình | Câu hỏi | Câu trả lời |
 | --- | --- | --- |
 | [three_steps](figures/three_steps.png) | Máy làm việc thế nào? | Nghe từng phút, trừ mốc của chính tổ, gộp 24 giờ rồi mới nhắc |
-| [results](figures/results.png) | Tin được tới đâu? | Nhận ra được trên tổ lạ; chưa chắc ở loại máy ghi lạ; chưa hơn đoán mò ở đợt lạ và trại lạ |
+| [results](figures/results.png) | Tin được tới đâu? | Nhận ra được trên tổ lạ; chưa chắc ở máy ghi lạ; chưa hơn đoán mò ở đợt lạ và trại lạ |
 | [per_hundred](figures/per_hundred.png) | Nhắc đúng bao nhiêu, nhầm bao nhiêu? | Mức theo dõi: 65 trên 100 giờ có vấn đề, đổi lại 19 trên 100 giờ yên ổn |
 | [timeline](figures/timeline.png) | Trong thực tế máy nhắc lúc nào? | Với vạch đặt từ ba tổ kia: S3, S4, S5 có lúc tới mức báo động sau khi mất chúa, S1 thì không |
 | [new_farm](figures/new_farm.png) | Đem sang trại khác thì sao? | Một tổ xếp đúng gần hết, hai tổ xếp ngược chiều |
@@ -109,7 +109,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 
 | Tên trong bảng | Nghĩa |
 | --- | --- |
-| `hive`, `device`, `cohort` | Giữ riêng từng tổ, từng loại máy ghi, từng đợt thay chúa |
+| `hive`, `device`, `cohort` | Giữ riêng từng tổ, từng máy ghi, từng đợt thay chúa |
 | `all`, `loss`, `recovery` | Có vấn đề so với mọi lúc ổn, so với lúc còn chúa cũ, so với lúc đã nhận chúa mới |
 | `alarm_auroc` | AUROC từng bản ghi, chưa có mốc |
 | `monitor_*`, `own_mark_day` | Chấm như sản phẩm: trừ mốc, gộp 24 giờ |

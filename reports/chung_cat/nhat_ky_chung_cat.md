@@ -5,6 +5,8 @@
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
+*Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
 ## Vòng 18 (lần 42), 26/12/2026: một phần sáu số phút là một đoạn lặp lại
 
 > **Mục tiêu:** biết lỗi có sẵn trong dữ liệu gốc làm con số công bố sai bao nhiêu.\
@@ -228,12 +230,12 @@ Phép kiểm phụ 13b, phần B: cùng tổ N1, cùng 17 tệp, cùng giờ, ch
 ### Đọc kết quả (theo luật đã ghi)
 
 1. **Chia ngẫu nhiên hay theo tệp, mọi công thức đều 0,90 đến 1,00**, kể cả công thức của sản phẩm. Đó là mức 99% của Bee Together và các kho mã khác: tái lập được, và không nói gì về tổ mới.
-2. **Cách chia 2019: chưa tái lập được.** Với bộ đệm 1 phút mỗi tệp, công thức của bài cho 0,58 và 0,65 theo đơn vị, 0,63 theo tệp (13b). Dựng lại trên cả tệp 10 phút, mỗi tệp một dòng như bài (13c): 0,551 và 0,825, trung bình 0,688, dưới ngưỡng 0,75 đã ghi trước. Hai chiều lệch nhau 0,27, đúng kiểu một con số đứng trên hai tổ. Lý do có thể: đoạn 8 kHz (bài dùng dải tần rộng hơn), đoạn đã chuẩn hoá công suất (mất mức âm lượng), cài đặt MFCC; chưa kiểm cái nào. Công thức của sản phẩm cho 0,48 theo cả hai cách: không học được chúa từ một tổ NU-Hive để chấm tổ kia.
+2. **Cách chia 2019: chưa tái lập được.** Với bộ đệm 1 phút mỗi tệp, công thức của bài cho 0,58 và 0,65 theo đơn vị, 0,63 theo tệp (13b). Dựng lại trên cả tệp 10 phút, mỗi tệp một dòng như bài (13c): 0,551 và 0,825, trung bình 0,688, dưới ngưỡng 0,75 đã ghi trước. Hai chiều lệch nhau 0,27, đúng kiểu một con số đứng trên hai tổ. Lý do có thể: đoạn 8 kHz (bài dùng dải tần rộng hơn), đoạn đã chuẩn hóa công suất (mất mức âm lượng), cài đặt MFCC; chưa kiểm cái nào. Công thức của sản phẩm cho 0,48 theo cả hai cách: không học được chúa từ một tổ NU-Hive để chấm tổ kia.
 3. **Giờ trong ngày lấn át mọi thứ ở các lát ngày khác.** Chiều 12/7 so với sáng 20/7 cho 0,00 đến 0,23 ở mọi cách học và mọi công thức, tức là ngược hẳn; sáng 15/7 so với sáng 20/7 cho 0,57 đến 0,92 khi học trên NU-Hive (cách chia 3 và 4) và 0,42 đến 0,44 khi học trên SBCM. Thêm vào đó, loại đơn vị tự nó đã làm điểm dịch (13b). Theo luật ghi trước, các hàng này không tách được ngày khỏi giờ và loại đơn vị, nên vòng này không trả lời được 0,91 của bài là "chúa" hay "ngày".
 4. **Công thức của sản phẩm, học trên 4 tổ SBCM, chấm từng đơn vị NU-Hive: 0,46.** Ở đây không có mốc riêng của tổ: mỗi trạng thái là một ngày riêng, 12 giờ đầu chỉ có một trạng thái. Đây đúng là trường hợp sản phẩm không làm được, và README đã ghi giới hạn đó (cần mốc của chính tổ).
 5. **Cách chia 5 đo tên tổ nhiều như đo chúa:** ở OSBH mỗi tổ chỉ có một trạng thái. 0,741 của SVM ở đó không phải bằng chứng.
 
-Điều này đổi cái gì: không đổi mô hình. Mốc 0,91 đến 0,94 trên NU-Hive chưa so được với Nghe Tổ, vì ngay công thức của bài cũng không cho lại số đó trên kho Bee Together (đoạn 2 giây đã chuẩn hoá công suất, 8 kHz). Muốn so đúng cần âm thanh gốc của NU-Hive (Zenodo, CC BY 4.0), chưa tải; ngay cả khi tái lập được, đó vẫn là 2 tổ, 4 ngày.
+Điều này đổi cái gì: không đổi mô hình. Mốc 0,91 đến 0,94 trên NU-Hive chưa so được với Nghe Tổ, vì ngay công thức của bài cũng không cho lại số đó trên kho Bee Together (đoạn 2 giây đã chuẩn hóa công suất, 8 kHz). Muốn so đúng cần âm thanh gốc của NU-Hive (Zenodo, CC BY 4.0), chưa tải; ngay cả khi tái lập được, đó vẫn là 2 tổ, 4 ngày.
 
 ## Vòng 12 (lần 35), 14/12/2026: đo sức phân xử của hai bộ chấm
 
@@ -330,7 +332,7 @@ Nhãn thầy chấm cho NU-Hive, so với nhãn thật để riêng: đúng 48,6
 
 1. **Phương án chính không đạt**: +0,012, dưới ngưỡng 0,03 và dưới mức nhiễu đã biết (quy tắc 4).
 2. **NS2 vượt cả ba điều kiện nhưng là phương án phụ** (quy tắc 18): chỉ là tín hiệu, không được nhận. Và mức tăng +0,045 của nó nằm gần hết trong một nhóm (B2 với máy esp32-01: 0,862 lên 0,945).
-3. **Thầy đoán mò trên NU-Hive (48,6%) thì trò không học được gì về ong chúa từ đó.** Nếu trò có khác thầy thì nhiều khả năng là do cách chuẩn hoá và trọng số giữa các tổ đổi đi khi thêm 3.450 đơn vị của một máy ghi khác (giả thuyết, chưa đo), không phải do kiến thức mới.
+3. **Thầy đoán mò trên NU-Hive (48,6%) thì trò không học được gì về ong chúa từ đó.** Nếu trò có khác thầy thì nhiều khả năng là do cách chuẩn hóa và trọng số giữa các tổ đổi đi khi thêm 3.450 đơn vị của một máy ghi khác (giả thuyết, chưa đo), không phải do kiến thức mới.
 4. **Vòng 12 ngay sau đó đo được rằng Bulić không phân xử nổi chênh lệch cỡ này** (chỉ hai cặp phiên so sạch, mỗi cặp nhiễu khoảng ±0,1), nên tín hiệu của NS2 không thể xác nhận bằng chính Bulić.
 
 Điều này đổi cái gì: ý 5 đóng lại với dữ liệu hiện có. Nó chỉ mở lại khi có bản ghi không nhãn của tổ khác mà thầy chấm đúng rõ ràng hơn may rủi (kiểm trước, quy tắc 34).
@@ -478,6 +480,6 @@ Quyết định theo luật: **big/ctx thua, giữ mô hình đang xuất.** Kh�
 | 3 | Trò học cả đặc trưng CNN14 nén (PCA) thay vì chỉ motion | 7 | Như trên; khi đó là đổi đặc trưng, không còn là chưng cất **Đã đóng sau vòng 8** |
 | 4 | Giả lập máy ghi lạ cho thầy (đáp ứng xung micro, Freq-MixStyle) | 7 | Phải tính lại đặc trưng từ âm thanh gốc; kiểm trước xem lỗi trên máy lạ có phải do micro **Đã thử ở vòng 10: +0,095 trên SBCM, Bulić không đổi, bootstrap 82%. Chờ thêm tổ rồi chạy lại đúng luật cũ** |
 | 5 | Chấm nhãn mềm cho bản ghi không nhãn của tổ khác (học trò ồn) | 2, 8, 9 | Cần tổ không nhãn ngoài SBCM và ngoài Bulić **Đã thử ở vòng 11 với NU-Hive: phương án chính +0,012, không đạt; nhãn thầy chấm chỉ đúng 48,6%. Đóng với dữ liệu hiện có** |
-| 6 | Thầy là bộ mã hoá âm thanh sinh vật (BioME) | 11 | Kiểm giấy phép và kích thước; lần 4, 5 cho thấy biểu diễn chung không hơn **Đã đóng sau vòng 8** |
+| 6 | Thầy là bộ mã hóa âm thanh sinh vật (BioME) | 11 | Kiểm giấy phép và kích thước; lần 4, 5 cho thấy biểu diễn chung không hơn **Đã đóng sau vòng 8** |
 
 Ý nào cũng bị chặn bởi cùng một giới hạn: 4 tổ. Thêm tổ có trạng thái đổi theo thời gian, ở trại khác, vẫn là việc cần nhất, trước hết để làm trọng tài; vòng 14 cho thấy đường "thêm tổ thì tăng" (lần 13) phần lớn nhờ tổ cùng máy ghi và tổ cùng đợt (quy tắc 41).

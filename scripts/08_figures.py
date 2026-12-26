@@ -39,7 +39,7 @@ INK, MUTED, GRID = "#1c2430", "#5d6878", "#e3e7ec"
 MARKER = {BLUE: "o", ORANGE: "D", AQUA: "s", GREY: "o"}
 WIDTH, TITLE, BASE, SMALL = 8.0, 13, 10, 9  # inches, points: about 1.8 px a point on a GitHub page
 SPLIT_VI = {"random": "Phút ngẫu nhiên", "recording": "Giờ chưa nghe", "day": "Ngày chưa nghe", "hive": "Tổ chưa nghe",
-            "cohort": "Tổ và đợt chưa nghe", "device": "Loại máy ghi chưa nghe"}
+            "cohort": "Tổ và đợt chưa nghe", "device": "Máy ghi chưa nghe"}
 SPLITS = tuple(SPLIT_VI)
 MODEL_VI = {"logreg": "Hồi quy logistic", "svm_rbf": "SVM (RBF)", "random_forest": "Rừng ngẫu nhiên", "xgboost": "XGBoost", "lightgbm": "LightGBM"}
 INSTALLED = {f.name for f in fontManager.ttflist}
@@ -139,7 +139,7 @@ def results(final: dict) -> None:
     shift = pd.read_csv(TABLES_DIR / "round14_claims_placebo.csv").groupby("protocol")["p_combined"].first()
     trials = [(name, how, b["auroc"], b["ci_low"], b["ci_high"], p) for name, how, b, p in (
         ("Tổ chưa từng nghe", "học ba tổ, chấm tổ còn lại", final["protocols"]["hive"]["own_mark_day"], shift["hive"]),
-        ("Loại máy ghi chưa từng nghe", "học loại máy này, chấm loại kia", final["protocols"]["device"]["own_mark_day"], shift["device"]),
+        ("Máy ghi chưa từng nghe", "học một máy, chấm máy kia cùng kiểu", final["protocols"]["device"]["own_mark_day"], shift["device"]),
         ("Đợt thay chúa chưa từng nghe", "giấu cả hai tổ bị bắt chúa cùng ngày", final["protocols"]["cohort"]["own_mark_day"], shift["cohort"]),
         ("Trại mới ở Montréal, Canada", "trại khác, máy khác, mô hình giữ nguyên", farm, None))]
     fig, ax = sheet(3.9, "Nhận ra được trên tổ lạ, chưa chắc hoặc chưa được ở ba phép thử khó hơn",
@@ -436,7 +436,7 @@ def environment(final: dict) -> None:
 
 def own_mark(final: dict) -> None:
     steps = (("raw", "Điểm từng giờ"), ("own_mark", "Trừ mốc của tổ"), ("own_mark_day", "Trừ mốc và gộp 24 giờ"))
-    groups = (("hive", "Tổ chưa nghe"), ("device", "Loại máy ghi chưa nghe"), ("cohort", "Đợt chưa nghe"))
+    groups = (("hive", "Tổ chưa nghe"), ("device", "Máy ghi chưa nghe"), ("cohort", "Đợt chưa nghe"))
     fig, axes = sheet(2.95, "So tổ với chính nó rồi gộp 24 giờ: từ 0,60 lên 0,81 trên tổ lạ",
                       "AUROC gộp cả bốn tổ với một ngưỡng chung. Thanh nhạt là khoảng ước lượng 95%, lấy mẫu lại theo ngày.",
                       cols=3, left=1.75, right=0.2, bottom=0.55, head=0.35, sharey=True)
@@ -524,9 +524,9 @@ def recorder(final: dict) -> None:
     motion = pd.read_csv(TABLES_DIR / "ml_zoo_motion.csv").query("protocol == 'device'").set_index("model")["alarm_auroc_within_hive"]
     same = pd.read_csv(TABLES_DIR / "ml_recorder.csv").set_index("model")["alarm_auroc_within_hive"]
     names = ["logreg", "svm_rbf", "random_forest", "xgboost", "lightgbm"]
-    fig, ax = sheet(3.7, "Đổi loại máy ghi: màu âm xếp ngược chiều, độ dao động thì không",
+    fig, ax = sheet(3.7, "Đổi máy ghi: màu âm xếp ngược chiều, độ dao động thì không",
                     "AUROC trong từng tổ chưa nghe, trung bình bốn tổ, chấm từng bản ghi. Màu âm học được chính chiếc micro.",
-                    [key(ORANGE, "Màu âm, máy khác loại"), key(AQUA, "Độ dao động, máy khác loại"), key(BLUE, "Màu âm, máy cùng loại")], left=1.75, head=0.12)
+                    [key(ORANGE, "Màu âm, máy khác"), key(AQUA, "Độ dao động, máy khác"), key(BLUE, "Màu âm, cùng máy")], left=1.75, head=0.12)
     for i, m in enumerate(names):
         for value, colour in ((other[m], ORANGE), (motion[m], AQUA), (same[m], BLUE)):
             dot(ax, value, i, colour)
@@ -539,7 +539,7 @@ def hives_needed(final: dict) -> None:
     d = pd.read_csv(TABLES_DIR / "ml_hives.csv")
     device, cohort = {"S1": 2, "S3": 2, "S4": 1, "S5": 1}, {"S1": "B", "S3": "A", "S4": "B", "S5": "A"}
     score = {(frozenset(r.train.split("+")), r.held_out): r.all_auroc for r in d.itertuples()}
-    kinds = (("cùng loại máy ghi", lambda a, h: device[a] == device[h], BLUE), ("cùng đợt thay chúa", lambda a, h: cohort[a] == cohort[h], ORANGE),
+    kinds = (("cùng máy ghi", lambda a, h: device[a] == device[h], BLUE), ("cùng đợt thay chúa", lambda a, h: cohort[a] == cohort[h], ORANGE),
              ("không liên quan", lambda a, h: device[a] != device[h] and cohort[a] != cohort[h], GREY))
     gains = [[after - score[(train - {a}, h)] for (train, h), after in score.items() if len(train) > 1 for a in train if test(a, h)] for _, test, _ in kinds]
     fig, (left, right) = sheet(3.9, "Học thêm một tổ chỉ giúp rõ khi tổ đó giống tổ đem chấm",
@@ -577,7 +577,7 @@ def hives_needed(final: dict) -> None:
 def per_day(final: dict) -> None:
     d = pd.read_csv(TABLES_DIR / "final_sampling.csv").set_index("per_day")
     fig, ax = sheet(3.7, f"Ghi thưa thì điểm yếu: 24 bản ghi một ngày đạt {vn(d.loc[24, 'auroc'])}, 4 bản còn {vn(d.loc[4, 'auroc'])}",
-                    "AUROC của điểm ngày trên tổ chưa nghe khi chỉ giữ một số bản ghi cách đều. Thanh nhạt nối cách chọn giờ\ntệ nhất với tốt nhất: ghi ít thì còn tuỳ giờ ghi, nên 8 bản hơn 12 bản không có nghĩa là ghi ít tốt hơn.", left=1.2, right=0.8, head=0.1)
+                    "AUROC của điểm ngày trên tổ chưa nghe khi chỉ giữ một số bản ghi cách đều. Thanh nhạt nối cách chọn giờ\ntệ nhất với tốt nhất: ghi ít thì còn tùy giờ ghi, nên 8 bản hơn 12 bản không có nghĩa là ghi ít tốt hơn.", left=1.2, right=0.8, head=0.1)
     for i, (n, r) in enumerate(d.iterrows()):
         ax.plot([r["auroc_min"], r["auroc_max"]], [i, i], color=BLUE, lw=5, alpha=0.28, solid_capstyle="round", zorder=2)
         dot(ax, r["auroc"], i, BLUE)

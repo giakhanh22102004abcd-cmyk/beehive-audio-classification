@@ -30,9 +30,9 @@ Cách chia dữ liệu quyết định con số nhiều hơn cả mô hình:
 | --- | --- | --- |
 | Ngẫu nhiên theo đoạn | Cùng bản ghi, cùng tổ, cùng ngày | 0,95 đến 1,00 |
 | Để riêng bản ghi hoặc phiên | Cùng tổ, cùng ngày | gần như vậy |
-| Để riêng tổ | Không chung tổ; vẫn có thể chung ngày lấy chúa, loại máy ghi, trại | từ dưới 0,5 đến 0,94 |
+| Để riêng tổ | Không chung tổ; vẫn có thể chung ngày lấy chúa, máy ghi, trại | từ dưới 0,5 đến 0,94 |
 | Để riêng cả đợt (ngày lấy chúa) | Không chung tổ, không chung sự kiện | ít bài làm |
-| Để riêng loại máy ghi | Không chung máy ghi | ít bài làm |
+| Để riêng máy ghi | Không chung máy ghi | ít bài làm |
 | Để riêng trại | Không chung trại | 0,63 (bài lớn nhất) |
 
 Đơn vị được chấm cũng quyết định: một đoạn vài giây, một bản ghi, trung bình cả tệp 10 phút, hay (như sản phẩm) điểm của tổ so với mốc 12 giờ đầu của chính nó rồi gộp 24 giờ.
@@ -52,7 +52,7 @@ Cách chia dữ liệu quyết định con số nhiều hơn cả mô hình:
 | [BioME 2026](https://arxiv.org/abs/2602.09970) | NU-Hive, một cách chia cố định của bộ chuẩn HUnEE-B | Tổ học khác tổ chấm | ROC-AUC: SS-AST 93,91 ± 1,44; trò chưng cất 6 triệu tham số 92,36 ± 3,03; filter-bank 90,04; MFCC 71,42; thầy BEATs 75,22 | Cao nhất tìm được cho "tổ chưa nghe", nhưng là 2 tổ và 4 ngày: trạng thái trùng với ngày |
 | [Orlowska và cộng sự 2021](https://doi.org/10.1007/978-3-030-96308-8_8) | không rõ (chỉ đọc được tóm tắt) | "Độc lập theo tổ" | Độ đúng tối đa 96%; MFCC, CQT, STFT với CNN tối đa 55% | Cách chia, số tổ, số trung bình chưa kiểm được |
 | Sổ tay ShowBees (mã đi kèm bài trên) | NU-Hive + OSBH | 4 phần theo tổ; và ngẫu nhiên 70/30 | Độ đúng 0,08 / 0,57 / 0,47 / 0,27 theo tổ; 0,996 ngẫu nhiên | Một phần chấm có 14 đoạn mất chúa trên 3.663 |
-| [Abdollahi và cộng sự 2026](https://arxiv.org/html/2609.37845v1) | 3.285 tổ, 47 trại, kho riêng; đoạn 15 giây | Để riêng tổ; để riêng trại | AUROC 0,81 (AUPRC 0,37); trại chưa nghe **0,63** | Mô hình còn được cho thời gian và toạ độ GPS; tổ cùng trại có thể ở cả hai phía khi chia theo tổ; 10,9% mất chúa |
+| [Abdollahi và cộng sự 2026](https://arxiv.org/html/2609.37845v1) | 3.285 tổ, 47 trại, kho riêng; đoạn 15 giây | Để riêng tổ; để riêng trại | AUROC 0,81 (AUPRC 0,37); trại chưa nghe **0,63** | Mô hình còn được cho thời gian và tọa độ GPS; tổ cùng trại có thể ở cả hai phía khi chia theo tổ; 10,9% mất chúa |
 | [Ormeño-Arriagada và cộng sự 2026](https://www.mdpi.com/2075-4450/17/6/547) | Học ở Berlin và NU-Hive, chấm 2 tổ ở Chile | Sang trại khác | Độ đúng tốt nhất 0,732, nhiều cấu hình dưới mức đoán mò | Mô tả cách chia không nhất quán |
 | Kho serranisa (GitHub, bài tập môn học, chưa bình duyệt) | SBCM | Để riêng tổ, theo bản ghi | ROC-AUC rừng ngẫu nhiên 0,23 / 0,26 / 0,37 / 0,46; SVM 0,24 đến 0,36 | Chia ngẫu nhiên trong tổ: 0,97 đến 1,00 |
 | Kho JephyrWing (GitHub, chưa bình duyệt) | SBCM, 4 trạng thái | Để riêng tổ; theo bản ghi | Độ đúng 27,1%; chia theo bản ghi 95,1% | |
@@ -75,7 +75,7 @@ Bốn tổ SBCM, công thức đang phát hành, trừ khi ghi khác. Số ở p
 | Giữ riêng tổ | bản ghi theo giờ, như các bài báo | 0,601 [0,471; 0,729] | vòng 12 |
 | Giữ riêng tổ | trừ mốc 12 giờ đầu của tổ | 0,662 [0,603; 0,720] | vòng 12 |
 | Giữ riêng tổ | **điểm sản phẩm** (gộp 24 giờ) | **0,816** [0,701; 0,908]; mất chúa 0,781; hồi phục 0,823 | vòng 12 |
-| Giữ riêng loại máy ghi | điểm sản phẩm | 0,691 [0,560; 0,817]; mất chúa 0,606 [0,329; 0,832] | `final.json`, vòng 12 |
+| Giữ riêng máy ghi | điểm sản phẩm | 0,691 [0,560; 0,817]; mất chúa 0,606 [0,329; 0,832] | `final.json`, vòng 12 |
 | Giữ riêng cả đợt | điểm sản phẩm | **0,594** [0,450; 0,733]; so với dời thời điểm p = 0,12 | `final.json`, vòng 14 |
 | Giữ riêng cả đợt | bản ghi theo giờ | 0,484 | `ml_final.csv` |
 | **Trại UrBAN, Montréal** | bản ghi một phút, không mốc | **0,503** [0,447; 0,566] | vòng 15 |
@@ -96,7 +96,7 @@ Tổ 4 cho thấy rõ vì sao cần mốc riêng. Mạng CNN của Bricout đún
 
 **Tổ chưa nghe, NU-Hive (0,91 đến 0,94).** Mốc cao nhất tìm được cho "tổ chưa nghe", nhưng đứng trên 2 tổ, mỗi trạng thái đúng một ngày. Nghe Tổ chưa đạt mốc này. Ngay công thức của bài, làm lại trên dữ liệu nhóm có, cũng chỉ cho 0,688 (mục 5). Chưa ai biết mốc này đo ong chúa hay đo ngày.
 
-**Trại chưa nghe, Abdollahi 2026 (0,63).** Đây là mốc có ý nghĩa nhất cho sản phẩm: 3.285 tổ, 47 trại, chấm từng đoạn 15 giây. Mô hình của họ còn được cho thời gian và toạ độ. Ở UrBAN, chấm từng bản ghi một phút không mốc, Nghe Tổ đạt 0,503. Hai trại khác nhau và UrBAN chỉ có 3 tổ, nên đây là tham khảo chứ không phải phép so trực tiếp.
+**Trại chưa nghe, Abdollahi 2026 (0,63).** Đây là mốc có ý nghĩa nhất cho sản phẩm: 3.285 tổ, 47 trại, chấm từng đoạn 15 giây. Mô hình của họ còn được cho thời gian và tọa độ. Ở UrBAN, chấm từng bản ghi một phút không mốc, Nghe Tổ đạt 0,503. Hai trại khác nhau và UrBAN chỉ có 3 tổ, nên đây là tham khảo chứ không phải phép so trực tiếp.
 
 **Các số 95 đến 99,9%.** Đều chia ngẫu nhiên, không nói cách chia, hoặc chỉ có một lớp. Chia ngẫu nhiên thì Nghe Tổ cũng đạt 0,92 và một mô hình khác trên cùng dữ liệu đạt 1,00. Không phải mốc của bài toán tổ mới.
 
@@ -111,7 +111,7 @@ Tổ 4 cho thấy rõ vì sao cần mốc riêng. Mạng CNN của Bricout đún
 | Học tổ này, chấm tổ kia, mỗi tệp 10 phút một mẫu | 0,91 (MFCC), 0,94 (thêm HHT) | **0,688** (0,551 và 0,825 theo hai chiều) / 0,483 |
 | Học 4 tổ SBCM, chấm NU-Hive | không có | 0,638 / 0,461 |
 
-- **Chưa tái lập được 0,91.** Ngay công thức của bài (SVM trên MFCC, mỗi tệp một mẫu, cả tệp 10 phút) chỉ cho 0,688 trên kho Bee Together. Khác biệt chưa kiểm: kho này cắt sẵn thành đoạn 2 giây ở 8 kHz và chuẩn hoá công suất từng đoạn, nên mất dải tần cao và mức âm lượng. Muốn so đúng phải có âm thanh gốc của NU-Hive (Zenodo, CC BY 4.0), nhóm chưa tải.
+- **Chưa tái lập được 0,91.** Ngay công thức của bài (SVM trên MFCC, mỗi tệp một mẫu, cả tệp 10 phút) chỉ cho 0,688 trên kho Bee Together. Khác biệt chưa kiểm: kho này cắt sẵn thành đoạn 2 giây ở 8 kHz và chuẩn hóa công suất từng đoạn, nên mất dải tần cao và mức âm lượng. Muốn so đúng phải có âm thanh gốc của NU-Hive (Zenodo, CC BY 4.0), nhóm chưa tải.
 - **Không biết 0,91 là chúa hay ngày.** Ba lát ngày khác của tổ N3 bị giờ trong ngày lấn át: chiều so với sáng cho 0,00 đến 0,23, cùng giờ sáng cho 0,42 đến 0,92; lớp có chúa ở đó chỉ có 2 tệp; và loại đơn vị (đoạn được đánh dấu có tiếng ong so với phút cố định) tự nó dịch điểm khoảng một độ lệch chuẩn.
 - **Công thức của Nghe Tổ không học được chúa từ một tổ NU-Hive để chấm tổ kia** (0,48). Sản phẩm cần mốc của chính tổ ở trạng thái yên ổn; NU-Hive không có, vì mỗi trạng thái là một ngày riêng.
 
