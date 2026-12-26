@@ -3,7 +3,7 @@
 > **Mục tiêu:** có máy ghi đủ rẻ để nghĩ tới chuyện gắn cho nhiều tổ, ghi đúng kiểu tệp mà trang và trạm đọc được.\
 > **Điểm nhấn:** chương trình đã chạy trọn một tuần trong máy giả lập, không mất giờ nào. **Nhưng nhóm chưa ráp chiếc nào thật.** Ráp một chiếc, để trong nhà một tuần, thấy ổn rồi hãy đem ra trại.
 
-Mỗi giờ máy tự thức dậy, ghi năm phút vào thẻ nhớ rồi ngủ tiếp. Bộ này dùng cùng loại bo (ESP32) và cùng loại micro (INMP441) với [hai máy đã ghi ra dữ liệu học](../models/nghe_to/README.md), nên hợp với mô hình hơn một máy lạ kiểu.
+Mỗi giờ máy tự thức dậy, ghi năm phút vào thẻ nhớ rồi ngủ tiếp. Bộ này dùng cùng loại bo (ESP32) và cùng loại micro (INMP441) với [hai máy đã ghi ra dữ liệu học](../models/nghe_to/README.md). Như vậy có giúp đèn đúng hơn không thì nhóm chưa đo.
 
 ## 1. Mua gì
 
