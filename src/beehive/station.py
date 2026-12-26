@@ -10,30 +10,39 @@ yard in one folder per zone (a yard without zones leaves that level out):
 ``trai/so-tram.json`` and returns the messages it sent. Of a recorder that never stops, and writes hours into one file, it
 hears the first five minutes of every hour, about as much as the measurements had. The page reads a memory card by the same
 rules (web/static/card.js). The verdict of a hive is ``inference.monitor``:
-the same daily mean, mark and two lines that the published numbers measure. Only three things are added here,
-and all three are about messages, not about the model:
+the same daily mean, mark and two lines that the published numbers measure. Only these are added here, and
+all of them are about messages, not about the model:
 
 * a lamp must stay the same colour for ``STEADY`` recordings in a row before anybody is told, so a score that
   wavers about a line does not ring the phone every hour;
 * a day with fewer recordings than the rules ask for lights no lamp;
-* a hive that falls silent is reported too: a flat battery must not look like a calm hive.
+* a hive that falls silent is reported too: a flat battery must not look like a calm hive. So is a microphone that gives
+  no sound, a recorder that has stopped, a clock that runs ahead, a disk that is nearly full, a folder that is gone.
 
 A message says four things in the keeper's words (``keeper``): which hive in which zone, what is suspected, why, what
 to do now; then the recording and the seconds to listen to. With the page of the yard open (``--web``) it carries a
-link to that hive. The band of sound behind the reason (``explain``) stays in the notebook, for those who check.
+link to that hive. The band of sound behind the reason (``explain``) stays in the notebook, for those who check. More than
+three hives with the same news at once make one message.
 
 A message that cannot be sent (no network) stays in the notebook and goes out with the next scan.
+
+The station is left alone for months. ``Station.turn`` is a scan that nothing can stop: what goes wrong is told, and the
+next pass begins as if nothing had happened. A pass costs what is new in it, not what was heard in the years before.
 """
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import re
+import shutil
+import traceback
+import urllib.error
 import urllib.request
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterable, Mapping
 from datetime import datetime, timedelta, timezone
-from functools import partial
+from functools import lru_cache, partial
 from pathlib import Path
 from urllib.parse import quote
 
@@ -43,11 +52,22 @@ from .explain import leading, sentence
 from .inference import MAX_SECONDS, RULES, AudioError, decode, monitor
 
 BOOK = "so-tram.json"
+SPARE = "so-tram.du-phong.json"   # the first notebook of the day, for the morning on which the other one cannot be read
+RECORDER = "so-ghi*.json"         # what each recorder says of its microphones every hour (micro.py)
 MARK_FOLDER = "khoe"
 SOUNDS = (".wav", ".flac", ".ogg", ".mp3")
 STEADY = 3          # recordings in a row with one colour before the keeper is told
 QUIET_HOURS = 36    # no recording for this long: look at the recorder
 COPYING = 20        # seconds: a file this fresh may still be on its way from the card
+DETAIL = 45         # days of a hive that its lamp is worked out from and the page is given; the notebook itself keeps every recording
+TOGETHER = 3        # more hives than this with the same news in one pass make one message
+STANDS = 3          # passes in a row that must fail, or without a hive's folder, before the keeper is told
+MISSED = 2          # recordings in a row that a microphone must miss before the keeper is told
+RECORDER_LATE = 3   # hours without a word from a recorder that writes every hour: it has stopped
+ROOM, ROOM_SOON = 3, 10   # days of recording that the disk still holds: told at once, told in the morning
+AHEAD = 24          # hours: a recording from further in the future than this comes from a clock that is wrong
+PROGRESS = 200      # recordings after which a long first pass writes down what it has heard
+LONGEST = 25        # hives named one by one in a message; a phone shows no more
 PIECE, LEAST, HOUR = 300, 60, 3600   # seconds: of a file too long to be heard whole, five minutes of every hour; its last piece at least one
 ENOUGH = 128        # kbit/s: a file pressed harder may change the lamp by itself (reports/tables/round19_compressed_files.csv)
 LAMP = {"queenright": "ok", "watch": "watch", "alarm": "alarm"}
@@ -147,12 +167,47 @@ def senders(env: Mapping[str, str] | None = None) -> dict[str, Callable[[dict], 
 
 
 # ---------------------------------------------------------------- the notebook of the yard
-def read_book(yard: Path) -> dict:
+def book_in(path: Path) -> dict | None:
     try:
-        book = json.loads((Path(yard) / BOOK).read_text(encoding="utf-8"))
-        return book if isinstance(book.get("hives"), dict) else {"hives": {}, "waiting": []}
+        book = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return {"hives": {}, "waiting": []}
+        return None
+    return book if isinstance(book, dict) and isinstance(book.get("hives"), dict) else None
+
+
+def read_book(yard: Path) -> dict:
+    """The notebook; where a bad disk has spoiled it, the copy of the day before; else an empty one."""
+    return book_in(Path(yard) / BOOK) or book_in(Path(yard) / SPARE) or {"hives": {}, "waiting": []}
+
+
+@lru_cache(maxsize=2)
+def _seen(yard: Path, stamp: str) -> dict:
+    return read_book(yard)
+
+
+def stamp_of(yard: Path) -> str:
+    """Changes whenever the notebook does: a page that has this one already need not be sent it again."""
+    try:
+        about = (Path(yard) / BOOK).stat()
+    except OSError:
+        return ""
+    return f'"{about.st_mtime_ns:x}-{about.st_size:x}"'
+
+
+def written(book: dict) -> str:
+    """The notebook as text, a line for every recording: a person can still read it, and a year of it is written in seconds."""
+    line = json.JSONEncoder(ensure_ascii=False).encode
+    hives = ",\n".join(f'{line(key)}: {{"entries": [\n' + ",\n".join(map(line, h["entries"])) + "\n]" + "".join(f",\n{line(k)}: {line(v)}" for k, v in h.items() if k != "entries") + "}"
+                       for key, h in book["hives"].items())
+    return '{"hives": {\n' + hives + "\n}" + "".join(f",\n{line(k)}: {line(v)}" for k, v in book.items() if k != "hives") + "}\n"
+
+
+def lately(entries: list[dict], days: int = DETAIL) -> list[dict]:
+    """The healthy recordings, and of the others those of the last ``days`` days: all that a lamp and its reason rest on."""
+    if not entries:
+        return []
+    since = (datetime.fromisoformat(entries[-1]["t"]) - timedelta(days=days)).isoformat(timespec="minutes")
+    return [e for e in entries if e["mark"] or e["t"] >= since]
 
 
 def where_to_listen(entries: list[dict], v: dict) -> str:
@@ -179,7 +234,7 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
     colours = [LAMP[s["level"]] if s["recordings"] >= least else "none" for s in v["series"]]
     lamp = colours[-1] if colours else "none"
     if v["status"] == "need_mark":
-        words = ("ghi tiếng lúc khỏe", f"Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
+        words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
     elif last is not None and now - last > timedelta(hours=QUIET_HOURS):
         lamp, words = "none", ("không có bản ghi", f"Bản cuối lúc {last:%d/%m %H:%M}. Xem lại máy ghi, pin và thẻ nhớ.")
     elif lamp == "none":
@@ -223,31 +278,71 @@ def said(colour: str, state: dict) -> tuple[str, str]:
     return what, "\n".join(filter(None, lines))
 
 
+def told_together(names: list[str]) -> str:
+    """'3 tổ (khu A, khu B)' of hives named 'Khu A/To 1': how many, and where to go."""
+    zones = dict.fromkeys(z for z in (place(k)[1] for k in names) if z)
+    return f"{len(names)} tổ{' (' + ', '.join(zones).replace('Khu ', 'khu ') + ')' if zones else ''}"
+
+
+def listed(names: Iterable[str], between: str = ", ") -> str:
+    """Hives in one line; of a very large yard the first ones, and how many more."""
+    names = list(names)
+    return between.join(names[:LONGEST]) + (f" và {len(names) - LONGEST} tổ nữa" if len(names) > LONGEST else "")
+
+
 class Station:
     """``analyzer`` needs ``analyze(samples, rate, with_picture=False)`` and ``card``; ``send`` names the ways to reach a phone."""
 
     def __init__(self, yard: Path, analyzer, send: dict[str, Callable[[dict], None]] | None = None, now: Callable[[], datetime] = datetime.now, morning: int | None = 6, page: str = ""):
         self.yard, self.analyzer, self.send, self.now, self.morning, self.page = Path(yard), analyzer, dict(send or {}), now, morning, page
         self.rules = {**RULES, **analyzer.card.get("rules", {})}
-        self.book = read_book(self.yard)
+        whole = book_in(self.yard / BOOK)
+        self.book = whole or read_book(self.yard)
         self.book.setdefault("waiting", [])
+        self.sound = whole is not None   # is the notebook on the disk one that may be copied over the spare?
+        self.kept = self.state() if whole else ""
+        self.heard = False               # a recording since the notebook was last written?
+        self.stuck = 0                   # passes in a row that have failed
+
+    # ------------------------------------------------------------ the notebook on the disk
+    def state(self) -> str:
+        """All of the notebook but its recordings."""
+        return written({**self.book, "hives": {key: {**h, "entries": []} for key, h in self.book["hives"].items()}})
 
     def save(self) -> None:
-        target = self.yard / BOOK
-        part = target.with_suffix(".tam")
-        text = json.dumps(self.book, ensure_ascii=False, indent=1)
-        text = re.sub(r"\[[-\d.,\s]+\]", lambda m: re.sub(r"\s+", " ", m[0]), text)   # a row of numbers stays on one line
-        part.write_text(text, encoding="utf-8")
-        part.replace(target)   # a power cut leaves the old notebook, never half of a new one
+        """Written only when there is news: a memory card in a small computer lasts longer. A power cut leaves the old
+        notebook, never half of a new one, and the notebook of the day before lies beside it."""
+        state = self.state()
+        if state == self.kept and not self.heard:
+            return
+        target, spare = self.yard / BOOK, self.yard / SPARE
+        if self.sound and target.is_file() and not (spare.is_file() and datetime.fromtimestamp(spare.stat().st_mtime).date() == self.now().date()):
+            self.put(spare, target.read_text(encoding="utf-8"))
+        self.put(target, written(self.book))
+        self.kept, self.heard, self.sound = state, False, True
 
+    @staticmethod
+    def put(path: Path, text: str) -> None:
+        part = path.with_suffix(".tam")
+        try:
+            with part.open("w", encoding="utf-8") as f:
+                f.write(text)
+                f.flush()
+                os.fsync(f.fileno())   # on the disk itself before it takes the old one's place
+            part.replace(path)
+        finally:
+            part.unlink(missing_ok=True)
+
+    # ------------------------------------------------------------ the folders of the yard
     def folders(self) -> dict[str, Path]:
         """Every hive of the yard by its key: 'To 1', or 'Khu A/To 1' where it stands in a zone. A folder that holds
-        folders and no sound, and none of them called ``khoe``, is a zone."""
+        folders and no sound, and none of them called ``khoe``, is a zone; so is an empty one that is called so."""
         out: dict[str, Path] = {}
         inside = lambda p: sorted(q for q in p.iterdir() if q.is_dir() and not q.name.startswith((".", "_")))  # noqa: E731
         for p in inside(self.yard):
             below = inside(p)
-            zone = below and MARK_FOLDER not in {q.name for q in below} and not any(q.suffix.lower() in SOUNDS for q in p.iterdir())
+            bare = MARK_FOLDER not in {q.name for q in below} and not any(q.suffix.lower() in SOUNDS for q in p.iterdir())
+            zone = bare and (below or keeper.nice(p.name).startswith("Khu "))
             out |= {f"{p.name}/{q.name}": q for q in below} if zone else {p.name: p}
         return out
 
@@ -259,20 +354,41 @@ class Station:
             if len(left) == 1:
                 hives[key] = hives.pop(left[0])
 
-    def files(self, hive: Path) -> list[tuple[Path, bool]]:
-        found = [(p, False) for p in hive.iterdir()]
-        if (hive / MARK_FOLDER).is_dir():
-            found += [(p, True) for p in (hive / MARK_FOLDER).iterdir()]
-        fresh = self.now().timestamp() - COPYING
-        return sorted((p, m) for p, m in found if p.is_file() and p.suffix.lower() in SOUNDS and p.stat().st_mtime < fresh)
+    def unheard(self, hive: Path, entries: list[dict]) -> list[tuple[Path, bool]]:
+        """The sound files that the notebook does not have, or has with another size: one that was still on its way from a
+        card. A file with its date in its name is looked at for two days and then left in peace, so years of them cost nothing."""
+        now = self.now()
+        old, fresh = (now - timedelta(days=2)).isoformat(timespec="minutes"), now.timestamp() - COPYING
+        known = {(e["file"], bool(e["mark"])): e for e in entries}
+        out = []
+        for folder, mark in ((hive, False), (hive / MARK_FOLDER, True)):
+            if not folder.is_dir():
+                continue
+            with os.scandir(folder) as found:
+                for f in found:
+                    if Path(f.name).suffix.lower() not in SOUNDS:
+                        continue
+                    was, dated = known.get((f.name, mark)), STAMP.search(Path(f.name).stem)
+                    if was and dated and was["t"] < old:
+                        continue
+                    about = f.stat()
+                    if not f.is_file() or about.st_mtime >= fresh:
+                        continue
+                    if was and was["size"] == about.st_size and (dated or was.get("closed", int(about.st_mtime)) == int(about.st_mtime)):
+                        continue
+                    out.append((Path(f.path), mark))
+        return sorted(out)
 
+    # ------------------------------------------------------------ one recording
     def hear(self, path: Path, mark: bool) -> list[dict]:
         """One file through the model: one entry, or one for every hour of a file too long to be heard whole."""
-        note, long = {"mark": mark, "file": path.name, "size": path.stat().st_size}, length_of(path)
-        began = recorded_at(path)
+        about, long, began = path.stat(), length_of(path), recorded_at(path)
+        note = {"mark": mark, "file": path.name, "size": about.st_size}
+        if not STAMP.search(path.stem):
+            note["closed"] = int(about.st_mtime)   # a recorder that gives every file the same name writes another one under it
         if long <= MAX_SECONDS:
             return [self.entry({"t": began.isoformat(timespec="minutes"), **note}, lambda: decode(path.read_bytes()))]
-        if not STAMP.search(path.stem):
+        if "closed" in note:
             began -= timedelta(seconds=long)   # the file's own date is when the recorder closed it
         return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, partial(piece_of, path, s))
                 for s in range(0, int(long) - LEAST + 1, HOUR)]
@@ -284,43 +400,112 @@ class Station:
             a = self.analyzer.analyze(samples, rate, with_picture=False)
         except AudioError as fault:
             return {**entry, "score_raw": None, "fault": str(fault)}
+        except OSError:
+            raise   # the disk or the network: the file may be heard in the next pass
+        except Exception as fault:   # one file that nobody foresaw must not stop the hearing of all the others
+            return {**entry, "score_raw": None, "fault": f"Máy không chấm được tệp này ({type(fault).__name__}: {fault})."}
         v, why = a["verdict"], a.get("why")
         entry |= {"score_raw": None if v["status"] == "nobee" else v["score_raw"], "status": v["status"], "dur": round(len(samples) / rate, 1)}
         if why:   # what each band added, and the second at which it spoke loudest
             entry |= {"parts": why["parts"], "at": [int(a["windows"][max(range(len(why["squares"])), key=lambda i: why["squares"][i][g])]["start"]) for g in range(len(why["parts"]))]}
         return entry
 
+    def listen(self, hive: dict, folder: Path) -> None:
+        """Hear what is new of one hive. A first pass over a whole season takes long, so what was heard is kept on the way.
+
+        The healthy sound is what lies in ``khoe`` now: whoever changes the microphone takes the old files out and puts new
+        ones in. An empty ``khoe`` changes nothing, so making room on the disk does not put the lamp out."""
+        healthy = folder / MARK_FOLDER
+        here = {p.name for p in healthy.iterdir() if p.suffix.lower() in SOUNDS} if healthy.is_dir() else set()
+        for e in hive["entries"]:
+            if here and e["mark"] and e["file"] not in here:
+                e["mark"], self.heard = False, True
+        for n, (path, mark) in enumerate(self.unheard(folder, hive["entries"]), 1):
+            try:
+                heard = self.hear(path, mark)
+            except OSError:   # gone again, or a disk that stutters: the next pass tries once more
+                continue
+            self.heard, again = True, {(e["file"], e["mark"], e["t"]) for e in heard}
+            hive["entries"] = [e for e in hive["entries"] if (e["file"], e["mark"], e["t"]) not in again] + heard
+            if n % PROGRESS == 0:
+                hive["entries"].sort(key=lambda e: e["t"])
+                self.save()
+        hive["entries"].sort(key=lambda e: e["t"])
+
+    # ------------------------------------------------------------ one pass
     def scan(self) -> list[dict]:
         """Read what is new, light the lamps, tell the keeper. Returns the messages of this pass."""
-        now, messages, folders = self.now(), [], self.folders()
+        now, folders = self.now(), self.folders()
         self.settle(folders)
+        hives = self.book["hives"]
+        if hives and not folders:   # a disk that has come loose leaves an empty folder behind
+            raise FileNotFoundError(errno.ENOENT, "Thư mục của trại trống", str(self.yard))
+        news: list[tuple[str, str, dict]] = []   # hive, what kind of news, its state
         for key, folder in folders.items():
-            hive = self.book["hives"].setdefault(key, {"entries": [], "told": "ok", "quiet": False})
-            known = {(e["file"], e["size"], bool(e["mark"])) for e in hive["entries"]}
-            new = [e for p, m in self.files(folder) if (p.name, p.stat().st_size, m) not in known for e in self.hear(p, m)]
-            hive["entries"] = sorted(hive["entries"] + new, key=lambda e: e["t"])
-            state = lamp_of([e for e in hive["entries"] if e["score_raw"] is not None], self.rules, now)
+            hive = hives.setdefault(key, {"entries": [], "told": "ok", "quiet": False})
+            hive.pop("away", None)
+            self.listen(hive, folder)
+            ahead = (now + timedelta(hours=AHEAD)).isoformat(timespec="minutes")
+            wrong = [e for e in hive["entries"] if e["t"] > ahead]
+            state = lamp_of([e for e in lately([e for e in hive["entries"] if e["t"] <= ahead]) if e["score_raw"] is not None], self.rules, now)
             hive["now"] = {k: state[k] for k in ("lamp", "do", "how", "why", "hear", "band", "score", "recordings")}
+            if wrong and not hive.get("clock"):
+                news.append((key, "clock", {"how": f"Có bản ghi mang ngày {datetime.fromisoformat(wrong[-1]['t']):%d/%m/%Y}, tệp {wrong[-1]['file']}. Chỉnh lại ngày giờ của máy ghi; trạm bỏ qua bản đó."}))
+            hive["clock"] = bool(wrong)
             silent = state["last"] is not None and now - state["last"] > timedelta(hours=QUIET_HOURS)
             if silent and not hive["quiet"]:
-                messages.append(self.message(key, "none", state["do"], state["how"], now))
+                news.append((key, "silent", state))
             hive["quiet"] = silent
             colour = state["steady"]
             if colour and not silent and colour != hive["told"]:
                 if RANK[colour] > RANK[hive["told"]] or colour == "ok":   # from red to amber says nothing new: the hive is still to be watched
-                    messages.append(self.message(key, colour, *said(colour, state), now))
+                    news.append((key, colour, state))
                 hive["told"] = colour
-        day = now.date().isoformat()
-        if self.morning is not None and now.hour >= self.morning and self.book["hives"] and self.book.get("morning") != day:
-            self.book["morning"] = day
-            red = [k for k, h in self.book["hives"].items() if h.get("now", {}).get("lamp") == "alarm"]
-            where = ", ".join(dict.fromkeys(place(k)[1] for k in red if place(k)[1])).replace("Khu ", "khu ")
-            title = f"Trại hôm nay, {now:%d/%m}: {f'{len(red)} tổ cần mở' if red else 'chưa tổ nào phải mở'}{f' ({where})' if where else ''}"
-            messages.append({"title": title, "text": self.letter(), "hive": None, "lamp": self.worst(), "time": now.isoformat(timespec="minutes"), **self.link()})
+        for key in [k for k in hives if k not in folders]:   # sold, thrown away, or on a disk that is not there
+            hives[key]["away"] = hives[key].get("away", 0) + 1
+            if hives[key]["away"] == STANDS:
+                hives[key].pop("now", None)
+                news.append((key, "gone", {"how": "Thư mục của tổ không còn, trạm thôi theo dõi tổ này. Nếu không phải bạn xóa, xem lại ổ đĩa hoặc đường mạng."}))
+        messages = [*self.messages(news + self.microphones(), now), *self.recorders(now), *self.room(now)]
+        if self.morning is not None and now.hour >= self.morning and hives and self.book.get("morning") != now.date().isoformat():
+            self.book["morning"] = now.date().isoformat()
+            red = [k for k, h in hives.items() if h.get("now", {}).get("lamp") == "alarm"]
+            title = f"Trại hôm nay, {now:%d/%m}: " + (told_together(red).replace("tổ", "tổ cần mở", 1) if red else "chưa tổ nào phải mở")
+            messages.append(self.yard_message(title, self.letter(), self.worst(), now))
         self.book["waiting"] = self.deliver(self.book["waiting"] + messages)
         self.save()
         return messages
 
+    def turn(self) -> list[dict]:
+        """A pass that nothing can stop. What goes wrong is on the screen at once, with all that a technician needs, and on
+        the keeper's phone when it has gone wrong STANDS times running; when it is over, that is told too."""
+        now, messages, told = self.now(), [], []
+        try:
+            messages = self.scan()
+        except Exception as fault:   # whatever it is: nobody sits beside this computer
+            self.stuck += 1
+            print(f"[{now:%d/%m %H:%M}] Lượt này không xong, lần thứ {self.stuck} liền: {fault}", flush=True)
+            if not isinstance(fault, OSError):
+                traceback.print_exc()
+            if self.stuck == STANDS:
+                told = [self.yard_message("Trạm không nghe được trại", self.trouble(fault), "none", now)]
+        else:
+            if self.stuck >= STANDS:
+                told = [self.yard_message("Trạm đã nghe lại được", "Bản ghi trong lúc trạm vướng, tệp nào còn thì đã được nghe bù.", "ok", now)]
+            self.stuck = 0
+        if told or self.stuck:
+            self.book["waiting"] = self.deliver(self.book["waiting"] + told)
+        return messages + told
+
+    def trouble(self, fault: Exception) -> str:
+        """What the keeper can do about a pass that fails again and again."""
+        if isinstance(fault, OSError) and fault.errno in (errno.ENOSPC, getattr(errno, "EDQUOT", errno.ENOSPC)):
+            return "Ổ đĩa đã đầy nên trạm không ghi được sổ. Chép bớt bản ghi cũ sang ổ khác rồi xóa ở đây."
+        if isinstance(fault, OSError):
+            return "Không đọc hoặc không ghi được thư mục của trại. Xem ổ đĩa, dây cắm và đường mạng. Có lại là trạm tự nghe tiếp."
+        return f"Chương trình gặp lỗi lạ ({type(fault).__name__}). Chụp màn hình máy trạm gửi cho người lắp máy. Trạm vẫn thử lại mỗi lượt."
+
+    # ------------------------------------------------------------ messages
     def link(self, key: str = "") -> dict:
         """Where a tap on the message leads: to this very hive on the yard's own page, when that page is open."""
         if not self.page:
@@ -331,40 +516,143 @@ class Station:
         name, zone = place(key)
         return {"title": f"{keeper.named(name, zone)}: {what}", "text": text, "hive": name, "zone": zone, "lamp": lamp, "time": now.isoformat(timespec="minutes"), **self.link(key)}
 
+    def yard_message(self, title: str, text: str, lamp: str, now: datetime) -> dict:
+        return {"title": title, "text": text, "hive": None, "lamp": lamp, "time": now.isoformat(timespec="minutes"), **self.link()}
+
+    def messages(self, news: list[tuple[str, str, dict]], now: datetime) -> list[dict]:
+        """One message for every hive with news; one for all of them where more than ``TOGETHER`` have the same."""
+        titles = {"silent": "không có bản ghi", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "micro": "cần xem lại micro"}
+        out = []
+        for kind in dict.fromkeys(k for _, k, _ in news):
+            these = [(key, state) for key, k, state in news if k == kind]
+            lamp = kind if kind in RANK else "none"
+            if len(these) <= TOGETHER:
+                for key, state in these:
+                    title, text = said(kind, state) if kind in RANK else (titles[kind], state["how"])
+                    out.append(self.message(key, lamp, title, text, now))
+                continue
+            what, do = keeper.WORDS[kind] if kind in RANK else (titles[kind], "")
+            lines = [f"- {keeper.named(*place(key))}: {state['why'] if kind in ('alarm', 'watch') else state['how']}" for key, state in these[:LONGEST]] if kind != "ok" else [f"{listed(keeper.named(*place(k)) for k, _ in these)}."]
+            if len(these) > LONGEST and kind != "ok":
+                lines.append(f"Và {len(these) - LONGEST} tổ nữa.")
+            if kind in ("alarm", "watch"):
+                lines += ["Nhiều tổ đổi đèn cùng lúc: nếu vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi xem lại đèn.", f"Làm gì: {do[0].lower()}{do[1:]}"]
+            if kind == "alarm":
+                lines.append(keeper.MAYBE)
+            out.append(self.yard_message(f"{told_together([k for k, _ in these])}: {'đèn đã xanh lại' if kind == 'ok' else what}", "\n".join(lines), lamp, now))
+        return out
+
+    def notes(self) -> dict[str, dict]:
+        """What the recorders of this yard wrote down at their last recording, by the name of the file (micro.py)."""
+        out = {}
+        for path in sorted(self.yard.glob(RECORDER)):
+            try:
+                note = json.loads(path.read_text(encoding="utf-8"))
+                out[path.name] = {**note, "t": datetime.fromisoformat(note["t"]), "hives": dict(note["hives"])}
+            except (OSError, ValueError, KeyError, TypeError):
+                continue
+        return out
+
+    def microphones(self) -> list[tuple[str, str, dict]]:
+        """Hives whose microphone has missed two recordings running, or given a bad sound twice: told once, until it is good again."""
+        was = self.book.get("micro", {})
+        bad = {key: told.get("fault") or "Hai lần liền không ghi được tiếng." for note in self.notes().values()
+               for key, told in note["hives"].items() if told.get("missed", 0) >= MISSED}
+        self.book["micro"] = bad
+        return [(key, "micro", {"how": fault}) for key, fault in bad.items() if key not in was]
+
+    def recorders(self, now: datetime) -> list[dict]:
+        """A recorder writes every hour. One that has been still for three has stopped, and its hives with it."""
+        late, notes = self.book.setdefault("late", []), self.notes()
+        out = []
+        for name, note in notes.items():
+            stopped = now - note["t"] > timedelta(hours=RECORDER_LATE) and not note.get("stopped")
+            if stopped and name not in late:
+                late.append(name)
+                out.append(self.yard_message(f"Máy ghi đã dừng: {told_together(list(note['hives']))}", f"Máy “{note.get('computer', name)}” im từ {note['t']:%H:%M ngày %d/%m}. Xem máy có điện không, có ngủ không, rồi chạy lại phần ghi tiếng.", "none", now))
+            elif not stopped and name in late:
+                late.remove(name)
+        self.book["late"] = [n for n in late if n in notes]
+        return out
+
+    def days_left(self, now: datetime) -> float | None:
+        """For how many days of recording the disk still has room, at the pace of the last three days; None when nothing was recorded."""
+        since = (now - timedelta(days=3)).isoformat(timespec="minutes")
+        here = {(key, e["file"], e["mark"]): (e["t"], e["size"]) for key, h in self.book["hives"].items() for e in h["entries"][-2000:] if e["t"] >= since}
+        if not here:
+            return None
+        span = max((now - datetime.fromisoformat(min(t for t, _ in here.values()))).total_seconds() / 86400, 1 / 24)
+        return shutil.disk_usage(self.yard).free / (sum(size for _, size in here.values()) / span)
+
+    def room(self, now: datetime) -> list[dict]:
+        """Told once when the disk has room for less than three days, and again only after there was room for ten."""
+        left = self.days_left(now)
+        self.book["days_left"] = None if left is None else int(left) if left < ROOM_SOON else ROOM_SOON
+        if left is None or left >= ROOM_SOON:
+            self.book.pop("full", None)
+        elif left < ROOM and not self.book.get("full"):
+            self.book["full"] = True
+            return [self.yard_message("Ổ đĩa của trạm sắp đầy", f"Chỉ còn chỗ cho {self.whole(left)} ghi âm. Chép bớt bản ghi cũ sang ổ khác rồi xóa ở đây; sổ vẫn giữ điểm của những bản đã nghe.", "none", now)]
+        return []
+
+    @staticmethod
+    def whole(days: float) -> str:
+        return f"khoảng {int(days)} ngày" if days >= 1 else "chưa tới một ngày"
+
     def worst(self) -> str:
         return max((h["now"]["lamp"] for h in self.book["hives"].values() if "now" in h), key=RANK.__getitem__, default="none")
 
     def letter(self) -> str:
         """The whole yard in a few lines: the hives to open first, each with its zone and its reason."""
-        by = {k: [(key, h["now"]) for key, h in self.book["hives"].items() if h.get("now", {}).get("lamp") == k] for k in ("alarm", "watch", "none", "ok")}
-        names = lambda k: ", ".join(place(key)[0] for key, _ in by[k])  # noqa: E731
+        here = {key: h for key, h in self.book["hives"].items() if "now" in h}
+        by = {k: [(key, h["now"]) for key, h in here.items() if h["now"]["lamp"] == k] for k in ("alarm", "watch", "none", "ok")}
+        names = lambda k: listed(place(key)[0] for key, _ in by[k])  # noqa: E731
         lines = []
         if by["alarm"]:
             lines.append("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:")
-            lines += [f"- {keeper.named(*place(key))}: {n['why']}" for key, n in sorted(by["alarm"], key=lambda x: -x[1]["score"])]
+            lines += [f"- {keeper.named(*place(key))}: {n['why']}" for key, n in sorted(by["alarm"], key=lambda x: -x[1]["score"])[:LONGEST]]
+            if len(by["alarm"]) > LONGEST:
+                lines.append(f"Và {len(by['alarm']) - LONGEST} tổ nữa.")
             lines.append("Tìm ong chúa, trứng mới, mũ chúa.")
         if by["watch"]:
-            lines.append(f"GHI ÂM THÊM 1–2 ngày: {'; '.join(keeper.named(*place(key)) for key, _ in by['watch'])}.")
+            lines.append(f"GHI ÂM THÊM 1–2 ngày: {listed((keeper.named(*place(key)) for key, _ in by['watch']), '; ')}.")
         if by["none"]:
             lines.append(f"Chưa đủ bản ghi: {names('none')}.")
         if by["ok"]:
             lines.append(f"Chưa cần mở: {names('ok')}.")
-        hard = [place(key)[0] for key, h in self.book["hives"].items() if pressed_now(h["entries"])]
+        if self.book.get("micro"):
+            lines.append(f"Xem lại micro: {listed(place(key)[0] for key in self.book['micro'])}.")
+        hard = [place(key)[0] for key, h in here.items() if pressed_now(lately(h["entries"], 2))]
         if hard:
-            lines.append(f"Tệp nén mạnh quá, đèn kém chắc: {', '.join(hard)}. Đặt máy ghi lưu tệp WAV, hoặc MP3 từ {ENOUGH} kbps.")
+            lines.append(f"Tệp nén mạnh quá, đèn kém chắc: {listed(hard)}. Đặt máy ghi lưu tệp WAV, hoặc MP3 từ {ENOUGH} kbps.")
+        left = self.book.get("days_left")
+        if left is not None and left < ROOM_SOON:
+            lines.append(f"Ổ đĩa của trạm còn chỗ cho {self.whole(left)} ghi âm.")
         return "\n".join([*lines, keeper.MAYBE])
 
     def deliver(self, messages: list[dict]) -> list[dict]:
-        """Send each message every way. A way that fails keeps its own copy for the next pass (at most the last 50)."""
-        left = []
+        """Send each message every way. A way that fails keeps its own copy for the next pass (at most the last 50), and is
+        not tried again in this one: without a network every try would take a quarter of a minute."""
+        left, down = [], set()
         for m in messages:
             plain = {k: v for k, v in m.items() if k != "to"}
             missed = []
             for name in m.get("to", list(self.send)):
+                if name not in self.send:
+                    continue
+                if name in down:
+                    missed.append(name)
+                    continue
                 try:
-                    if name in self.send:
-                        self.send[name](plain)
+                    self.send[name](plain)
+                except urllib.error.HTTPError as answer:
+                    if answer.code in (400, 413):   # this very message is refused, and would be for ever
+                        print(f"{name} không nhận tin “{plain['title']}” (HTTP {answer.code}).", flush=True)
+                        continue
+                    down.add(name)
+                    missed.append(name)
                 except (OSError, ValueError):   # no network, a wrong address, a service that is down
+                    down.add(name)
                     missed.append(name)
             if missed:
                 left.append({**plain, "to": missed})
@@ -386,17 +674,17 @@ def flash(series: list[dict], least: int) -> list[tuple[str, str]]:
 
 
 def for_page(yard: Path) -> list[dict]:
-    """The yard as the web page keeps a notebook: name and zone; time, score, mark and shares of every recording, and
-    the second at which each band spoke loudest; ``from`` is where in a long file that piece begins."""
+    """The yard as the web page keeps a notebook: name and zone; time, score, mark and shares of every recording of the last
+    weeks, and the second at which each band spoke loudest; ``from`` is where in a long file that piece begins."""
     return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], "entries": [
-        {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
+        {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else "") + (f"~{e['closed']}" if "closed" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
          **{k: e[k] for k in ("size", "dur", "parts", "at", "from") if e.get(k) is not None}}
-        for e in h["entries"] if e["score_raw"] is not None]} for key, h in sorted(read_book(yard)["hives"].items())]
+        for e in lately(h["entries"]) if e["score_raw"] is not None]} for key, h in sorted(_seen(Path(yard), stamp_of(yard))["hives"].items()) if h.get("away", 0) < STANDS]
 
 
 def sound_of(yard: Path, hive: str, file: str) -> Path | None:
     """The file of a recording that is written in the notebook, and of nothing else in the yard's folder."""
-    for e in read_book(yard)["hives"].get(hive, {}).get("entries", []):
+    for e in _seen(Path(yard), stamp_of(yard))["hives"].get(hive, {}).get("entries", []):
         if e["file"] == file:
             path = Path(yard) / hive / (MARK_FOLDER if e["mark"] else "") / file
             return path if path.is_file() and path.resolve().is_relative_to(Path(yard).resolve()) else None

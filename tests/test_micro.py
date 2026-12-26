@@ -229,6 +229,35 @@ def test_a_clock_that_runs_behind_is_told(tmp_path):
         assert word in got["To 1"][1] and got["To 1"][0].is_file()
 
 
+def notes(yard: Path) -> dict:
+    (path,) = yard.glob("so-ghi-*.json")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_the_station_is_told_what_became_of_every_microphone(tmp_path):
+    """Nobody sits at this computer: what it prints is read by no one."""
+    (tmp_path / "Khu A" / "Tổ 1").mkdir(parents=True)
+    r = Recorder(tmp_path, {"Khu A/To 1": "bee", "Khu A/To 2": "gone"}, Card({"name": "bee: Mono (hw:1,0)"}, {"name": "other: Mono (hw:2,0)"}), lambda: NOW, seconds=0.2, system=tmp_path)
+    for n in (1, 2):
+        r.hour()
+        note = notes(tmp_path)
+        assert note["t"] == "2026-12-26T14:37" and not note["stopped"] and set(note["hives"]) == {"Khu A/Tổ 1", "Khu A/To 2"}   # the folder that is there keeps its spelling
+        assert note["hives"]["Khu A/Tổ 1"] == {"missed": 0, "fault": ""} and note["hives"]["Khu A/To 2"]["missed"] == n and "gone" in note["hives"]["Khu A/To 2"]["fault"]
+    assert station.Station(tmp_path, SimpleNamespace(card={"rules": RULES}), {}, now=lambda: NOW).microphones()[0][:2] == ("Khu A/To 2", "micro")
+    r.tell()
+    assert notes(tmp_path)["stopped"] is True
+
+
+def test_an_hour_without_a_sound_system_is_not_the_last_one(tmp_path):
+    card = Card({"name": "bee: Mono (hw:1,0)"})
+    r = Recorder(tmp_path, {"To 1": "bee"}, card, lambda: NOW, seconds=0.2, system=tmp_path)
+    works, card.query_devices = card.query_devices, lambda: 1 / 0
+    path, fault = r.hour()["To 1"]
+    assert path is None and "ZeroDivisionError" in fault and notes(tmp_path)["hives"]["To 1"]["missed"] == 1
+    card.query_devices = works
+    assert r.hour()["To 1"][0].is_file() and notes(tmp_path)["hives"]["To 1"]["missed"] == 0
+
+
 def test_the_command_says_what_to_install(tmp_path):
     (tmp_path / "sounddevice.py").write_text("raise ImportError('no such thing')", encoding="utf-8")
     env = {**{k: v for k, v in os.environ.items() if k != "PYTHONSAFEPATH"}, "PYTHONPATH": str(tmp_path)}

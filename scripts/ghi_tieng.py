@@ -96,15 +96,19 @@ def main() -> int:
     print("Mỗi giờ ghi năm phút. Bản đầu tiên bắt đầu ngay bây giờ; bấm Ctrl+C để dừng.", flush=True)
     try:
         while True:
-            for key, (path, fault) in recorder.once().items():
+            for key, (path, fault) in recorder.hour().items():
                 done = f"đã ghi {path.relative_to(a.trai).as_posix()}." if path else "KHÔNG GHI ĐƯỢC, giờ sau thử lại."
                 print(f"{datetime.now():%d/%m %H:%M}  {said(key)}: {done} {fault}".rstrip(), flush=True)
             if a.mot_lan:
                 return 0
             time.sleep(max(0.0, (next_hour(datetime.now()) - datetime.now()).total_seconds()))
-            sd._terminate()    # the list of microphones is made once: one that was plugged in again is only seen in a new list
-            sd._initialize()
+            try:
+                sd._terminate()    # the list of microphones is made once: one that was plugged in again is only seen in a new list
+                sd._initialize()
+            except sd.PortAudioError:
+                pass   # the sound system is not ready: this hour says so, the next one tries again
     except KeyboardInterrupt:
+        recorder.tell()
         print("\nĐã dừng.")
         return 0
 

@@ -35,7 +35,7 @@ flowchart LR
 trai/
   Khu A/                          mỗi khu một thư mục
     To 1/                         trong đó mỗi tổ một thư mục
-      khoe/                       mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (ít nhất 3 bản, tốt nhất 12 giờ)
+      khoe/                       ngày khô ráo, mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (ít nhất 3 bản, tốt nhất 12 giờ)
         20261216_090000.wav
       20261226_060000.wav         mọi bản ghi sau đó
     To 2/
@@ -44,11 +44,15 @@ trai/
   Khu B/
     ...
   so-tram.json                    sổ của trạm, tự tạo
+  so-tram.du-phong.json           sổ của ngày hôm trước, tự tạo, phòng khi tệp trên bị hỏng
+  so-ghi-<tên máy>.json           ghi chú của máy thu tiếng: micro nào không ghi được, vì sao
 ```
 
 - Tin nhắn gọi tổ theo tên thư mục: thư mục `To 1` thì tin viết *Tổ 1, khu A*; tên riêng như `thùng vàng` giữ nguyên. Trang cũng đọc tên theo đúng cách đó.
 - Trại nhỏ không chia khu thì bỏ bớt một tầng: để thẳng `trai/To 1/`.
 - Dời tổ sang khu khác thì kéo cả thư mục của tổ sang khu mới. Sổ của tổ đi theo, không phải nghe lại từ đầu.
+- Bán tổ hay bỏ tổ thì xóa thư mục của tổ. Trạm nhắn một tin là thôi theo dõi tổ đó.
+- Đổi micro hay dời chỗ micro thì tiếng lúc khỏe cũ không còn dùng được: xóa các tệp trong `khoe` của tổ, cất bản ghi mới lúc tổ khỏe vào đó. Trạm chỉ tính những tệp đang nằm trong `khoe`. Còn khi mở tổ thấy khỏe thì **đừng** thay: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 - Máy ghi một mạch nhiều giờ vào một tệp: tệp dài hơn 30 phút thì trạm nghe năm phút đầu của mỗi giờ, cỡ bằng dữ liệu nhóm đã đo.
 - Máy AudioMoth thường ghi giờ quốc tế (UTC) và để lại ghi chú trong tệp WAV. Trạm đọc ghi chú đó rồi đổi sang giờ của máy tính; tên tệp giữ nguyên. Phần này mới thử trên tệp dựng theo đúng kiểu ghi chú ấy, chưa có máy thật để thử.
 
@@ -82,7 +86,8 @@ Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--kho
 - **Dây ngắn.** Cáp USB dài tối đa 5 m, nên một máy chỉ lo được vài thùng ở gần. Trại rộng thì mỗi cụm thùng một máy, cùng cất vào một thư mục chia sẻ.
 - **Giờ phải đúng.** Phần lớn máy Raspberry Pi không giữ giờ khi mất điện, bật lên mà không có mạng là sai giờ. Chương trình báo khi đồng hồ chạy lùi so với bản ghi trước.
 - **Máy tính xách tay thì tắt chế độ ngủ.** Máy ngủ là không ghi.
-- **Chỗ chứa.** Mỗi tổ 230 MB một ngày. Trại 40 tổ mỗi ngày chừng 9 GB, ổ 500 GB chứa được gần hai tháng.
+- **Chỗ chứa.** Mỗi tổ 230 MB một ngày. Trại 40 tổ mỗi ngày chừng 9 GB, ổ 500 GB chứa được gần hai tháng. Trạm tự tính còn chỗ cho mấy ngày và nhắn trước khi đầy. Trạm không tự xóa bản ghi nào: bản ghi quanh ngày mất chúa là thứ nhóm cần nhất.
+- **Micro hỏng thì điện thoại biết.** Sau mỗi giờ, chương trình ghi lại micro nào không có tiếng, tiếng quá nhỏ hay bị vỡ. Hỏng hai lần liền là trạm nhắn.
 - **Micro nghe được cả tiếng người** đứng nói cạnh thùng. Báo trước cho người trong trại.
 
 ## 4. Chạy trạm
@@ -105,7 +110,7 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 | --- | --- | --- |
 | ntfy | `NGHE_TO_NTFY` | Địa chỉ đầy đủ của kênh. Có thể tự dựng máy chủ ntfy |
 | Telegram | `NGHE_TO_TELEGRAM_TOKEN`, `NGHE_TO_TELEGRAM_CHAT` | Tạo bot bằng BotFather |
-| Nơi khác | `NGHE_TO_WEBHOOK` | Nhận một gói JSON: tiêu đề, nội dung, tổ, khu, màu đèn, giờ, đường dẫn mở tổ |
+| Nơi khác | `NGHE_TO_WEBHOOK` | Nhận một gói JSON: tiêu đề, nội dung, tổ, khu, màu đèn, giờ, đường dẫn mở tổ. Tin chung của cả trại thì phần tổ để trống |
 
 Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
 
@@ -121,7 +126,7 @@ Tổ 1, khu A: ong chúa có vấn đề
 Vì sao: 4 giờ nay đàn kêu khác nhiều so với lúc khỏe.
 Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa.
 Nghe thử: tệp 20261225_235429.ogg, giây 5 đến 10.
-Máy có thể nhầm. Mở tổ mới biết chắc.
+Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.
 ```
 
 Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3D của thùng, tiếng lúc khỏe và lúc máy báo, bốn chỗ cần nhìn. Điện thoại phải đang dùng Wi-Fi của trại.
@@ -131,8 +136,22 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 | **Tổ 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
 | **Tổ 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |
 | **Tổ 4, khu A: đèn đã xanh lại** | Đèn xanh ba bản ghi liền sau khi đã nhắc |
-| **Tổ 5, khu B: không có bản ghi** | Quá 36 giờ không có tệp mới. Hết pin không được trông giống tổ yên ổn |
-| **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do. Tổ nào ghi bằng tệp nén mạnh quá thì có thêm dòng nhắc chỉnh lại máy ghi |
+| **5 tổ (khu A, khu B): tiếng hơi lạ** | Hơn ba tổ cùng có một chuyện trong một lượt thì gộp một tin, mỗi tổ một dòng |
+| **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do. Tổ nào ghi bằng tệp nén mạnh quá, micro nào hỏng, ổ đĩa còn dưới mười ngày thì có thêm một dòng |
+
+Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, để máy hỏng không trông giống tổ yên ổn:
+
+| Tin | Khi nào |
+| --- | --- |
+| **Tổ 5, khu B: không có bản ghi** | Quá 36 giờ không có tệp mới |
+| **Tổ 2, khu A: cần xem lại micro** | Micro không ghi được, hoặc tiếng quá nhỏ hay bị vỡ, hai lần liền |
+| **Máy ghi đã dừng: 6 tổ (khu A)** | Máy thu tiếng im quá ba giờ |
+| **Tổ 3, khu A: ngày giờ của máy ghi bị sai** | Có bản ghi mang ngày của tương lai. Trạm bỏ qua bản đó |
+| **Ổ đĩa của trạm sắp đầy** | Chỉ còn chỗ cho dưới ba ngày ghi âm |
+| **Trạm không nghe được trại** | Ba lượt liền không đọc được thư mục: ổ rời ra, mất đường mạng, ổ đầy. Có lại thì nhắn tiếp một tin và tự nghe bù |
+| **Tổ 7, khu B: không thấy thư mục** | Thư mục của tổ không còn trong ba lượt liền |
+
+Còn một chuyện trạm không tự nhắn được: chính nó tắt. **Sáng nào quá 6 giờ mà không có tin của trại thì ra xem máy trạm.**
 
 Trạm chỉ nhắn chuyện ong chúa. Nó chưa nghe ra bệnh ấu trùng hay ve, nên không có tin nào nói tổ bị bệnh.
 
@@ -155,12 +174,39 @@ Con số ba bản ghi được chọn vì dễ giải thích, không phải vì 
 
 ## 6. Để trạm tự chạy
 
-> **Mục tiêu:** mất điện, có điện lại là trạm tự nghe tiếp.\
-> **Điểm nhấn:** sổ được ghi theo kiểu thay cả tệp, nên cúp điện giữa chừng không làm hỏng sổ cũ.
+> **Mục tiêu:** mất điện, có điện lại là trạm tự nghe tiếp; để cả năm không ai phải đụng tới.\
+> **Điểm nhấn:** một lượt chỉ tốn công cho phần mới. Sổ của 40 tổ ghi suốt một năm vẫn xem xong trong 8 giây.
 
-- **Windows:** mở Task Scheduler, tạo việc chạy khi đăng nhập, chương trình là `python`, tham số là `scripts\tram.py D:\trai`, thư mục bắt đầu là thư mục của kho này.
-- **Linux:** tạo một dịch vụ systemd chạy cùng lệnh, đặt `Restart=always` và khai báo biến môi trường trong tệp dịch vụ.
-- Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, bỏ `--khoe` đi sau ngày đầu.
+**Windows:** mở Task Scheduler, tạo việc chạy khi đăng nhập, chương trình là `python`, tham số là `scripts\tram.py D:\trai`, thư mục bắt đầu là thư mục của kho này.
+
+**Linux:** lưu đoạn sau thành `/etc/systemd/system/nghe-to.service`, sửa tên người dùng, ba đường dẫn và tên kênh, rồi chạy `sudo systemctl enable --now nghe-to`. Xem trạm đang nói gì: `journalctl -u nghe-to -f`.
+
+```ini
+[Unit]
+Description=Tram Nghe To
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=ong
+WorkingDirectory=/home/ong/beehive-audio-classification
+Environment=NGHE_TO_NTFY=https://ntfy.sh/trai-ong-7f3kq2
+ExecStart=/home/ong/beehive-audio-classification/.venv/bin/python scripts/tram.py /home/ong/trai --web 8000
+Restart=always
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, bỏ `--khoe` đi sau ngày đầu.
+
+**Những gì trạm tự lo khi không có ai ở cạnh**
+
+- Mất thư mục chia sẻ, ổ đĩa rời ra, một tệp lạ: lượt đó bỏ dở, lượt sau làm lại. Trạm không tắt.
+- Cúp điện lúc đang ghi sổ: sổ cũ còn nguyên, vì sổ mới chỉ thay chỗ khi đã nằm trọn trên đĩa. Sổ hỏng vì đĩa thì trạm lấy sổ của ngày hôm trước và nghe lại phần còn thiếu.
+- Không có gì mới thì không ghi gì xuống đĩa, để thẻ nhớ của máy nhỏ bền hơn.
+- Điện thoại mở trang chỉ tải sổ khi sổ có gì mới, và chỉ phần 45 ngày gần nhất của mỗi tổ. Sổ của trạm vẫn giữ đủ.
 
 ## 7. Giới hạn
 
@@ -168,5 +214,6 @@ Con số ba bản ghi được chọn vì dễ giải thích, không phải vì 
 > **Điểm nhấn:** trạm làm cho việc nhắc tự động, không làm cho mô hình chính xác hơn.
 
 - Độ đúng của đèn là độ đúng của mô hình: 81 trên 100 lần so ở tổ chưa từng nghe, 56 ở một trại lạ. Xem [câu hỏi phản biện](phan_bien.md).
+- **Mưa to, gió lớn làm đèn sai, kể cả một ngày sau khi tạnh.** Trong phép thử, sáu giờ mưa to ngang tiếng ong đổi đèn ở 53 trong 100 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Trạm không tự biết trời mưa. Nhiều tổ đổi đèn cùng một lúc thì tin nhắn có nhắc chờ đủ 24 giờ khô ráo.
 - Trang mở bằng `--web` không có mật khẩu: ai cùng mạng Wi-Fi đều xem được sổ và nghe được bản ghi của các tổ. Đừng mở cổng này ra Internet.
-- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin gửi tới một máy chủ giả đứng thay ntfy, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py)).
+- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin gửi tới một máy chủ giả đứng thay ntfy, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py)).

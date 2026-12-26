@@ -232,8 +232,11 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
     if marks:
         mark = float(np.mean(marks))
         out["mark"], out["status"] = round(mark, 4), "need_recordings"
+        start = 0   # the first recording of the day that ends with this one
         for i, (t, z) in enumerate(later):
-            day = [zz - mark for tt, zz in later[: i + 1] if tt > t - hours]
+            while later[start][0] <= t - hours:
+                start += 1
+            day = [zz - mark for _, zz in later[start : i + 1]]
             mean = float(np.mean(day))
             out["series"].append({"t": t.strftime("%Y-%m-%dT%H:%M"), "score": round(z - mark, 4), "day": round(mean, 4),
                                   "recordings": len(day), "level": level(mean)})

@@ -112,7 +112,7 @@ def test_the_page_and_the_station_see_the_same_hives(js, tmp_path):
         (tmp_path / f).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / f).write_bytes(b"x")
     s = Station(tmp_path, type("Ear", (), {"card": {}})(), now=lambda: datetime.now() + timedelta(days=1))
-    station = sorted((*place(key), mark) for key, folder in s.folders().items() for _, mark in s.files(folder))
+    station = sorted((*place(key), mark) for key, folder in s.folders().items() for _, mark in s.unheard(folder, []))
     page = js("return job.map((f) => C.placeOf(`the nho/${f}`, [], B));", files)
     assert sorted((p["hive"], p["zone"], p["mark"]) for p in page) == station
     assert MARK_FOLDER == "khoe"
@@ -219,6 +219,17 @@ def test_the_server_plays_the_very_piece_that_was_heard(tmp_path, monkeypatch):
     assert (sr, len(y)) == (rate, 300 * rate) and abs(int(y[0]) - 6000) <= 1 and abs(int(y[-1]) - 6400) <= 1
     assert ask("/api/yard/Khu A/To 1/20261225_220000.wav?giay=99999").status_code == 404
     assert ask("/api/yard/Khu A/To 1/khac.wav?giay=0").status_code == 404
+
+    # the notebook itself: asked for every minute by every phone of the yard, sent only when there is a newer one
+    first = ask("/api/yard")
+    assert first.json()["hives"] == for_page(yard) and first.headers["etag"]
+    again = ask("/api/yard", headers={"If-None-Match": first.headers["etag"]})
+    assert (again.status_code, again.content) == (304, b"")
+    sf.write(yard / "Khu A" / "To 1" / "20261226_003000.wav", np.zeros(200, np.int16), rate, subtype="PCM_16")
+    os.utime(yard / "Khu A" / "To 1" / "20261226_003000.wav", (0, 0))
+    Station(yard, Ear(), now=lambda: datetime(2026, 12, 26, 1, 0)).scan()
+    newer = ask("/api/yard", headers={"If-None-Match": first.headers["etag"]})
+    assert newer.status_code == 200 and len(newer.json()["hives"][0]["entries"]) == 3
 
 
 # ---------------------------------------------------------------- files that were pressed

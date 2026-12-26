@@ -4,8 +4,12 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import re
+import shutil
 import threading
+import time
+from collections import namedtuple
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -16,7 +20,7 @@ import soundfile as sf
 
 from beehive import keeper
 from beehive.inference import monitor
-from beehive.station import BOOK, Station, flash, for_page, lamp_of, ntfy, recorded_at, senders, sound_of
+from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, ntfy, recorded_at, senders, sound_of, stamp_of, written
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 7, 10, 9, 30)
@@ -111,7 +115,7 @@ def test_a_red_message_says_the_four_things_and_where_to_listen(yard):
     now = s.book["hives"]["Tổ 4"]["now"]
     assert now["band"] == "Vì sao: tiếng ở dải 300–600 Hz (cao vừa, cỡ giọng hát nữ) khác lúc khỏe nhiều nhất."
     assert s.book["hives"]["Tổ 1"]["now"]["why"] == ""   # a green lamp has nothing to explain
-    assert re.search(r'"parts": \[ 0, 0, [\d.]+, 0, 0, 0, 0 \]', (yard / BOOK).read_text(encoding="utf-8"))
+    assert re.search(r'^{"t": .*"parts": \[0, 0, [\d.]+, 0, 0, 0, 0\].*},?$', (yard / BOOK).read_text(encoding="utf-8"), re.M)   # a line for every recording
     entries = for_page(yard)[1]["entries"]
     assert monitor(entries, RULES)["why"][2] == pytest.approx(monitor(entries, RULES)["score"], abs=1e-3)
     assert entries[-1]["at"][2] == 10
@@ -234,6 +238,229 @@ def test_a_message_waits_for_the_network_on_the_way_that_failed_only(yard):
     make().scan()
     assert good == [("screen", "Tổ 4: ong chúa có vấn đề"), ("shaky", "Tổ 4: ong chúa có vấn đề")]
     assert json.loads((yard / BOOK).read_text(encoding="utf-8"))["waiting"] == []
+
+
+def test_without_a_network_each_way_is_tried_once_a_pass(yard):
+    """A try takes a quarter of a minute when nobody answers: twelve waiting messages must not hold up the hearing."""
+    tries: list = []
+
+    def dead(m):
+        tries.append(m["title"])
+        raise TimeoutError
+
+    s = Station(yard, Ear(), {"phone": dead}, now=lambda: NOW, morning=6)
+    s.book["waiting"] = [{"title": f"cũ {k}", "text": "", "to": ["phone"]} for k in range(12)]
+    s.scan()
+    assert tries == ["cũ 0"] and [m["title"] for m in s.book["waiting"]][:12] == [f"cũ {k}" for k in range(12)] and len(s.book["waiting"]) == 14
+
+
+# ---------------------------------------------------------------- left alone for months
+def test_a_year_of_one_hive_is_read_in_a_moment():
+    """The lamp of one hive after a year of hourly recordings. It took 93 seconds when every hour looked back over the whole year."""
+    random.seed(1)
+    year = [{"t": (NOW - timedelta(hours=k)).isoformat(timespec="minutes"), "mark": k > 8748, "score_raw": random.gauss(0.1, 0.3)} for k in range(8760, 0, -1)]
+    began = time.perf_counter()
+    whole, recent = lamp_of(year, RULES, NOW), lamp_of(lately(year), RULES, NOW)
+    assert time.perf_counter() - began < 10
+    assert (recent["lamp"], recent["score"], recent["recordings"]) == (whole["lamp"], whole["score"], whole["recordings"])   # six weeks say the same as the year
+
+
+def test_a_share_that_is_away_stops_nothing_and_is_told_once(yard):
+    sent: list = []
+    s = station(yard, sent)
+    s.turn()
+    assert len(sent) == 1
+    yard.rename(yard.with_name("đi rồi"))
+    for _ in range(STANDS + 2):
+        s.turn()
+    assert [m["title"] for m in sent[1:]] == ["Trạm không nghe được trại"] and "ổ đĩa, dây cắm và đường mạng" in sent[1]["text"]
+    yard.with_name("đi rồi").rename(yard)
+    s.turn()
+    s.turn()
+    assert [m["title"] for m in sent[2:]] == ["Trạm đã nghe lại được"]   # and the red hive, told before, is not told again
+
+
+def test_a_disk_that_came_loose_is_not_a_calm_yard(yard):
+    """An unplugged disk leaves an empty folder. Nothing may be written there, and no hive may stay green on it."""
+    sent: list = []
+    s = station(yard, sent)
+    s.turn()
+    away = yard.with_name("ổ đĩa")
+    yard.rename(away)
+    yard.mkdir()
+    for _ in range(STANDS):
+        s.turn()
+    assert list(yard.iterdir()) == [] and sent[-1]["title"] == "Trạm không nghe được trại"
+
+
+def test_a_hive_whose_folder_is_gone_is_told_and_leaves_the_list(yard):
+    sent: list = []
+    s = station(yard, sent)
+    s.scan()
+    shutil.rmtree(yard / "Tổ 4")
+    for _ in range(STANDS + 1):
+        s.scan()
+    assert [m["title"] for m in sent[1:]] == ["Tổ 4: không thấy thư mục"]
+    assert "Tổ 4" not in s.letter() and [h["name"] for h in for_page(yard)] == ["Tổ 1"] and len(s.book["hives"]["Tổ 4"]["entries"]) == 17
+
+
+def test_an_empty_zone_is_no_hive(yard):
+    (yard / "Khu B").mkdir()
+    (yard / "To 9").mkdir()
+    s = station(yard, [])
+    s.scan()
+    assert sorted(s.book["hives"]) == ["To 9", "Tổ 1", "Tổ 4"]
+
+
+def test_one_file_that_nobody_foresaw_stops_nothing(yard):
+    class Odd(Ear):
+        def analyze(self, y, sr, with_picture=False):
+            a = super().analyze(y, sr)
+            if a["verdict"]["score_raw"] > 2:
+                raise ZeroDivisionError("division by zero")
+            return a
+
+    record(yard / "Tổ 1" / "20260710_080000.wav", 3.0)
+    s = Station(yard, Odd(), {}, now=lambda: NOW, morning=None)
+    s.scan()
+    entry = next(e for e in s.book["hives"]["Tổ 1"]["entries"] if e["file"] == "20260710_080000.wav")
+    assert entry["score_raw"] is None and "ZeroDivisionError" in entry["fault"] and s.book["hives"]["Tổ 1"]["now"]["lamp"] == "ok"
+
+
+def test_many_hives_with_the_same_news_are_one_message(tmp_path):
+    for n in range(1, 6):
+        fill(tmp_path, f"Khu {'A' if n < 4 else 'B'}/To {n}", [0.2] * 2 + [0.9] * 12)
+    fill(tmp_path, "Khu B/To 6", [0.2] * 12)
+    sent: list = []
+    station(tmp_path, sent).scan()
+    assert [m["title"] for m in sent] == ["5 tổ (khu A, khu B): ong chúa có vấn đề"] and sent[0]["lamp"] == "alarm" and sent[0]["hive"] is None
+    lines = sent[0]["text"].split("\n")
+    assert len(lines) == 8 and lines[0].startswith("- Tổ 1, khu A: ") and lines[4].startswith("- Tổ 5, khu B: ") and "24 giờ khô ráo" in lines[5]
+    assert lines[6].startswith("Làm gì: mở tổ") and lines[7] == keeper.MAYBE
+
+
+def test_a_disk_that_fills_is_told_once(yard, monkeypatch):
+    left = {"free": 400_000_000}
+    monkeypatch.setattr(shutil, "disk_usage", lambda p: namedtuple("Room", "total used free")(10**9, 0, left["free"]))
+    sent: list = []
+    s = station(yard, sent)
+    s.scan()
+    pace = left["free"] / s.days_left(NOW)
+    left["free"] = pace * 5.5
+    s.scan()
+    assert len(sent) == 1 and "Ổ đĩa của trạm còn chỗ cho khoảng 5 ngày ghi âm." in s.letter()   # soon: only in the morning
+    for days in (2.5, 1.5, 0.5):
+        left["free"] = pace * days
+        s.scan()
+    assert [m["title"] for m in sent[1:]] == ["Ổ đĩa của trạm sắp đầy"] and "khoảng 2 ngày" in sent[1]["text"] and "chưa tới một ngày" in s.letter()
+
+
+def test_a_full_disk_loses_no_message(yard, monkeypatch, capsys):
+    def full(path, text):
+        raise OSError(28, "No space left on device")
+
+    sent: list = []
+    s = station(yard, sent)
+    monkeypatch.setattr(Station, "put", staticmethod(full))
+    for _ in range(STANDS):
+        s.turn()
+    assert [m["title"] for m in sent] == ["Tổ 4: ong chúa có vấn đề", "Trạm không nghe được trại"] and "đã đầy" in sent[1]["text"]
+    assert capsys.readouterr().out.count("Lượt này không xong") == STANDS
+
+
+def note(yard: Path, when: datetime, computer: str = "pi-khu-a", **hives) -> None:
+    (yard / f"so-ghi-{computer}.json").write_text(json.dumps({"computer": computer, "t": when.isoformat(timespec="minutes"), "stopped": False,
+                                                              "hives": {k.replace("_", " "): v for k, v in hives.items()}}), encoding="utf-8")
+
+
+def test_a_dead_microphone_and_a_stopped_recorder_reach_the_phone(yard):
+    sent: list = []
+    s = station(yard, sent)
+    note(yard, NOW, Tổ_1={"missed": 1, "fault": "Micro im lặng hoàn toàn."}, Tổ_4={"missed": 0, "fault": ""}, Tổ_9={"missed": 2, "fault": "Không thấy micro “1-1.4”."})
+    s.scan()
+    assert [(m["title"], m["text"]) for m in sent[1:]] == [("Tổ 9: cần xem lại micro", "Không thấy micro “1-1.4”.")]   # one miss may be chance; Tổ 9 never had a recording
+    note(yard, NOW, Tổ_1={"missed": 2, "fault": "Micro im lặng hoàn toàn."}, Tổ_4={"missed": 0, "fault": ""}, Tổ_9={"missed": 3, "fault": "Không thấy micro “1-1.4”."})
+    s.scan()
+    s.scan()
+    assert [m["title"] for m in sent[2:]] == ["Tổ 1: cần xem lại micro"] and "Xem lại micro: Tổ 1, Tổ 9." in s.letter()
+    note(yard, NOW - timedelta(hours=4), Tổ_1={"missed": 0, "fault": ""}, Tổ_4={"missed": 0, "fault": ""})
+    s.scan()
+    s.scan()
+    assert [m["title"] for m in sent[3:]] == ["Máy ghi đã dừng: 2 tổ"] and "“pi-khu-a” im từ 05:30 ngày 10/07" in sent[3]["text"] and "Xem lại micro" not in s.letter()
+
+
+def test_a_clock_that_runs_ahead_does_not_freeze_the_lamp(yard):
+    """One file dated 2031 would be the hive's last recording for five years, and its day the only day ever judged."""
+    record(yard / "Tổ 4" / "20310101_000000.wav", 0.2)
+    sent: list = []
+    s = station(yard, sent)
+    s.scan()
+    s.scan()
+    assert [m["title"] for m in sent] == ["Tổ 4: ong chúa có vấn đề", "Tổ 4: ngày giờ của máy ghi bị sai"] or [m["title"] for m in sent] == ["Tổ 4: ngày giờ của máy ghi bị sai", "Tổ 4: ong chúa có vấn đề"]
+    assert "01/01/2031" in next(m["text"] for m in sent if "ngày giờ" in m["title"]) and s.book["hives"]["Tổ 4"]["now"]["lamp"] == "alarm"
+
+
+def test_a_file_heard_half_is_heard_again_and_counted_once(yard):
+    path = yard / "Tổ 1" / f"{NOW - timedelta(minutes=10):%Y%m%d_%H%M%S}.wav"
+    s = station(yard, [])
+    s.scan()
+    y = np.full(16000, 0.05, np.float32) * np.where(np.arange(16000) % 2, 1, -1)
+    sf.write(path, y, 8000, subtype="FLOAT")   # the rest of it has come from the card
+    os.utime(path, (NOW.timestamp() - 300,) * 2)
+    s.scan()
+    same = [e for e in s.book["hives"]["Tổ 1"]["entries"] if e["file"] == path.name]
+    assert [(e["score_raw"], e["dur"]) for e in same] == [(0.5, 2.0)]
+
+
+def test_a_recorder_that_uses_a_name_again_is_heard_again(tmp_path):
+    for k in range(3):
+        record(tmp_path / "To 1" / "REC001.wav", 0.2 + k / 10, NOW + timedelta(days=3 * k))
+        s = station(tmp_path, [], NOW + timedelta(days=3 * k, hours=1))
+        s.scan()
+        s.scan()
+    entries = s.book["hives"]["To 1"]["entries"]
+    assert [(e["t"][:10], e["score_raw"]) for e in entries] == [("2026-07-10", 0.2), ("2026-07-13", 0.3), ("2026-07-16", 0.4)]
+    assert len({e["id"] for e in for_page(tmp_path)[0]["entries"]}) == 3
+
+
+def test_the_healthy_sound_is_what_lies_in_its_folder(yard):
+    """Another microphone: the old files leave ``khoe``, new ones come in. An emptied folder is only room made on the disk."""
+    s = station(yard, [])
+    s.scan()
+    marks = lambda: sorted(e["file"] for e in s.book["hives"]["Tổ 4"]["entries"] if e["mark"])  # noqa: E731
+    healthy, first = yard / "Tổ 4" / "khoe", marks()
+    for f in healthy.iterdir():
+        f.unlink()
+    s.scan()
+    assert marks() == first and s.book["hives"]["Tổ 4"]["now"]["lamp"] == "alarm"
+    for k in range(3):
+        record(healthy / f"{NOW - timedelta(hours=20 + k):%Y%m%d_%H%M%S}.wav", 0.9)
+    s.scan()
+    assert len(marks()) == 3 and not set(marks()) & set(first) and s.book["hives"]["Tổ 4"]["now"]["lamp"] == "ok"
+    assert len(s.book["hives"]["Tổ 4"]["entries"]) == 20   # what was heard before stays in the notebook
+
+
+def test_without_news_nothing_is_written(yard):
+    s = station(yard, [], morning=6)
+    s.scan()
+    was, stamp = (yard / BOOK).stat().st_mtime_ns, stamp_of(yard)
+    s.scan()
+    station(yard, [], NOW + timedelta(minutes=5), morning=6).scan()
+    assert (yard / BOOK).stat().st_mtime_ns == was and stamp_of(yard) == stamp != ""
+
+
+def test_a_spoiled_notebook_is_replaced_by_the_day_before(yard):
+    sent: list = []
+    station(yard, sent).scan()
+    tomorrow = NOW + timedelta(days=1)
+    record(yard / "Tổ 4" / f"{tomorrow - timedelta(minutes=10):%Y%m%d_%H%M%S}.wav", 0.9, tomorrow)
+    station(yard, sent, tomorrow).scan()
+    assert (yard / SPARE).is_file()
+    (yard / BOOK).write_text('{"hives": {"Tổ 4": {"entr', encoding="utf-8")
+    s = station(yard, sent, tomorrow)
+    s.scan()
+    assert len(sent) == 1 and len(s.book["hives"]["Tổ 4"]["entries"]) == 18   # nothing lost, nothing told twice
+    assert json.loads(written(s.book)) == s.book == json.loads((yard / BOOK).read_text(encoding="utf-8"))
 
 
 def test_the_morning_list_comes_once_a_day_with_the_red_hives_first(yard):

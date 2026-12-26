@@ -9,12 +9,17 @@ compared with its own healthy days, so hive 1 would then be judged by hive 2. Th
 microphone may change whenever the computer starts again. So a microphone is called by the USB port it hangs on (Linux
 tells), or by a piece of its name that no other microphone has; a bare number is taken too, with a warning.
 
+Nobody looks at this computer's screen. After every recording it writes a small note into the folder of the yard
+(``so-ghi-<computer>.json``): which microphone gave no sound, and why. The station reads it and tells the keeper's phone.
+
 Only ``sounddevice`` (PortAudio) is needed to record. It is handed in by the caller, so that everything here can be read
 and tested on a computer without a microphone. ``scripts/ghi_tieng.py`` is the command.
 """
 
 from __future__ import annotations
 
+import json
+import platform
 import queue
 import re
 import threading
@@ -225,6 +230,7 @@ class Recorder:
                  seconds: float = PIECE, system: Path = SYSTEM):
         self.yard, self.hives, self.sd, self.now, self.healthy, self.seconds, self.system = Path(yard), hives, sd, now, healthy, seconds, system
         self.stop = threading.Event()
+        self.missed: dict[str, int] = {}   # recordings in a row that failed, or had a sound that is no use
 
     def look(self) -> dict[str, Micro | MicroError]:
         """Which microphone each hive has at this moment. Two hives on one microphone are two hives without one."""
@@ -271,6 +277,32 @@ class Recorder:
             except KeyboardInterrupt:
                 self.stop.set()   # the others drop what they hold at once, not after five minutes
                 raise
+
+
+    def hour(self) -> dict[str, tuple[Path | None, str]]:
+        """``once``, whose worst failure is only this hour's; and the note for the station."""
+        try:
+            took = self.once()
+        except Exception as fault:   # the sound system as a whole: the next hour tries again
+            took = {key: (None, f"Máy tính không thu được tiếng nào ({type(fault).__name__}: {fault}).") for key in self.hives}
+        self.tell(took)
+        return took
+
+    def tell(self, took: dict[str, tuple[Path | None, str]] | None = None) -> None:
+        """What became of every microphone, for the station to read. Without ``took``: this recorder was stopped by hand."""
+        hives = {}
+        for key, (_, fault) in (took or {}).items():
+            self.missed[key] = self.missed.get(key, 0) + 1 if fault else 0
+            hives[home(self.yard, key).relative_to(self.yard).as_posix()] = {"missed": self.missed[key], "fault": fault}
+        computer = platform.node() or "không tên"
+        note = {"computer": computer, "t": self.now().isoformat(timespec="minutes"), "stopped": took is None, "hives": hives}
+        path = self.yard / f"so-ghi-{re.sub(r'[^A-Za-z0-9-]+', '-', computer).strip('-') or 'may'}.json"
+        part = path.with_suffix(".tam")
+        try:
+            part.write_text(json.dumps(note, ensure_ascii=False, indent=1), encoding="utf-8")
+            part.replace(path)
+        except OSError:   # the shared folder is away: the station finds out by the note's age
+            part.unlink(missing_ok=True)
 
 
 def next_hour(now: datetime) -> datetime:

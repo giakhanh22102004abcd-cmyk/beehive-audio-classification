@@ -20,6 +20,7 @@ page also shows the hives that the station hears (``/api/yard``) and plays their
 
 from __future__ import annotations
 
+import gzip
 import io
 import json
 import mimetypes
@@ -32,12 +33,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import soundfile  # noqa: E402
-from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile  # noqa: E402
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 
 from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
-from beehive.station import for_page, piece_of, sound_of  # noqa: E402
+from beehive.station import for_page, piece_of, sound_of, stamp_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -174,10 +175,18 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
         return out
 
     @app.get("/api/yard")
-    def yard():
-        """The hives heard by the station of this yard (scripts/tram.py), for the page to show; empty without one."""
+    def yard(request: Request):
+        """The hives heard by the station of this yard (scripts/tram.py), for the page to show; empty without one. A page
+        asks every minute and mostly has the newest notebook already: then it is told so (304) and sent nothing."""
         folder = os.environ.get("NGHE_TO_TRAI")
-        return {"hives": for_page(Path(folder)) if folder else []}
+        stamp = stamp_of(Path(folder)) if folder else ""
+        headers = {"ETag": stamp, "Cache-Control": "no-cache", "Vary": "Accept-Encoding"} if stamp else {}
+        if stamp and stamp == request.headers.get("if-none-match", "").removeprefix("W/"):
+            return Response(status_code=304, headers=headers)
+        body = json.dumps({"hives": for_page(Path(folder)) if folder else []}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        if len(body) > 10_000 and "gzip" in request.headers.get("accept-encoding", ""):
+            body, headers = gzip.compress(body, 5), {**headers, "Content-Encoding": "gzip"}
+        return Response(body, media_type="application/json", headers=headers)
 
     @app.get("/api/yard/{hive:path}/{file}")
     def yard_sound(hive: str, file: str, giay: int | None = None):

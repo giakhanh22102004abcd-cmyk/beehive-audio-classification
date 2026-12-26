@@ -60,12 +60,17 @@ def main() -> int:
     print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
     if a.web:
         station.page = web(a.trai, a.web)
-    while True:
+    if a.mot_lan:
         station.scan()
-        if a.mot_lan:
-            print(station.letter())
-            return 0
-        time.sleep(max(a.phut, 0.2) * 60)
+        print(station.letter())
+        return 0
+    try:
+        while True:
+            station.turn()   # a share that is away, a full disk, a file that nobody foresaw: told, and tried again
+            time.sleep(max(a.phut, 0.2) * 60)
+    except KeyboardInterrupt:
+        print("\nĐã dừng trạm.")
+        return 0
 
 
 if __name__ == "__main__":
