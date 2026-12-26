@@ -426,7 +426,8 @@ def test_the_seven_minutes_can_be_walked(visitor):
     expect(page.locator("#ket-qua-h")).to_be_visible()
 
 
-def test_a_yard_of_a_hundred_hives_stays_quick(visitor, tmp_path):
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_a_yard_of_a_hundred_hives_stays_quick(visitor, tmp_path, size):
     """A hundred hives in eight zones, a month of hours each: every lamp stands there, and drawing the list anew, as the page
     does every minute and at every recording that comes in, is not felt."""
     def score(i: int, k: int) -> float:
@@ -437,7 +438,7 @@ def test_a_yard_of_a_hundred_hives_stays_quick(visitor, tmp_path):
     hives = {f"Khu {'ABCDEFGH'[i * 8 // 100]}/Tổ {i + 1}": {"entries": [{"t": t, "mark": k < 12, "file": "", "score_raw": score(i, k)} for k, t in enumerate(times)], "checks": []}
              for i in range(100)}
     (tmp_path / "so-trai-lon.json").write_text(json.dumps({"app": "Nghe Tổ", "form": 1, "model": "thử", "hives": hives}, ensure_ascii=False), encoding="utf-8")
-    page = visitor((1366, 768))
+    page = visitor(size)
     page.click("[data-farm='own']")
     with page.expect_file_chooser() as chooser:
         page.locator("[data-book-open]:visible").click()
@@ -445,6 +446,7 @@ def test_a_yard_of_a_hundred_hives_stays_quick(visitor, tmp_path):
     expect(page.locator("[data-today-msg]")).to_contain_text("72.000 bản ghi", timeout=20000)
     assert page.locator("[data-today-rows] .fd-row[data-st='alarm']").count() == sum(i % 9 == 3 for i in range(100))
     assert page.locator("[data-today-zones] button").count() == 8
+    assert ("Hình vẽ 80 tổ, đủ mọi tổ đỏ và vàng; 20 tổ khác xem ở danh sách." in page.locator("[data-board-key]").inner_text()) == (size[0] < 700)   # nothing is left out unsaid
     took = page.evaluate("() => { const t = performance.now(); for (let i = 0; i < 20; i++) document.dispatchEvent(new Event('nghe-to:book')); return performance.now() - t; }")
     assert took < 2000, f"{took / 20:.0f} ms for one list"   # 190 ms when every hive was worked out anew each time, and a phone is several times slower
 

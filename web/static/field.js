@@ -1030,8 +1030,9 @@ export function start(app) {
       zones = farm === 'own' ? named : D.yard.zones.slice();
       if (zones.length) for (const r of rows) r.zone ||= farm === 'own' ? 'Chưa chia khu' : '';
       if (rows.some((r) => r.zone === 'Chưa chia khu')) zones.push('Chưa chia khu');
-      let room = most - rows.filter(calls).length;
-      drawn = rows.length <= most ? rows : rows.filter((r) => calls(r) || room-- > 0);
+      const must = (r) => calls(r) || lit(r); // whatever else is left out of the picture, not a hive that needs somebody
+      let room = most - rows.filter(must).length;
+      drawn = rows.length <= most ? rows : rows.filter((r) => must(r) || room-- > 0);
       const due = rows.filter((r) => r.due),
         order = rows
           .filter((r) => lit(r) && !r.due)
@@ -1045,7 +1046,9 @@ export function start(app) {
           b.textContent = `Trại của tôi${app.hives().length ? ` (${app.hives().length})` : ''}`;
       }
       note.hidden = own;
-      key.textContent = own ? 'Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.' : keyText;
+      key.textContent = own
+        ? `Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.${drawn.length < rows.length ? ` Hình vẽ ${drawn.length} tổ, đủ mọi tổ đỏ và vàng; ${rows.length - drawn.length} tổ khác xem ở danh sách.` : ''}`
+        : keyText;
       for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
       foot.hidden = !rows.length;
       const red = rows.filter((r) => r.state === 'alarm' && !r.due).length; // a hive that is due stands in its own group
