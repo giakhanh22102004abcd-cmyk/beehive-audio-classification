@@ -1,0 +1,29 @@
+how,split,hives,move_h,hours,trouble,auroc,change
+scored again,hive,none,0,1184,417,0.8109,0.0000
+learned again,hive,none,0,1184,417,0.8109,0.0000
+scored again,hive,all three,-24,1184,417,0.8109,0.0000
+learned again,hive,all three,-24,1184,417,0.8109,0.0000
+scored again,hive,S1,-24,1184,417,0.8109,0.0000
+scored again,hive,S4,-24,1184,417,0.8109,0.0000
+scored again,hive,S5,-24,1184,417,0.8109,0.0000
+scored again,hive,all three,-12,1184,417,0.8109,0.0000
+learned again,hive,all three,-12,1184,417,0.8109,0.0000
+scored again,hive,S1,-12,1184,417,0.8109,0.0000
+scored again,hive,S4,-12,1184,417,0.8109,0.0000
+scored again,hive,S5,-12,1184,417,0.8109,0.0000
+scored again,hive,all three,+12,1184,456,0.7894,-0.0215
+learned again,hive,all three,+12,1184,456,0.7585,-0.0524
+scored again,hive,S1,+12,1184,430,0.7908,-0.0201
+scored again,hive,S4,+12,1184,430,0.8167,0.0058
+scored again,hive,S5,+12,1184,430,0.8021,-0.0087
+scored again,hive,all three,+24,1184,491,0.7561,-0.0548
+learned again,hive,all three,+24,1184,491,0.6293,-0.1816
+scored again,hive,S1,+24,1184,442,0.7695,-0.0413
+scored again,hive,S4,+24,1184,441,0.8161,0.0053
+scored again,hive,S5,+24,1184,442,0.7866,-0.0242
+scored again,hive,all three,left out,1110,417,0.8090,-0.0019
+learned again,hive,all three,left out,1110,417,0.7477,-0.0632
+learned again,device,all three,-24,1184,417,0.6908,-0.0000
+learned again,device,all three,+24,1184,491,0.4952,-0.1955
+learned again,cohort,all three,-24,1184,417,0.5943,0.0000
+learned again,cohort,all three,+24,1184,491,0.5333,-0.0610

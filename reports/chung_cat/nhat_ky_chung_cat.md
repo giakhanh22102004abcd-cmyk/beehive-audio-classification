@@ -1,11 +1,47 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 19 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng.
+> **Điểm nhấn:** 20 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 26 (lần 50), 27/12/2026: giờ "đàn đã nhận chúa" sai một ngày thì sao
+
+> **Mục tiêu:** biết con số 0,81 dựa bao nhiêu vào một giờ do người định.\
+> **Điểm nhấn:** sớm hơn một ngày thì không đổi gì. Muộn hơn một ngày thì 0,81 còn **0,76**, học lại từ đầu thì còn **0,63**. Luật cho phép đổi 0,03, nên điều này vào phần giới hạn.
+
+Tệp: `scripts/experiments/round26_hour_of_acceptance.py`, luật ở đầu tệp. Luật lên GitHub trong commit [`7b2151c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/7b2151c), đẩy lên lúc 01:00, trước khi có con số nào. Trước đó tệp chỉ được chạy với độ dời bằng không, và ra đúng 0,8109 đã công bố. Bảng: `round26_hour_of_acceptance.csv`, `round26_verdict.csv`.
+
+**Vì sao có vòng này.** Câu 5 phần phản biện nói giờ này chỉ đúng tới khoảng một ngày, vì tác giả bộ dữ liệu xem phim quay lồng chúa mỗi ngày một lần. Nói vậy mà không đo thì người đọc không biết phải trừ hao bao nhiêu.
+
+**Cách đo.** Ba tổ có giờ nhận chúa: S1, S4, S5. Dời giờ đó 12 và 24 giờ, sớm hơn và muộn hơn; bản ghi nào đổi bên thì đổi nhãn. *Chấm lại:* giữ nguyên điểm đã công bố của từng giờ, chấm bằng nhãn mới. *Học lại:* công thức phát hành học trên nhãn mới, giữ riêng từng tổ, rồi chấm bằng nhãn mới.
+
+| Dời ở cả ba tổ | Chấm lại | Học lại |
+| --- | ---: | ---: |
+| Sớm hơn 24 giờ | 0,811 | 0,811 |
+| Sớm hơn 12 giờ | 0,811 | 0,811 |
+| Muộn hơn 12 giờ | 0,789 | 0,758 |
+| Muộn hơn 24 giờ | 0,756 | 0,629 |
+| Bỏ hẳn 24 giờ quanh giờ đó | 0,809 | 0,748 |
+
+| Dời muộn hơn 24 giờ | AUROC |
+| --- | ---: |
+| Riêng S1, chấm lại | 0,769 |
+| Riêng S4, chấm lại | 0,816 |
+| Riêng S5, chấm lại | 0,787 |
+| Máy ghi lạ, học lại (công bố 0,691) | 0,495 |
+| Đợt lạ, học lại (công bố 0,594) | 0,533 |
+
+**Quyết định theo luật.** L1 đòi không lần dời nào làm AUROC đổi quá 0,03. Đo được 0,055 khi chấm lại và 0,182 khi học lại, nên L1 không đạt. Theo L2, câu 5 phần phản biện và phần giới hạn của README nói rõ mức đổi. Mô hình, nhãn và hai vạch giữ nguyên.
+
+**Đọc thêm sau khi thấy số** (không nhận hay bỏ gì).
+
+- Dời sớm hơn không đổi một nhãn nào. Bộ dữ liệu bỏ trống 47,8 giờ trước giờ đó ở S1, 26,2 giờ ở S4 và 50,6 giờ ở S5. Nhóm chưa từng để ý điều này. Nó làm bài dễ hơn: mô hình chưa bao giờ bị hỏi về lúc đàn đang ngả dần sang nhận chúa.
+- Mỗi ngày xem một lần thì sổ dễ ghi muộn hơn thật, tức là sai theo hướng không đổi gì. Hướng làm tụt điểm là khi người xem ghi vội.
+- Trong 24 giờ đầu sau giờ đó, điểm ngày trung bình là −0,16 ở S1, 0,18 ở S4 và −0,02 ở S5. Hai trong ba tổ đã kêu như lúc khỏe, hợp với việc sổ không ghi vội; nhưng đây là lời của chính mô hình.
+- Bỏ hẳn 74 giờ quanh giờ đó thì chấm lại gần như không đổi, còn học lại thì mất 0,06. Vài chục giờ yên ổn đã đủ làm mô hình khác đi: đó là cỡ dữ liệu của bốn tổ.
 
 ## Vòng 25 (lần 49), 27/12/2026: máy ghi tự chỉnh âm lượng
 

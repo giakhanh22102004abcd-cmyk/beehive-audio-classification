@@ -90,10 +90,23 @@ Với cỡ dữ liệu này, chênh lệch dưới 0,03 giữa hai cách làm đ
 | --- | --- |
 | Tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa; bảng dữ liệu không ghi giờ mở | Một phần tiếng "có vấn đề" có thể là tiếng đàn bị quấy rầy. Bốn tổ này không tách được hai thứ |
 | "Chúa mới" là chúa của tổ kia: tác giả tráo chúa giữa hai tổ | Mỗi đợt có đúng hai tổ, và hai tổ đó không độc lập với nhau |
-| "Đàn đã nhận chúa" do một giáo sư xem phim quay lồng chúa mà định, mỗi ngày một lần | Mốc này chỉ đúng tới khoảng một ngày |
+| "Đàn đã nhận chúa" do một giáo sư xem phim quay lồng chúa mà định, mỗi ngày một lần | Mốc này chỉ đúng tới khoảng một ngày; nó nặng bao nhiêu thì đo ở dưới |
 | Hai máy ghi cùng một thiết kế (ESP32, micro INMP441, cảm biến BME280); không ghi máy nằm ở đâu trong thùng | "Máy ghi lạ" ở đây là chiếc khác cùng kiểu, không phải kiểu khác ([câu 10](#10-có-khi-nào-mô-hình-học-chiếc-micro)) |
 
-*Tự kiểm:* nguồn và cách đọc ở [mục 26 của ghi chú tài liệu](../reports/chung_cat/tai_lieu.md#26-bộ-smart-bee-colony-monitor-được-ghi-thế-nào); [`round18_repeated_minutes.csv`](../reports/tables/round18_repeated_minutes.csv), [`round18_repeated_minutes_urban.csv`](../reports/tables/round18_repeated_minutes_urban.csv); luật ở đầu tệp [`round18_repeated_minutes.py`](../scripts/experiments/round18_repeated_minutes.py), nằm trong một commit trước commit có kết quả.
+**Giờ "đàn đã nhận chúa" sai một ngày thì 0,81 còn bao nhiêu?** Ba tổ có giờ đó. Nhóm dời nó đi, chấm lại các điểm đã công bố, rồi học lại từ đầu (vòng 26, luật lên GitHub trước: [`7b2151c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/7b2151c)).
+
+| Nếu đàn thật ra nhận chúa | Chấm lại | Học lại rồi chấm |
+| --- | ---: | ---: |
+| Sớm hơn sổ ghi 24 giờ | 0,81 | 0,81 |
+| Muộn hơn 12 giờ | 0,79 | 0,76 |
+| Muộn hơn 24 giờ | **0,76** | **0,63** |
+
+- **Sớm hơn thì không đổi gì,** vì bộ dữ liệu bỏ trống từ 26 đến 51 giờ ngay trước giờ đó: không có bản ghi nào để đổi nhãn. Mỗi ngày chỉ xem một lần thì sổ dễ ghi muộn hơn thật, tức là rơi vào hướng này.
+- **Muộn hơn thì tụt quá mức 0,03 mà luật cho phép,** nên nó nằm trong [phần giới hạn của README](../README.md#giới-hạn): con số 0,81 dựa vào việc người xem phim không ghi vội.
+- **Có dấu hiệu là không vội.** Trong 24 giờ đầu sau giờ đó, S1 và S5 đã kêu như lúc khỏe: điểm trung bình −0,16 và −0,02, dưới vạch 0,12. S4 thì chưa: 0,18. Đây là lời của chính máy, nên chỉ là dấu hiệu.
+- **Khoảng trống đó cũng làm bài dễ hơn:** không có bản ghi nào của lúc đàn đang ngả dần sang nhận chúa.
+
+*Tự kiểm:* nguồn và cách đọc ở [mục 26 của ghi chú tài liệu](../reports/chung_cat/tai_lieu.md#26-bộ-smart-bee-colony-monitor-được-ghi-thế-nào); [`round18_repeated_minutes.csv`](../reports/tables/round18_repeated_minutes.csv), [`round18_repeated_minutes_urban.csv`](../reports/tables/round18_repeated_minutes_urban.csv); luật ở đầu tệp [`round18_repeated_minutes.py`](../scripts/experiments/round18_repeated_minutes.py), nằm trong một commit trước commit có kết quả. Dời giờ nhận chúa: `python scripts/experiments/round26_hour_of_acceptance.py` (khoảng mười phút, không cần âm thanh), [`round26_hour_of_acceptance.csv`](../reports/tables/round26_hour_of_acceptance.csv), [`round26_verdict.csv`](../reports/tables/round26_verdict.csv).
 
 ## Mô hình học cái gì
 
@@ -267,7 +280,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 16. Thử nhiều lần thì có phải chỉ công bố lần đẹp nhất?
 
-**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 49 lần thử đều được công bố.**
+**Không. Mô hình phát hành được chọn ở lần thử 11, chưa đổi từ đó, và 50 lần thử đều được công bố.**
 
 - Nhóm so 24 cấu hình, chọn bằng kiểm định lồng nhau: tổ đem chấm không tham gia bước chọn. Tính cả bước chọn, điểm là **0,77**, thấp hơn 0,81. Con số 0,77 mới là giá trị của *cả quy trình*.
 - Vòng tìm kiếm rộng hơn, 41 cấu hình, đạt 0,84 chung nhưng câu mất chúa tụt còn 0,71, nên bị loại.
@@ -277,7 +290,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 
 ### 17. "Luật ghi trước" có kiểm chứng được không?
 
-**Với phép thử ở trại mới (vòng 15), tệp nén (vòng 19), giây bắt đầu (vòng 21), mưa gió (vòng 22, 24), tiếng lúc khỏe mới (vòng 23) và máy tự chỉnh âm lượng (vòng 25) thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
+**Với phép thử ở trại mới (vòng 15), tệp nén (vòng 19), giây bắt đầu (vòng 21), mưa gió (vòng 22, 24), tiếng lúc khỏe mới (vòng 23) , máy tự chỉnh âm lượng (vòng 25) và giờ nhận chúa (vòng 26) thì có, theo đồng hồ của GitHub. Với các vòng khác thì không.** Giờ của commit do máy người viết ghi, ai cũng đặt lại được. Nhưng mỗi lần có bản mới, GitHub tự chạy kiểm thử và ghi lại lúc nhận, và giờ đó thì nhóm không sửa được.
 
 | Giờ Việt Nam | Việc | Kiểm ở đâu |
 | --- | --- | --- |
@@ -290,12 +303,13 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 | 26/12, 22:29 | Luật của vòng 22 và 23 lên GitHub; kết quả lên sau, trong cùng đêm | [`3fe7259`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3fe7259), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51968353457): 15:29 UTC |
 | 26/12, 23:37 | Luật của vòng 24 lên GitHub; kết quả lên sau, trong cùng đêm | [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51976433640): 16:37 UTC |
 | 27/12, 00:28 | Luật của vòng 25 lên GitHub; kết quả lên sau, trong cùng đêm | [`858f977`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/858f977), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51982636558): 17:28 UTC |
+| 27/12, 01:00 | Luật của vòng 26 lên GitHub; kết quả lên sau, trong cùng đêm | [`7b2151c`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/7b2151c), [giờ GitHub nhận](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/51986533103): 18:00 UTC |
 
 Dấu vết này chứng minh luật có trước lúc *công bố*. Nó không chứng minh nhóm chưa nhìn số ở nhà; muốn chắc tới mức đó thì phải đăng ký trước với một bên thứ ba.
 
-Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15, 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), 21 ([câu 26](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), 22 và 24 ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), 23 ([câu 28](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)) và 25 ([câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)).
+Các vòng 6 đến 14 và vòng 17 cũng ghi luật ở đầu tệp, nhưng luật và kết quả nằm trong cùng một lần đẩy lên. Người ngoài không có cách nào kiểm thứ tự, nên hãy đọc chúng như lời kể của nhóm. Vòng 18 khá hơn một nửa: luật nằm trong một commit riêng, trước commit có kết quả, nhưng cả hai lên GitHub cùng lúc. Cách đáng tin nhất vẫn là đẩy luật lên trước, như vòng 15, 19 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), 21 ([câu 26](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), 22 và 24 ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), 23 ([câu 28](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)), 25 ([câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)) và 26 ([câu 5](#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 
-*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py), [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py), [`round21_first_second.py`](../scripts/experiments/round21_first_second.py), [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py), [`round23_healthy_sound_again.py`](../scripts/experiments/round23_healthy_sound_again.py), [`round24_known_rain.py`](../scripts/experiments/round24_known_rain.py) và [`round25_automatic_volume.py`](../scripts/experiments/round25_automatic_volume.py) bây giờ.
+*Tự kiểm:* mở các commit trong bảng, rồi so với luật ở đầu tệp [`round15_urban.py`](../scripts/experiments/round15_urban.py), [`round19_compressed_files.py`](../scripts/experiments/round19_compressed_files.py), [`round21_first_second.py`](../scripts/experiments/round21_first_second.py), [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py), [`round23_healthy_sound_again.py`](../scripts/experiments/round23_healthy_sound_again.py), [`round24_known_rain.py`](../scripts/experiments/round24_known_rain.py), [`round25_automatic_volume.py`](../scripts/experiments/round25_automatic_volume.py) và [`round26_hour_of_acceptance.py`](../scripts/experiments/round26_hour_of_acceptance.py) bây giờ.
 
 ### 18. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
 

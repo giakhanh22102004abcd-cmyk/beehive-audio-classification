@@ -299,7 +299,7 @@ export const FINDINGS = {
           'Thùng chồng tầng: phủ một tờ báo lên mặt cầu của đàn có chúa, rạch vài khe nhỏ, đặt thùng của đàn mất chúa lên trên, đậy nắp.',
           'Thùng một tầng: đặt các cầu của đàn mất chúa sang bên kia ván ngăn của đàn có chúa. Sáng hôm sau rút ván, dồn cầu sát lại.',
         ],
-        not: 'Không làm ngược lại: đàn không chúa vào đàn có chúa, đàn yếu vào đàn mạnh.',
+        not: 'Không nhập đàn có chúa vào đàn không chúa, đàn mạnh vào đàn yếu.',
         again: {
           days: 7,
           ask: 'Hai đàn đã ở chung yên chưa?',

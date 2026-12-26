@@ -304,7 +304,7 @@ Nguồn: [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-trans
 2. Thùng chồng tầng: phủ một tờ báo lên mặt cầu của đàn có chúa, rạch vài khe nhỏ, đặt thùng của đàn mất chúa lên trên, đậy nắp.
 3. Thùng một tầng: đặt các cầu của đàn mất chúa sang bên kia ván ngăn của đàn có chúa. Sáng hôm sau rút ván, dồn cầu sát lại.
 
-❌ Không làm ngược lại: đàn không chúa vào đàn có chúa, đàn yếu vào đàn mạnh.
+❌ Không nhập đàn có chúa vào đàn không chúa, đàn mạnh vào đàn yếu.
 
 📅 **Một tuần sau, mở xem lại:** Hai đàn đã ở chung yên chưa?
 

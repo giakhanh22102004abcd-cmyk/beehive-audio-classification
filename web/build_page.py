@@ -433,6 +433,7 @@ def main(check: bool = False) -> int:
         "FALSE": per100(float(table("round20_minutes_per_hour.csv", minutes="as published, the repeated minute too")["lit_in_calm"])),
         "RAIN": per100(float(table("round22_verdict.csv", rule="R1 rain")["found"])),
         "WIND": per100(float(table("round22_verdict.csv", rule="R1 wind")["found"])),
+        "ACCEPTED_LATER": per100(float(table("round26_hour_of_acceptance.csv", how="scored again", hives="all three", move_h="+24")["auroc"])),
         "SECOND": per100(float(table("round21_two_copies.csv", minutes="5")["other_lamp"])),
         "SECOND_TOLD": per100(float(table("round21_two_copies.csv", minutes="5")["of_those_called_not_certain"])),
         "CLEAN_FALSE": per100(float(table("round20_minutes_per_hour.csv", minutes="all real minutes")["lit_in_calm"])),

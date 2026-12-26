@@ -1,7 +1,7 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 49 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 50 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
@@ -24,6 +24,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Đo thêm**
 
+- **Một nhãn do người định (50).** Giờ "đàn đã nhận chúa" trong dữ liệu do người xem phim ghi, mỗi ngày một lần. Dời nó đi rồi chấm lại: sớm hơn một ngày thì không đổi gì; muộn hơn một ngày thì 0,81 còn 0,76, học lại từ đầu còn 0,63. Luật cho phép đổi 0,03, nên điều này vào [phần giới hạn của README](README.md#giới-hạn) ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Thêm [quy tắc 51](reports/chung_cat/quy_tac.md).
 - **Máy ghi tự chỉnh âm lượng (49).** Nhiều máy tự vặn to vặn nhỏ, mà mô hình lại nghe độ đều của tiếng. Dựng một máy như vậy bằng máy tính rồi cho cả bộ bản ghi đi qua: đèn đổi màu ở 9 trong 100 giờ, luật cho phép 10. Người nuôi không phải làm gì thêm ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Dấu hiệu để trang tự nhận ra loại máy này thì không đạt, nên không đưa vào.
 - **Tiếng lúc khỏe dùng được bao lâu.** Chưa ai hỏi, và dữ liệu chỉ trả lời tới ngày thứ 30: tới đó đèn vẫn đúng như trước. Nay README, hướng dẫn và sổ của tổ nói rõ giới hạn này ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 

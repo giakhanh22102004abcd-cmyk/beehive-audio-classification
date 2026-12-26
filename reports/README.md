@@ -108,6 +108,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round23_*.csv` | Vòng 23, lấy tiếng lúc khỏe mới sau khi mở tổ: bỏ sót nhiều hơn, nên trang gỡ lời mời |
 | `round24_*.csv` | Vòng 24, biết giờ mưa rồi bỏ những bản ghi đó: đạt ba trong bốn điều, chưa đưa vào sản phẩm |
 | `round25_*.csv` | Vòng 25, máy ghi tự chỉnh âm lượng dựng bằng máy tính: 9 trong 100 giờ đổi đèn, trong mức cho phép; dấu hiệu tự nhận ra loại máy này không đạt |
+| `round26_*.csv` | Vòng 26, giờ "đàn đã nhận chúa" sai một ngày: sớm hơn thì không đổi, muộn hơn thì 0,81 còn 0,76, học lại còn 0,63 |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào

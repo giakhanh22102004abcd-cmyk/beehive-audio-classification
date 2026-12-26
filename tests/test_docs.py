@@ -413,6 +413,37 @@ def test_automatic_volume_is_told_as_measured():
         assert re.search(r"tự chỉnh âm lượng[^|\n]*(không hại|trong mức cho phép)", text(path)), path
 
 
+def test_the_hour_of_acceptance_is_told_as_measured():
+    """Question 5 and everything that quotes round 26: a label set by a person, what it is worth, and the hours that are missing before it."""
+    answer, log = part("docs/phan_bien.md", "### 5. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 26")
+    table = {(r["how"], r["split"], r["hives"], r["move_h"]): r["auroc"] for r in rows("round26_hour_of_acceptance.csv")}
+    both = lambda move, digits: [vn(table[how, "hive", "all three", move], digits) for how in ("scored again", "learned again")]  # noqa: E731
+    for label, move in (("Sớm hơn sổ ghi 24 giờ", "-24"), ("Muộn hơn 12 giờ", "+12"), ("Muộn hơn 24 giờ", "+24")):
+        assert cells(answer, label) == both(move, 2), label
+    for label, move in (("Sớm hơn 24 giờ", "-24"), ("Sớm hơn 12 giờ", "-12"), ("Muộn hơn 12 giờ", "+12"), ("Muộn hơn 24 giờ", "+24"), ("Bỏ hẳn 24 giờ quanh giờ đó", "left out")):
+        assert cells(log, label) == both(move, 3), label
+    for hive in ("S1", "S4", "S5"):
+        assert cells(log, f"Riêng {hive}, chấm lại") == [vn(table["scored again", "hive", hive, "+24"], 3)]
+    for label, split in (("Máy ghi lạ, học lại (công bố 0,691)", "device"), ("Đợt lạ, học lại (công bố 0,594)", "cohort")):
+        assert cells(log, label) == [vn(table["learned again", split, "all three", "+24"], 3)]
+    assert [r["kept"] for r in rows("round26_verdict.csv")] == ["False", "False"]      # so rule L2 puts it among the limits of the README
+    late, again = both("+24", 2)
+    assert f"thì 0,81 còn {late}, học lại từ đầu thì còn {again}" in text("README.md") and f"0.81 becomes {late.replace(',', '.')}, and {again.replace(',', '.')} when" in text("README.en.md")
+    assert f"thì 81 còn {late[-2:]}" in text("web/static/index.html") and f"thì 0,81 còn {late}, học lại còn {again}" in text("models/nghe_to/README.md")
+    # the hours without a recording before it, and how the hive sounds in the day after it
+    hours: dict = {}
+    with (ROOT / "reports" / "predictions" / "final_hive.csv").open(encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            hours.setdefault((r["hive"], r["status"]), []).append((datetime.fromisoformat(r["time"]), float(r["score_smooth"])))
+    first = {h: min(hours[h, "3"])[0] for h in ("S1", "S4", "S5")}
+    gap = {h: (t - max(hours[h, "2"])[0]).total_seconds() / 3600 for h, t in first.items()}
+    assert f"từ {min(gap.values()):.0f} đến {max(gap.values()):.0f} giờ ngay trước giờ đó" in answer
+    assert f"bỏ trống {vn(gap['S1'], 1)} giờ trước giờ đó ở S1, {vn(gap['S4'], 1)} giờ ở S4 và {vn(gap['S5'], 1)} giờ ở S5" in log
+    day = {h: [z for t, z in hours[h, "3"] if (t - first[h]).total_seconds() < 24 * 3600] for h in first}
+    s1, s4, s5 = (signed(sum(day[h]) / len(day[h]), 2).replace("+", "") for h in ("S1", "S4", "S5"))
+    assert f"điểm trung bình {s1} và {s5}, dưới vạch 0,12. S4 thì chưa: {s4}." in answer
+
+
 def test_reminders_table_of_the_readme():
     readme, block = text("README.md"), json.loads(text("reports/final.json"))["protocols"]["hive"]
     for watch, alarm in zip(block["watch"]["replay"], block["replay"]):

@@ -67,7 +67,6 @@ jobs:
     name: Bấm đúp mở trang trên Windows
     runs-on: windows-latest
     timeout-minutes: 10
-    continue-on-error: true   # lần đầu thử trên máy Windows của GitHub; bỏ dòng này khi đã xanh
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
