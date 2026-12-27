@@ -47,6 +47,12 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Mở trang của trạm trên điện thoại: quét một mã.** Trước đây phải gõ một dãy số, và nhãn dán thùng in từ chính máy chạy trạm thì không có mã quét. Nay bấm **Mở trên điện thoại** là hiện mã, còn nhãn in ở đó tự mang địa chỉ của trạm.
 - **Trang trên iPhone đời cũ.** Mở bằng nhân của Safari 15 (iPhone 6s, 7) thì nút mất viền, thùng ong nhỏ một nửa, và không nghe được bản ghi mẫu nào, vì iPhone trước iOS 18.4 không đọc tệp OGG. Nay màu và hình giống máy mới, trang tự đọc tệp OGG bằng bộ đọc 41 KB của mình. Kèm một lời dặn cạnh sổ: Safari có thể tự xóa sổ khi bảy ngày không mở trang, nên thêm trang vào màn hình chính. Mới thử bằng nhân trình duyệt trên máy tính, chưa thử trên iPhone thật.
 
+**Im lặng không phải là yên**
+
+- **Trạm mất điện, mất mạng, bị tắt thì điện thoại tự báo.** Trước đây chỗ này chỉ có một lời dặn: sáng nào không có tin thì ra xem máy. Nay mỗi giờ trạm gửi sẵn cho ntfy một tin hẹn giờ và tin sau thay tin trước; trạm im quá 12 giờ thì không còn ai hoãn tin đó nữa. Thử cúp điện ở sáu giờ khác nhau: lần nào điện thoại cũng biết trong vòng 24 giờ, không lần nào bị réo ban đêm; trạm chạy đều hai ngày thì không tin nào lọt ra.
+- **Trang mở sẵn thôi giữ đèn cũ trong im lặng.** Điện thoại không nối được với trạm thì trang ghi rõ đèn là của lúc mấy giờ.
+- [Câu 36](docs/phan_bien.md#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) kể từng khâu từ micro tới điện thoại: khâu nào hỏng thì ai báo, sau bao lâu, và chỗ nào còn hở.
+
 **Tự kiểm bằng tai**
 
 - **Thi nghe với máy.** Nói "phải ghi cả ngày" thì ai cũng gật, nhưng ít ai tin cho tới khi tự nghe. Nay cuối mục *Kết quả* có một trò sáu lượt: nghe một phút của tổ thật, bên cạnh tiếng lúc chính tổ đó khỏe, rồi đoán; sau đó mới hiện sổ nuôi thật, máy nghe đúng phút đó đoán gì, và máy nghe cả ngày đoán gì. Đếm trên cả 26 lúc: nghe một phút máy đúng 13, như tung đồng xu; nghe cả ngày đúng 19. Lúc nào không có tiếng khỏe để so, hay chưa đủ bản ghi, thì không đưa vào; không lúc nào bị bỏ vì kết quả xấu.

@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 35 câu khó
+# Hỏi và đáp phản biện: 36 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) |
 
 ## Phép đo có đúng không
 
@@ -657,3 +657,25 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 - **Chưa ai ngoài nhóm soi phần này.** Nhóm tự thử những cách vào quen thuộc: giả làm máy trạm, trang web lạ trỏ tên miền về máy trạm, dò mã, đường dẫn bỏ quên.
 
 *Tự kiểm:* [`src/beehive/door.py`](../src/beehive/door.py); [tám phép thử](../tests/test_door.py), trong đó một phép đếm mọi đường dẫn của máy chủ và đòi mỗi đường phải nằm sau khóa, hoặc được kể tên kèm lý do.
+
+### 36. Không có tin thì là trại yên, hay máy hỏng?
+
+**Khâu nào im thì khâu sau phải báo. Khâu cuối cùng là máy trạm: nó tắt thì chính điện thoại báo, sau 12 giờ.** Đây là chỗ hỏng nguy hiểm nhất của mọi máy canh: hỏng rồi thì trông y như yên ổn.
+
+| Hỏng ở đâu | Ai báo | Sau bao lâu |
+| --- | --- | --- |
+| Máy ghi hết pin, thẻ đầy hay rời ra | Trạm: không có bản ghi | 36 giờ |
+| Tệp vẫn tới mà không nghe ra tiếng ong | Trạm: không nghe rõ ong | 36 giờ |
+| Micro cắm máy tính bị tuột, hỏng, tiếng vỡ | Trạm: cần xem lại micro | Hai bản ghi, chừng 2 giờ |
+| Đồng hồ máy ghi chạy sai | Trạm: ngày giờ bị sai | Ngay bản ghi đầu tiên |
+| Ổ đĩa của trạm sắp đầy | Trạm | Trước ba ngày |
+| Thư mục của trại không đọc được | Trạm: không nghe được trại | Ba lượt, chừng 15 phút |
+| **Máy trạm mất điện, mất mạng, bị tắt** | **Điện thoại: trạm im từ mấy giờ** | **12 giờ; rơi vào ban đêm thì chờ tới 6 giờ 15 sáng** |
+| Trang mở sẵn mà trạm không trả lời | Dòng nhắc trên trang: đèn là của lúc mấy giờ | Một phút |
+
+- **Máy đã tắt thì báo bằng cách nào.** Mỗi giờ trạm gửi sẵn cho ntfy một tin hẹn 12 giờ sau mới phát, và tin sau thay tin trước. Trạm còn chạy thì tin ấy luôn bị hoãn. Trạm tắt thì không còn ai hoãn nó nữa. Cách này có từ máy xe lửa: người lái buông tay là tàu tự hãm.
+- **Vì sao 12 giờ.** Ngắn hơn thì mỗi lần cúp điện vài tiếng, hay một máy tính nhà tắt ban đêm, đều thành báo nhầm. Đèn cần cả ngày bản ghi mới đổi màu, nên biết muộn nửa ngày không làm lỡ việc.
+- **Chỗ còn hở.** Telegram không cho hẹn tin, nên trại dùng Telegram chỉ dựa được vào tin mỗi sáng: sáng nào không có là ra xem máy. Điện thoại tắt tiếng hay chặn thông báo của ntfy thì không ai biết. Máy chủ ntfy.sh miễn phí và không hứa hẹn gì.
+- **Máy tốt, tin thông, mà vẫn im thì chưa chắc tổ yên.** Trong trại dựng từ bản ghi thật, máy để sót sáu tổ có chuyện. Đèn xanh không thay được lịch mở định kỳ.
+
+*Tự kiểm:* `pytest tests/test_station.py -k "power or stopped or cut or keep or away"` cho cúp điện ở sáu giờ khác nhau trong ngày. Mỗi lần đẩy mã lên, GitHub còn thử với một máy chủ ntfy thật ([`tests/test_ntfy_that.py`](../tests/test_ntfy_that.py)).

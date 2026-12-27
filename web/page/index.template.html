@@ -71,6 +71,7 @@
   <!-- A keeper with hives of his own meets their day first, in one line; everybody else never sees it. -->
   <section class="fd-mine" data-part="keeper" aria-label="Trại của bạn hôm nay">
     <div class="wrap fd-mine__in"><i class="fd-lamp" aria-hidden="true"></i><p><b></b><span></span></p><a class="btn btn--go" href="#mo-truoc">Mở tổ nào trước</a></div>
+    <div class="wrap"><p class="fd-cut" data-cut hidden></p></div>
   </section>
   <!-- The page of a yard's station asks a new phone for the yard's code, once (web/server.py). -->
   <form class="fd-lock" data-lock aria-labelledby="fd-lock-h" hidden>
@@ -136,6 +137,7 @@
           <div><dt>Điểm nhấn</dt><dd data-board-key>@@BOARD_KEY@@</dd></div>
         </dl>
       </header>
+      <p class="fd-cut" data-cut role="status" hidden></p>
       <div class="fd-today" data-today>
         <div class="fd-yard" data-yard3d tabindex="0" role="group" aria-label="Mô hình 3D của trại nhìn từ trên xuống: mỗi khu một ô, tổ cần mở có vòng đỏ trên mặt đất">
           <img class="fd-yard__poster" src="hive/yard-zones.webp@@HIVE_V@@" width="960" height="1040" alt="Trại ong chia ba khu trên bãi cỏ, mỗi khu có biển tên; vài thùng có vòng đỏ và vòng vàng trên mặt đất" loading="lazy">

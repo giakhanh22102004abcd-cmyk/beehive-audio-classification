@@ -142,6 +142,15 @@ jobs:
           pip install -r requirements-tram.txt pytest==9.2.0
       - name: Cùng câu trả lời với bản đầy đủ, và mọi phép thử của trạm
         run: python -m pytest --noconftest -q tests/test_light.py tests/test_station.py tests/test_mo_tram.py
+      - name: Tin “Trạm im” với một máy chủ ntfy thật
+        shell: bash
+        run: |   # the first version that lets a later message take the place of one that waits; without the image the test is left out, and that is said
+          docker run -d --name ntfy -p 8090:80 binwiederhier/ntfy:v2.16.0 serve --base-url http://127.0.0.1:8090 \
+            && curl -fsS --retry 20 --retry-delay 1 --retry-all-errors http://127.0.0.1:8090/v1/health \
+            || { echo "::warning::Không dựng được máy chủ ntfy, bỏ qua phép thử này"; exit 0; }
+          NTFY_THAT=http://127.0.0.1:8090 python -m pytest --noconftest -q -rf tests/test_ntfy_that.py | tee ket-qua.txt \
+            || { grep -E '^(FAILED|ERROR|E  )' ket-qua.txt | cut -c1-900 | head -9 | sed 's/^/::error::/'; docker logs ntfy | tail -5 | cut -c1-300 | sed 's/^/::error::/'; exit 1; }
+          tail -1 ket-qua.txt | sed 's/^/::notice::ntfy 2.16.0: /'
       - name: Trọn đường từ micro tới tin nhắn, tiếng ong thật
         run: python scripts/thu_tron_duong.py --thoi
 

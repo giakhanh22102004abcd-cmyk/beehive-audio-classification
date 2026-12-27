@@ -127,6 +127,7 @@ def the_phone(before: str) -> str:
             print(f"     Chưa gửi được: {fault}. Xem lại mạng của máy này.")
             continue
         if yes("     Đã gửi. Điện thoại hiện tin thử chưa?"):
+            print("     Từ nay máy này mất điện, mất mạng hay bị tắt quá 12 giờ thì điện thoại cũng có tin “Trạm im”.")
             return address
         print("     Xem lại: tên kênh gõ đúng từng chữ chưa; điện thoại có cho ntfy hiện thông báo không.")
     return ""

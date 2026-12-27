@@ -26,7 +26,8 @@ link to that hive. The band of sound behind the reason (``explain``) stays in th
 three hives with the same news at once make one message. Where the keeper has asked for it, ten seconds to hear follow the
 words: the hive when it was well, then the place the lamp rests on.
 
-A message that cannot be sent (no network) stays in the notebook and goes out with the next scan.
+A message that cannot be sent (no network) stays in the notebook and goes out with the next scan. A station that has no
+power or no network cannot say so itself, so it leaves word beforehand (``still_here``): silence must never look like a calm yard.
 
 The station is left alone for months. ``Station.turn`` is a scan that nothing can stop: what goes wrong is told, and the
 next pass begins as if nothing had happened. A pass costs what is new in it, not what was heard in the years before.
@@ -39,17 +40,20 @@ import errno
 import io
 import json
 import os
+import platform
 import re
 import shutil
 import traceback
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping
-from datetime import date, datetime, timedelta, timezone
+from contextlib import suppress
+from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache, partial
 from pathlib import Path
 from urllib.parse import quote
 from uuid import uuid4
+from zlib import crc32
 
 import numpy as np
 
@@ -75,6 +79,8 @@ STANDS = 3          # passes in a row that must fail, or without a hive's folder
 MISSED = 2          # recordings in a row that a microphone must miss before the keeper is told
 RECORDER_LATE = 3   # hours without a word from a recorder that writes every hour: it has stopped
 ROOM, ROOM_SOON = 3, 10   # days of recording that the disk still holds: told at once, told in the morning
+SILENT, SIGN = 12, 1      # hours without a sign from the station after which the phone tells of it by itself; hours between two signs
+MORNING, EVENING = (6, 15), 21   # that word may wait for the morning: nobody mends a station at night
 AHEAD = 24          # hours: a recording from further in the future than this comes from a clock that is wrong
 PROGRESS = 200      # recordings after which a long first pass writes down what it has heard
 LONGEST = 25        # hives named one by one in a message; a phone shows no more
@@ -171,10 +177,12 @@ def _post(url: str, body: dict) -> None:
 
 
 class Way:
-    """One way to reach a phone: ``way(message)`` sends the words; ``hear(message, mp3)`` the sound after them, where it can and may."""
+    """One way to reach a phone: ``way(message)`` sends the words; ``hear(message, mp3)`` the sound after them, where it can and may.
+    ``leave(name, message, minutes)``, where the service can do it, leaves a message there that is delivered in so many minutes unless
+    another of the same name has taken its place by then; without a message the one that waits is thrown away."""
 
-    def __init__(self, tell: Callable[[dict], None], hear: Callable[[dict, bytes], None] | None = None):
-        self.tell, self.hear = tell, hear
+    def __init__(self, tell: Callable[[dict], None], hear: Callable[[dict, bytes], None] | None = None, leave: Callable[..., None] | None = None):
+        self.tell, self.hear, self.leave = tell, hear, leave
 
     def __call__(self, message: dict) -> None:
         self.tell(message)
@@ -191,7 +199,13 @@ def ntfy(address: str, sound: bool = False) -> Way:
                                     **({"click": m["link"]} if m.get("link") else {})})
     line = lambda text: f"=?UTF-8?B?{base64.b64encode(text.encode('utf-8')).decode('ascii')}?="   # how a head carries Vietnamese
     hear = lambda m, mp3: _ask(f"{server}/{topic}", mp3, {"Filename": "nghe-thu.mp3", "Title": line(heading(m)), "Priority": "2"}, "PUT")   # 2: without another ring
-    return Way(tell, hear if sound else None)
+
+    def leave(name: str, m: dict | None = None, minutes: int = 0) -> None:   # ntfy 2.16, January 2026: https://docs.ntfy.sh/publish/#scheduled-delivery
+        if m is None:
+            return _ask(f"{server}/{topic}/{name}", b"", {}, "DELETE")
+        _ask(f"{server}/{topic}/{name}", m["text"].encode("utf-8"), {"Title": line(m["title"]), "Priority": "4", "In": f"{minutes}m", **({"Click": m["link"]} if m.get("link") else {})})
+
+    return Way(tell, hear if sound else None, leave)
 
 
 def telegram(token: str, chat: str, sound: bool = False, server: str = "https://api.telegram.org") -> Way:
@@ -401,6 +415,9 @@ class Station:
         self.kept = self.state() if whole else ""
         self.heard = False               # a recording since the notebook was last written?
         self.stuck = 0                   # passes in a row that have failed
+        self.mute: set[str] = set()      # ways that cannot keep a message for later
+        self.signed: datetime | None = None   # when the station last left word of itself
+        self.name = f"tram-{crc32(f'{platform.node()}|{self.yard.resolve()}'.encode()):08x}"   # of that word: two yards may share a channel
 
     # ------------------------------------------------------------ the notebook on the disk
     def state(self) -> str:
@@ -592,9 +609,56 @@ class Station:
             if self.stuck >= STANDS:
                 told = [self.yard_message("Trạm đã nghe lại được", "Bản ghi trong lúc trạm vướng, tệp nào còn thì đã được nghe bù.", "ok", now)]
             self.stuck = 0
+        told += self.still_here(now)
         if told or self.stuck:
             self.book["waiting"] = self.deliver(self.book["waiting"] + told)
         return messages + told
+
+    def still_here(self, now: datetime) -> list[dict]:
+        """A sign of life that the phone never sees. Every hour the station leaves a message with the service, to be delivered
+        SILENT hours later: "the station is silent". The next one takes its place, so while the station runs none is ever
+        delivered. When the power, the network or the computer fails, nobody holds the last one back, and the phone is told."""
+        if self.signed and now - self.signed < timedelta(hours=SIGN):
+            return []
+        back, before = [], self.book.get("silent")
+        if before and now > datetime.fromisoformat(before["told"]):
+            span = " tới ".join(f"{t:%H:%M ngày %d/%m}" for t in (datetime.fromisoformat(before["from"]), now))
+            back = [self.yard_message("Trạm đã chạy lại", f"Trạm im từ {span}. Bản ghi trong lúc đó, tệp nào còn thì đã được nghe bù.", "ok", now)]
+            del self.book["silent"]
+        when = now + timedelta(hours=SILENT)
+        if when.hour >= EVENING or (when.hour, when.minute) < MORNING:
+            when = datetime.combine(when.date() + timedelta(days=when.hour >= EVENING), time(*MORNING), when.tzinfo)
+        word = self.yard_message(f"Trạm im từ {now:%H:%M ngày %d/%m}", f"Hơn {SILENT} giờ rồi điện thoại không nghe gì từ trạm: mất điện, mất mạng hoặc máy trạm đã tắt. "
+                                 "Lúc này tổ có chuyện cũng không có tin. Xem máy trạm có điện không, có mạng không, cửa sổ Nghe Tổ còn mở không. Có lại là trạm tự nghe bù.", "none", now)
+        for name, way in self.send.items():
+            leave = getattr(way, "leave", None)
+            if leave is None or name in self.mute:
+                continue
+            try:
+                leave(self.name, word, round((when - now).total_seconds() / 60))
+            except urllib.error.HTTPError as answer:
+                if answer.code in (404, 405):   # a server of one's own from before that version
+                    self.mute.add(name)
+                    print(f"Máy chủ {name} này đời cũ, không giữ được tin “Trạm im”. Sáng nào không thấy tin của trạm thì ra xem máy.", flush=True)
+            except (OSError, ValueError):
+                pass   # tried again with the next pass
+            else:
+                self.signed, self.book["silent"] = now, {"from": now.isoformat(timespec="minutes"), "told": when.isoformat(timespec="minutes")}
+                with suppress(OSError):   # a full disk has been told of already
+                    self.save()           # now: the next pass may never come
+        return back
+
+    def leave(self) -> None:
+        """Stopped by hand: the message that waits is taken back."""
+        for name, way in self.send.items():
+            leave = getattr(way, "leave", None)
+            if leave and name not in self.mute and self.book.get("silent"):
+                try:
+                    leave(self.name)
+                except (OSError, ValueError):
+                    print(f"Chưa rút lại được tin “Trạm im” ở {name}: khoảng {SILENT} giờ nữa điện thoại sẽ nhận tin đó.", flush=True)
+        if self.book.pop("silent", None):
+            self.save()
 
     def trouble(self, fault: Exception) -> str:
         """What the keeper can do about a pass that fails again and again."""

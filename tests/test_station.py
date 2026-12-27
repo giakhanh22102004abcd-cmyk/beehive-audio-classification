@@ -528,6 +528,122 @@ def phone(monkeypatch):
     server.shutdown()
 
 
+class Kept(BaseHTTPRequestHandler):
+    """Stands in for ntfy from 2.16 on, by its law of 19 January 2026: a message with a name and a time to wait is kept back; the next of
+    that name takes its place; DELETE throws it away; one that nobody has held back goes to the phone. ``server.clock`` is the time."""
+
+    def do_POST(self):
+        self.server.asked += 1
+        body, name = self.rfile.read(int(self.headers["Content-Length"])).decode("utf-8"), self.path.count("/") == 2 and self.path
+        if name and self.server.old:
+            return self.answer(404)
+        if name:
+            title = base64.b64decode(self.headers["Title"].removeprefix("=?UTF-8?B?").removesuffix("?=")).decode("utf-8")
+            self.server.kept[name] = (self.server.clock + timedelta(minutes=int(self.headers["In"].removesuffix("m"))), title, body)
+        else:
+            m = json.loads(body)
+            self.server.phone.append((self.server.clock, m["title"], m["message"]))
+        self.answer(200)
+
+    def do_DELETE(self):
+        self.answer(200 if self.server.kept.pop(self.path, None) else 404)
+
+    def answer(self, code):
+        self.send_response(code)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, *a):
+        pass
+
+
+@pytest.fixture
+def service(monkeypatch, tmp_path):
+    """The message service and a station of an empty yard beside it; ``pass_by(minutes, runs)`` lets the time go by for both."""
+    server = HTTPServer(("127.0.0.1", 0), Kept)
+    server.kept, server.phone, server.old, server.asked, server.clock = {}, [], False, 0, NOW
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "127.0.0.1")
+    (tmp_path / "Tổ 1").mkdir()
+    server.begin = lambda: Station(tmp_path, Ear(), {"ntfy": ntfy(f"http://127.0.0.1:{server.server_port}/trai-ong")}, now=lambda: server.clock, morning=None)
+
+    def pass_by(hours: float, runs: Station | None = None, step: int = 5) -> None:
+        for _ in range(round(hours * 60 / step)):
+            server.clock += timedelta(minutes=step)
+            for name in [n for n, (at, *_) in server.kept.items() if at <= server.clock]:
+                server.phone.append(server.kept.pop(name))
+            if runs:
+                runs.turn()
+
+    server.pass_by = pass_by
+    yield server
+    server.shutdown()
+
+
+@pytest.mark.parametrize("off", [2, 6, 10.6, 14, 17.5, 23])   # hours after noon: 14:00, 18:00, 22:36, 2:00, 5:30, 11:00
+def test_a_station_without_power_is_told_of_within_a_day_and_never_at_night(service, off):
+    """The one thing that no program can say itself. While the station runs the phone hears nothing of it."""
+    s = service.begin()
+    s.turn()
+    service.pass_by(24 + off, s)
+    assert service.phone == [] and len(service.kept) == 1 and service.asked <= 24 + off + 1    # held back every time, one sign an hour
+    cut = service.clock
+    service.pass_by(48)                                                                        # the power is gone: only the service goes on
+    [(at, title, text)] = service.phone
+    last = datetime.strptime(f"{title} {cut.year}", "Trạm im từ %H:%M ngày %d/%m %Y")
+    assert timedelta(0) <= cut - last < timedelta(minutes=65) and timedelta(hours=11) <= at - cut <= timedelta(hours=24)
+    assert (6, 15) <= (at.hour, at.minute) and at.hour <= 21 and "Xem máy trạm có điện không" in text
+    again = service.begin()                                                                    # and is back two days later
+    again.turn()
+    service.pass_by(24, again)
+    [_, (_, title, text)] = service.phone
+    assert title == "Trạm đã chạy lại" and text.startswith(f"Trạm im từ {last:%H:%M ngày %d/%m} tới ")
+
+
+def test_a_station_stopped_by_hand_takes_its_word_back(service):
+    s = service.begin()
+    s.turn()
+    assert len(service.kept) == 1
+    s.leave()
+    service.pass_by(72)
+    assert service.kept == {} and service.phone == []
+    service.begin().turn()
+    assert service.phone == []                                                                 # nor is its return any news
+
+
+def test_a_short_power_cut_is_no_news(service):
+    s = service.begin()
+    s.turn()
+    service.pass_by(9, s)
+    service.pass_by(8)
+    again = service.begin()
+    again.turn()
+    service.pass_by(30, again)
+    assert service.phone == []
+
+
+def test_a_server_that_cannot_keep_a_message_is_asked_once(service, capsys):
+    service.old = True
+    s = service.begin()
+    s.turn()
+    service.pass_by(5, s)
+    assert service.asked == 1 and capsys.readouterr().out.count("không giữ được tin “Trạm im”") == 1
+    s.leave()
+    assert service.asked == 1
+
+
+def test_a_network_that_is_away_stops_nothing(tmp_path, monkeypatch):
+    """The word left before stands, and the station goes on; so does one whose ways cannot keep a message."""
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "127.0.0.1")
+    (tmp_path / "Tổ 1").mkdir()
+    for ways in ({"ntfy": ntfy("http://127.0.0.1:9/trai-ong")}, {"telegram": telegram("1:x", "7", server="http://127.0.0.1:9")}, {"screen": print}):
+        s = Station(tmp_path, Ear(), ways, now=lambda: NOW, morning=None)
+        assert s.turn() == [] and "silent" not in s.book
+        s.leave()
+
+
 class Manner(Reasoning):
     """Real sound for real ears: a pure tone while the hive was well, noise of the same size now."""
 

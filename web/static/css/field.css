@@ -52,7 +52,7 @@ html[data-sun="on"] :is([data-st="alarm"] > .fd-lamp, .fd-lamp[data-st="alarm"],
   display: none;
 }
 html[data-mine="on"][data-show="keeper"] .fd-mine {
-  display: block;
+  display: flow-root;
   padding-top: var(--nav);
   border-bottom: 1px solid var(--line);
   background: var(--surface);
@@ -92,6 +92,26 @@ html[data-mine="on"] .fd-hero {
   .fd-mine .btn {
     grid-column: 1 / -1;
   }
+}
+
+/* ---- the station does not answer: the lamps on this page are old, and it says so where they stand */
+.fd-cut {
+  max-width: 82ch;
+  margin: 0 0 18px;
+  padding: 12px 16px;
+  border-left: 5px solid var(--st-watch);
+  border-radius: 0 10px 10px 0;
+  background: var(--raised);
+  font-size: 16.5px;
+  line-height: 1.45;
+}
+
+.fd-mine .fd-cut {
+  color: var(--ink);
+}
+.fd-mine .fd-cut b {
+  display: inline;
+  font-size: inherit;
 }
 
 /* ---- a new phone at the page of a yard's station: the code, once */

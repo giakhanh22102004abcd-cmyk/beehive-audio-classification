@@ -208,7 +208,14 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 
 **Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Tin mỗi sáng thôi giục tổ đó; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù.
 
-Còn một chuyện trạm không tự nhắn được: chính nó tắt. **Sáng nào quá 6 giờ mà không có tin của trại thì ra xem máy trạm.**
+**Im lặng không có nghĩa là trại yên.** Máy trạm mất điện, mất mạng hay bị tắt thì nó không tự nhắn được nữa. Nên cứ mỗi giờ trạm gửi sẵn cho ntfy một tin hẹn giờ, và tin gửi sau thay tin gửi trước:
+
+- Trạm còn chạy thì tin đó không bao giờ tới điện thoại.
+- Trạm im quá 12 giờ thì điện thoại nhận **Trạm im từ 14:05 ngày 27/12**, kèm việc phải xem. Rơi vào ban đêm thì tin chờ tới 6 giờ 15 sáng.
+- Trạm chạy lại thì nhắn **Trạm đã chạy lại** và tự nghe bù.
+- Bấm Ctrl+C để tắt trạm có chủ ý thì tin hẹn được rút lại. Đóng cửa sổ bằng dấu ✕ hay tắt máy thì không, vì trạm không kịp rút.
+
+Telegram và webhook không giữ được tin hẹn giờ, máy chủ ntfy tự dựng thì phải từ bản 2.16 (tháng 1/2026). Trại nhận tin bằng đường đó thì nhớ một điều: ngày nào lúc 6 giờ sáng cũng có tin của trại, **sáng nào không có là ra xem máy trạm.** Trang đang mở trên điện thoại mà không nối được với trạm thì tự ghi rõ đèn là của lúc mấy giờ.
 
 Về đàn ong, trạm chỉ nhắn hai chuyện: ong chúa, và tổ gần như im tiếng. Nó chưa nghe ra bệnh ấu trùng hay ve, nên không có tin nào nói tổ bị bệnh.
 
@@ -262,7 +269,7 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 
 - Mất thư mục chia sẻ, ổ đĩa rời ra, một tệp lạ: lượt đó bỏ dở, lượt sau làm lại. Trạm không tắt.
 - Cúp điện lúc đang ghi sổ: sổ cũ còn nguyên, vì sổ mới chỉ thay chỗ khi đã nằm trọn trên đĩa. Sổ hỏng vì đĩa thì trạm lấy sổ của ngày hôm trước và nghe lại phần còn thiếu.
-- Không có gì mới thì không ghi gì xuống đĩa, để thẻ nhớ của máy nhỏ bền hơn.
+- Không có gì mới thì mỗi giờ chỉ ghi sổ nhiều nhất một lần, để thẻ nhớ của máy nhỏ bền hơn.
 - Điện thoại mở trang chỉ tải sổ khi sổ có gì mới, và chỉ phần 45 ngày gần nhất của mỗi tổ. Sổ của trạm vẫn giữ đủ.
 
 ## 7. Giới hạn

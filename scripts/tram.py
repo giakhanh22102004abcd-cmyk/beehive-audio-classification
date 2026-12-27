@@ -89,6 +89,7 @@ def main() -> int:
             station.turn()   # a share that is away, a full disk, a file that nobody foresaw: told, and tried again
             time.sleep(max(a.phut, 0.2) * 60)
     except KeyboardInterrupt:
+        station.leave()
         print("\nĐã dừng trạm.")
         return 0
 
