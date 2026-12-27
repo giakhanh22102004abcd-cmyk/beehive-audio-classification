@@ -33,7 +33,8 @@ def zones() -> str:
 
 def comb(kind: str) -> tuple:
     view = "porch" if kind == "dead" else "comb"  # poisoned bees lie before the door, not on the comb
-    return ((1200, 1100), ROOM, f"mountHive(h,{{near:true,view:'{view}',comb:'{kind}',queen:{'false' if kind == 'lost' else 'true'},state:'{'alarm' if kind == 'lost' else 'ok'}'}}).then(x=>{{x.comb('{kind}');return x}})")
+    gone = kind in ("lost", "empty")
+    return ((1200, 1100), ROOM, f"mountHive(h,{{near:true,view:'{view}',comb:'{kind}',queen:{'false' if gone else 'true'},state:'{'alarm' if gone else 'ok'}'}}).then(x=>{{x.comb('{kind}');return x}})")
 
 
 def move(name: str) -> tuple:
@@ -55,7 +56,7 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     "step-2": ((1200, 900), False, "mountHive(h,{view:'closed',state:'ok'})"),
     "step-3": ((1200, 750), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'watch'},{state:'alarm'}],across:3,spread:[1.16,1.5],el:.32,az:.5,fov:13,safe:()=>[24,70,1176,690]})"),
     "yard-zones": ((1200, 1300), SKY, f"mountYard(h,{{{zones()},el:.56,az:.18}})"),
-    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite", "dead")},  # what an opened hive can look like
+    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite", "dead", "empty")},  # what an opened hive can look like
     **{f"move-{k}": move(k) for k in MOVES},
     "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),

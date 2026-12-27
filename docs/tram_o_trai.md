@@ -163,6 +163,7 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 
 | Tin | Khi nào |
 | --- | --- |
+| **Tổ 3, khu B: tổ gần như im tiếng** | Máy vẫn ghi đều mà ba bản liền, tiếng ong chưa bằng một phần mười lúc khỏe: đàn có thể đã bỏ đi hoặc chết, micro có thể bị rơi, bị bít |
 | **Tổ 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
 | **Tổ 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |
 | **Tổ 4, khu A: đèn đã xanh lại** | Đèn xanh ba bản ghi liền sau khi đã nhắc |
@@ -189,6 +190,7 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 | Tin | Khi nào |
 | --- | --- |
 | **Tổ 5, khu B: không có bản ghi** | Quá 36 giờ không có tệp mới |
+| **Tổ 6, khu B: không nghe rõ ong** | Tệp mới vẫn tới, mà quá 36 giờ không bản nào nghe rõ tiếng ong |
 | **Tổ 2, khu A: cần xem lại micro** | Micro không ghi được, hoặc tiếng quá nhỏ hay bị vỡ, hai lần liền |
 | **Máy ghi đã dừng: 6 tổ (khu A)** | Máy thu tiếng im quá ba giờ |
 | **Tổ 3, khu A: ngày giờ của máy ghi bị sai** | Có bản ghi mang ngày của tương lai. Trạm bỏ qua bản đó |
@@ -200,7 +202,7 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 
 Còn một chuyện trạm không tự nhắn được: chính nó tắt. **Sáng nào quá 6 giờ mà không có tin của trại thì ra xem máy trạm.**
 
-Trạm chỉ nhắn chuyện ong chúa. Nó chưa nghe ra bệnh ấu trùng hay ve, nên không có tin nào nói tổ bị bệnh.
+Về đàn ong, trạm chỉ nhắn hai chuyện: ong chúa, và tổ gần như im tiếng. Nó chưa nghe ra bệnh ấu trùng hay ve, nên không có tin nào nói tổ bị bệnh.
 
 Mất mạng thì tin nằm lại trong sổ và gửi ở lần xem sau, riêng cho từng nơi nhận. Tệp hỏng được ghi vào sổ kèm lý do, không làm dừng trạm.
 
@@ -262,5 +264,6 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 
 - Độ đúng của đèn là độ đúng của mô hình: 81 trên 100 lần so ở tổ chưa từng nghe, 56 ở một trại lạ. Xem [câu hỏi phản biện](phan_bien.md).
 - **Mưa to, gió lớn làm đèn sai, kể cả một ngày sau khi tạnh.** Trong phép thử, sáu giờ mưa to ngang tiếng ong đổi đèn ở 53 trong 100 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Trạm không tự biết trời mưa. Nhiều tổ đổi đèn cùng một lúc thì tin nhắn có nhắc chờ đủ 24 giờ khô ráo. Mùa mưa dầm thì mở tổ theo lịch định kỳ, đừng dựa vào đèn.
+- **Đàn bỏ đi thì chưa chắc trạm báo được.** Trên bảy đàn còn đông ong, 76 ngày ghi âm, lời nhắc "tổ gần như im tiếng" chưa lần nào nhầm. Còn bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống. Chỗ đặt ồn, hay máy ghi tự chỉnh âm lượng, thì dấu hiệu này dễ mất ([câu 33](phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
 - Trang mở bằng `--web` không có mật khẩu: ai cùng mạng Wi-Fi đều xem được sổ và nghe được bản ghi của các tổ. Đừng mở cổng này ra Internet.
 - Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin và đoạn tiếng gửi tới một máy chủ giả đứng thay ntfy và Telegram, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py), [máy ghi tự ráp](../tests/test_may_ghi.py)).

@@ -28,6 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from beehive.hush import RULE as HUSH  # noqa: E402
 from beehive.keeper import FAR, FOUND, WORDS, named, reason  # noqa: E402  the same words as the station's messages
 
 TEMPLATE = ROOT / "web" / "page" / "index.template.html"
@@ -339,6 +340,7 @@ def reasons() -> dict:
     return {
         "WHY_OUT": per100(out[main_band]), "WHY_OTHER": per100(max(v for k, v in out.items() if k != main_band)),
         "WHY_RIGHT": per100(when["alarm"]), "WHY_GREEN": per100(when["ok"]),
+        "HUSH_DAYS": str(floor(float(table("round30_verdict.csv")["days"]))),
         "REPEATS": thousands(why["repeated_minutes"]), "MINUTES": thousands(why["minutes"]),
         "WHY_WRONG": per100(1 - when["alarm"]), "WHY_WRONG_SAME": f"{float(wrong['largest_in_wrong_red']):.0f}", "WHY_WRONG_N": str(why["lamp"]["red_wrong"]),
         "WHY_LADDER": "".join(f'<li{" data-top" if i == len(steps) - 1 else ""}><span>{name}</span><i style="--v:{v:.3f}"></i><b>{per100(v)}</b></li>' for i, (name, v) in enumerate(steps)),
@@ -415,6 +417,7 @@ def main(check: bool = False) -> int:
         "yard": {"zones": ZONES, "hives": rows},
         "keeper": {**WORDS, "far": FAR, "found": FOUND},
         "rules": rules,
+        "hush": HUSH,
         "states": index["states"],
         "monitor": index["monitor"],
         "samples": samples,

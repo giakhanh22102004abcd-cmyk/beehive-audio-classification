@@ -19,6 +19,8 @@ WORDS = {   # colour of the lamp: (what is suspected, what to do)
     "alarm": ("ong chúa có vấn đề", "Mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa."),
     "watch": ("tiếng hơi lạ", "Ghi âm thêm 1–2 ngày. Đèn chuyển đỏ thì mở tổ."),
     "ok": ("chưa cần mở", "Đàn vẫn kêu như lúc khỏe. Giữ lịch mở định kỳ."),
+    # not a colour of its own: the lamp is red, but it is not the queen that is suspected (hush.py)
+    "hush": ("tổ gần như im tiếng", "Ra xem ngay hôm nay: ong còn ra vào cửa tổ không? Hết ong là đàn đã bỏ đi hoặc đã chết. Còn ong thì xem micro có bị rơi, bị bít keo không."),
 }
 FOUND = {   # what a keeper may write after an opening
     "queen": "thấy chúa hoặc trứng mới",
@@ -28,6 +30,7 @@ FOUND = {   # what a keeper may write after an opening
     "brood": "nghi thối ấu trùng",
     "mite": "nghi có ve",
     "dead": "ong chết nhiều trước cửa",
+    "empty": "thùng trống, đàn đã bỏ đi hoặc chết",
     "unsure": "chưa rõ",
 }
 FAR = ((1.5, "khác nhiều"), (1.0, "khác rõ"), (0.0, "hơi khác"))   # from how many times the red line on; the last is amber's
@@ -47,6 +50,11 @@ def since(hours: int) -> str:
 def reason(score: float, hours: int, red: float) -> str:
     """Why the lamp left green: since when, and how far from the healthy sound."""
     return f"{since(hours)} đàn kêu {how_far(score, red)} so với lúc khỏe."
+
+
+def silence(hours: int, softer: float) -> str:
+    """Why a hive is called silent: since when, and how little of its hum is left (``hush.hushed``). Ten dB are a tenth of the power."""
+    return f"{since(hours)} tiếng ong chưa bằng một phần {'trăm' if softer >= 20 else 'mười'} lúc khỏe, dù máy vẫn ghi đều."
 
 
 def lit_for(series: list[dict], least: int) -> int:

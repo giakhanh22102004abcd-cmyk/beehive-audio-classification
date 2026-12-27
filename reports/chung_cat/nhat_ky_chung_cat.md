@@ -1,11 +1,31 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 23 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không.
+> **Điểm nhấn:** 24 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 30 (lần 54), 27/12/2026: đàn bỏ đi hay chết thì máy có biết không
+
+> **Mục tiêu:** biết lời nhắc "tổ gần như im tiếng" có gọi nhầm một đàn còn ong hay không.\
+> **Điểm nhấn:** **0 lần nhầm** trong 76 ngày ghi âm của bảy đàn, ở hai trại, hai loại máy ghi. Bắt trúng được bao nhiêu thì **chưa đo được**.
+
+Tệp: `scripts/experiments/round30_silent_hive.py`, luật ở đầu tệp, lên GitHub trong commit [`222bf10`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/222bf10) lúc 12:04, trước khi có con số nào. Trước đó mã chỉ được chạy thử bằng số tự đặt. Bảng: `round30_silent_hive.csv`, `round30_silent_hive_by_hive.csv`, `round30_how_soft.csv`, `round30_loudness.csv`, `round30_verdict.csv`.
+
+**Vì sao có vòng này.** Đàn bỏ đi hay chết thì máy vẫn ghi. Bản nào không nghe thấy ong thì trạm bỏ ra khỏi phép tính mà không kể lại, nên sau 36 giờ nó nhắn "không có bản ghi, xem lại pin": sai lý do, và người nuôi đi xem pin trong khi thùng đã trống.
+
+**Cách đo.** Độ to của mỗi cửa sổ năm giây trong dải 150–600 Hz, lấy trung vị cả bản ghi, trừ trung vị của các bản lúc khỏe của chính tổ đó. Tổ "im" khi N bản liền đều nhỏ hơn ít nhất 10 dB. Vạch 10 dB lấy từ lý lẽ: nhiều nguồn tiếng không cùng nhịp thì công suất tỉ lệ với số nguồn, nên một phần mười công suất là chừng một phần mười số ong. Mọi thùng trong hai bộ dữ liệu đều còn đông ong, nên lần gọi nào cũng là gọi nhầm.
+
+| Nơi | Tổ | Bản ghi | Ngày có ghi | Gọi nhầm, N = 3 | Yên nhất | 1 trong 100 bản yên hơn |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| California | 4 | 1.184 | 47,9 | 0 | −6,0 dB | −5,7 dB (tổ S5) |
+| Montréal | 3 | 1.354 | 28,5 | 0 | −6,0 dB | −5,0 dB (tổ 3690) |
+
+**Quyết định theo luật.** S1 và S2 cùng đạt ngay với N = 3, nên lời nhắc vào sản phẩm (S3), nói bằng thứ đo được và nêu cả khả năng micro hỏng. Theo S4, công bố cùng lúc: 0 lần trong 76,5 ngày, tức nhiều nhất chừng 3,9 lần trong 100 ngày của một tổ (khoảng 95%), và chưa đo được bắt trúng bao nhiêu. Mô hình giữ nguyên.
+
+**Sửa sau khi chạy, không đổi luật nào.** Lần chạy đầu đếm ngày từ bản đầu tới bản cuối của mỗi tổ, ra 184 ngày, kể cả những quãng không ghi. Nay chỉ đếm lúc thật sự có ghi, còn 76,5 ngày, nên lời khẳng định nhỏ đi.
 
 ## Vòng 29 (lần 53), 27/12/2026: cũng một con số, nhưng chọn mà không nhìn tổ đem chấm
 

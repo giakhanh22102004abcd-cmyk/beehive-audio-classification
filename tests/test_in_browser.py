@@ -333,6 +333,9 @@ def test_a_keeper_goes_from_the_red_hive_to_what_must_be_done(visitor, size):
     page.locator("[data-today-rows] [data-visit-go]").first.click()
     box = page.locator("[data-visit]")
     expect(box).to_contain_text("Vì sao")
+    lead = page.locator("[data-visit-why] > p").first      # the reason stands there to be seen, not only in the text of the page
+    expect(lead).to_be_visible()
+    assert re.search(r"nay đàn này kêu .+ so với lúc nó còn khỏe\.", lead.inner_text())
     page.locator("[data-visit] [data-step-go='2']:visible").first.click()
     for n in range(2, 9):
         page.locator(".fd-act__go .hv-btn--go").click()
@@ -380,9 +383,10 @@ def test_the_phone_reads_on_while_the_hands_are_in_the_hive(visitor):
     page.wait_for_function(f"{height} < 72")
 
 
-def notebook(name: str, now: datetime = NOW, older: int = 0) -> tuple[dict, dict]:
+def notebook(name: str, now: datetime = NOW, older: int = 0, gone: str = "", dull: str = "") -> tuple[dict, dict]:
     """Three real hives as a saved notebook whose last recording is an hour old, and the lamp that Python gives each of them.
-    ``older``: days by which their healthy sound is moved back."""
+    ``older``: days by which their healthy sound is moved back. ``gone``: a hive whose bees have left six recordings ago; ``dull``: one
+    that is as loud as ever, but for two days nobody has heard bees in it."""
     from beehive.station import lamp_of
 
     hives, lamps = {}, {}
@@ -393,13 +397,18 @@ def notebook(name: str, now: datetime = NOW, older: int = 0) -> tuple[dict, dict
         shift = now - timedelta(hours=1) - datetime.fromisoformat(h["t"][end])
         entries = [{"t": (datetime.fromisoformat(t) + shift - timedelta(days=older * m)).isoformat(timespec="minutes"), "mark": bool(m), "file": "", "score_raw": z}
                    for t, m, z in list(zip(h["t"], h["baseline"], h["hourly"]))[: end + 1]]
+        for i, e in enumerate(reversed(entries)):
+            left = key == gone and i < 6
+            e["loud"] = -46.0 if left else -30.0 - i % 3
+            if (left and i % 2) or (key == dull and e["t"] > (now - timedelta(days=2)).isoformat(timespec="minutes")):
+                e |= {"score_raw": None, "status": "nobee"}
         hives[key], lamps[key] = {"id": id, "entries": entries, "checks": []}, lamp_of(entries, RULES, now)
     return {"app": "Nghe Tổ", "form": 1, "made": now.isoformat(timespec="minutes"), "model": name, "hives": hives}, lamps
 
 
-def open_notebook(page, tmp_path, older: int = 0, checks: dict | None = None) -> dict:
+def open_notebook(page, tmp_path, older: int = 0, checks: dict | None = None, **kind) -> dict:
     """``checks``: what the keeper wrote at the last opening of every hive under a red lamp."""
-    book, lamps = notebook("thử", older=older)
+    book, lamps = notebook("thử", older=older, **kind)
     for key, lamp in lamps.items():
         book["hives"][key]["checks"] = [checks] if checks and lamp["lamp"] == "alarm" else []
     (tmp_path / "so-trai-thu.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
@@ -450,6 +459,47 @@ def test_a_hive_that_waits_for_its_day_is_not_called_every_morning(visitor, tmp_
     page.wait_for_function("window.sent")
     sent = page.evaluate("window.sent")
     assert ("MỞ TỔ hôm nay" in sent, "ĐÃ MỞ, CHỜ NGÀY HẸN" in sent, "TỚI HẸN XEM LẠI" in sent) == (says == "cần mở ra xem", quiet, says == "tới hẹn xem lại")
+
+
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_a_hive_whose_bees_have_left_is_called_first_and_for_that_reason(visitor, tmp_path, size):
+    """The recorder goes on, the hum is gone: the page says so before anything else, sends the keeper to look, shows him an empty comb and the
+    sheet for it, and leaves the hive alone once he has written down what he found. A hive in which nothing clear is heard shows no old colour."""
+    pytest.importorskip("numpy")
+    page = visitor(size, extra="navigator.clipboard.writeText = async (text) => { window.sent = text; };")
+    lamps = open_notebook(page, tmp_path, gone="Khu B/Tổ 3", dull="Khu A/Tổ 1")
+    assert lamps["Khu B/Tổ 3"]["hush"] and lamps["Khu A/Tổ 2"]["lamp"] == "alarm" and lamps["Khu A/Tổ 1"]["blind"]
+    rows, day, silent = page.locator("[data-today-rows]"), page.locator(".fd-mine"), lamps["Khu B/Tổ 3"]["why"]
+    text = lambda: " ".join(rows.inner_text().split())  # noqa: E731
+    expect(day).to_contain_text("1 tổ gần như im tiếng, ra xem ngay. 1 tổ kêu khác lúc khỏe, cần mở ra xem.")
+    assert "5 giờ nay tiếng ong chưa bằng một phần mười lúc khỏe" in silent
+    assert text().index("Tổ gần như im tiếng: 1 tổ") < text().index(silent) < text().index("Ong chúa có vấn đề: 1 tổ")
+    page.click("[data-today-send]")
+    page.wait_for_function("window.sent")
+    sent = page.evaluate("window.sent")
+    assert f"RA XEM NGAY HÔM NAY, tổ gần như im tiếng:\n- Tổ 3, khu B: {silent}" in sent and "Chưa đủ bản ghi: Tổ 1." in sent
+    rows.locator("li", has_text="tiếng ong chưa bằng").locator("[data-visit-go]").click()
+    why = page.locator("[data-visit-why]")
+    for words in ("chưa bằng một phần mười", "Đàn đã bỏ đi hoặc đã chết", "chưa đo được"):
+        expect(why).to_contain_text(words)
+    expect(why.locator("> p").first).to_be_visible()
+    assert "chúa" not in why.inner_text()
+    page.locator("[data-visit] h3 [data-step-go='3']").click()
+    expect(page.locator("[data-comb='empty']")).to_have_attribute("aria-pressed", "true")
+    page.locator("[data-visit] h3 [data-step-go='4']").click()
+    page.locator("[data-find='empty']:visible").click()
+    page.locator("[data-way='1']").click()
+    page.locator("[data-find-save]").click()
+    expect(page.locator("[data-visit-found]")).to_contain_text("Đã lưu")
+    expect(rows).to_contain_text("Đã mở, chờ ngày hẹn: 1 tổ")
+    expect(day).not_to_contain_text("gần như im tiếng")
+    kept = page.evaluate("""async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
+      return (await B.load()).hives.find((h) => h.name === 'Tổ 3').checks.at(-1); }""")
+    assert (kept["found"], kept["st"], kept["way"]) == ("empty", "hush", 1)
+    rest = page.locator("[data-today-rest]")
+    rest.locator("summary", has_text="chưa đủ bản ghi").click()
+    rest.locator("[data-visit-go]", has_text="Tổ 1").click()
+    expect(why).to_contain_text("không bản nào nghe rõ tiếng ong")
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844), (320, 568)], ids=["máy tính", "điện thoại", "điện thoại nhỏ"])
@@ -649,6 +699,7 @@ def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(
         play_every_way(page)
     page.goto(f"{page.address}#hom-nay")
     page.reload()
+    page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")   # a tap before that would meet no code
     warning = page.locator("[data-ios]")
     expect(warning).to_be_hidden()
     open_notebook(page, tmp_path)
@@ -685,7 +736,7 @@ def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(vi
     page.locator("[data-print='sheet']:visible").click()
     page.wait_for_function("window.printed === 1")
     sheet = page.locator(".fd-paper").text_content()
-    for word in ("Đỏ", "Vàng", "Xanh", "Xám", "24 giờ khô ráo", "8. Trả lại như cũ", "Ong chết nhiều trước cửa", "gọi cán bộ thú y"):
+    for word in ("Đỏ", "Vàng", "Xanh", "Xám", "24 giờ khô ráo", "8. Trả lại như cũ", "Ong chết nhiều trước cửa", "gọi cán bộ thú y", "Thùng trống", "tổ gần như im tiếng"):
         assert word in sheet, word
     assert pages(page, tmp_path / "to-treo.pdf") == 1
     page.locator("[data-print='labels']:visible").click()   # 127.0.0.1 means another machine on every phone: a code would lead nowhere

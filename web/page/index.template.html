@@ -179,7 +179,7 @@
         </dl>
       </header>
       <p class="fd-miss ui" data-visit-miss role="status" hidden>Điện thoại này chưa có sổ của tổ vừa quét. Ở máy đang giữ sổ, bấm <b>Sao lưu sổ</b> rồi gửi tệp sang đây; trên điện thoại này, bấm <button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button>.</p>
-      <div class="fd-visit ui ui-panel" data-visit data-step="1" data-right="@@WHY_RIGHT@@">
+      <div class="fd-visit ui ui-panel" data-visit data-step="1" data-right="@@WHY_RIGHT@@" data-hush="@@HUSH_DAYS@@">
         <div class="fd-visit__scene" data-visit3d tabindex="0" role="group" aria-label="Mô hình 3D: khung cầu ở giữa thùng được nhấc lên, micro nằm trong bánh tổ">
           <img class="fd-visit__still" src="hive/comb-lost.webp@@HIVE_V@@" width="1200" height="1100" alt="Khung cầu ở giữa thùng: micro nằm trong bánh tổ, không còn trứng mới, có mũ chúa chúc xuống" loading="lazy">
           <button type="button" class="fd-pin" data-pin="recorder" data-want="under" hidden><i></i><span>Máy nghe ở đây</span></button>
@@ -189,11 +189,12 @@
           <button type="button" class="fd-pin" data-pin="caps" data-want="left" hidden><i>4</i><span></span></button>
           <div class="fd-visit__who" data-visit-who></div>
           <button type="button" class="fd-visit__say" data-visit-say aria-pressed="false" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.6L13 19V5L7.6 9.5z" fill="currentColor"/><path d="M16 8.6a4.8 4.8 0 0 1 0 6.8M18.8 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Đọc to</button>
-          <div class="fd-visit__comb" role="group" aria-label="So hình bốn kiểu cầu" data-visit-combs>
+          <div class="fd-visit__comb" role="group" aria-label="So hình năm kiểu cầu" data-visit-combs>
             <button type="button" class="hv-btn" data-comb="ok" aria-pressed="false">Tổ khỏe</button>
             <button type="button" class="hv-btn" data-comb="lost" aria-pressed="true">Mất chúa</button>
             <button type="button" class="hv-btn" data-comb="sick" aria-pressed="false">Ấu trùng bệnh</button>
             <button type="button" class="hv-btn" data-comb="mite" aria-pressed="false">Có ve</button>
+            <button type="button" class="hv-btn" data-comb="empty" aria-pressed="false">Đàn bỏ đi</button>
             <button type="button" class="hv-btn" data-visit-back hidden>Lùi ra cả cầu</button>
           </div>
         </div>
@@ -632,6 +633,7 @@
         <li><h4>Thí nghiệm, không phải trại thường</h4><p>Chúa do tác giả bộ dữ liệu bắt ra để thử, và tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Một phần tiếng lạ có thể là do tổ bị mở. Giờ “đàn đã nhận chúa” do người xem phim định: nếu nó sớm quá một ngày thì @@AUROC_ALL@@ còn @@ACCEPTED_LATER@@ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không">câu 5</a>).</p></li>
         <li><h4>Còn bỏ sót</h4><p>Vạch theo dõi bỏ sót @@WATCH_MISS@@% số giờ có vấn đề, vạch báo động @@ALARM_MISS@@%. Vì vậy vẫn phải giữ lịch mở định kỳ.</p></li>
         <li><h4>Chỉ nghe ra chuyện ong chúa</h4><p>Mô hình chưa từng học bệnh ấu trùng hay ve. Mất chúa và chúa mới chưa được nhận nghe gần giống nhau, nên máy chỉ nhắc chung. Đoạn không có tiếng ong cũng mới loại được khoảng @@NOBEE_SPEC@@ trên 100.</p></li>
+        <li><h4>Đàn bỏ đi thì mới đo được một nửa</h4><p>Tiếng ong nhỏ hơn lúc khỏe từ 10 dB ba bản ghi liền thì máy báo tổ gần như im tiếng. Trên bảy đàn còn đông ong, @@HUSH_DAYS@@ ngày ghi âm, chưa lần nào báo nhầm; bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống (<a href="@@REPO@@/blob/main/docs/phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không">câu 33</a>).</p></li>
         <li><h4>Ít tổ, một loài, một mùa</h4><p>Bốn tổ ong ngoại (<i>Apis mellifera</i>), tháng 6 và 7, hai máy ghi cùng kiểu. Ong nội (<i>Apis cerana</i>) chưa đo. Học một tổ xếp đúng @@HIVES_1@@, ba tổ @@HIVES_3@@, phần tăng chủ yếu nhờ tổ cùng máy ghi, cùng đợt.</p></li>
         <li><h4>Gặp máy ghi lạ thì chưa hơn một con số đơn giản</h4><p>Cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ nó xếp đúng @@BLIND_HIVE@@ trên 100 lần so, mô hình @@AUROC_ALL@@; ở máy ghi lạ cả hai cùng @@BLIND_DEVICE@@ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa">câu 7</a>).</p></li>
         <li><h4>Mưa to, gió lớn làm đèn sai</h4><p>Phủ tiếng mưa dựng bằng máy tính lên bản ghi thật, to ngang tiếng ong: sau sáu giờ, @@RAIN@@ trong 100 giờ đổi màu đèn; gió là @@WIND@@. Phải chờ đủ @@DAY_HOURS@@ giờ khô ráo. Chưa có bản ghi mưa thật để thử (<a href="@@REPO@@/blob/main/docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không">câu 27</a>).</p></li>

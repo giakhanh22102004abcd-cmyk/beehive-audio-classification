@@ -160,6 +160,7 @@ export function pack(hives, { made, model }) {
         ...((e.v?.status ?? e.st) ? { status: e.v?.status ?? e.st } : {}),
         ...(e.parts ? { parts: e.parts } : {}),
         ...(e.dur ? { dur: e.dur } : {}),
+        ...(number(e.loud) ? { loud: e.loud } : {}),
       })),
       checks: h.checks || [],
     };
@@ -168,12 +169,13 @@ export function pack(hives, { made, model }) {
 }
 
 const TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/;
-const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'unsure']; // as src/beehive/keeper.py names them
-const LAMPS = ['alarm', 'watch', 'ok', 'none'];
+const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'empty', 'unsure']; // as src/beehive/keeper.py names them
+const LAMPS = ['alarm', 'watch', 'ok', 'none'],
+  ASKED = ['hush', ...LAMPS]; // what an opening answered: a hive that had fallen silent shows red too
 const number = (x) => typeof x === 'number' && Number.isFinite(x);
 /** One opening of a hive as the file tells it, or null: what was found, the lamp of that moment, the day agreed for another look. */
 function opening(c) {
-  if (!TIME.test(c?.t) || !FOUND.includes(c.found) || !LAMPS.includes(c.st)) return null;
+  if (!TIME.test(c?.t) || !FOUND.includes(c.found) || !ASKED.includes(c.st)) return null;
   return {
     t: c.t.slice(0, 16),
     found: c.found,
@@ -223,6 +225,7 @@ export function unpack(text) {
             ...(typeof e.status === 'string' ? { st: e.status } : {}),
             ...(Array.isArray(e.parts) && e.parts.length === 7 && e.parts.every(number) ? { parts: e.parts } : {}),
             ...(number(e.dur) ? { dur: e.dur } : {}),
+            ...(number(e.loud) ? { loud: e.loud } : {}),
           })),
         checks: (Array.isArray(h?.checks) ? h.checks : []).map(opening).filter(Boolean),
       };

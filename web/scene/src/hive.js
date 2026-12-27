@@ -377,7 +377,8 @@ export async function mountHive(
 
   // ---- bees on the comb. They live in the frame's own plane: u along it, v up it; heading 0 is up.
   let opening = null, // the movements, once the scene is up
-    fallen = null; // dead bees before the door
+    fallen = null, // dead bees before the door
+    beesOnFirst = []; // and those on the frame that is taken out first
   const stage = openStage(host, { views, view, safe, pointer, update, lasts: (v) => opening?.lasts(v) || 0 }),
     { touch, still, camera } = stage;
   stage.scene.add(hive, pool(1.9, [1, 0.91, 0.8], 0.16));
@@ -538,10 +539,11 @@ export async function mountHive(
   let close = null;
   function onComb() {
     for (const s of [many, small, full.worker, full.queen]) s?.begin();
+    const here = combNow === 'empty' ? [] : walkers; // a box that its bees have left
     mid.worldToLocal(eye.copy(camera.position));
     const px = (d) => (0.0125 * stage.size[1]) / (2 * d * Math.tan((camera.fov * Math.PI) / 360)),
       row = []; // px: how long a bee is on the canvas
-    for (const b of walkers)
+    for (const b of here)
       if (b.f * eye.x > -0.002) row.push([Math.hypot(eye.x - b.f * face, eye.y - b.v, eye.z - b.u), b]);
     row.sort((p, q) => p[0] - q[0]);
     let ridden = 0;
@@ -630,8 +632,9 @@ export async function mountHive(
   function outside(dt, open) {
     about.begin();
     full.door?.begin();
-    const near = full.door && stage.cam.h < 0.4;
-    for (const b of idle) {
+    const near = full.door && stage.cam.h < 0.4,
+      gone = combNow === 'empty';
+    for (const b of gone ? [] : idle) {
       if (b.bar && open < 0.25) continue;
       const goes = b.busy < 0.35;
       b.phase += dt * (goes ? 9 : 2);
@@ -656,7 +659,8 @@ export async function mountHive(
     about.end();
     full.door?.end();
     air.begin();
-    fliers.forEach((b, i) => {
+    beat.visible = !gone;
+    (gone ? [] : fliers).forEach((b, i) => {
       b.t = (b.t + dt * b.speed) % 1;
       flight(b, b.t, S);
       flight(b, (b.t + 0.004) % 1, A).sub(S);
@@ -873,6 +877,8 @@ export async function mountHive(
     }
     fallen.end();
     for (const m of fallen.meshes) m.visible = combNow === 'dead';
+    beesOnFirst = crowd.meshes;
+    for (const m of beesOnFirst) m.visible = combNow !== 'empty';
     crowd.begin();
     for (const b of sat) crowd.put(stand(b, b.f, 0.00098), b.a, 0);
     crowd.end();
@@ -923,8 +929,10 @@ export async function mountHive(
     comb(k) {
       wear(k);
       for (const m of fallen?.meshes || []) m.visible = k === 'dead';
+      for (const m of beesOnFirst) m.visible = k !== 'empty';
       clearOut();
-      queen.want = k !== 'lost';
+      queen.want = k !== 'lost' && k !== 'empty';
+      if (k === 'empty') queen.here = 0;
       wish = k === 'lost' ? 1 : 0.15;
       if (still) {
         unrest = wish;

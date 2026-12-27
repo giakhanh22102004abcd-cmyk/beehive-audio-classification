@@ -10,7 +10,7 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
 const at = (path) => new URL(path, document.baseURI).href;
-const { AudioError, SAMPLE_RATE, analyze, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } =
+const { AudioError, SAMPLE_RATE, analyze, hushed, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } =
   await import(at(D.files.engine));
 const W = await import(at(D.files.reason));
 const B = await import(at(D.files.book));
@@ -292,6 +292,7 @@ function toEntry(a, { t, mark, file, size }) {
     file,
     size,
     score_raw: a.verdict.status === 'nobee' ? null : a.verdict.score_raw, // no bees heard: no part of the day, as at the station
+    loud: a.loudness, // how loud the hum was: a hive whose bees are gone is told by it
     dur: a.duration_s,
     n: a.n_windows,
     ws: a.window_seconds,
@@ -1703,11 +1704,13 @@ function openHive(id) {
 async function tellingOf(h) {
   const all = byTimeDesc(h),
     g = bandOf(h);
-  const day = all
+  const day = (hushed(all, D.hush) ? [] : all) // a hive that has fallen silent is told by its last recording
     .filter((e) => !e.mark && e.parts && wall(e.t) > wall(all[0].t) - 24 * 3600e3)
     .sort((a, b) => b.parts[g] - a.parts[g]);
   if (all[0] && atStation(h, all[0])) return day[0] || all[0];
-  const kept = (await Promise.all(['ro', 'moi'].map((kind) => shelf.get(h.id, kind)))).filter(Boolean);
+  const kept = (
+    await Promise.all((day.length ? ['ro', 'moi'] : ['moi', 'ro']).map((kind) => shelf.get(h.id, kind)))
+  ).filter(Boolean);
   return kept.map((x) => all.find((e) => e.id === x.id)).find(Boolean) || day[0] || all[0] || null;
 }
 /** The two sounds to put side by side when a hive is opened: healthy, and the one its lamp rests on, with the second of the marked place. */
@@ -1809,6 +1812,7 @@ const shared = {
   KEY,
   demos,
   monitorLocal,
+  hushed: (entries) => hushed(entries, D.hush),
   at,
   server,
   save,

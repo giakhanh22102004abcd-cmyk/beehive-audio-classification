@@ -181,6 +181,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 - **0,81 dựa vào một giờ do người định.** "Đàn đã nhận chúa" do một người xem phim rồi ghi, mỗi ngày một lần. Nếu đàn thật ra nhận muộn hơn một ngày thì 0,81 còn 0,76, học lại từ đầu thì còn 0,63; nhận sớm hơn một ngày thì không đổi ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 - **Gặp máy ghi lạ thì chưa hơn một con số đơn giản.** Cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ được 0,67, kém mô hình; ở máy ghi lạ được 0,69, ngang mô hình. Cũng một con số, nếu chọn sau khi đã nhìn cả bốn tổ thì được 0,86: phần hơn là nhờ nhìn trước ([câu 7](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 - **Chỉ nghe ra chuyện ong chúa.** Máy chưa học bệnh ấu trùng hay ve, và chưa tách được mất chúa với chúa mới chưa được nhận.
+- **Đàn bỏ đi thì mới đo được một nửa.** Tiếng ong chưa bằng một phần mười lúc khỏe (nhỏ hơn 10 dB) ba bản ghi liền thì máy báo tổ gần như im tiếng. Trên bảy đàn còn đông ong, 76 ngày ghi âm, chưa lần nào báo nhầm. Bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống ([câu 33](docs/phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
 - **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 - **Một phần là may rủi.** Máy ghi bắt đầu sớm hay muộn vài giây cũng đủ đổi màu đèn: 18 trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn 10 nếu ghi năm phút. Chín phần mười số giờ ấy trang đã ghi "Chưa chắc lắm" ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
 - **Mưa to, gió lớn làm đèn sai.** Nhóm phủ tiếng mưa, tiếng gió do máy tính dựng lên bản ghi thật: sáu giờ mưa to ngang tiếng ong làm 53 trong 100 giờ đổi màu đèn, gió thì 16. Chờ đủ 24 giờ khô ráo rồi hãy tin đèn; mưa nhiều ngày liền thì mở theo lịch. Chưa có bản ghi mưa thật nào để thử ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
@@ -195,8 +196,8 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [32 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 52 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [33 câu phản biện](docs/phan_bien.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 53 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -211,10 +212,10 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
-| 32 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 33 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 53 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 54 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

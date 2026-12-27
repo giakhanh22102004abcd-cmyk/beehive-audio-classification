@@ -401,6 +401,57 @@ export const FINDINGS = {
     ],
     from: [LS],
   },
+  empty: {
+    say: 'Thùng trống, hay chỉ còn vài con ong',
+    now: 'Tìm chùm ong đậu gần trại để bắt về. Không thấy thì tìm lý do, bịt cửa thùng, nấu sáp cầu có sâu.',
+    look: 'empty',
+    at: 'caps',
+    means: 'Đàn đã bỏ đi (bốc bay), hoặc đã chết.',
+    sure: 'Mật hết sạch mà không có xác ong: đàn bốc bay. Nhiều xác ong trong thùng: đàn chết, chụp ảnh lại trước khi dọn.',
+    ways: [
+      {
+        name: 'Đàn còn đậu gần đó',
+        when: 'Thấy một chùm ong treo ở cành cây hay mái nhà gần trại.',
+        need: ['bình phun nước', 'nón hay thùng không để hứng', 'một cầu có nhộng và nhiều mật lấy từ tổ khỏe'],
+        steps: [
+          'Phun nước lên chùm ong cho chúng khỏi bay tiếp.',
+          'Đưa nón hay thùng không vào dưới, hứng cả chùm.',
+          'Chờ chiều tối cho ong vào thùng sạch, thêm một cầu có nhộng và nhiều mật.',
+          'Cần thì đặt thùng sang chỗ khác.',
+        ],
+        not: 'Không trả đàn về thùng còn sâu, còn kiến hay cầu bệnh.',
+        again: {
+          days: 3,
+          ask: 'Đàn có ở lại không?',
+          then: [
+            ['Ở lại, có trứng mới', 'Xong. Ghi tiếng lúc khỏe như một tổ mới.', 'queen'],
+            ['Lại bỏ đi', 'Đổi cả thùng lẫn chỗ đặt.', 'empty'],
+          ],
+        },
+      },
+      {
+        name: 'Đàn đã đi hẳn, hoặc đã chết',
+        when: 'Tìm quanh trại không thấy.',
+        need: ['điện thoại để chụp ảnh', 'đồ nấu sáp'],
+        steps: [
+          'Tìm lý do: hết mật và phấn; tơ trắng, phân đen trên cầu (sâu ăn sáp); kiến; nắp lõm, con non chết (bệnh); ong chết thè lưỡi (thuốc trừ sâu).',
+          'Nghi bệnh hay nghi thuốc: chụp ảnh, gọi cán bộ thú y trước khi dọn.',
+          'Không phải bệnh: bịt cửa thùng, dọn sạch đáy, cầu có sâu thì nấu sáp ngay.',
+          'Mở các tổ bên cạnh: còn mật vít nắp, còn phấn, còn con non không? Thiếu thì cho ăn thêm.',
+        ],
+        not: 'Không đem cầu của thùng này sang tổ khác khi chưa biết vì sao đàn đi.',
+        again: {
+          days: 7,
+          ask: 'Thùng đã có đàn mới chưa?',
+          then: [
+            ['Đã có đàn mới', 'Bỏ tiếng cũ, ghi tiếng lúc khỏe như một tổ mới.', 'queen'],
+            ['Chưa', 'Cất thùng và máy ghi, xóa tổ này khỏi sổ.', 'empty'],
+          ],
+        },
+      },
+    ],
+    from: [LS],
+  },
 };
 /** Findings that make a call about the queen right, and those that are a trouble the machine does not listen for. */
 export const QUEEN_TROUBLE = ['none', 'cells', 'laying'],

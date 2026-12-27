@@ -1,7 +1,7 @@
 # Bộ quy tắc: những việc không được làm
 
 > **Mục tiêu:** mỗi sai lầm chỉ mắc một lần.\
-> **Điểm nhấn:** 52 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
+> **Điểm nhấn:** 53 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
 
 Đọc trước khi đổi bất cứ thứ gì trong khâu huấn luyện. "Lần N" là dòng N trong [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng); "vòng N" có chi tiết trong [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
@@ -104,6 +104,7 @@
 - **50. Không đưa lên trang một nút đổi cách máy so khi chưa cho nút đó chạy lại trên sổ có ngày mất chúa.** Lần 47: trang mời người nuôi lấy tiếng 24 giờ qua làm tiếng lúc khỏe mới mỗi khi mở tổ thấy ổn. Nghe hợp lý, nên không ai đo. Chạy lại thì giờ có vấn đề mà đèn sáng tụt từ 271 xuống 219 trong 417. Mô hình được canh rất chặt, còn thứ làm đổi mốc của nó thì lọt qua. Trước khi thêm một nút, một lời mời hay một cách tự động đổi mốc, đổi vạch, đổi số bản ghi: viết luật, cho bốn tổ chạy lại từng giờ, đếm cả nhắc nhầm lẫn bỏ sót.
 - **51. Không để một nhãn do người định đứng yên mà không dời thử.** Lần 50: giờ "đàn đã nhận chúa" do người xem phim ghi, mỗi ngày một lần. Dời muộn hơn một ngày thì 0,81 còn 0,76, học lại còn 0,63; dời sớm hơn thì không đổi, vì bộ dữ liệu bỏ trống hơn một ngày ngay trước giờ đó, chuyện mà 49 lần thử không ai thấy. Với mỗi nhãn do người định: dời nó đúng bằng độ sai đã biết, chấm lại và học lại, ghi mức đổi cạnh điểm; rồi xem quanh mốc đó có thiếu bản ghi không.
 - **52. Không khoe một cách làm chọn ra sau khi đã nhìn mọi tổ.** Lần 52: một con số đơn giản được 0,86 trên cả bốn tổ, hơn cả mô hình. Lần 53: chọn lại mà không nhìn tổ đem chấm thì còn 0,67; riêng việc nhìn trước đã thổi điểm lên 0,19. Thấy một cách đơn giản đẹp bất ngờ thì kê ra cả họ những cách tương tự, chọn trong họ đó trên các tổ còn lại, chấm tổ để riêng, rồi mới nói tới nó. Để nhớ vì sao: chọn trong 24 cột nhiễu ngẫu nhiên, trên bốn tổ này, một phần hai mươi số lần được từ 0,77 trở lên.
+- **53. Không bỏ một bản ghi ra khỏi phép tính mà không kể rằng nó đã tới.** Lần 54: bản nào không nghe thấy ong thì trạm bỏ ra, đúng luật, nhưng không nói. Đàn bốc bay xong, trạm nhắn "không có bản ghi, xem lại pin", còn trang thì vẫn để đèn xanh của ba hôm trước. Mỗi chỗ lọc dữ liệu phải trả lời được ba câu: bỏ bao nhiêu, vì sao bỏ, và người nuôi thấy gì khi *mọi* bản đều bị bỏ.
 
 **Đọc lại các quy tắc 26, 27 và 32.** Lý do của quy tắc 26, 27 và 32 dựa một phần vào chênh lệch trên Bulić, mà vòng 12 cho thấy nằm trong nhiễu của bộ đó. Các quyết định vẫn giữ, vì vòng 8 và vòng 10 cũng đã hỏng điều kiện lấy mẫu lại trên SBCM (83,7% và 82%, cần 90%), nhưng câu "hỏng ở trại ngoài" trong ba quy tắc đó chỉ còn là quan sát, không phải bằng chứng. Riêng quy tắc 27 đổi vế sau: mọi lần đổi mô hình vẫn phải qua một trại ngoài, nhưng Bulić chỉ dùng được làm phép thử khói (không sụp xuống dưới 0,5); trại ngoài dùng để phân xử phải có cùng tổ ở hai trạng thái qua nhiều ngày (quy tắc 30), như UrBAN.
 

@@ -1,0 +1,2 @@
+rule,found,wrong_calls,days,at_most_in_100_days
+"S1 and S2: recordings in a row, 10 dB softer",3,0,76.5,3.9

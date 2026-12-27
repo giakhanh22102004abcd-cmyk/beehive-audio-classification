@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 53 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 54 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 53 lần thử trả lời tám câu hỏi
+## Đọc nhanh: 54 lần thử trả lời chín câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -20,6 +20,7 @@
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
 | Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
 | Ghi âm thế nào cho đèn chắc? | 14, 43, 44, 45, 46, 48, 49 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại. Ghi ngắn hơn thì đèn tùy cả giây bắt đầu. Sau mưa to, gió lớn thì chờ đủ 24 giờ khô ráo. Máy tự chỉnh âm lượng thì thử bằng máy tính, không hại |
+| Đàn bỏ đi hay chết thì có biết không? | 54 | Báo bằng độ to của tiếng ong, không bằng mô hình. Chưa lần nào báo nhầm trên bảy đàn còn ong, 76 ngày ghi âm; chưa đo được bắt trúng bao nhiêu |
 
 ## Cách đọc số
 
@@ -92,6 +93,7 @@
 | 51 | Một con số của dải 300–600 Hz có thay được cả mô hình không (vòng 27): ba con số có sẵn trong đặc trưng (mức lên xuống trong năm giây, mức đổi giữa hai khoảnh khắc liền nhau, nhịp phồng xẹp), trừ mốc và gộp 24 giờ như mô hình; chỉ học chiều, từ các tổ khác. Luật lên GitHub trước khi có con số nào | Tốt nhất là mức lên xuống trong năm giây: 0,773 ở tổ lạ, máy ghi lạ và đợt lạ, 0,454 ở Montréal. Mô hình: 0,811, 0,691, 0,594, 0,565. Luật đòi không kém quá 0,03 ở cả bốn phép | Thua ở tổ lạ và Montréal, hơn ở hai phép còn lại | Theo luật ghi trước: chưa đủ để thay. Không đổi mô hình |
 | 52 | Con số mạnh nhất nhóm đã có sẵn (vòng 28): mười hai đoạn của một phút chênh nhau bao nhiêu trong dải 300–600 Hz, tức số đo của câu nói với người nuôi. Không phải thử mù, vì đã biết nó được 0,84 đến 0,89 trong từng tổ. Luật lên GitHub trước khi chấm | 0,857 ở tổ lạ, máy ghi lạ và đợt lạ; 0,500 ở Montréal (khoảng 95%: 0,32 đến 0,70) | Trên bốn tổ này nó hơn mô hình; ở trại khác thì không hơn đoán mò | Theo luật ghi trước: chưa đủ, vì Montréal. Trại mới đầu tiên có ngày mất chúa sẽ được chấm bằng cả con số này |
 | 53 | Cũng một con số, nhưng chọn mà không nhìn tổ đem chấm (vòng 29): 24 con số (sáu dải tần, bốn cách đo); mỗi tổ, máy ghi hay đợt được chấm bằng con số chọn trên phần còn lại. Luật lên GitHub trước khi có con số nào | Tổ lạ 0,668, máy ghi lạ 0,691, đợt lạ 0,656, Montréal 0,500. Ở tổ lạ kém mô hình 0,143 (khoảng 95%: 0,02 đến 0,27) | 0,86 của lần 52 có 0,19 là nhờ nhìn trước. Mô hình có ích ở tổ lạ; gặp máy ghi lạ thì chưa hơn một con số | Theo luật ghi trước: câu 7 phần phản biện và phần giới hạn của README nói rõ. Không đổi mô hình; quy tắc 52 |
+| 54 | Tổ im hẳn (vòng 30): đàn bỏ đi hay chết thì máy vẫn ghi, có nhận ra được bằng độ to của dải tiếng ong (150–600 Hz) so với lúc chính tổ đó khỏe không; vạch 10 dB, tức một phần mười công suất, đặt trước theo lý lẽ. Bảy đàn còn đông ong: chỉ đo được nhắc nhầm. Luật lên GitHub trước khi có con số nào | 0 lần báo nhầm trong 2.538 bản ghi, 76 ngày; lúc yên nhất nhỏ hơn lúc khỏe 6,0 dB. Ba bản liền đã đủ | Độ to không nói gì về ong chúa (lần 32) nhưng nói được chuyện còn ong hay không. Trước đó trạm báo sai lý do vì bỏ bản ghi mà không kể | Theo luật ghi trước: vào sản phẩm, kèm lời nói rõ là chưa đo được bắt trúng bao nhiêu. Không đổi mô hình; quy tắc 53 |
 
 ## Đính chính ngày 25/12/2026
 
@@ -210,5 +212,6 @@ Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kag
 | 51. Vòng 27 | `round27_one_number.py` | `round27_*.csv` |
 | 52. Vòng 28 | `round28_known_number.py` | `round28_*.csv` |
 | 53. Vòng 29 | `round29_number_chosen_blind.py`, thêm `noise` để thử với nhiễu | `round29_*.csv` |
+| 54. Vòng 30 | `round30_silent_hive.py`, thêm `hear` để đo lại từ tệp âm thanh | `round30_*.csv` |
 
 Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

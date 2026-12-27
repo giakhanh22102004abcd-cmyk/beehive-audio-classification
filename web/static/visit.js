@@ -18,6 +18,7 @@ export const PLACES = {
     lost: 'Lỗ trống, không que trắng nào: ít nhất ba ngày rồi không có chúa đẻ. Mới mất 1–2 ngày thì trứng cũ vẫn còn, ba ngày sau xem lại.',
     sick: 'Vẫn có trứng thì chúa vẫn còn. Bệnh nằm ở con non, xem chỗ số 4.',
     mite: 'Có ve thì chúa vẫn đẻ như thường, nhìn trứng không ra được.',
+    empty: 'Lỗ trống trơn: không trứng, không con non, không con ong nào trông.',
   },
   queen: {
     name: 'Ong chúa',
@@ -26,6 +27,7 @@ export const PLACES = {
     lost: 'Không thấy con nào như vậy, ong chạy lung tung, không quây quanh ai.',
     sick: 'Thường vẫn còn chúa.',
     mite: 'Nhìn mình ong thợ quanh chúa: ve là đốm nâu đỏ, dẹt và bóng, to gần bằng đầu tăm.',
+    empty: 'Không còn chúa, cũng không còn ong thợ. Tìm quanh trại xem có chùm ong đậu gần đó không.',
   },
   cells: {
     name: 'Mũ chúa',
@@ -34,6 +36,7 @@ export const PLACES = {
     lost: 'Khối sáp như củ lạc, chúc đầu xuống: đàn đang tự nuôi chúa mới. Đừng làm gãy.',
     sick: 'Không phải chỗ cần nhìn khi nghi bệnh.',
     mite: 'Không phải chỗ cần nhìn khi nghi có ve.',
+    empty: 'Không phải chỗ cần nhìn khi thùng đã trống.',
   },
   caps: {
     name: 'Nắp nhộng',
@@ -42,6 +45,7 @@ export const PLACES = {
     lost: 'Nắp vẫn đẹp, nhưng lỗ trống nhiều dần vì không có trứng mới.',
     sick: 'Nắp lõm, sẫm màu, có lỗ thủng; con non vàng hay nâu, nằm vặn trong lỗ.',
     mite: 'Mở vài nắp ra: ve nâu đỏ bám trên con non là đúng.',
+    empty: 'Mật đã hết: đàn hút sạch rồi mới bay. Tơ trắng và hạt phân đen là sâu ăn sáp.',
   },
 };
 
@@ -173,6 +177,7 @@ export function start(app) {
       act = step === 2 ? MOVES[move] : null,
       view = step === 1 ? 'recorder' : act ? act.id : near ? place : 'comb';
     for (const b of $$('[data-comb]', box)) b.setAttribute('aria-pressed', String(b.dataset.comb === comb));
+    const none = comb === 'lost' || comb === 'empty'; // no queen to point at
     $('[data-visit-combs]', box).hidden = step < 3;
     back.hidden = !live || step < 3 || !near; // without 3D the picture is always the whole comb
     for (const [k, el] of Object.entries(pins)) {
@@ -185,7 +190,7 @@ export function start(app) {
       el.hidden =
         k === 'recorder'
           ? step !== 1
-          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && comb === 'lost');
+          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && none);
       if (k !== 'recorder') el.lastElementChild.textContent = pinWord(k);
       el.dataset.bad = String(bad(k));
     }
@@ -205,13 +210,22 @@ export function start(app) {
     }
   }
   const bad = (k) =>
-    (comb === 'lost' && k !== 'caps') || (comb === 'sick' && k === 'caps') || (comb === 'mite' && k === 'queen');
+    (comb === 'lost' && k !== 'caps') ||
+    (comb === 'sick' && k === 'caps') ||
+    (comb === 'mite' && k === 'queen') ||
+    (comb === 'empty' && k !== 'cells');
   const pinWord = (k) =>
     ({
-      eggs: { ok: 'Có trứng mới', lost: 'Hết trứng mới', sick: 'Trứng', mite: 'Trứng' },
+      eggs: { ok: 'Có trứng mới', lost: 'Hết trứng mới', sick: 'Trứng', mite: 'Trứng', empty: 'Lỗ trống trơn' },
       queen: { ok: 'Ong chúa', lost: '', sick: 'Ong chúa', mite: 'Ve bám mình ong' },
       cells: { lost: 'Mũ chúa' },
-      caps: { ok: 'Nắp đều, đẹp', lost: 'Nắp nhộng', sick: 'Nắp lõm, thủng', mite: 'Nắp nhộng' },
+      caps: {
+        ok: 'Nắp đều, đẹp',
+        lost: 'Nắp nhộng',
+        sick: 'Nắp lõm, thủng',
+        mite: 'Nắp nhộng',
+        empty: 'Tơ của sâu ăn sáp',
+      },
     })[k]?.[comb] || '';
 
   // ================================================================ two sounds, side by side
@@ -287,12 +301,13 @@ export function start(app) {
     ear.open(); // inside the tap, or a phone stays silent
     const mine = sounds;
     try {
-      const x = await load(kind);
+      const x = await load(kind),
+        alike = row.hush && sounds.well ? await load('well').catch(() => x) : x; // both raised as much as the healthy one: how little is left is what the ear shall hear
       if (mine !== sounds) return;
       const s = sounds[kind],
         len = x.buffer.duration,
         from = Math.max(0, Math.min((s.at ?? 20) - 4, len - LOOP));
-      ear.play(x.buffer, { piece: [from, Math.min(len, from + LOOP)], level: x.level });
+      ear.play(x.buffer, { piece: [from, Math.min(len, from + LOOP)], level: alike.level });
       playing = kind;
       paintVoices();
       run();
@@ -321,15 +336,25 @@ export function start(app) {
     `<div class="fd-voice" data-voice="${kind}"><button type="button" aria-pressed="false" aria-label="Nghe tiếng ${title.toLowerCase()}">${PLAY}</button><div><p><b>${title}</b><span>${when}</span></p><div class="fd-voice__bars" aria-hidden="true"></div><small></small></div></div>`;
   function why() {
     const s = row.state,
+      need = row.hush ? 'hush' : s,
       far = row.score != null ? farWord(row.score) : '',
       since = row.since != null ? sinceWord(Math.max(1, row.since)).replace(/^h/, 'H') : '';
     const lead = {
+      hush: `<b>${since}</b> tiếng ong ở tổ này <b>chưa bằng một phần ${row.softer >= 20 ? 'trăm' : 'mười'}</b> so với lúc khỏe, dù máy vẫn ghi đều.`,
       alarm: `<b>${since}</b> đàn này kêu <b>${far}</b> so với lúc nó còn khỏe.`,
       watch: `<b>${since}</b> đàn này kêu <b>${far}</b> so với lúc nó còn khỏe.`,
       ok: 'Đàn này vẫn kêu gần như lúc còn khỏe.',
       none: 'Máy chưa có đủ bản ghi của tổ này để so.',
-    }[s];
+    }[need];
     const rows = {
+      hush: [
+        ['Nghi chuyện gì', 'Đàn đã bỏ đi hoặc đã chết. Cũng có thể micro bị rơi, bị bít keo, hay bị vặn nhỏ.'],
+        [
+          'Vì sao nghĩ vậy',
+          `Thử trên bảy đàn còn đông ong, ${box.dataset.hush} ngày ghi âm: chưa lần nào tiếng ong nhỏ xuống tới mức này. Máy bắt trúng được bao nhiêu đàn bỏ đi thì chưa đo được, vì chưa có bản ghi nào của một thùng như vậy.`,
+        ],
+        ['Làm gì', D.keeper.hush[1]],
+      ],
       alarm: [
         ['Nghi chuyện gì', 'Mất ong chúa, hoặc có chúa mới mà đàn chưa nhận.'],
         [
@@ -344,10 +369,10 @@ export function start(app) {
       ],
       ok: [['Làm gì', 'Chưa cần mở. Vẫn giữ lịch mở định kỳ, vì có lúc máy để sót.']],
       none: [['Làm gì', row.need || `Ghi ít nhất ${app.R.monitor_min_recordings} bản trong 24 giờ rồi xem lại.`]],
-    }[s];
-    whyBox.innerHTML = `<p class="fd-visit__say">${lead}</p>
+    }[need];
+    whyBox.innerHTML = `<p class="fd-lead">${lead}</p>
       ${sounds.well ? voice('well', 'Lúc tổ khỏe', stamp(sounds.well.when)) : ''}${sounds.now ? voice('now', s === 'ok' || s === 'none' ? 'Lúc này' : 'Lúc máy báo', stamp(sounds.now.when)) : ''}
-      ${sounds.now ? `<p class="hv-hint">${s === 'alarm' || s === 'watch' ? 'Nghe lần lượt hai tiếng. Chỗ tô đỏ là chỗ máy thấy lạ nhất.' : 'Nghe lần lượt hai tiếng để quen tiếng của tổ.'}</p>` : `<p class="hv-hint">${row.own ? 'Tiếng của tổ này chưa được giữ trong máy. Thêm một bản ghi ở Sổ tổ là nghe được ở đây.' : ''}</p>`}
+      ${sounds.now ? `<p class="hv-hint">${row.hush ? 'Nghe lần lượt hai tiếng, để cùng một mức to: tiếng sau nhỏ hẳn.' : s === 'alarm' || s === 'watch' ? 'Nghe lần lượt hai tiếng. Chỗ tô đỏ là chỗ máy thấy lạ nhất.' : 'Nghe lần lượt hai tiếng để quen tiếng của tổ.'}</p>` : `<p class="hv-hint">${row.own ? 'Tiếng của tổ này chưa được giữ trong máy. Thêm một bản ghi ở Sổ tổ là nghe được ở đây.' : ''}</p>`}
       <dl class="fd-means">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
       <div class="fd-visit__do"><button type="button" class="hv-btn hv-btn--go" data-step-go="2">Mở tổ, từng động tác</button><button type="button" class="hv-btn" data-step-go="3">Đã mở rồi, nhìn đâu</button>${sounds.now && !row.station ? '<a class="fd-tech" href="#vi-du" data-visit-tech>Xem số đo của bản ghi này ở phần kỹ thuật</a>' : ''}</div>`;
     const mine = sounds;
@@ -573,7 +598,7 @@ export function start(app) {
       way = move = 0;
       ticks = {};
       told = false;
-      comb = row.state === 'ok' || row.state === 'none' ? 'ok' : 'lost';
+      comb = row.hush ? 'empty' : row.state === 'ok' || row.state === 'none' ? 'ok' : 'lost';
     }
     options();
     head();

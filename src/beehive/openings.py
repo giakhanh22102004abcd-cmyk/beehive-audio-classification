@@ -17,6 +17,7 @@ from .keeper import FOUND
 
 FILE = "so-mo-to.json"
 NEED = ("alarm", "watch", "none", "ok")   # the lamps, the most urgent first, as web/static/field.js ranks them
+ASKED = ("hush", *NEED)                   # what an opening answered: a hive that had fallen silent shows red too, and is more urgent (hush.py)
 MOST = 200        # openings kept for one hive: years of them, even with one every week
 FARTHEST = 60     # days: no finding of the page asks for another look later than in a month
 _one = threading.Lock()   # two phones may write at the same moment
@@ -49,7 +50,7 @@ def opening(c: object) -> dict | None:
     if not isinstance(c, dict):
         return None
     found, lamp, score, standing = c.get("found"), c.get("st"), c.get("score"), c.get("yard")
-    if not isinstance(found, str) or found not in FOUND or not isinstance(lamp, str) or lamp not in NEED:
+    if not isinstance(found, str) or found not in FOUND or not isinstance(lamp, str) or lamp not in ASKED:
         return None
     number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < 1e6  # noqa: E731
     try:
@@ -98,4 +99,4 @@ def due(last: dict | None, today: str) -> int | None:
 def waits(last: dict | None, lamp: str, today: str) -> bool:
     """Opened for this very lamp, and the day agreed for another look is still to come: until then nobody is sent there. A lamp
     that has turned worse since that opening is news, and calls. The same rule stands in web/static/field.js."""
-    return bool(last and last.get("again", "") > today and lamp in NEED[:2] and NEED.index(last["st"]) <= NEED.index(lamp))
+    return bool(last and last.get("again", "") > today and lamp in ASKED[:3] and ASKED.index(last["st"]) <= ASKED.index(lamp))

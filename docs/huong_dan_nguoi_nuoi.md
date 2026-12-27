@@ -141,6 +141,14 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 > Vì sao: 2 ngày nay đàn kêu khác nhiều so với lúc khỏe.\
 > Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa.
 
+Đàn bỏ đi (bốc bay) hay chết thì máy vẫn ghi, nhưng tiếng ong nhỏ hẳn. Khi đó lời nhắc khác, và đứng trên mọi lời nhắc kia:
+
+> **Tổ 3, khu B: tổ gần như im tiếng**\
+> Vì sao: 5 giờ nay tiếng ong chưa bằng một phần mười lúc khỏe, dù máy vẫn ghi đều.\
+> Làm gì: ra xem ngay hôm nay: ong còn ra vào cửa tổ không? Hết ong là đàn đã bỏ đi hoặc đã chết. Còn ong thì xem micro có bị rơi, bị bít keo không.
+
+Lời nhắc này chưa thử được trên một thùng trống thật nào ([câu 33 phần phản biện](phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)), nên ngày nào đi qua trại cũng liếc cửa tổ.
+
 | Cách | Hợp với ai | Làm gì |
 | --- | --- | --- |
 | Dòng đầu trang | Ai đã lập trại | Không phải làm gì. Vừa mở trang là thấy mấy tổ cần mở, tổ nào, ở khu nào. Bấm **Mở tổ nào trước** để đọc lý do. Số tổ cần mở cũng hiện trên tên thẻ trình duyệt; trên biểu tượng ở màn hình chính thì tùy điện thoại, nhóm chưa thử trên máy thật |
@@ -193,9 +201,9 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 | **3. Mũ chúa**, mặt cầu và mép dưới cầu | Không có mũ nào | Khối sáp như củ lạc, chúc đầu xuống |
 | **4. Nắp nhộng**, mảng nâu ở giữa cầu | Hơi phồng, nâu đều, liền một mảng | Lõm, sẫm màu, có lỗ thủng |
 
-| Tổ khỏe | Mất chúa | Ấu trùng bệnh |
-| :---: | :---: | :---: |
-| <img src="../web/static/hive/comb-ok.webp" width="260" alt="Cầu ong của tổ khỏe: có trứng mới, nắp nhộng nâu đều"> | <img src="../web/static/hive/comb-lost.webp" width="260" alt="Cầu ong mất chúa: lỗ trống ở chỗ trứng, có mũ chúa chúc xuống"> | <img src="../web/static/hive/comb-sick.webp" width="260" alt="Cầu ong có ấu trùng bệnh: nắp lõm, thủng, loang lổ"> |
+| Tổ khỏe | Mất chúa | Ấu trùng bệnh | Đàn bỏ đi |
+| :---: | :---: | :---: | :---: |
+| <img src="../web/static/hive/comb-ok.webp" width="200" alt="Cầu ong của tổ khỏe: có trứng mới, nắp nhộng nâu đều"> | <img src="../web/static/hive/comb-lost.webp" width="200" alt="Cầu ong mất chúa: lỗ trống ở chỗ trứng, có mũ chúa chúc xuống"> | <img src="../web/static/hive/comb-sick.webp" width="200" alt="Cầu ong có ấu trùng bệnh: nắp lõm, thủng, loang lổ"> | <img src="../web/static/hive/comb-empty.webp" width="200" alt="Cầu ong của đàn đã bỏ đi: không còn con ong nào, mật đã hết, có tơ trắng của sâu ăn sáp"> |
 
 *Hình vẽ để biết phải tìm cái gì, không phải ảnh chụp.*
 
@@ -215,6 +223,7 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 | Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | Chụp ảnh, gọi cán bộ thú y. Không chuyển cầu, không dùng chung dao và chổi. | 3 ngày sau, theo lời thú y |
 | Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | Đếm ve bằng đường bột. Từ 3 con trên 100 con ong: hỏi cán bộ thú y. | 1 tháng sau, đếm lại |
 | Ong chết nhiều trước cửa, lưỡi thè ra | Nghi trúng thuốc trừ sâu | Giữ đàn ở chỗ mát và tối, cho ăn nước đường loãng, hỏi xem ai vừa phun thuốc. | 3 ngày sau |
+| Thùng trống, hay chỉ còn vài con ong | Đàn đã bỏ đi (bốc bay), hoặc đã chết | Tìm chùm ong đậu gần trại để bắt về. Không thấy thì tìm lý do, bịt cửa thùng, nấu sáp cầu có sâu. | 3 ngày sau nếu bắt lại được đàn; 1 tuần sau nếu không |
 
 Bấm vào từng dòng để xem phải làm gì:
 
@@ -398,6 +407,43 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 
 </details>
 
+<details>
+<summary><b>Thùng trống, hay chỉ còn vài con ong</b>: đàn đã bỏ đi (bốc bay), hoặc đã chết</summary>
+
+*Cho chắc:* Mật hết sạch mà không có xác ong: đàn bốc bay. Nhiều xác ong trong thùng: đàn chết, chụp ảnh lại trước khi dọn.
+
+**Đàn còn đậu gần đó.** Thấy một chùm ong treo ở cành cây hay mái nhà gần trại. Cần có: bình phun nước; nón hay thùng không để hứng; một cầu có nhộng và nhiều mật lấy từ tổ khỏe.
+
+1. Phun nước lên chùm ong cho chúng khỏi bay tiếp.
+2. Đưa nón hay thùng không vào dưới, hứng cả chùm.
+3. Chờ chiều tối cho ong vào thùng sạch, thêm một cầu có nhộng và nhiều mật.
+4. Cần thì đặt thùng sang chỗ khác.
+
+❌ Không trả đàn về thùng còn sâu, còn kiến hay cầu bệnh.
+
+📅 **3 ngày sau, mở xem lại:** Đàn có ở lại không?
+
+- *Ở lại, có trứng mới:* Xong. Ghi tiếng lúc khỏe như một tổ mới.
+- *Lại bỏ đi:* Đổi cả thùng lẫn chỗ đặt.
+
+**Đàn đã đi hẳn, hoặc đã chết.** Tìm quanh trại không thấy. Cần có: điện thoại để chụp ảnh; đồ nấu sáp.
+
+1. Tìm lý do: hết mật và phấn; tơ trắng, phân đen trên cầu (sâu ăn sáp); kiến; nắp lõm, con non chết (bệnh); ong chết thè lưỡi (thuốc trừ sâu).
+2. Nghi bệnh hay nghi thuốc: chụp ảnh, gọi cán bộ thú y trước khi dọn.
+3. Không phải bệnh: bịt cửa thùng, dọn sạch đáy, cầu có sâu thì nấu sáp ngay.
+4. Mở các tổ bên cạnh: còn mật vít nắp, còn phấn, còn con non không? Thiếu thì cho ăn thêm.
+
+❌ Không đem cầu của thùng này sang tổ khác khi chưa biết vì sao đàn đi.
+
+📅 **1 tuần sau, mở xem lại:** Thùng đã có đàn mới chưa?
+
+- *Đã có đàn mới:* Bỏ tiếng cũ, ghi tiếng lúc khỏe như một tổ mới.
+- *Chưa:* Cất thùng và máy ghi, xóa tổ này khỏi sổ.
+
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf).
+
+</details>
+
 Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 lần, đúng 3 lần*. Nếu ở trại bạn máy nhắc nhầm nhiều, xem lại chỗ đặt micro, loại tệp và những ngày mưa gió trước khi bỏ máy.
 
 **Đừng thay tiếng lúc khỏe sau mỗi lần mở tổ.** Trang từng mời làm vậy. Nhóm cho bốn tổ thật chạy lại theo lời mời đó: nhắc nhầm chỉ bớt được một phần tám, còn đèn thì tắt ở nhiều giờ tổ đang có vấn đề hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)). Chỉ ghi lại khi đã đổi micro hay dời chỗ micro: mở sổ của tổ, bấm **Đã đổi micro**, rồi làm lại bước 2 như một tổ mới.
@@ -414,7 +460,7 @@ Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có
 | Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo rồi xem lại đèn |
 | Đổi micro xong thì đèn sáng hoài | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Đã đổi micro**, rồi ghi lại tiếng lúc khỏe (bước 2) |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
-| “Không nghe ong”, hay tiếng nhỏ dần | Máy ghi hỏng, hết pin, micro xa bánh tổ, lưới bị ong trét keo | Nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |
+| “Không nghe rõ ong”, hay tiếng nhỏ dần | Đàn yếu đi; máy ghi hỏng, micro xa bánh tổ, lưới bị ong trét keo | Xem ong ra vào cửa tổ, nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |
 | Trang bỏ qua nhiều tệp | Đã có trong sổ, tệp hỏng, hoặc không rõ ghi lúc nào | Bấm dòng *Bỏ qua … tệp* để xem lý do từng tệp |
 | Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Bấm **Mở sổ đã lưu**, chọn tệp *Sao lưu sổ* gần nhất ([mục 4](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)) |
 

@@ -43,6 +43,7 @@ from .audio import MIN_SECONDS, AudioError, decode, resample, split_windows, to_
 from .config import ALARM, MODELS_DIR, NOBEE, QUEEN_STATES, SAMPLE_RATE, STATE_INDEX, STATE_KEYS, WINDOW_SECONDS
 from .env import INSTANT, instant_features, sensor_notes
 from .explain import N_GROUPS, of_day, why
+from .hush import loudness
 
 BUNDLE_DIR = MODELS_DIR / "nghe_to"
 BUNDLE_VERSION = 2
@@ -479,7 +480,9 @@ class HiveAnalyzer:
         picture = None
         if with_picture:
             picture = self.draws(wins) if self.draws else self._picture(wins)
+        heard = self._tools.get("heard") if self.gbm is not None and not silent.all() else None
         return {
+            "loudness": loudness(heard, silent) if heard is not None or silent.all() else None,
             "duration_s": round(seconds, 2),
             "n_windows": len(windows),
             "window_seconds": WINDOW_SECONDS,

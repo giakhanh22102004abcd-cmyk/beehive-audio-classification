@@ -282,7 +282,7 @@ def test_the_page_never_names_a_disease_as_heard():
     code = (STATIC / "acts.js").read_text(encoding="utf-8")
     found = code[code.index("export const FINDINGS") : code.index("export const QUEEN_TROUBLE")]
     blocks = dict(re.findall(r"\n  (\w+): \{(.*?)\n  \},", found, re.S))
-    assert list(blocks) == ["queen", "none", "cells", "laying", "brood", "mite", "dead"]
+    assert list(blocks) == ["queen", "none", "cells", "laying", "brood", "mite", "dead", "empty"]
     for name, body in blocks.items():
         assert re.search(r"from: \[\w+", body), name
         assert ("Máy không nghe ra" in body) == (name in ("brood", "mite", "dead")), name
@@ -319,7 +319,7 @@ def test_every_movement_is_shown_told_and_sourced(acts):
 def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
     """A sheet has steps in order, a day to come back, and for each answer of that day the sheet that follows."""
     guide, found = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8"), acts["findings"]
-    assert sorted(found) == sorted(["queen", *acts["known"]])
+    assert sorted(found) == sorted(["queen", "empty", *acts["known"]])
     for name, f in found.items():
         assert f["sure"] in guide and all(url in guide for _, url in f["from"]), name
         assert f["now"].endswith(".") and f"| {f['now']} |" in guide, name   # the one line for the sheet on the wall

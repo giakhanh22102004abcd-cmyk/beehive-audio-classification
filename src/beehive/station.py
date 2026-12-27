@@ -16,7 +16,8 @@ all of them are about messages, not about the model:
 * a lamp must stay the same colour for ``STEADY`` recordings in a row before anybody is told, so a score that
   wavers about a line does not ring the phone every hour;
 * a day with fewer recordings than the rules ask for lights no lamp;
-* a hive that falls silent is reported too: a flat battery must not look like a calm hive. So is a microphone that gives
+* a hive that sends nothing is reported too: a flat battery must not look like a calm hive. So is one whose recorder goes on while
+  the hum of its bees is gone (hush.py): they may have left the box. So is a microphone that gives
   no sound, a recorder that has stopped, a clock that runs ahead, a disk that is nearly full, a folder that is gone.
 
 A message says four things in the keeper's words (``keeper``): which hive in which zone, what is suspected, why, what
@@ -56,6 +57,7 @@ from . import keeper, openings
 from .audio import resample
 from .config import WINDOW_SECONDS
 from .explain import leading, sentence
+from .hush import hushed
 from .inference import MAX_SECONDS, RULES, AudioError, decode, monitor
 
 BOOK = "so-tram.json"
@@ -79,7 +81,7 @@ LONGEST = 25        # hives named one by one in a message; a phone shows no more
 PIECE, LEAST, HOUR = 300, 60, 3600   # seconds: of a file too long to be heard whole, five minutes of every hour; its last piece at least one
 ENOUGH = 128        # kbit/s: a file pressed harder may change the lamp by itself (reports/tables/round19_compressed_files.csv)
 LAMP = {"queenright": "ok", "watch": "watch", "alarm": "alarm"}
-RANK = {"ok": 0, "none": 0, "watch": 1, "alarm": 2}
+RANK = {"ok": 0, "none": 0, "watch": 1, "alarm": 2, "hush": 3}   # hush: the lamp is red as well, for another reason
 STAMP = re.compile(r"(20\d\d)[-_.]?(\d\d)[-_.]?(\d\d)[ T_-]*(\d\d)[-_:.h]?(\d\d)")
 CLOCK = re.compile(rb"Recorded at [\d:]+ [\d/]+ \(UTC(?:([+-])(\d{1,2})(?::?(\d{2}))?)?\)")   # what an AudioMoth writes into its files
 
@@ -134,18 +136,22 @@ def piece_of(path: Path, start: int) -> tuple:
     return y.mean(axis=1), int(rate)
 
 
-def clip(places: list[tuple[Path, float]]) -> bytes | None:
+def clip(places: list[tuple[Path, float]], alike: bool = True) -> bytes | None:
     """Five seconds from each place, a pause between them, as one small MP3; None when a file is gone. All are made equally
-    loud, so that the ear compares the manner of the sound and not how near the microphone lay (as web/static/why.js does)."""
+    loud, so that the ear compares the manner of the sound and not how near the microphone lay (as web/static/why.js does);
+    without ``alike`` all are raised as much as the first, so that it hears how little is left."""
     import soundfile as sf
 
     parts: list[np.ndarray] = []
+    gain = None
     try:
         for path, start in places:
             rate = sf.info(str(path)).samplerate
             y = sf.read(str(path), start=int(start * rate), frames=int(WINDOW_SECONDS * rate), dtype="float32", always_2d=True)[0].mean(axis=1)
             y = resample(y, rate, CLIP_RATE)
-            y = y * min(6.0, 0.12 / max(float(np.sqrt(np.mean(y**2))), 1e-4)) if len(y) else y
+            if len(y) and (alike or gain is None):
+                gain = min(6.0, 0.12 / max(float(np.sqrt(np.mean(y**2))), 1e-4))
+            y = y * (gain or 1.0)
             parts += [np.zeros(CLIP_RATE // 2, np.float32)] * bool(parts) + [y]
         out = io.BytesIO()
         sf.write(out, np.clip(np.concatenate(parts), -1, 1), CLIP_RATE, format="MP3")
@@ -288,18 +294,39 @@ def where_to_listen(entries: list[dict], v: dict) -> list[dict]:
     return [{"file": e["file"], "mark": bool(e["mark"]), "from": e.get("from", 0) + e["at"][top]} for e in (*well[len(well) // 2 :][:1], loudest)]
 
 
+def compared(readable: list[dict]) -> list[dict]:
+    """Two places to hear how little of a hive's hum is left: the middle one of its healthy recordings, and the last one."""
+    loud = [e for e in sorted(readable, key=lambda e: e["t"]) if e.get("loud") is not None]
+    well = sorted((e for e in loud if e["mark"]), key=lambda e: e["loud"])
+    return [{"file": e["file"], "mark": bool(e["mark"]), "from": e.get("from", 0)} for e in (well[len(well) // 2], loud[-1]) if e.get("file")]
+
+
 def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
-    """The lamp of one hive now, and what to do. ``steady`` is the colour that has held for STEADY recordings, or None."""
+    """The lamp of one hive now, and what to do. ``steady`` is the colour that has held for STEADY recordings, or None; ``last`` its last
+    recording that could be read, with bees in it or not. ``hush``: the hum is gone while the recorder goes on (hush.py). ``blind``:
+    recordings come, and for long none of them has let the bees be heard clearly."""
     r = {**RULES, **rules}
+    readable = [e for e in entries if e.get("score_raw") is not None or e.get("status") == "nobee"]
+    entries = [e for e in readable if e.get("score_raw") is not None]
     v = monitor(entries, r)
-    last = max((datetime.fromisoformat(e["t"]) for e in entries), default=None)
+    scored, last = (max((datetime.fromisoformat(e["t"]) for e in them), default=None) for them in (entries, readable))
+    quiet = timedelta(hours=QUIET_HOURS)
+    blind = v["status"] != "need_mark" and scored is not None and last is not None and now - scored > quiet >= now - last
     least = r["monitor_min_recordings"]
     colours = [LAMP[s["level"]] if s["recordings"] >= least else "none" for s in v["series"]]
     lamp = colours[-1] if colours else "none"
     if v["status"] == "need_mark":
         words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
-    elif last is not None and now - last > timedelta(hours=QUIET_HOURS):
+    elif last is not None and now - last > quiet:
         lamp, words = "none", ("không có bản ghi", f"Bản cuối lúc {last:%d/%m %H:%M}. Xem lại máy ghi, pin và thẻ nhớ.")
+    elif last is not None and (soft := hushed(readable)):
+        hours = round((last - datetime.fromisoformat(soft["since"])).total_seconds() / 3600)
+        places = compared(readable)
+        return {"lamp": "alarm", "do": keeper.WORDS["hush"][0], "how": keeper.WORDS["hush"][1], "steady": "hush", "score": v["score"], "recordings": v["recordings"],
+                "last": last, "why": keeper.silence(hours, soft["softer"]), "hear": f"Nghe thử: tệp {places[-1]['file']}." if places else "", "places": places, "band": "",
+                "hush": True, "blind": False}
+    elif blind:
+        lamp, words = "none", ("không nghe rõ ong", f"Máy vẫn ghi, mà từ {scored:%H:%M ngày %d/%m} không bản nào nghe rõ tiếng ong. Ra xem ong còn ra vào cửa tổ không, micro có bị rơi, bị bít không.")
     elif lamp == "none":
         words = ("ghi cho đủ", f"24 giờ qua mới có {v['recordings']} bản, cần {least}.")
     else:
@@ -310,7 +337,8 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
     places = where_to_listen(entries, v) if lit else []
     return {"lamp": lamp, "do": words[0], "how": words[1], "steady": steady, "score": v["score"], "recordings": v["recordings"], "last": last,
             "why": keeper.reason(v["score"], keeper.lit_for(v["series"], least), r["monitor_threshold"]) if lit else "",
-            "hear": f"Nghe thử: tệp {places[-1]['file']}, giây {places[-1]['from']} đến {places[-1]['from'] + WINDOW_SECONDS:g}." if places else "", "places": places, "band": sentence(v["why"]) if lit and v.get("why") else ""}
+            "hear": f"Nghe thử: tệp {places[-1]['file']}, giây {places[-1]['from']} đến {places[-1]['from'] + WINDOW_SECONDS:g}." if places else "", "places": places, "band": sentence(v["why"]) if lit and v.get("why") else "",
+            "hush": False, "blind": blind}
 
 
 def pressed(e: dict) -> bool:
@@ -426,6 +454,8 @@ class Station:
                     if Path(f.name).suffix.lower() not in SOUNDS:
                         continue
                     was, dated = known.get((f.name, mark)), STAMP.search(Path(f.name).stem)
+                    if was and mark and not {"loud", "fault"} & was.keys():   # a notebook begun before loudness was written down
+                        was = None
                     if was and dated and was["t"] < old:
                         continue
                     about = f.stat()
@@ -463,6 +493,7 @@ class Station:
             return {**entry, "score_raw": None, "fault": f"Máy không chấm được tệp này ({type(fault).__name__}: {fault})."}
         v, why = a["verdict"], a.get("why")
         entry |= {"score_raw": None if v["status"] == "nobee" else v["score_raw"], "status": v["status"], "dur": round(len(samples) / rate, 1)}
+        entry["loud"] = a.get("loudness")
         if why:   # what each band added, and the second at which it spoke loudest
             entry |= {"parts": why["parts"], "at": [int(a["windows"][max(range(len(why["squares"])), key=lambda i: why["squares"][i][g])]["start"]) for g in range(len(why["parts"]))]}
         return entry
@@ -504,8 +535,8 @@ class Station:
             self.listen(hive, folder)
             ahead = (now + timedelta(hours=AHEAD)).isoformat(timespec="minutes")
             wrong = [e for e in hive["entries"] if e["t"] > ahead]
-            state = lamp_of([e for e in lately([e for e in hive["entries"] if e["t"] <= ahead]) if e["score_raw"] is not None], self.rules, now)
-            hive["now"] = {k: state[k] for k in ("lamp", "do", "how", "why", "hear", "band", "score", "recordings")}
+            state = lamp_of(lately([e for e in hive["entries"] if e["t"] <= ahead]), self.rules, now)
+            hive["now"] = {**{k: state[k] for k in ("lamp", "do", "how", "why", "hear", "band", "score", "recordings")}, **({"hush": True} if state["hush"] else {})}
             if wrong and not hive.get("clock"):
                 news.append((key, "clock", {"how": f"Có bản ghi mang ngày {datetime.fromisoformat(wrong[-1]['t']):%d/%m/%Y}, tệp {wrong[-1]['file']}. Chỉnh lại ngày giờ của máy ghi; trạm bỏ qua bản đó."}))
             hive["clock"] = bool(wrong)
@@ -513,9 +544,12 @@ class Station:
             if silent and not hive["quiet"]:
                 news.append((key, "silent", state))
             hive["quiet"] = silent
-            colour = state["steady"]
-            if colour and not silent and colour != hive["told"]:
-                if RANK[colour] > RANK[hive["told"]] or colour == "ok":   # from red to amber says nothing new: the hive is still to be watched
+            if state["blind"] and not hive.get("blind"):
+                news.append((key, "blind", state))
+            hive["blind"] = state["blind"]
+            colour, was = state["steady"], hive["told"]
+            if colour and not silent and colour != was:
+                if RANK[colour] > RANK[was] or colour == "ok" or was == "hush":   # from red to amber says nothing new: the hive is still to be watched
                     news.append((key, colour, state))
                 hive["told"] = colour
         for key in [k for k in hives if k not in folders]:   # sold, thrown away, or on a disk that is not there
@@ -527,7 +561,7 @@ class Station:
         if self.morning is not None and now.hour >= self.morning and hives and self.book.get("morning") != now.date().isoformat():
             self.book["morning"] = now.date().isoformat()
             today = self.today()
-            red = [*today["due"], *today["alarm"]]
+            red = [*today["hush"], *today["due"], *today["alarm"]]
             title = f"Trại hôm nay, {now:%d/%m}: " + (told_together(red).replace("tổ", "tổ cần mở", 1) if red else "chưa tổ nào phải mở")
             messages.append(self.yard_message(title, self.letter(), self.worst(), now))
         self.book["waiting"] = self.deliver(self.book["waiting"] + messages)
@@ -579,23 +613,25 @@ class Station:
 
     def messages(self, news: list[tuple[str, str, dict]], now: datetime) -> list[dict]:
         """One message for every hive with news; one for all of them where more than ``TOGETHER`` have the same."""
-        titles = {"silent": "không có bản ghi", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "micro": "cần xem lại micro"}
+        titles = {"silent": "không có bản ghi", "blind": "không nghe rõ ong", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "micro": "cần xem lại micro"}
         out = []
         for kind in dict.fromkeys(k for _, k, _ in news):
             these = [(key, state) for key, k, state in news if k == kind]
-            lamp = kind if kind in RANK else "none"
+            lamp = "alarm" if kind == "hush" else kind if kind in RANK else "none"
             if len(these) <= TOGETHER:
                 for key, state in these:
                     title, text = said(kind, state) if kind in RANK else (titles[kind], state["how"])
-                    heard = {"sound": {"hive": key, "places": state["places"]}} if kind in ("alarm", "watch") and len(state["places"]) == 2 else {}
+                    heard = {"sound": {"hive": key, "places": state["places"], **({"as_it_is": True} if kind == "hush" else {})}} if kind in ("hush", "alarm", "watch") and len(state["places"]) == 2 else {}
                     out.append({**self.message(key, lamp, title, text, now), **heard})
                 continue
             what, do = keeper.WORDS[kind] if kind in RANK else (titles[kind], "")
-            lines = [f"- {keeper.named(*place(key))}: {state['why'] if kind in ('alarm', 'watch') else state['how']}" for key, state in these[:LONGEST]] if kind != "ok" else [f"{listed(keeper.named(*place(k)) for k, _ in these)}."]
+            lines = [f"- {keeper.named(*place(key))}: {state['why'] if kind in ('hush', 'alarm', 'watch') else state['how']}" for key, state in these[:LONGEST]] if kind != "ok" else [f"{listed(keeper.named(*place(k)) for k, _ in these)}."]
             if len(these) > LONGEST and kind != "ok":
                 lines.append(f"Và {len(these) - LONGEST} tổ nữa.")
             if kind in ("alarm", "watch"):
                 lines += ["Nhiều tổ đổi đèn cùng lúc: nếu vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi xem lại đèn.", f"Làm gì: {do[0].lower()}{do[1:]}"]
+            if kind == "hush":
+                lines += ["Nhiều tổ cùng im một lúc thường là do máy ghi: xem dây, nguồn và mức âm lượng trước.", f"Làm gì: {do[0].lower()}{do[1:]}"]
             if kind == "alarm":
                 lines.append(keeper.MAYBE)
             out.append(self.yard_message(f"{told_together([k for k, _ in these])}: {'đèn đã xanh lại' if kind == 'ok' else what}", "\n".join(lines), lamp, now))
@@ -659,19 +695,20 @@ class Station:
         return f"khoảng {int(days)} ngày" if days >= 1 else "chưa tới một ngày"
 
     def today(self) -> dict[str, list[str]]:
-        """Every hive once, under what is to be done with it: looked into again as agreed, opened, recorded for longer, left
-        alone until its day, or nothing."""
+        """Every hive once, under what is to be done with it: looked at because it has fallen silent, looked into again as agreed, opened,
+        recorded for longer, left alone until its day, or nothing."""
         day, opened = self.now().date().isoformat(), openings.read(self.yard)
-        out: dict[str, list[str]] = {k: [] for k in ("due", "alarm", "watch", "wait", "none", "ok")}
+        out: dict[str, list[str]] = {k: [] for k in ("hush", "due", "alarm", "watch", "wait", "none", "ok")}
         for key, h in self.book["hives"].items():
             if "now" in h:
-                last, lamp = opened[key][-1] if key in opened else None, h["now"]["lamp"]
-                out["due" if openings.due(last, day) is not None else "wait" if openings.waits(last, lamp, day) else lamp].append(key)
+                last, lamp = opened[key][-1] if key in opened else None, "hush" if h["now"].get("hush") else h["now"]["lamp"]
+                news = lamp == "hush" and last is not None and last["st"] != "hush"   # silent since that opening: the day agreed then can wait
+                out[lamp if news else "due" if openings.due(last, day) is not None else "wait" if openings.waits(last, lamp, day) else lamp].append(key)
         return out
 
     def worst(self) -> str:
         today = self.today()
-        return next((lamp for lamp, them in (("alarm", ["due", "alarm"]), ("watch", ["watch"]), ("ok", ["ok"])) if any(today[k] for k in them)), "none")
+        return next((lamp for lamp, them in (("alarm", ["hush", "due", "alarm"]), ("watch", ["watch"]), ("ok", ["ok"])) if any(today[k] for k in them)), "none")
 
     def letter(self) -> str:
         """The whole yard in a few lines: the hives to open first, each with its zone and its reason."""
@@ -691,6 +728,9 @@ class Station:
             late = openings.due(last[key], self.now().date().isoformat())
             return last[key]["ask"] + (f" Quá hẹn {late} ngày." if late else "")
 
+        if by["hush"]:
+            group("RA XEM NGAY HÔM NAY, tổ gần như im tiếng:", by["hush"], lambda _, n: n["why"])
+            lines.append("Xem ong còn ra vào cửa không. Hết ong là đàn đã bỏ đi hoặc đã chết; còn ong thì xem micro.")
         if by["due"]:
             group("TỚI HẸN XEM LẠI:", by["due"], agreed)
         if by["alarm"]:
@@ -752,7 +792,7 @@ class Station:
         if not about or not ways:
             return
         folder = self.yard / about["hive"]
-        mp3 = clip([(folder / (MARK_FOLDER if p["mark"] else "") / p["file"], p["from"]) for p in about["places"]])
+        mp3 = clip([(folder / (MARK_FOLDER if p["mark"] else "") / p["file"], p["from"]) for p in about["places"]], alike=not about.get("as_it_is"))
         if not mp3:
             print(f"Không cắt được đoạn tiếng cho tin “{message['title']}”: tệp không còn, hoặc máy này không ghi được MP3.", flush=True)
             return
@@ -784,8 +824,8 @@ def for_page(yard: Path) -> list[dict]:
     opened = openings.read(yard)
     return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], **({"checks": opened[key]} if key in opened else {}), "entries": [
         {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else "") + (f"~{e['closed']}" if "closed" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
-         **{k: e[k] for k in ("size", "dur", "parts", "at", "from") if e.get(k) is not None}}
-        for e in lately(h["entries"]) if e["score_raw"] is not None]} for key, h in sorted(_seen(Path(yard), stamp_of(yard))["hives"].items()) if h.get("away", 0) < STANDS]
+         **{k: e[k] for k in ("size", "dur", "parts", "at", "from", "loud") if e.get(k) is not None}, **({"st": "nobee"} if e["score_raw"] is None else {})}
+        for e in lately(h["entries"]) if e["score_raw"] is not None or e.get("status") == "nobee"]} for key, h in sorted(_seen(Path(yard), stamp_of(yard))["hives"].items()) if h.get("away", 0) < STANDS]
 
 
 def heard_there(yard: Path, hive: str) -> bool:

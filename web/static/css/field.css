@@ -1699,11 +1699,11 @@ html[data-sun="on"] .fd-walk__n {
 .fd-ask1__in .hv-hint {
   font-size: 15px;
 }
-.fd-ask1__in > .fd-visit__say {
+.fd-lead {
   font-size: 20px;
   line-height: 1.4;
 }
-.fd-visit__say b,
+.fd-lead b,
 .fd-again b,
 .fd-again dt,
 .fd-picked b {
@@ -3001,10 +3001,14 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     gap: 4px;
   }
   .ui .fd-visit__comb .hv-btn {
-    flex: 1 0 auto;
-    height: 42px;
-    padding: 0 7px;
-    font-size: 13.5px;
+    flex: 1 1 0; /* five in a row, in two lines where a name needs them */
+    min-width: 0;
+    height: 44px;
+    padding: 0 3px;
+    font-size: 13px;
+    line-height: 1.15;
+    text-align: center;
+    white-space: normal;
   }
   .fd-visit__comb [data-visit-back] {
     position: absolute;
@@ -3055,18 +3059,6 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 385px) {
-  .ui .fd-visit__comb .hv-btn {
-    min-width: 0;
-    padding: 0 5px;
-    font-size: 13px;
-    line-height: 1.15;
-  }
-  .ui .fd-visit__comb [data-comb="sick"] {
-    flex: 0 0 64px;
-    padding: 0 2px;
-    text-align: center;
-    white-space: normal;
-  }
   .fd-pin.fd-pin--move span {
     padding: 6px 8px;
     font-size: 13.5px;
@@ -3212,8 +3204,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   background: #37d08d;
 }
 .fd-sheet__rain {
-  margin-top: 3mm;
-  padding: 2mm 3mm;
+  margin-top: 2mm;
+  padding: 1.6mm 3mm;
   border: 0.4mm solid #000;
   border-radius: 2mm;
   font-size: 10.5pt;
@@ -3225,13 +3217,13 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 .fd-sheet__moves li {
   display: grid;
-  grid-template-columns: 22.5mm minmax(0, 1fr);
+  grid-template-columns: 19mm minmax(0, 1fr);
   gap: 3mm;
   align-items: center;
 }
 .fd-sheet__moves img {
-  width: 22.5mm;
-  height: 22.5mm;
+  width: 19mm;
+  height: 19mm;
   border-radius: 1.5mm;
   object-fit: cover;
 }
@@ -3245,14 +3237,14 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   line-height: 1.22;
 }
 .fd-paper--sheet :is(th, td) {
-  padding: 1mm 2mm;
+  padding: 0.8mm 2mm;
   border-width: 0.3mm;
 }
 .fd-paper--sheet th {
-  width: 32%;
+  width: 31%;
 }
 .fd-paper--sheet th + td {
-  width: 25%;
+  width: 23%;
 }
 .fd-sheet__foot {
   margin-top: 2.5mm;

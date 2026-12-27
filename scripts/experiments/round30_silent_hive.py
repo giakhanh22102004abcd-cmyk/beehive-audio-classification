@@ -38,7 +38,8 @@ RULES, FIXED BEFORE ANY OF THIS WAS COMPUTED (2026-12-27). D is 10 dB, from the 
      together, with the sentence that catching was not measured.
   S5 D of 6, 8, 12 and 15 dB, and how far the hum sinks in the quietest hours, are reported and decide nothing.
   S6 The model, its lines and the healthy sound do not change.
-One run. No setting is changed after it.
+One run. No setting is changed after it. (27/12/2026, 12:04. Written after it, and changing no rule: the first run counted the days of a hive from
+its first recording to its last, 184 in all; now only what was really recorded counts, 76, which makes the claim of S4 smaller.)
 
     python scripts/experiments/round30_silent_hive.py          # the tables, from the loudness kept in reports/tables
     python scripts/experiments/round30_silent_hive.py hear     # measure every recording again; needs the audio
@@ -131,7 +132,8 @@ def below(kept: pd.DataFrame) -> pd.DataFrame:
 def count(off: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (farm, hive), g in off.groupby(["farm", "hive"]):
-        days = (g["time"].max() - g["time"].min()).total_seconds() / 86400
+        gap = g["time"].diff().dt.total_seconds().dropna() / 3600
+        days = gap[gap <= 2].sum() / 24   # what was really recorded: a stretch without a recording counts for nothing
         for d in ASKED:
             for n in LEAST:
                 begun, inside = calls((g["off"] <= -d).to_numpy(), n)

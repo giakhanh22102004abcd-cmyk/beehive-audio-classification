@@ -856,6 +856,7 @@ export function analyze(model, samples, rate, { sensors = {}, mark = null, onSte
   });
   const v = verdict(pState, pBee, rules, mark),
     info = model.states[v.status];
+  const loudness = loudnessOf(feats, silent);
   const note = v.close_call.includes('no_mark') ? model.notes.no_mark : v.confident ? '' : model.notes.unsure;
   const counts = Object.fromEntries(
     [...STATE_KEYS, 'nobee'].map((k) => [k, windows.filter((w) => w.label === k).length]),
@@ -864,6 +865,7 @@ export function analyze(model, samples, rate, { sensors = {}, mark = null, onSte
     Object.entries(sensors).filter(([k, x]) => k !== 'hour' && typeof x === 'number' && Number.isFinite(x)),
   );
   return {
+    loudness,
     duration_s: Number(fixed(seconds, 2)),
     n_windows: n,
     window_seconds: WINDOW_SECONDS,
@@ -883,6 +885,46 @@ export function analyze(model, samples, rate, { sensors = {}, mark = null, onSte
     why: reason,
     picture: pictureOf(model, picture),
     ...(keep ? { sound: Int16Array.from(y, (v) => Math.max(-32768, Math.min(32767, Math.round(v * 32767)))) } : {}),
+  };
+}
+
+// ------------------------------------------------------------------ a hive that has fallen silent (src/beehive/hush.py)
+const HUM = [2, 15], // of the 64 Mel bands those between 150 and 600 Hz: the wing beat and its second harmonic
+  FLOOR = -100; // dB: a window without any signal
+const median = (a) => {
+  const s = [...a].sort((x, y) => x - y),
+    k = s.length >> 1;
+  return s.length % 2 ? s[k] : (s[k - 1] + s[k]) / 2;
+};
+/** Loudness of the hum in one recording, dB: the median over its windows, so that a car or a bird does not count. */
+function loudnessOf(feats, silent) {
+  const own = feats.map((x) => {
+    let s = 0;
+    for (let i = HUM[0]; i < HUM[1]; i++) s += x[i];
+    return x[N_FEATURES - 1] + s / (HUM[1] - HUM[0]);
+  });
+  for (const quiet of silent) if (quiet) own.push(FLOOR);
+  return Number(fixed(median(own), 2));
+}
+/** Has the hive fallen silent? Its last recordings, ``rule.in_a_row`` of them or more, all lie ``rule.db`` or more below its healthy sound:
+ *  since when, how many, by how many dB; otherwise null. A healthy recording taken since then ends it. */
+export function hushed(entries, rule) {
+  const rows = [];
+  for (const e of entries || []) {
+    const t = wall(e?.t);
+    if (typeof e?.loud === 'number' && Number.isFinite(e.loud) && !Number.isNaN(t)) rows.push([t, e.loud, !!e.mark]);
+  }
+  rows.sort((a, b) => a[0] - b[0]);
+  const healthy = rows.filter((r) => r[2]).map((r) => r[1]);
+  if (healthy.length < rule.healthy) return null;
+  const own = median(healthy),
+    run = [];
+  for (let i = rows.length - 1; i >= 0 && !rows[i][2] && rows[i][1] <= own - rule.db; i--) run.push(rows[i]);
+  if (run.length < rule.in_a_row) return null;
+  return {
+    since: iso(run.at(-1)[0]),
+    recordings: run.length,
+    softer: Number(fixed(own - median(run.map((r) => r[1])), 1)),
   };
 }
 

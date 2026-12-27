@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 32 câu khó
+# Hỏi và đáp phản biện: 33 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) |
 
 ## Phép đo có đúng không
 
@@ -384,6 +384,8 @@ Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có n�
 
 **Kém. AUROC khoảng 0,68, và chỉ loại được 19% số đoạn không có ong.** Bù lại, nó giữ được 94% số đoạn có ong. Bước này học từ hai tổ NU-Hive vì bốn tổ chính không có đoạn nào vắng ong. Ở trại mới nó còn coi 66% bản ghi tháng 6 của tổ 3693 là vắng ong. Hãy nghe lại bản ghi khi kết luận trông lạ.
 
+Chuyện đàn bỏ đi vì vậy không dựa vào bước này, mà dựa vào độ to của tiếng ong ([câu 33](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
+
 *Tự kiểm:* [`ml_bee.csv`](../reports/tables/ml_bee.csv).
 
 ### 22. Trang web và bản Python có cho cùng kết quả?
@@ -598,3 +600,21 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 - **Chỗ thua là thật.** Những máy kia đã bán và chạy ngoài trại nhiều năm; Nghe Tổ mới qua phép thử trên máy tính. Muốn biết hơn hay kém thì chỉ có cách [chấm ở một trại thật](thu_o_trai.md).
 
 *Tự kiểm:* bốn đường dẫn trong bảng, và bảng "Hai mức nhắc" của README. Các kết quả nghiên cứu, khác với sản phẩm bán ra, nằm ở [so với các kết quả đã công bố](../reports/chung_cat/moc_cong_bo.md).
+
+### 33. Đàn bỏ đi hay chết thì máy có biết không?
+
+**Máy có báo, nhưng mới đo được một nửa. Trên bảy đàn còn đông ong, 76 ngày ghi âm, chưa lần nào báo nhầm. Bắt trúng được bao nhiêu thì chưa biết,** vì nhóm chưa có bản ghi nào của một thùng đã trống.
+
+| Nơi | Tổ | Bản ghi | Ngày có ghi | Lúc yên nhất so với lúc khỏe | Lần báo nhầm |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| California | 4 | 1.184 | 48 | −6,0 dB | 0 |
+| Montréal | 3 | 1.354 | 29 | −6,0 dB | 0 |
+
+- **Vì sao phải có.** Đàn đi rồi máy vẫn ghi. Bước tìm tiếng ong lại kém ([câu 21](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu)), nên trước vòng 30 trạm nhắn "không có bản ghi, xem lại pin", sai hẳn. Mà bốc bay là chuyện thường ở ta: [tài liệu nuôi ong của Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) dành hẳn một mục, hay gặp vào tháng 1–4 và tháng 6–9.
+- **Máy dựa vào gì.** Không phải mô hình. Chỉ là độ to của dải tiếng ong, 150–600 Hz, so với lúc chính tổ đó khỏe. Nhiều con ong kêu không cùng nhịp thì công suất tiếng tỉ lệ với số con. Nhỏ đi 10 dB là còn một phần mười công suất, chừng bằng tiếng của một phần mười số ong. Ba bản ghi liền cùng nhỏ như vậy thì máy báo.
+- **Con số 0 không có nghĩa là không bao giờ.** Không lần nào trong 76 ngày thì sự thật vẫn có thể tới 3,9 lần trong 100 ngày của một tổ (khoảng 95%).
+- **Vạch 10 dB lấy từ lý lẽ, không lấy từ dữ liệu.** Luật viết và nằm trên GitHub trước khi đo. Đo ra thì đàn còn ong chưa lần nào tới gần vạch hơn 4 dB.
+- **Độ to không nói gì về ong chúa.** Đem nó đoán mất chúa thì được AUROC 0,505, bằng đoán mò. Vì vậy đây là một lời nhắc riêng, không sửa đèn của mô hình.
+- **Chỗ còn hở.** Nơi đặt ồn thì thùng trống cũng chưa chắc nhỏ hơn được 10 dB. Máy ghi tự chỉnh âm lượng giấu mất dấu hiệu này ([câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Micro rơi hay bị bít keo thì trông y như đàn bỏ đi, nên lời nhắc nêu cả hai và bảo ra xem, không nói chắc.
+
+*Tự kiểm:* [`round30_silent_hive.csv`](../reports/tables/round30_silent_hive.csv), [`round30_how_soft.csv`](../reports/tables/round30_how_soft.csv); luật ở đầu [`round30_silent_hive.py`](../scripts/experiments/round30_silent_hive.py).

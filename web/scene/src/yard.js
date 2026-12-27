@@ -967,6 +967,7 @@ export async function mountYard(
     for (let i = 0; i < few * bees; i++) {
       const b = fly[i],
         s = spots[i % few];
+      if (list[i % few].still) continue; // a hive that has fallen silent: nobody at its door
       if (!stage?.still) b.t = (b.t + dt * b.speed) % 1;
       flight(b, b.t, P);
       flight(b, (b.t + 0.004) % 1, A).sub(P);

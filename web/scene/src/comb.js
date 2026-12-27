@@ -12,8 +12,10 @@ import {
   MeshStandardMaterial,
   ShaderChunk,
   SphereGeometry,
+  TubeGeometry,
   Vector3,
 } from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TAU, clamp, lerp, seeded, tile } from './kit.js';
 
 /* What an opened comb can look like. The page chooses.
@@ -21,8 +23,9 @@ import { TAU, clamp, lerp, seeded, tile } from './kit.js';
      lost   the queen gone for some days: no eggs, no small larvae, a few queen cells hanging down
      sick   a brood disease: caps sunken or holed, larvae yellow and brown, gaps everywhere
      mite   the healthy comb with mites on some of the bees
-     dead   the healthy comb, and dead bees before the door */
-export const COMBS = ['ok', 'lost', 'sick', 'mite', 'dead'];
+     dead   the healthy comb, and dead bees before the door
+     empty  the colony gone: no bee, no honey, hardly any brood, and the silk and droppings of wax moth larvae */
+export const COMBS = ['ok', 'lost', 'sick', 'mite', 'dead', 'empty'];
 export const NEST = { u: -0.056, v: -0.034, r: 0.021 }; // where the queen laid last, from the middle of the comb
 export const CAPS = { u: 0.088, v: -0.058 }; // a patch of caps, clear of the queen and of where she laid last
 export const ROYAL = [
@@ -68,9 +71,95 @@ function contents(kit, look) {
       else if (k === 'brood')
         k = q < 0.17 ? 'open' : q < 0.31 ? 'rotten' : q < 0.44 ? 'sunken' : q < 0.55 ? 'holed' : 'brood';
     }
+    if (look === 'empty') {
+      // a colony that leaves drinks its honey first; a little pollen and a few caps are what stays
+      if (k === 'pollen') k = q < 0.4 ? 'pollen' : 'open';
+      else k = k === 'brood' && q < 0.05 ? 'brood' : 'open';
+    }
     out.push([k, c]);
   }
   return out;
+}
+
+/** What wax moth larvae leave on an empty comb: tunnels of white silk that wander over the cells, and black droppings along them. */
+function silk(kit) {
+  const r = seeded(19),
+    g = new Group(),
+    lift = kit.size.combT / 2,
+    white = (opacity) =>
+      new MeshStandardMaterial({
+        color: '#fffaf0',
+        emissive: '#6b6455',
+        roughness: 0.7,
+        transparent: true,
+        opacity,
+        depthWrite: false,
+      }),
+    threads = [],
+    tunnels = [],
+    paths = [
+      [0.05, -0.022, 0.5, 13],
+      [0.13, -0.07, 2.9, 11],
+      [0.062, -0.082, 0.2, 10],
+      [0.108, -0.034, 4.4, 8],
+    ].map(([u, v, a, n]) => {
+      const way = [];
+      for (let i = 0; i < n; i++) {
+        way.push(new Vector3(lift + 0.0006 + 0.0007 * r(), v, u));
+        a += (r() - 0.5) * 1.7;
+        u = clamp(u + Math.cos(a) * 0.0085, 0.025, 0.175);
+        v = clamp(v + Math.sin(a) * 0.0075, -0.1, -0.008);
+      }
+      return new CatmullRomCurve3(way);
+    });
+  for (const path of paths) {
+    const long = path.getLength(),
+      steps = Math.round(long / 0.0012),
+      tunnel = new TubeGeometry(path, steps, 0.0034, 9);
+    // no tunnel is round: it swells and thins, and lies flat on the wax
+    const at = tunnel.attributes.position;
+    for (let i = 0; i <= steps; i++) {
+      const p = path.getPointAt(i / steps),
+        q = 0.62 + 0.3 * Math.sin(i * 0.31 + long * 90) + 0.25 * r();
+      for (let k = 0; k <= 9; k++) {
+        const j = i * 10 + k;
+        at.setXYZ(j, p.x + (at.getX(j) - p.x) * 0.42, p.y + (at.getY(j) - p.y) * q, p.z + (at.getZ(j) - p.z) * q);
+      }
+    }
+    tunnel.computeVertexNormals();
+    tunnels.push(tunnel);
+    for (let k = 0; k < long / 0.00115; k++) {
+      // one thread: it follows its tunnel for a while, from one wall of it to the other
+      const t0 = r() * 0.86,
+        far = (0.006 + 0.02 * r()) / long,
+        wide = 0.0036 * (0.45 + 0.75 * r()),
+        turn = r() * TAU,
+        some = Array.from({ length: 6 }, (_, i) => {
+          const q = turn + i * (0.7 + 0.7 * r());
+          return path
+            .getPointAt(clamp(t0 + (far * i) / 5, 0, 1))
+            .add(new Vector3(0.0009 * (1 + Math.sin(q)), wide * Math.cos(q), wide * Math.sin(q * 0.8 + k)));
+        });
+      threads.push(new TubeGeometry(new CatmullRomCurve3(some), 12, 0.00006 + 0.00009 * r(), 4));
+    }
+  }
+  g.add(new Mesh(mergeGeometries(tunnels), white(0.26)), new Mesh(mergeGeometries(threads), white(0.85))); // two things to draw, not three hundred
+  const grains = new InstancedMesh(
+    new SphereGeometry(1, 8, 6),
+    new MeshStandardMaterial({ color: '#1d130c', roughness: 0.9 }),
+    210,
+  );
+  for (let i = 0; i < 210; i++) {
+    const p = paths[i % paths.length].getPointAt(r()),
+      s = 0.0003 + 0.00034 * r();
+    M.makeRotationX(r() * TAU).scale(new Vector3(s, s * 1.5, s));
+    M.setPosition(p.x + 0.0009, p.y + (r() - 0.5) * 0.0085, p.z + (r() - 0.5) * 0.0085);
+    grains.setMatrixAt(i, M);
+  }
+  grains.frustumCulled = false;
+  g.add(grains);
+  g.position.y = kit.size.combZ;
+  return g;
 }
 
 // ---------------------------------------------------------------- the relief of wax
@@ -614,6 +703,7 @@ export function combCells(kit, look = 'ok', light = false) {
     };
     g.userData.focus(0, 0, 0);
     if (look === 'lost' && !side) for (const q of ROYAL) g.add(queenCell(kit, ...q));
+    if (look === 'empty' && !side) g.add(silk(kit));
     return g;
   });
 }
