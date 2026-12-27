@@ -30,6 +30,34 @@
     U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC,
     U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
+/* Until the page's own type has come, the one that the device has is drawn as wide and as high as it: no line breaks anew, nothing jumps. */
+@font-face {
+  font-family: "Epilogue cho";
+  font-weight: 100 500;
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  size-adjust: 106.5%;
+  ascent-override: 74%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Epilogue cho";
+  font-weight: 600 900;
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 102.5%;
+  ascent-override: 77%;
+  descent-override: 23.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Epilogue cho Android";
+  font-weight: 100 900;
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 109%;
+  ascent-override: 72.5%;
+  descent-override: 22%;
+  line-gap-override: 0%;
+}
 @font-face {
   font-family: "JetBrains Mono";
   font-weight: 100 800;
@@ -108,7 +136,7 @@
   --tip-bg: #f2f2f2;
   --tip-ink: #111;
 
-  --font-text: "Epilogue", system-ui, sans-serif;
+  --font-text: "Epilogue", "Epilogue cho", "Epilogue cho Android", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --nav: 64px;
   --gut: 24px;

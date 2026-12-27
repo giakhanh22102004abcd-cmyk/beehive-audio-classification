@@ -499,7 +499,7 @@ html[data-sun="on"] .fd-play {
   margin-top: 6px;
 }
 .fd-play__say .fd-lamp {
-  grid-row: span 2;
+  grid-row: span 3;
   margin: 4px;
   font-size: 17px;
 }
@@ -509,8 +509,11 @@ html[data-sun="on"] .fd-play {
   line-height: 1.25;
 }
 .fd-play__say span {
+  overflow: hidden;
   color: var(--u-text-2);
   font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .fd-play__line {
   position: relative;
@@ -2962,7 +2965,10 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     display: none;
   }
   .fd-play {
-    grid-template-columns: 250px minmax(0, 1fr) auto;
+    grid-template-columns: 280px minmax(0, 1fr) auto;
+  }
+  .fd-play__note {
+    flex-basis: 100%; /* a row of its own, whatever the reason beside it says */
   }
   .fd-ways {
     grid-template-columns: minmax(0, 1fr);
@@ -3190,6 +3196,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-play__say b {
     font-size: 21px;
   }
+  .fd-play__why {
+    min-height: 3.1em; /* two lines, as long as the longest reason: the bar keeps its height */
+  }
   .fd-mark span {
     left: 32px;
     padding: 7px 10px;
@@ -3322,6 +3331,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 /* the narrowest phones: four looks of the comb still stand in one row */
 @media (max-width: 359px) {
+  .fd-play__why {
+    min-height: 4.65em; /* three lines here */
+  }
   .fd-track b::before {
     font-size: 12px;
     letter-spacing: -0.02em;
@@ -3350,6 +3362,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 385px) {
+  .fd-play__say b {
+    font-size: min(19px, 5.3vw);
+  }
   .fd-pin.fd-pin--move span {
     padding: 6px 8px;
     font-size: 13.5px;

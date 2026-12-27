@@ -1031,6 +1031,17 @@ def test_a_healthy_sound_of_a_few_recordings_is_called_shaky(visitor, tmp_path):
     assert "6 bản, cần đủ 12" in seen["Tổ 2"] and "tiếng lúc khỏe mới có" not in seen["Tổ 2"]
 
 
+@pytest.mark.parametrize("size", [(1366, 768), (820, 1180), (390, 844)], ids=["máy tính", "máy bảng", "điện thoại"])
+def test_the_first_screen_stands_still_while_the_days_run(visitor, size):
+    """The nine days of a real hive run through the bar under the big picture: words and reason change, and nothing on the page moves for it."""
+    page = visitor(size)
+    seen = page.locator("[data-play-range]").evaluate("""(range) => { const bar = range.closest('.fd-play'), seen = {};
+      for (let v = Number(range.min); v <= Number(range.max); v++) { range.value = v; range.dispatchEvent(new Event('input', { bubbles: true }));
+        const st = bar.querySelector('[data-play-say]').dataset.st; (seen[st] ??= new Set()).add(Math.round(bar.getBoundingClientRect().height)); }
+      return Object.fromEntries(Object.entries(seen).map(([k, v]) => [k, [...v]])); }""")
+    assert set(seen) == {"none", "ok", "watch", "alarm"} and len({h for them in seen.values() for h in them}) == 1, seen
+
+
 @pytest.mark.parametrize("part", ["", "#ky-thuat"], ids=["người nuôi", "kỹ thuật"])
 def test_a_link_inside_a_sentence_can_be_told_from_it(visitor, part):
     """Question numbers in the limits and in the table of what misleads the lamp once stood there as plain grey words."""

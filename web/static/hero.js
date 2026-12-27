@@ -1,7 +1,7 @@
 // Nghe Tổ, the first screen: one real hive over nine days, its lamp, and the model that opens in front of the reader.
 
 export function start(app, K) {
-  const { D, $, $$, stamp, demos, at } = app,
+  const { D, R, $, $$, stamp, demos, at } = app,
     { DAY, HOUR, LAMP, FACT, reduced, thin, DO, html, readAt, bars, deeds, squeeze, reasonAt, lazy3d, base, tag } = K;
   const box = $('[data-hive3d]'),
     play = $('[data-play]');
@@ -52,8 +52,7 @@ export function start(app, K) {
     const ms = t0 + at_ * HOUR,
       r = readAt(d, ms),
       after = Math.round((ms - d.lost) / HOUR),
-      word =
-        r.state === 'none' ? 'chưa đủ bản ghi' : { alarm: 'mở ra xem', watch: 'ghi âm thêm', ok: DO.ok[0] }[r.state];
+      word = r.state === 'none' ? 'thiếu bản ghi' : { alarm: 'mở ra xem', watch: 'ghi âm thêm', ok: DO.ok[0] }[r.state];
     when.textContent = stamp(ms);
     say.dataset.st = r.state;
     const where =
@@ -66,14 +65,20 @@ export function start(app, K) {
             : `${Math.floor(after / 24)} ngày sau khi bắt chúa`;
     html(
       say,
-      `<i class="fd-lamp"></i><b>${LAMP[r.state]}: ${word}</b><span>${where}; ${r.fact == null ? '' : FACT[r.fact]}</span>`,
+      `<i class="fd-lamp"></i><b>${LAMP[r.state]}: ${word}</b><span>${where}</span><span>${r.fact == null ? '' : FACT[r.fact]}</span>`,
     );
     range.setAttribute('aria-valuetext', `${stamp(ms)}, đèn ${LAMP[r.state].toLowerCase()}, ${where}`);
     box.dataset.lamp = r.state;
+    // a reason for every colour, the calm ones too: the bar keeps its height while the days run through it
     const reason = reasonAt(d, r);
-    because.hidden = !reason;
-    if (reason)
-      html(because, `Vì sao: ${reason.charAt(0).toLowerCase()}${reason.slice(1)} <a href="#mo-to">Mở tổ ra xem</a>`);
+    html(
+      because,
+      reason
+        ? `Vì sao: ${reason.charAt(0).toLowerCase()}${reason.slice(1)} <a href="#mo-to">Mở tổ ra xem</a>`
+        : r.state === 'none'
+          ? `Vì sao: đèn cần ít nhất ${R.monitor_min_recordings} bản ghi trong 24 giờ.`
+          : 'Vì sao: đàn vẫn kêu như lúc khỏe.',
+    );
     if (live) {
       live.lamp(r.state);
       live.queen(r.fact !== 1);
