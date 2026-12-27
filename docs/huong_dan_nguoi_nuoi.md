@@ -114,7 +114,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 ✅ *Đúng khi:* Trang ghi đúng số bản của từng tổ, tổ nào cũng sáng đèn.\
 ❌ *Hay sai:* Chép tệp sang chỗ khác rồi mới đưa vào, mà tên tệp lại không có ngày giờ. Giờ của tệp lúc đó là giờ chép, nên trang để riêng ra và báo cho bạn.
 
-**Giữ sổ cho chắc.** Sổ nằm trong máy đang mở trang, không gửi đi đâu.
+**Giữ sổ cho chắc.** Sổ nằm trong máy đang mở trang, không gửi đi đâu. Trại có [trạm](tram_o_trai.md) thì riêng các lần mở tổ được chép về trạm, để điện thoại khác trong trại cùng thấy.
 
 - Mỗi tuần bấm **Sao lưu sổ**. Ra một tệp: gửi vào Zalo của mình, hoặc cất trong máy tính. Bốn mươi tổ ghi mỗi giờ thì sau một tháng tệp nặng chừng 6 MB.
 - Đổi điện thoại, hay muốn xem trên máy tính: mở trang ở máy mới, bấm **Mở sổ đã lưu**.
