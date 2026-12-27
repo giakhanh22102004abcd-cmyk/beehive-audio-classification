@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import csv
 import hashlib
 import json
 import re
@@ -188,6 +189,26 @@ def test_the_price_worth_paying_comes_from_those_hours():
         assert f"[{x['dong'] // 1000}.000 đồng]({x['url']})" in list_, x["name"]
 
 
+def test_a_shared_recorder_never_stands_without_its_wait():
+    """Round 32: the cheap way is the slow one, so price, wait and losses without a message stand side by side, on the page and in question 30."""
+    with (ROOT / "reports" / "tables" / "round32_shared_recorder.csv").open(encoding="utf-8", newline="") as f:
+        rows = {int(r["served"]): r for r in csv.DictReader(f)}
+    parts = json.loads(build_page.PRICES.read_text(encoding="utf-8"))["recorders"][0]["parts"]
+    mic, all_ = next(x["dong"] for x in parts if x["name"] == "Micro INMP441"), sum(x["dong"] for x in parts)
+    paid = ["56 đến 98%", *re.findall(r"</span><b>(.*?)</b>", build_page.labour(0.19, 0.49)["PAY_SHARE"])]
+    answer = (ROOT / "docs" / "phan_bien.md").read_text(encoding="utf-8").split("### 30. ")[1].split("### 31. ")[0]
+    assert [int(r["served"]) for r in rows.values() if r["kept"] == "True"] == [1, 2, 3, 4] and all(float(r["wait_h"]) <= 84 for r in rows.values())
+    for (k, r), share in zip(rows.items(), paid):
+        price = int((mic + (all_ - mic) / k) / 1000 + 0.5)
+        assert f"{price}.000 đồng | {share} | {float(r['wait_h']):.0f} giờ | {float(r['untold']) * 100:.0f}% |" in answer, k
+        if k > 1:
+            days = f"{int(float(r['wait_h']) / 24 * 2 + 0.5) / 2:g}".replace(".", ",")
+            row = PAGE.split(f"<span>Một hộp cho {k} tổ, {price}.000 đồng một tổ<small>")[1].split("</li>")[0]
+            assert f"khoảng {days} ngày mới biết" in row and f"100 lần thì {float(r['untold']) * 100:.0f} lần không có tin" in row and f"<b>{share}</b>" in row
+    list_ = (ROOT / "docs" / "may_ghi_tu_rap.md").read_text(encoding="utf-8")
+    assert "111.000 đồng một tổ" in list_ and "3,5 ngày mới biết" in list_ and "29 trong 100 lần không có tin" in list_
+
+
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")
 def test_the_sliders_count_like_the_page_was_built(tmp_path):
     """The same answer twice: written into the page by Python, and drawn again in the browser by field.js."""
@@ -202,15 +223,15 @@ def test_the_sliders_count_like_the_page_was_built(tmp_path):
         "const h = (x) => (x >= 10 ? String(Math.round(x)).replace(/\\B(?=(\\d{3})+$)/g, '.') : String(Math.round(x * 2) / 2).replace('.', ','));\n"
         "const span = (a, b) => (h(a) === h(b) ? h(a) : `${h(a)} đến ${h(b)}`);\n"
         f"const [lo, hi] = [{lo}, {hi}];\n"
-        f"const kits = {json.dumps(build_page.recorders(), ensure_ascii=False)};\n"
-        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r, c, wage]) => {{ const some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60, had = {{ n, r, full: (n * m * r) / 60, best: some(lo), worst: some(hi) }}; return [saved({{ ...had, c, h, span }}), worth({{ ...had, wage, kits }})]; }})));\n",
+        f"const kits = {json.dumps(build_page.recorders(), ensure_ascii=False)}, share = {json.dumps(build_page.shared(), ensure_ascii=False)};\n"
+        f"console.log(JSON.stringify({json.dumps(cases)}.map(([n, m, r, c, wage]) => {{ const some = (f) => (n * (m * (1 + (r - 1) * f) + c * r)) / 60, had = {{ n, r, full: (n * m * r) / 60, best: some(lo), worst: some(hi) }}; return [saved({{ ...had, c, h, span }}), worth({{ ...had, wage, kits, share, card: c * r }})]; }})));\n",
         encoding="utf-8")
     drawn = json.loads(subprocess.run([NODE, "go.mjs"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
     assert len(drawn) == len(cases)
     for (n, m, r, c, wage), (hours, money) in zip(cases, drawn):
         built = build_page.labour(lo, hi, hives=n, minutes=m, rounds=r, card=c, wage=wage)
         assert money["sum"] == built["PAY_SUM"], (n, m, r, c, wage)
-        for html, ours in ((hours, built["LAB_OUT"]), (money["bars"], built["PAY_BARS"])):
+        for html, ours in ((hours, built["LAB_OUT"]), (money["bars"], built["PAY_BARS"]), (money["share"], built["PAY_SHARE"])):
             widths = [[float(w) for w in re.findall(r"--w:([\d.]+)%", side)] for side in (html, ours)]
             assert widths[0] == pytest.approx(widths[1], abs=0.11), (n, m, r)  # the last digit of a bar may round either way
             assert re.sub(r"--w:[\d.]+%|\s+", " ", html) == re.sub(r"--w:[\d.]+%|\s+", " ", ours), (n, m, r)

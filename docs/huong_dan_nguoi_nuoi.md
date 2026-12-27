@@ -49,7 +49,7 @@
 | Pin | Ba viên AA cho AudioMoth | Ghi liền được 224 giờ. Mỗi ngày ghi hai giờ thì được chừng ba tháng |
 | Thẻ nhớ | Hai thẻ 32 GB cho mỗi tổ | Rút thẻ này thì cắm ngay thẻ kia, không mất giờ nào |
 
-**Tính tiền trước khi mua.** AudioMoth Dev khoảng 2,3 triệu đồng một chiếc, chưa có pin, thẻ và hộp. Riêng công đỡ được thì không trả nổi giá đó: hai năm chỉ được 170.000 đến 300.000 đồng một tổ ([câu 30 phần phản biện](phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)). Muốn biết có hợp trại mình không, mua một hai máy đặt thử vài tổ, đừng mua cho cả trại ngay.
+**Tính tiền trước khi mua.** AudioMoth Dev khoảng 2,3 triệu đồng một chiếc, chưa có pin, thẻ và hộp. Riêng công đỡ được thì không trả nổi giá đó: hai năm chỉ được 170.000 đến 300.000 đồng một tổ ([câu 30 phần phản biện](phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)). Một máy đi vòng được tới bốn tổ, mỗi tổ một ngày, nếu tổ nào cũng có sẵn một micro nằm yên; khi đó mất chúa trung bình 3,5 ngày mới biết, thay vì khoảng 1 ngày. Muốn biết có hợp trại mình không, mua một hai máy đặt thử vài tổ, đừng mua cho cả trại ngay.
 
 Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên máy khác có thể kém chính xác hơn. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
 

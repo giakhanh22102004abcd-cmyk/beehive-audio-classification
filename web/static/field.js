@@ -1838,6 +1838,7 @@ export function start(app) {
       cap = $('[data-lab-cap]'),
       host = $('[data-lab3d]'),
       kits = JSON.parse($('[data-pay]').dataset.kits),
+      share = JSON.parse($('[data-share]').dataset.share),
       most = touch ? 60 : 150;
     let hives = [];
     const yard = lazy3d(host, (S) => S.mountYard(host, { base, tag, hives, max: most, el: 0.62, az: 0.5, bees: 0 })),
@@ -1863,9 +1864,10 @@ export function start(app) {
         a = Math.round(n * lo),
         b = Math.round(n * hi);
       html(out, saved({ n, r, c, full, best: some(lo), worst: some(hi), a, b, h, span }));
-      const pay = worth({ n, full, best: some(lo), worst: some(hi), wage, kits });
+      const pay = worth({ n, full, best: some(lo), worst: some(hi), wage, kits, share, card: c * r });
       $('[data-pay-sum]').textContent = pay.sum;
       html($('[data-pay-bars]'), pay.bars);
+      html($('[data-share-bars]'), pay.share);
       key.textContent =
         r < 2
           ? 'Mỗi tháng chỉ mở một lượt thì không đỡ giờ nào; cái được là biết sớm hơn giữa hai lần mở.'
@@ -2078,17 +2080,23 @@ export function dong(low, high = low) {
       : `${a} ${unit} đến ${b} ${last}`;
 }
 
-/** What the hours of two years are worth at one hive, and how much of the price of each recorder they pay for. */
-export function worth({ n, full, best, worst, wage, kits }) {
-  const two = [worst, best].map((x) => (Math.max(0, full - x) / n) * 12 * 2 * wage),
-    w = (x, price) => `${Math.min(100, (x / price) * 100).toFixed(1)}%`;
+/** What the hours saved at one hive are worth after two years, against the price of each recorder. A box that serves k hives (`share`) is
+ *  carried to the next one every day, a minute each time, instead of the walk for the cards (`card`, minutes a month at one hive). */
+export function worth({ n, full, best, worst, wage, kits, share = [], card = 0 }) {
+  const minutes = [worst, best].map((x) => ((full - x) / n) * 60),
+    money = (list) => list.map((x) => (Math.max(0, x) / 60) * 12 * 2 * wage),
+    w = (x, price) => `${Math.min(100, (x / price) * 100).toFixed(1)}%`,
+    bar = (name, price, has) => {
+      const [a, b] = has.map((x) => Math.min(100, Math.floor((x / price) * 100 + 0.5)));
+      return `<li><p><span>${name}</span><b>${a === 100 ? 'trả hết' : a === b ? `${b}%` : `${a} đến ${b}%`}</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(has[1], price)}"></u><i style="--w:${w(has[0], price)}"></i></div></li>`;
+    };
   return {
-    sum: dong(...two),
-    bars: kits
-      .map(([name, price]) => {
-        const [a, b] = two.map((x) => Math.min(100, Math.floor((x / price) * 100 + 0.5)));
-        return `<li><p><span>${name}</span><b>${a === 100 ? 'trả hết' : a === b ? `${b}%` : `${a} đến ${b}%`}</b></p><div class="fd-bar fd-bar--with"><u style="--w:${w(two[1], price)}"></u><i style="--w:${w(two[0], price)}"></i></div></li>`;
-      })
+    sum: dong(...money(minutes)),
+    bars: kits.map(([name, price]) => bar(name, price, money(minutes))).join(''),
+    share: share
+      .map(([name, late, price, k]) =>
+        bar(`${name}<small>${late}</small>`, price, money(minutes.map((x) => x + card - 30 / k))),
+      )
       .join(''),
   };
 }

@@ -571,6 +571,17 @@ Phút đầu của 1.222 bản ghi, kể cả lúc tổ khỏe, đi qua một m�
 Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự ráp, nhưng chỉ 7 đến 13% tiền máy mua sẵn. Cả hai giá đều chưa có thẻ nhớ, nguồn, hộp, tiền gửi và công lắp, nên thật ra còn kém hơn thế. Hai năm là mốc nhóm chọn. Giá xem ngày 27/12/2026.
 
 - **Vì vậy** nhóm không khuyên mua máy hai triệu cho từng tổ chỉ để đỡ công. Vài máy như thế đáng mua cho việc khác: [thử ở một trại thật](thu_o_trai.md).
+- **Ít tiền thì một hộp máy chia cho nhiều tổ được không?** Được, tới bốn tổ, đổi lại biết chậm hơn. Micro 45.000 đồng để yên trong từng tổ; hộp 262.000 đồng rút ra, mỗi ngày sang tổ kế ([vòng 32](../reports/chung_cat/nhat_ky_chung_cat.md#vòng-32-lần-56-27122026-một-máy-ghi-đi-vòng-nhiều-tổ-thì-mấy-ngày-mới-biết), luật viết trước):
+
+| Một hộp cho | Tiền mạch một tổ | Tiền công hai năm trả được | Mất chúa, trung bình biết sau | Không có tin nào |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 tổ, đứng yên | 307.000 đồng | 56 đến 98% | 27 giờ | 0% |
+| 2 tổ | 176.000 đồng | 23 đến 97% | 46 giờ | 6% |
+| 3 tổ | 132.000 đồng | 76 đến 100% | 68 giờ | 20% |
+| 4 tổ | 111.000 đồng | trả hết | 83 giờ | 29% |
+
+  Chia hai là dở nhất: tiền mạch giảm gần nửa, nhưng cách một ngày lại phải ra dời hộp, nên công đỡ được mất gần hết. Chia bốn thì tiền công trả hết tiền mạch. Con số chậm đo trên bốn tổ thật với mọi cách xếp lịch; lần không có tin tính là 168 giờ, vì người mở cả trại mỗi tuần thì tới lúc đó cũng thấy. Đầu cắm micro ở vách thùng thì nhóm chưa ráp thử.
+
 - **Muốn gắn cả trại thì máy phải rẻ.** Bộ tự ráp là hướng đi: kho đã có [sơ đồ nối dây và chương trình](may_ghi_tu_rap.md), chạy trọn một tuần trong máy giả lập, nhưng chưa ráp chiếc nào thật. Gặp chiếc máy chưa từng nghe thì mô hình cũng kém chắc hơn ([câu 3](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì)).
 - **Cái chưa tính được.** Ở Hưng Yên, một đàn cho [1,2 đến 2,5 triệu đồng một năm](https://baomoi.com/nang-tam-gia-tri-tu-nghe-nuoi-ong-c55772085.epi). Giữ được một đàn đáng hơn toàn bộ công đỡ được ở tổ đó trong hai năm. Nhưng máy giữ được bao nhiêu đàn thì phải đếm ở trại thật, và nhóm chưa có con số nào.
 

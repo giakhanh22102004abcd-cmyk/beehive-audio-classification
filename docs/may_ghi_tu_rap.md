@@ -19,6 +19,8 @@ Mỗi giờ máy tự thức dậy, ghi năm phút vào thẻ nhớ rồi ngủ 
 | Thẻ nhớ | 32 GB, chứa hơn bốn tháng | 150.000 đến 400.000 đồng, tùy nơi |
 | Nguồn 5 V, hộp kín nước, dây, vỏ lưới cho micro | Xem [mục 7](#7-nguồn-điện-đo-trước-rồi-hãy-tin) và [vỏ micro trong hướng dẫn](huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) | Tùy trại |
 
+**Ít tiền thì một hộp máy dùng cho nhiều tổ.** Mua mỗi tổ một micro, còn bo, đồng hồ và khe thẻ thì nằm chung một hộp, mỗi ngày rút sang tổ kế. Một hộp cho bốn tổ thì tiền mạch còn 111.000 đồng một tổ, nhưng mất chúa trung bình 3,5 ngày mới biết thay vì khoảng 1 ngày, và 29 trong 100 lần không có tin nào ([câu 30 phần phản biện](phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)). Muốn vậy phải thêm một đầu cắm ở vách thùng cho năm dây của micro; nhóm chưa ráp thử chỗ này.
+
 Vì sao cần đồng hồ riêng: đồng hồ có sẵn trong bo chạy sai khi máy ngủ và quên hẳn giờ khi mất điện. Bản ghi sai giờ thì máy so nhầm ngày.
 
 ## 2. Nối dây

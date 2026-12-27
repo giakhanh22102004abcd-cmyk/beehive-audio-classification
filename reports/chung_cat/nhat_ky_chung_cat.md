@@ -1,11 +1,37 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 25 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không.
+> **Điểm nhấn:** 26 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 32 (lần 56), 27/12/2026: một máy ghi đi vòng nhiều tổ thì mấy ngày mới biết
+
+> **Mục tiêu:** người nuôi không đủ tiền mua mỗi tổ một máy thì biết chia thế nào, và mất gì.\
+> **Điểm nhấn:** **đạt, tới bốn tổ.** Một hộp cho bốn tổ thì trung bình **83 giờ** mới biết tổ mất chúa, thay vì 27; luật cho phép 84. Nhưng 29 trong 100 lần không có tin nào.
+
+Tệp: `scripts/experiments/round32_shared_recorder.py`, luật ở đầu tệp, lên GitHub trong commit [`a7e629d`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/a7e629d) lúc 13:34, trước khi chạy. Bảng: `round32_shared_recorder.csv`, `round32_shared_recorder_hives.csv`.
+
+**Vì sao có vòng này.** Mọi con số tới giờ đều của máy ghi nằm yên một chỗ. Người có bốn mươi tổ khó mua bốn mươi máy. Micro 45.000 đồng thì để lại từng tổ được; cái hộp 262.000 đồng (bo, đồng hồ, khe thẻ) thì đem đi vòng được.
+
+**Cách đo.** Lấy điểm từng giờ của bốn tổ SBCM đúng như trang đang dùng (chấm bằng mô hình chưa từng nghe tổ đó), bỏ mọi giờ máy không có mặt, cho phần còn lại qua đúng luật của trạm. Máy đứng mỗi tổ 24 giờ rồi sang tổ kế; thử mọi giờ bắt đầu nên không ai chọn được ngày đẹp. Lần nào hết đợt mất chúa mà không có tin thì tính 168 giờ, vì người mở cả trại mỗi tuần một lượt tới lúc đó cũng thấy. Vạch 84 giờ là độ chờ trung bình của chính người đó.
+
+| Một hộp cho | S1 | S3 | S4 | S5 | Trung bình | Không có tin | Tin chậm nhất | Nhắc nhầm mỗi tổ mỗi 30 ngày |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 tổ | 45 giờ | 20 | 5 | 39 | **27** | 0% | 45 giờ | 5,6 |
+| 2 tổ | 56 giờ | 44 | 17 | 70 | **46** | 6% | 99 giờ | 3,4 |
+| 3 tổ | 83 giờ | 60 | 28 | 100 | **68** | 20% | 122 giờ | 2,2 |
+| 4 tổ | 97 giờ | 79 | 39 | 117 | **83** | 29% | 121 giờ | 1,6 |
+
+Dòng đầu ra đúng bản chạy lại đã công bố của trạm (45, 20, 5, 39 giờ; 16 lời nhắc, 6 nhầm), nên phép tính được nhận (P4).
+
+**Quyết định theo luật.** P1 đạt ở cả bốn cách chia. Theo P2, trang và câu 30 nêu cả ba cách chia, mỗi cách kèm độ chậm và số lần không có tin ngay cạnh giá. Mô hình, hai vạch và luật của trạm giữ nguyên.
+
+**Cộng công dời hộp vào thì chia hai là dở nhất.** Một phút mỗi lần, cách ngày một lần, là 15 phút mỗi tổ mỗi tháng, gần bằng số công máy đỡ được. Chia bốn thì còn 7,5 phút, và tiền công hai năm trả hết tiền mạch. Phần này là phép tính, không phải phép đo; thêm quy tắc 56.
+
+**Chưa biết.** Bốn lần mất chúa, hai ngày bắt chúa, đợt nào cũng hết sau năm tới bảy ngày. Để đàn mất chúa hai tuần thì tuần thứ hai có kêu như tuần đầu không, dữ liệu này không trả lời được. Rút ra cắm lại mà micro vẫn nghe như cũ là điều giả định.
 
 ## Vòng 31 (lần 55), 27/12/2026: tiếng cao như ong nội thì đèn còn đúng không
 

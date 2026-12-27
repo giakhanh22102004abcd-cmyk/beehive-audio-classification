@@ -43,7 +43,7 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "DAY_LINE", "DATA", "TECH_IDS"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
@@ -101,6 +101,24 @@ def recorders() -> list[tuple[str, float]]:
     return [(f"{name}, {k}.000 đồng" if k < 1000 else f"{name}, {dong(k)}", k) for name, k in sums]
 
 
+MOVE = 1   # minute to unplug a recorder at one hive and plug it in at the next
+
+
+def shared() -> list[tuple[str, str, int, int]]:
+    """One self-made box that goes round k hives, a day at each, while every microphone stays where it is: its price a hive, and right
+    beside it how late the keeper then learns of a loss and how often not at all (round 32), for the cheap one is the slow one."""
+    parts = json.loads(PRICES.read_text(encoding="utf-8"))["recorders"][0]["parts"]
+    mic = sum(x["dong"] for x in parts if x["name"].startswith("Micro")) / 1000
+    box = sum(x["dong"] for x in parts) / 1000 - mic
+    with (ROOT / "reports" / "tables" / "round32_shared_recorder.csv").open(encoding="utf-8", newline="") as f:
+        rows = {int(r["served"]): r for r in csv.DictReader(f) if r["kept"] == "True"}
+    out = []
+    for k, r in rows.items():
+        price, days = floor(mic + box / k + 0.5), f"{floor(float(r['wait_h']) / 24 * 2 + 0.5) / 2:g}".replace(".", ",")
+        out.append((f"Một hộp cho {k} tổ, {price}.000 đồng một tổ", f"Mất chúa, khoảng {days} ngày mới biết. 100 lần thì {round(float(r['untold']) * 100)} lần không có tin.", price, k))
+    return out[1:]   # a box that stays at its hive is the first of recorders()
+
+
 def dong(low: float, high: float | None = None) -> str:
     """Money given in thousands of dong, as the page rounds it: to ten thousand below a million, then to a hundred thousand."""
     def one(k: float) -> tuple[str, str]:
@@ -133,16 +151,18 @@ def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: 
     )
     worth = [max(0, full - x) / hives * 12 * PAY_YEARS * wage for x in (worst, best)]   # what those hours are worth at one hive after that time
 
-    def paid(price: float) -> str:
-        a, b = (min(100, floor(x / price * 100 + 0.5)) for x in worth)
-        return "trả hết" if a == 100 else f"{b}%" if a == b else f"{a} đến {b}%"
+    def bar(name: str, price: float, has: list[float]) -> str:
+        a, b = (min(100, floor(x / price * 100 + 0.5)) for x in has)
+        paid = "trả hết" if a == 100 else f"{b}%" if a == b else f"{a} đến {b}%"
+        return (f'<li><p><span>{name}</span><b>{paid}</b></p><div class="fd-bar fd-bar--with">'
+                f'<u style="--w:{min(100, has[1] / price * 100):.1f}%"></u><i style="--w:{min(100, has[0] / price * 100):.1f}%"></i></div></li>')
 
-    bars = "".join(
-        f'<li><p><span>{name}</span><b>{paid(price)}</b></p><div class="fd-bar fd-bar--with">'
-        f'<u style="--w:{min(100, worth[1] / price * 100):.1f}%"></u><i style="--w:{min(100, worth[0] / price * 100):.1f}%"></i></div></li>'
-        for name, price in recorders()
-    )
+    bars = "".join(bar(name, price, worth) for name, price in recorders())
+    # a box that goes round is moved every day, and with it its card: that walk takes the place of the walk for the cards
+    walked = [[max(0, (full - x) / hives * 60 + card * rounds - 30 / k * MOVE) / 60 * 12 * PAY_YEARS * wage for x in (worst, best)] for *_, k in shared()]
+    share = "".join(bar(f"{name}<small>{late}</small>", price, has) for (name, late, price, _), has in zip(shared(), walked))
     pay = {"PAY_SUM": dong(*worth), "PAY_BARS": bars, "PAY_KITS": json.dumps(recorders(), ensure_ascii=False), "PAY_WAGE": f"{wage:g}", "PAY_WAGE_OUT": dong(wage),
+           "PAY_SHARE": share, "PAY_SHARE_KITS": json.dumps(shared(), ensure_ascii=False),
            "PAY_DAY": datetime.fromisoformat(json.loads(PRICES.read_text(encoding="utf-8"))["read"]).strftime("%d/%m/%Y")}
     return {**pay, "LAB_KEY": f"Trại {hives} tổ, mở {rounds} lượt mỗi tháng: đỡ khoảng {left} giờ mỗi tháng.", "LAB_OUT": out, "LAB_LO": str(round(low * 100)), "LAB_HI": str(round(high * 100))}
 

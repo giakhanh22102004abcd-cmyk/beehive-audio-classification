@@ -523,6 +523,9 @@ def test_counts_quoted_on_the_pages():
     questions = [int(n) for n in re.findall(r"^### (\d+)\. ", text("docs/phan_bien.md"), re.M)]
     for found in (trials, sorted(rules), questions):
         assert found == list(range(1, len(found) + 1))
+    log = text("reports/nhat_ky_huan_luyen.md")
+    asked = log.split("| Câu hỏi | Lần thử | Câu trả lời |\n| --- | --- | --- |\n")[1].split("\n\n")[0].count("\n") + 1
+    assert f"trả lời {({10: 'mười', 11: 'mười một', 12: 'mười hai', 13: 'mười ba'})[asked]} câu hỏi\n" in log
     for path in ("README.md", "NHAT_KY_CAI_TIEN.md", "reports/nhat_ky_huan_luyen.md"):
         assert f"{len(trials)} lần thử" in text(path)
     assert f"{len(rules)} quy tắc" in text("README.md") and f"{len(rules)} quy tắc" in text("reports/chung_cat/quy_tac.md")

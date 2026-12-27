@@ -1,7 +1,7 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 55 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 56 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
@@ -46,6 +46,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Đặt trạm bằng một lần bấm đúp.** Trước đây muốn trạm tự nhắn phải mở cửa sổ lệnh, đặt biến môi trường, rồi tự tạo việc trong Task Scheduler, quá khó với người chỉ quen nuôi ong. Nay trên Windows bấm đúp `mo-tram.cmd`, trả lời ba câu: thư mục ở đâu, điện thoại nào nhận tin, có tự chạy khi bật máy không ([cách làm](docs/tram_o_trai.md#4-chạy-trạm)). Trạm cũng tự giữ cho Windows không ngủ, vì máy ngủ thì trạm không nghe được. GitHub bấm thử trên một máy Windows thật ở mỗi lần đẩy lên, điện thoại thì vẫn là máy chủ giả.
 - **Mở trang của trạm trên điện thoại: quét một mã.** Trước đây phải gõ một dãy số, và nhãn dán thùng in từ chính máy chạy trạm thì không có mã quét. Nay bấm **Mở trên điện thoại** là hiện mã, còn nhãn in ở đó tự mang địa chỉ của trạm.
 - **Trang trên iPhone đời cũ.** Mở bằng nhân của Safari 15 (iPhone 6s, 7) thì nút mất viền, thùng ong nhỏ một nửa, và không nghe được bản ghi mẫu nào, vì iPhone trước iOS 18.4 không đọc tệp OGG. Nay màu và hình giống máy mới, trang tự đọc tệp OGG bằng bộ đọc 41 KB của mình. Kèm một lời dặn cạnh sổ: Safari có thể tự xóa sổ khi bảy ngày không mở trang, nên thêm trang vào màn hình chính. Mới thử bằng nhân trình duyệt trên máy tính, chưa thử trên iPhone thật.
+
+**Ít tiền thì chia máy**
+
+- **Một hộp máy đi vòng được tới bốn tổ (56).** Micro để yên trong từng tổ, hộp rút ra mỗi ngày sang tổ kế. Chia bốn thì tiền mạch còn 111.000 đồng một tổ và tiền công hai năm trả hết; đổi lại, mất chúa trung bình 83 giờ mới biết thay vì 27, và 29 trong 100 lần không có tin. Mục *Tiết kiệm công* để ba con số ấy cạnh nhau, vì cách rẻ cũng là cách chậm. Chia hai là dở nhất: công dời hộp ăn gần hết chỗ đỡ được.
 
 **Im lặng không phải là yên**
 

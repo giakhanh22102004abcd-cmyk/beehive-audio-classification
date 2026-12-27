@@ -55,7 +55,7 @@
 ![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa đang được đọc to với nút bấm cỡ lớn, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **9,5 đến 17 giờ mỗi tháng**, đã trừ một phút lấy thẻ nhớ ở mỗi tổ mỗi lượt. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
-- **Có đáng tiền mua máy không?** Tính 30.000 đồng một giờ công, sau hai năm số giờ ấy đáng 170.000 đến 300.000 đồng một tổ: bằng 56 đến 98% tiền bốn mạch để [tự ráp một máy ghi](docs/may_ghi_tu_rap.md) (307.000 đồng), nhưng mới bằng 7 đến 13% một máy mua sẵn (2,3 triệu đồng). Cả hai chưa có thẻ nhớ, nguồn và hộp. Đàn cứu được nhờ biết sớm chưa tính, vì chưa đo ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
+- **Có đáng tiền mua máy không?** Tính 30.000 đồng một giờ công, sau hai năm số giờ ấy đáng 170.000 đến 300.000 đồng một tổ: bằng 56 đến 98% tiền bốn mạch để [tự ráp một máy ghi](docs/may_ghi_tu_rap.md) (307.000 đồng), nhưng mới bằng 7 đến 13% một máy mua sẵn (2,3 triệu đồng). Cả hai chưa có thẻ nhớ, nguồn và hộp. Một hộp máy đi vòng bốn tổ thì tiền công trả hết, đổi lại mất chúa trung bình 3,5 ngày mới biết thay vì khoảng 1 ngày. Đàn cứu được nhờ biết sớm chưa tính, vì chưa đo ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
 - **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
 - **Lời nhắc có đúng không?** Chạy lại luật của trạm, với hai vạch phát hành, trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
 
@@ -198,7 +198,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
 | **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [36 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 55 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 56 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -216,7 +216,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | 36 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 55 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 56 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

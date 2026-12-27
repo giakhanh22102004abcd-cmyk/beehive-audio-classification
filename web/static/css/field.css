@@ -2698,6 +2698,15 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   font-weight: 600;
   white-space: nowrap;
 }
+.fd-bars small {
+  display: block;
+  color: var(--u-text-2);
+  font-size: 14.5px;
+  line-height: 1.45;
+}
+.fd-pay .fd-share > :not(summary) {
+  margin-top: 14px;
+}
 .fd-bar {
   position: relative;
   height: 14px;
