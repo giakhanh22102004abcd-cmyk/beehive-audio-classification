@@ -526,6 +526,14 @@
       </div>
       <p class="note">Số lớn là AUROC nhân 100. Thanh xám là khoảng ước lượng 95%, lấy mẫu lại theo ngày. Chấm đặc: cả khoảng đó nằm trên 50 và điểm bám đúng ngày bắt chúa thật; nửa đặc: chỉ một trong hai; rỗng: không điều nào.</p>
       <p class="note">Dữ liệu: @@N_HIVES@@ tổ, @@N_REC@@ bản ghi theo giờ, @@N_HOURS@@ giờ âm thanh ở California; trại mới có @@FARM_HIVES@@ tổ, @@FARM_REC@@ bản ghi một phút ở Montréal, chấm được @@FARM_SCORED@@. Bộ California có lỗi từ nguồn: @@REPEATS@@ trong @@MINUTES@@ phút là một đoạn 4,2 giây lặp lại; bỏ chúng khi chấm, @@AUROC_ALL@@ còn @@CLEAN_HIVE@@, và đèn vàng hoặc đỏ sáng nhầm @@CLEAN_FALSE@@ thay vì @@FALSE@@ trong 100 giờ yên ổn (<a href="@@REPO@@/blob/main/docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không">chi tiết</a>).</p>
+      <div class="ui ui-panel qz" id="thi-nghe" data-quiz data-n="@@QUIZ_N@@">
+        <div class="qz__say">
+          <h3>Thi nghe với máy</h3>
+          <p>Nghe một phút tiếng của một tổ thật, bên cạnh tiếng lúc chính tổ đó khỏe, rồi đoán. Máy cũng đoán, và máy chưa từng nghe tổ đó.</p>
+          <p><b>Cả @@QUIZ_N@@ lúc có trong trò này:</b> nghe một phút, máy đúng @@QUIZ_MINUTE@@, như tung đồng xu; nghe cả ngày, máy đúng @@QUIZ_DAY@@. Vì vậy máy phải ghi đều cả ngày.</p>
+        </div>
+        <div class="qz__stage" data-quiz-stage><p class="qz-q">Sáu lượt, chừng ba phút. Nên đeo tai nghe.</p><div class="qz-do"><button type="button" class="hv-btn hv-btn--go" data-again>Bắt đầu thi</button></div></div>
+      </div>
     </div>
   </section>
 

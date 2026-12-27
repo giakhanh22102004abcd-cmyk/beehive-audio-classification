@@ -1268,6 +1268,136 @@ html[data-sun="on"] .chain__say dt[data-done]::before {
   color: var(--soft);
 }
 
+/* ---- the listening game: the listener, the machine after a minute, the machine after a day */
+.qz {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 24px 44px;
+  margin-top: 34px;
+  padding: 26px 28px 28px;
+}
+.qz h3 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+.qz p + p {
+  margin-top: 10px;
+}
+.qz__say p {
+  color: var(--u-text-2);
+}
+.qz__say b {
+  color: var(--u-ink);
+}
+.qz__stage {
+  display: grid;
+  gap: 16px;
+  align-content: center;
+  min-height: 330px;
+}
+.qz-n {
+  color: var(--u-text-2);
+  font-size: 15px;
+  outline: none;
+}
+.qz-ears {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.qz-run {
+  height: 6px;
+  margin-top: 9px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--u-fill-3, var(--u-line-2));
+}
+.qz-run i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--u-ink);
+}
+.qz-q {
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.qz-q span {
+  color: var(--u-text-2);
+  font-weight: 400;
+}
+.qz-do {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.qz-do .hv-btn {
+  min-height: 48px;
+  padding-inline: 20px;
+  font-size: 17px;
+}
+.qz-out dl > div {
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+  padding: 9px 0;
+  border-top: 1px solid var(--u-line);
+}
+.qz-out dl {
+  margin-top: 10px;
+}
+.qz [data-right] {
+  white-space: nowrap;
+}
+.qz [data-right]::before {
+  content: "✓ ";
+}
+.qz [data-right="false"]::before {
+  content: "✕ ";
+}
+.qz [data-right="true"] {
+  color: var(--st-ok);
+}
+.qz [data-right="false"] {
+  color: var(--st-alarm);
+}
+.qz-bars {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+.qz-bars li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 14px;
+}
+.qz-bars i {
+  grid-column: 1 / -1;
+  height: 12px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--u-ink) var(--w), var(--u-line-2) var(--w));
+}
+@media (max-width: 1023px) {
+  .qz {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 18px 22px;
+  }
+  .qz__stage {
+    min-height: 0;
+  }
+}
+@media (max-width: 639px) {
+  .qz-ears {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .qz-do .hv-btn {
+    flex: 1 1 46%;
+  }
+}
+
 /* ---- the results: four trials, from the easiest question to the hardest, on one scale */
 .hv-res__list {
   padding: 0;

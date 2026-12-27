@@ -50,6 +50,7 @@ Còn 31 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](ph
 
 | Muốn xem | Mở |
 | --- | --- |
+| Tự nghe rồi đoán, so với máy: vì sao một phút chưa đủ mà phải ghi cả ngày | Phần *Kỹ thuật*, cuối mục *Kết quả*, bấm **Bắt đầu thi**; chừng ba phút |
 | Bốn máy ghi giả lập gửi tiếng về trạm, trạm nhắn tin, có cả một tổ máy bỏ sót | `python scripts/thu_tron_duong.py`, khoảng một phút |
 | Máy ghi giá rẻ: mua gì, nối dây nào | [Máy ghi tự ráp](may_ghi_tu_rap.md) |
 | Đem ra trại thật thì chấm sao cho công bằng | [Thử máy ở một trại thật](thu_o_trai.md) |

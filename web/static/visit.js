@@ -49,7 +49,8 @@ export const PLACES = {
   },
 };
 
-const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8L19.4 12z" fill="currentColor"/></svg>',
+export const PLAY =
+    '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.6v14.8L19.4 12z" fill="currentColor"/></svg>',
   STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg>';
 
 /** The strip of a sound: how strongly the band the machine leans on stands out at every moment, 0 to 1. */

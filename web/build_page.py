@@ -45,7 +45,7 @@ LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm
 # tokens that are markup, not text
 RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "DAY_LINE", "DATA", "TECH_IDS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
-SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
+SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
 OFFLINE = (*VERSIONED, "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "fonts/*.woff2")
@@ -201,6 +201,18 @@ def yard_words(rows: list[dict], rules: dict) -> dict:
     return {"YARD_N": str(len(rows)), "YARD_OK": str(len(green)), "YARD_MISS": str(missed),
             "BOARD_KEY": f"Ở trại ví dụ này, máy báo mở {len(red)} tổ thì {right} tổ có vấn đề thật, và để sót {missed} tổ.",
             "PHONE_T": t, "PHONE_WHO": t.split(": ")[0], "PHONE_WHAT": t.split(": ")[1], "PHONE_B": b, "PHONE_T2": t2, "PHONE_B2": b2}
+
+
+def quiz_words(rows: list[dict], samples: list[dict]) -> dict:
+    """Over all the moments that the listening game can bring up (``moments`` in web/static/quiz.js): how often the machine is right after
+    one minute, and with the lamp of the whole day."""
+    by, play = {s["id"]: s for s in samples}, []
+    for r in rows:
+        s = by[r["id"]]
+        if r["st"] != "none" and any(w["hive"] == s["hive"] and w["notes"]["status"] == 0 and w["id"] != s["id"] for w in samples):
+            bad = r["fact"] in (1, 2)
+            play.append((s["alarm"] == bad, (r["st"] != "ok") == bad))
+    return {"QUIZ_N": str(len(play)), "QUIZ_MINUTE": str(sum(a for a, _ in play)), "QUIZ_DAY": str(sum(b for _, b in play))}
 
 
 def flagged_at_new_farm() -> float:
@@ -533,6 +545,7 @@ def main(check: bool = False) -> int:
         "HIVE_V": hive_tag(),
         "MARK_HOURS": str(mark_hours),
         **yard_words(rows, rules),
+        **quiz_words(rows, samples),
         "TWO_TONGUES": two_tongues(rules, hives),
         **labour(1 - levels["watch"]["specificity"], flagged_at_new_farm()),
     }

@@ -90,7 +90,7 @@ def test_every_section_opens_with_its_goal_and_its_highlight():
 
 def test_no_style_is_left_over():
     """Every class in the stylesheets is one that the page or its scripts still write."""
-    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "card.js", "paper.js", "hive/hive3d.js"))
+    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "card.js", "paper.js", "quiz.js", "hive/hive3d.js"))
     names = set(re.findall(r"\.([a-z][\w-]*[a-z\d])(?![\w-]*\()", re.sub(r"/\*.*?\*/|url\([^)]*\)|\"[^\"]*\"", "", STYLE, flags=re.S)))
     built = set(re.findall(r"([\w-]+--)\$\{", written))   # names finished in the script: hv-key--${...}
     left = sorted(n for n in names if n not in written and not any(n.startswith(b) for b in built))

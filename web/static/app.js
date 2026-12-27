@@ -1877,4 +1877,20 @@ const shared = {
   goVisit() {},
 };
 W.start(shared);
+{
+  // the listening game is fetched by whoever presses its button
+  const go = $('[data-quiz] [data-again]'),
+    first = async (ev) => {
+      ev.stopPropagation();
+      try {
+        const [quiz, icons] = await Promise.all([import(at(D.files.quiz)), import(at(D.files.visit))]);
+        go.removeEventListener('click', first);
+        quiz.start(shared, icons);
+        go.click();
+      } catch {
+        go.textContent = 'Chưa tải được, bấm lại';
+      }
+    };
+  go?.addEventListener('click', first);
+}
 (await import(at(D.files.field))).start(shared);

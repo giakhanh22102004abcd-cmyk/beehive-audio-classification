@@ -844,6 +844,33 @@ def test_a_whole_memory_card_goes_in_at_once(visitor, tmp_path):
     assert page.locator("[data-card-run]").count() == 0 or page.locator("[data-card-run]").is_disabled()
 
 
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_six_rounds_of_listening_against_the_machine(visitor, size):
+    """Nothing gives the answer away before it is given; the sounds play; the tallies at the end are those of the six rounds."""
+    page = visitor(size, at="#ket-qua")
+    game, stage = page.locator("[data-quiz]"), page.locator("[data-quiz-stage]")
+    game.locator("[data-again]").click()
+    right = [0, 0, 0]
+    for n in range(6):
+        expect(stage).to_contain_text(f"Lượt {n + 1} trên 6")
+        before = stage.inner_text()
+        assert "Sổ nuôi" not in before and not re.search(r"S[1345]\b|đèn|\d\d/\d\d", before)
+        if n == 0:
+            for which in ("well", "now"):
+                stage.locator(f"[data-ear='{which}'] button").click()
+                expect(stage.locator(f"[data-ear='{which}']")).to_have_attribute("data-on", "", timeout=20_000)
+        stage.locator(f"[data-say='{n % 2}']").click()
+        expect(stage).to_contain_text("Sổ nuôi thật ghi:")
+        for i, tick in enumerate(stage.locator("[data-right]").all()):
+            right[i] += tick.get_attribute("data-right") == "true"
+        assert stage.locator("[data-say]").count() == 0             # one answer a round
+        stage.locator("[data-next]").click()
+    expect(stage).to_contain_text("Kết quả 6 lượt")
+    assert [int(x[0]) for x in stage.locator(".qz-bars b").all_inner_texts()] == right
+    stage.locator("[data-again]").click()
+    expect(stage).to_contain_text("Lượt 1 trên 6")
+
+
 def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, monkeypatch):
     """From the recorder's folder to the phone: the station hears two hives and writes about one; the link in its message opens that one.
     A phone that comes over the Wi-Fi is asked for the yard's code, once."""

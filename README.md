@@ -42,7 +42,7 @@
 1. **Đưa cả thẻ nhớ vào một lần.** Micro ở trong tổ, pin và thẻ ở hộp ngoài vách, nên lấy thẻ không phải mở tổ. Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào; nghe ngày mới nhất trước để đèn hôm nay sáng sớm.
 2. **Nhìn cả trại.** Vừa mở trang, [dòng đầu tiên](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc) đã ghi mấy tổ cần mở, ở khu nào. Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau. Đã thử với sổ dựng sẵn [100 tổ ở tám khu](docs/huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), 216.000 bản ghi. Tổ đèn xanh mà lâu chưa mở thì trang nhắc theo lịch định kỳ của bạn.
 3. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai. Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
-4. **Thấy gì, làm gì.** Bảy phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại. Đã hẹn ngày thì trang thôi giục tới ngày đó; trại có trạm thì điện thoại nào cũng thấy tổ nào đã mở, thấy gì.
+4. **Thấy gì, làm gì.** Tám phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại. Đã hẹn ngày thì trang thôi giục tới ngày đó; trại có trạm thì điện thoại nào cũng thấy tổ nào đã mở, thấy gì.
 5. **Nhận tin trên điện thoại.** Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó.
 6. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy.
 
@@ -103,7 +103,7 @@
 ![Mục Máy dựa vào tiếng nào: phổ âm của một phút có vấn đề, ô máy để ý nhất được khoanh, nghe riêng được từng chỗ; bên cạnh là phần đóng góp của từng dải tần](assets/screenshots/vi-sao.jpg)
 
 - **Lý do cộng lại đúng bằng điểm.** Mỗi điểm được chia cho sáu dải tần và một phần chung (quy tắc Shapley), tính trên chính mô hình phát hành.
-- **Một chỗ chưa đủ để kết luận.** Lấy riêng các đoạn 5 giây đáng ngờ nhất, 44 trên 100 đoạn đúng là lúc có vấn đề, chọn bừa đã được 35. Nghe một giờ được 54, nghe cả ngày được **68**.
+- **Một chỗ chưa đủ để kết luận.** Lấy riêng các đoạn 5 giây đáng ngờ nhất, 44 trên 100 đoạn đúng là lúc có vấn đề, chọn bừa đã được 35. Nghe một giờ được 54, nghe cả ngày được **68**. Tự kiểm bằng tai: phần *Kỹ thuật* của trang có trò **Thi nghe với máy**, sáu lượt nghe tiếng thật rồi đoán.
 - **Lần nhầm cũng vì chính dải này:** 74 trong 77 giờ đỏ báo nhầm. Lý do cho biết máy dựa vào đâu, không chứng minh tổ đã mất chúa.
 
 Từng phép thử: [câu 7 trong phần phản biện](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa).

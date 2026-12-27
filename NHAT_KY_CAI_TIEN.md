@@ -47,6 +47,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Mở trang của trạm trên điện thoại: quét một mã.** Trước đây phải gõ một dãy số, và nhãn dán thùng in từ chính máy chạy trạm thì không có mã quét. Nay bấm **Mở trên điện thoại** là hiện mã, còn nhãn in ở đó tự mang địa chỉ của trạm.
 - **Trang trên iPhone đời cũ.** Mở bằng nhân của Safari 15 (iPhone 6s, 7) thì nút mất viền, thùng ong nhỏ một nửa, và không nghe được bản ghi mẫu nào, vì iPhone trước iOS 18.4 không đọc tệp OGG. Nay màu và hình giống máy mới, trang tự đọc tệp OGG bằng bộ đọc 41 KB của mình. Kèm một lời dặn cạnh sổ: Safari có thể tự xóa sổ khi bảy ngày không mở trang, nên thêm trang vào màn hình chính. Mới thử bằng nhân trình duyệt trên máy tính, chưa thử trên iPhone thật.
 
+**Tự kiểm bằng tai**
+
+- **Thi nghe với máy.** Nói "phải ghi cả ngày" thì ai cũng gật, nhưng ít ai tin cho tới khi tự nghe. Nay cuối mục *Kết quả* có một trò sáu lượt: nghe một phút của tổ thật, bên cạnh tiếng lúc chính tổ đó khỏe, rồi đoán; sau đó mới hiện sổ nuôi thật, máy nghe đúng phút đó đoán gì, và máy nghe cả ngày đoán gì. Đếm trên cả 26 lúc: nghe một phút máy đúng 13, như tung đồng xu; nghe cả ngày đúng 19. Lúc nào không có tiếng khỏe để so, hay chưa đủ bản ghi, thì không đưa vào; không lúc nào bị bỏ vì kết quả xấu.
+
 **Người lạ không vào được**
 
 - **Trang của trạm có khóa.** Trước đây ai cùng Wi-Fi cũng xem được sổ, nghe được bản ghi, có khi có cả tiếng người nói cạnh thùng, và ghi được một lần mở tổ; tài liệu có nói, nhưng nói không thay được khóa. Nay trạm tự đặt mã sáu số, mỗi điện thoại nhập một lần, hoặc quét ô vuông trên màn hình máy trạm thì khỏi nhập ([cách dùng](docs/tram_o_trai.md#4-chạy-trạm), [câu 35](docs/phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)). Khóa này chặn người tò mò, không chặn người nghe lén được mạng.
