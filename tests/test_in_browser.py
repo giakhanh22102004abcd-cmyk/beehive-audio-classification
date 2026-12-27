@@ -590,10 +590,10 @@ def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(
     page = visitor(extra=OLD_IPHONE)
     page.locator("[data-play-sound]").click()
     note, first = page.locator(".fd-play__note"), "Đang phát tiếng thật của tổ"
-    expect(note).to_contain_text(first)
+    expect(note).to_contain_text(first, timeout=30_000)
     said = note.inner_text()
     page.locator("[data-play-range]").evaluate("(e) => { e.value = e.min; e.dispatchEvent(new Event('input', { bubbles: true })); }")
-    expect(note).not_to_have_text(said)                                # another moment of the hive, another sound, without another tap
+    expect(note).not_to_have_text(said, timeout=30_000)                # another moment of the hive, another sound, without another tap
     expect(note).to_contain_text(first)
     page.locator("[data-play-sound]").click()
     page.goto(f"{page.address}#soi")
@@ -602,7 +602,9 @@ def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(
     page.locator(".hv-row[data-sample]").first.click()
     player = page.locator("[data-open] .hv-audio")
     expect(player).to_have_attribute("src", re.compile("^blob:"))
-    assert player.evaluate("async (a) => { await a.play(); const long = a.duration; a.pause(); return long; }") == pytest.approx(60, abs=0.1)
+    # a machine without a sound card may never begin to play, and what is asked in the page is waited for without an end
+    assert player.evaluate("""(a) => Promise.race([a.play().then(() => { a.pause(); return a.duration; }),
+                              new Promise((tell) => setTimeout(tell, 30000, 'no sound within half a minute'))])""") == pytest.approx(60, abs=0.1)
     page.goto(f"{page.address}#hom-nay")
     page.reload()
     warning = page.locator("[data-ios]")
