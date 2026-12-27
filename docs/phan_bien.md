@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 31 câu khó
+# Hỏi và đáp phản biện: 32 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -9,7 +9,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | --- | --- |
 | Phép đo có đúng không | [1. AUROC là gì](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác) · [2. Rò rỉ dữ liệu](#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không) · [3. Cỡ mẫu](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì) · [4. Khoảng tin cậy](#4-khoảng-95-được-tính-thế-nào-có-lạc-quan-không) · [5. Lỗi trong dữ liệu gốc](#5-dữ-liệu-gốc-có-lỗi-gì-không) |
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
-| So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) |
+| So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
 | Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) |
 
@@ -581,3 +581,20 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 **Và nếu một con số đơn giản làm tốt không kém thì nhóm bỏ mô hình.** Trại đầu tiên có ngày mất chúa ghi rõ sẽ được chấm cùng lúc bằng mô hình phát hành và hai con số đơn giản của vòng 27 và 28 ([câu 7](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)). Con số nào không kém mô hình ở đó thì nhóm dựng tiếp trên con số ấy, vì nó dễ hiểu và dễ kiểm hơn nhiều. Câu này viết ngày 27/12/2026, khi chưa có trại nào như vậy.
 
 *Tự kiểm:* quy tắc 40 trong [bộ quy tắc](../reports/chung_cat/quy_tac.md), có trong kho từ commit [`1c50329`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/1c50329), trước luật và kết quả của vòng 15.
+
+### 32. Ngoài thị trường đã có máy theo dõi tổ ong, máy này khác gì?
+
+**Khác ở chỗ nghe tiếng để đoán riêng chuyện ong chúa, và công bố cả những phép thử thua. Kém ở chỗ chưa chạy ở một trại thật nào.** Nhóm xem ba sản phẩm có tài liệu đọc được công khai, ngày 27/12/2026:
+
+| | Đo gì | Nói gì về ong chúa | Con số đã công bố | Giá |
+| --- | --- | --- | --- | --- |
+| [BroodMinder-T2](https://perfectbee.com/?p=158913) | Nhiệt độ giữa cầu | Không nói thẳng. Nhiệt độ rời khỏi vùng nuôi ấu trùng thì người nuôi tự mở xem | Nhóm không tìm thấy | 43 đô la một tổ |
+| [BEEP base](https://github.com/beepnl/BEEP), mã nguồn mở | Cân nặng, nhiệt độ, tiếng | Nhóm không tìm thấy kết luận về ong chúa trong tài liệu đã đọc | Nhóm không tìm thấy | [299 euro](https://newatlas.com/good-thinking/beep-base-bee-hive-monitor) lúc gọi vốn |
+| [Bee Health Guru](https://beeculture.com/?p=31589), ứng dụng điện thoại | 30 giây tiếng ở cửa tổ | Tám tình trạng, có mất chúa | "86–98%", do chính nhóm làm ra đo; bài viết không cho biết bao nhiêu tổ, chia dữ liệu ra sao | Bài viết không nêu |
+| **Nghe Tổ** | Tiếng trong tổ, mỗi giờ 5 phút | Xanh, vàng, đỏ, so với lúc chính tổ đó khỏe, kèm lý do | AUROC 0,81 ở tổ lạ, 0,69 ở máy ghi lạ, 0,59 ở đợt lạ, 0,56 ở trại lạ | Phần mềm miễn phí; bốn mạch tự ráp máy ghi 307.000 đồng |
+
+- **Tiếng có thể báo sớm hơn nhiệt độ.** Mất chúa mà còn ấu trùng thì đàn vẫn giữ ấm, nên nhiệt độ chậm đổi. Trong [một ca có ghi ngày](https://beeculture.com/?p=56306) dùng BroodMinder, ngày 17/6 tổ còn trứng, giữa tháng 7 nhiệt độ mới tụt dần, ngày 22/7 mở ra thì không còn chúa. Ở ba tổ đo được độ trễ, Nghe Tổ nhắc sau 4, 18 và 48 giờ ([README](../README.md#hai-mức-nhắc)). Một ca và ba tổ chưa đủ để kết luận; đây là lý do để thử, không phải kết quả.
+- **Vì sao không ghép thêm nhiệt độ?** Trên bộ dữ liệu này, nhiệt độ học thuộc lịch thí nghiệm ([câu 11](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm)). Trại thật nào có cả tiếng lẫn nhiệt độ thì nên so hai cách trên cùng một tổ.
+- **Chỗ thua là thật.** Những máy kia đã bán và chạy ngoài trại nhiều năm; Nghe Tổ mới qua phép thử trên máy tính. Muốn biết hơn hay kém thì chỉ có cách [chấm ở một trại thật](thu_o_trai.md).
+
+*Tự kiểm:* bốn đường dẫn trong bảng, và bảng "Hai mức nhắc" của README. Các kết quả nghiên cứu, khác với sản phẩm bán ra, nằm ở [so với các kết quả đã công bố](../reports/chung_cat/moc_cong_bo.md).

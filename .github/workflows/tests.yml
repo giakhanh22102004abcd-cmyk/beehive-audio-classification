@@ -95,7 +95,7 @@ jobs:
           TRINH_DUYET: ${{ matrix.engine }}
         shell: bash
         run: |
-          python -m pytest --noconftest -q -rf tests/test_in_browser.py | tee ket-qua.txt \
+          python -m pytest --noconftest -q -rf --maxfail=12 tests/test_in_browser.py | tee ket-qua.txt \
             || { grep -E '^(FAILED|ERROR)' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
 
   windows:

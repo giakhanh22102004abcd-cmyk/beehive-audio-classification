@@ -41,7 +41,7 @@
 - **Đã 0,81 sao lại còn 0,59?** Mỗi đợt có hai tổ bị bắt chúa cùng ngày. Giấu một tổ thì tổ kia vẫn nằm trong phần học; giấu cả hai thì còn 0,59. Nhóm công bố cả hai số ([câu 2](phan_bien.md#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không)).
 - **Một con số đơn giản có thay được cả mô hình không?** Ở tổ lạ thì không: 0,67 so với 0,81. Ở máy ghi lạ thì ngang nhau, cùng 0,69 ([câu 7](phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 
-Còn 27 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](phan_bien.md).
+Còn 28 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](phan_bien.md).
 
 ## Còn thời gian thì xem thêm
 
@@ -50,7 +50,7 @@ Còn 27 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](ph
 
 | Muốn xem | Mở |
 | --- | --- |
-| Bốn máy ghi giả lập gửi tiếng về trạm, trạm nhắn tin, có cả một tổ máy bỏ sót | `python scripts/thu_tron_duong.py`, khoảng hai phút |
+| Bốn máy ghi giả lập gửi tiếng về trạm, trạm nhắn tin, có cả một tổ máy bỏ sót | `python scripts/thu_tron_duong.py`, khoảng một phút |
 | Máy ghi giá rẻ: mua gì, nối dây nào | [Máy ghi tự ráp](may_ghi_tu_rap.md) |
 | Đem ra trại thật thì chấm sao cho công bằng | [Thử máy ở một trại thật](thu_o_trai.md) |
 | Cả dự án trên một tờ giấy | [Tóm tắt một trang](tom-tat-mot-trang.pdf) |

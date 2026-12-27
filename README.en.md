@@ -138,7 +138,7 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 
 | To learn | Open (in Vietnamese) |
 | --- | --- |
-| 31 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| 32 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
 | 53 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |

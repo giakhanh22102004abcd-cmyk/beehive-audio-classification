@@ -47,6 +47,11 @@ CARD = """for (const P of [WebGL2RenderingContext, WebGLRenderingContext]) {
   const ask = P.prototype.getParameter;
   P.prototype.getParameter = function (n) { return n === 37446 ? 'ANGLE (NVIDIA GeForce)' : ask.call(this, n); };
 }"""
+# Safari never says that a processor draws for want of a card, so on GitHub's machines the scene would slow every test down
+NO_CARD = """{
+  const canvas = HTMLCanvasElement.prototype, ask = canvas.getContext;
+  canvas.getContext = function (kind, ...more) { return /webgl/.test(kind) ? null : ask.call(this, kind, ...more); };
+}"""
 
 
 # ---------------------------------------------------------------- the page and its visitor
@@ -93,8 +98,8 @@ def visitor(engine, address):
         c = engine.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=small, locale="vi-VN",
                                timezone_id="Asia/Ho_Chi_Minh", reduced_motion="reduce", service_workers=workers, **phone)
         contexts.append(c)
-        if card:
-            c.add_init_script(CARD)
+        if card or ENGINE == "webkit":
+            c.add_init_script(CARD if card else NO_CARD)
         if extra:
             c.add_init_script(extra)
         page = c.new_page()

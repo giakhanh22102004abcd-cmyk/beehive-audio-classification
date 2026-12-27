@@ -68,7 +68,7 @@ trai/
 | **Máy ghi khác hay điện thoại cũ tự đồng bộ** | Máy ghi theo lịch và cất vào thư mục chia sẻ của trại | Không | Chưa thử |
 | **Thẻ nhớ** | Hai thẻ mỗi tổ, đổi cho nhau; máy ghi nào cũng được, kể cả [bộ tự ráp](may_ghi_tu_rap.md) | Chừng một phút mỗi tổ | Không cần trạm: đưa thẻ [thẳng vào trang](huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Trạm coi 36 giờ không có tệp mới là máy hỏng nên sẽ nhắn thừa |
 
-**Muốn xem trước khi mua gì:** `python scripts/thu_tron_duong.py`. Bốn máy ghi giả lập nghe tiếng ong thật, gửi về trạm, trạm nghe rồi nhắn, trang hiện trại bốn tổ; chừng hai phút, không cần phần cứng nào. Trong đó có một tổ mất chúa mà máy bỏ sót, để thấy đúng sức của nó.
+**Muốn xem trước khi mua gì:** `python scripts/thu_tron_duong.py`. Bốn máy ghi giả lập nghe tiếng ong thật, gửi về trạm, trạm nghe rồi nhắn, trang hiện trại bốn tổ; chừng một phút, không cần phần cứng nào. Trong đó có một tổ mất chúa mà máy bỏ sót, để thấy đúng sức của nó.
 
 **Lắp cách thứ nhất, bốn bước**
 

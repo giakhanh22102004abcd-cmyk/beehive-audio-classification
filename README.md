@@ -80,7 +80,7 @@
 
 ![Năm khâu nối nhau: nghe, gửi, so, nhắn, mở tổ; dưới mỗi khâu ghi phần đã thử và phần chưa. Còn thiếu: ráp máy ghi thật, Wi-Fi ngoài bãi, đúng ở đợt thay chúa lạ và trại lạ, nhắn tới điện thoại thật, người nuôi thật dùng](assets/screenshots/tron-duong.jpg)
 
-*Chạy lại bốn khâu đầu trên máy của bạn, không cần phần cứng, khoảng hai phút: `python scripts/thu_tron_duong.py`.*
+*Chạy lại bốn khâu đầu trên máy của bạn, không cần phần cứng, khoảng một phút: `python scripts/thu_tron_duong.py`.*
 
 ## Cách hoạt động
 
@@ -195,7 +195,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [31 câu phản biện](docs/phan_bien.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [32 câu phản biện](docs/phan_bien.md) |
 | **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 52 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
@@ -211,7 +211,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
-| 31 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 32 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
 | 53 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
