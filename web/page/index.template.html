@@ -83,7 +83,7 @@
   </form>
   <section class="fd-hero" id="noi-dung" data-part="keeper" aria-labelledby="hero-h" data-hero>
     <div class="fd-hero__scene" data-hive3d data-lamp="@@HERO_ST@@" tabindex="0" role="group" aria-label="Mô hình 3D của một thùng ong mười cầu, xoay được. Micro nằm giữa khung cầu ở giữa thùng; hộp có đèn, pin và thẻ nhớ nằm ngoài vách thùng.">
-      <div class="fd-hero__still"><img src="hive/poster.webp@@HIVE_V@@" srcset="hive/poster-s.webp@@HIVE_V@@ 760w, hive/poster.webp@@HIVE_V@@ 1500w" sizes="(max-width: 1023px) 62vw, 56vw" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, micro nằm giữa bánh tổ, hộp đèn, pin và thẻ nhớ gắn ngoài vách thùng" fetchpriority="high"><i></i><i></i></div>
+      <div class="fd-hero__still"><img src="hive/poster.webp@@HIVE_V@@" srcset="hive/poster-s.webp@@HIVE_V@@ 760w, hive/poster.webp@@HIVE_V@@ 1500w" sizes="(max-width: 1023px) 62vw, 56vw" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, micro nằm giữa bánh tổ, hộp đèn, pin và thẻ nhớ gắn ngoài vách thùng" fetchpriority="high"><i></i></div>
       <button type="button" class="fd-mark" data-mark3d="recorder" data-go3d="recorder" hidden><i></i><span>Micro<em>, giữa khung cầu</em></span></button>
       <button type="button" class="fd-mark" data-mark3d="lamp" data-go3d="closed" hidden><i></i><span>Đèn báo<em>, pin, thẻ nhớ</em></span></button>
       <button type="button" class="fd-mark" data-mark3d="queen" data-go3d="queen" hidden><i></i><span>Ong chúa</span></button>
@@ -174,6 +174,7 @@
         </div>
       </div>
       <p class="note"><b>Vừa mưa to hay gió lớn?</b> Chờ đủ @@DAY_HOURS@@ giờ khô ráo rồi hãy tin đèn. Mưa nhiều ngày liền thì mở tổ theo lịch định kỳ.</p>
+      <details class="fd-doubt"><summary>Còn lúc nào khoan tin đèn</summary><ul>@@DOUBT@@</ul></details>
       <p class="note" data-yard-note>Đèn, tiếng và sổ nuôi là thật: @@YARD_N@@ lúc ghi khác nhau của @@N_HIVES@@ tổ, xếp thành một trại để dễ hình dung. Bốn tổ này bị bắt chúa ra để thử, nên ở đây nhiều tổ có vấn đề hơn trại thường. Máy còn để sót: trong @@YARD_OK@@ tổ đèn xanh có @@YARD_MISS@@ tổ thật ra đang có vấn đề.</p>
       <p class="fd-score" data-score></p>
     </div>
@@ -243,9 +244,9 @@
       </header>
       <ol class="fd-steps">
         <li>
-          <img src="hive/step-1.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Micro trong vỏ trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
+          <img src="hive/step-1.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Khung gỗ nhỏ bọc lưới thép gắn sát thanh trên của cầu, micro treo bên trong, ong đi quanh trên bánh tổ">
           <h3><span>1</span>Micro ở giữa thùng, hộp ở ngoài vách</h3>
-          <ol class="fd-steps__do"><li>Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV. Máy tự chỉnh âm lượng cũng được: đã thử bằng máy tính, không hại.</li><li>Mở tổ theo <a href="#mo-to">tám động tác</a>. Gắn micro bọc lưới vào giữa khung cầu ở giữa thùng, sát dưới thanh trên.</li><li>Luồn dây ra, để hộp pin và thẻ nhớ ngoài vách. Về sau lấy thẻ, thay pin không phải mở tổ.</li></ol>
+          <ol class="fd-steps__do"><li>Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV. Máy tự chỉnh âm lượng cũng được: đã thử bằng máy tính, không hại.</li><li>Mở tổ theo <a href="#mo-to">tám động tác</a>. Gắn khung lưới có micro bên trong vào giữa cầu ở giữa thùng, sát dưới thanh trên.</li><li>Luồn dây ra, để hộp pin và thẻ nhớ ngoài vách. Về sau lấy thẻ, thay pin không phải mở tổ.</li></ol>
           <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Micro không bọc lưới, hay lưới lâu không cạo: ong trét keo bịt mất, đèn sai mà máy không tự biết. Tháng sau đổi sang khung khác: tiếng đổi theo, máy so không còn đúng.</dd></div></dl>
         </li>
         <li>
@@ -482,7 +483,7 @@
         <li>
           <div class="chain__pic chain__pic--phone"><p class="chain__msg" data-st="alarm"><i class="fd-lamp"></i><b>@@PHONE_WHO@@<em>: @@PHONE_WHAT@@</em></b></p></div>
           <div class="chain__say"><h3>4. Nhắn</h3><p>Tổ nào, khu nào, vì sao, phải làm gì.</p>
-          <dl><dt data-done>Đã thử</dt><dd>Tin đi đủ bốn ý, bấm vào là mở đúng tổ.</dd><dt>Chưa</dt><dd>Gửi tới điện thoại thật. Mới gửi tới một máy chủ giả.</dd></dl></div>
+          <dl><dt data-done>Đã thử</dt><dd>Tin đi đủ bốn ý, bấm vào là mở đúng tổ.</dd><dt>Chưa</dt><dd>Gửi tới điện thoại thật. Mới gửi tới máy chủ tin chạy thử trên máy tính.</dd></dl></div>
         </li>
         <li>
           <div class="chain__pic"><img src="hive/move-lift.webp@@HIVE_V@@" width="900" height="920" alt="" loading="lazy"></div>
@@ -664,6 +665,12 @@
         <thead><tr><th scope="col">Việc phải làm được</th><th scope="col">Đo được</th><th scope="col">Trạng thái</th></tr></thead>
         <tbody>@@GOALS@@</tbody>
       </table>
+      <h3 class="sec__sub">Cái gì làm đèn sai, cái gì không</h3>
+      <table class="wr" id="den-sai" style="--at:@@MISLEADS_AT@@">
+        <thead><tr><th scope="col">Đổi đúng một thứ trong bản ghi</th><th scope="col">Đèn đổi màu hoặc tắt, trong 100 giờ</th><th scope="col">Việc phải làm</th></tr></thead>
+        <tbody>@@MISLEADS@@</tbody>
+      </table>
+      <p class="note">Đo trên bản ghi thật của @@N_HIVES@@ tổ; riêng mưa, gió, keo ong và tiếng ong nội do máy tính dựng, vì chưa có bản ghi thật nào. Vạch đứt là mức cho phép, @@MISLEADS_LIMIT@@ giờ, viết ra trước khi chạy. Lúc đèn sai vì mưa hay vì keo ong, máy chưa tự biết: nhóm đã thử hai cách cho máy tự nhận ra, cả hai không đạt.</p>
       <h3 class="sec__sub">Giới hạn khi dùng</h3>
       <ul class="limits">
         <li><h4>Chưa chứng minh được ở trại khác</h4><p>Ở trại Montréal máy xếp đúng @@FARM@@ trên 100 lần so, có thể chỉ từ @@FARM_LO@@ đến @@FARM_HI@@. Cần thêm nhiều lần mất chúa có ghi ngày. Cách thử, với luật chấm viết trước: <a href="@@REPO@@/blob/main/docs/thu_o_trai.md">thử máy ở một trại thật</a>.</p></li>
@@ -673,8 +680,6 @@
         <li><h4>Đàn bỏ đi thì mới đo được một nửa</h4><p>Tiếng ong nhỏ hơn lúc khỏe từ 10 dB ba bản ghi liền thì máy báo tổ gần như im tiếng. Trên bảy đàn còn đông ong, @@HUSH_DAYS@@ ngày ghi âm, chưa lần nào báo nhầm; bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống (<a href="@@REPO@@/blob/main/docs/phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không">câu 33</a>).</p></li>
         <li><h4>Ít tổ, một loài, một mùa</h4><p>Bốn tổ ong ngoại (<i>Apis mellifera</i>), tháng 6 và 7, hai máy ghi cùng kiểu. Ong nội (<i>Apis cerana</i>) chưa đo. Học một tổ xếp đúng @@HIVES_1@@, ba tổ @@HIVES_3@@, phần tăng chủ yếu nhờ tổ cùng máy ghi, cùng đợt.</p></li>
         <li><h4>Gặp máy ghi lạ thì chưa hơn một con số đơn giản</h4><p>Cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ nó xếp đúng @@BLIND_HIVE@@ trên 100 lần so, mô hình @@AUROC_ALL@@; ở máy ghi lạ cả hai cùng @@BLIND_DEVICE@@ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa">câu 7</a>).</p></li>
-        <li><h4>Mưa to, gió lớn làm đèn sai</h4><p>Phủ tiếng mưa dựng bằng máy tính lên bản ghi thật, to ngang tiếng ong: sau sáu giờ, @@RAIN@@ trong 100 giờ đổi màu đèn; gió là @@WIND@@. Phải chờ đủ @@DAY_HOURS@@ giờ khô ráo. Chưa có bản ghi mưa thật để thử (<a href="@@REPO@@/blob/main/docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không">câu 27</a>).</p></li>
-        <li><h4>Ong trét keo bịt micro thì đèn sai</h4><p>Dựng bằng máy tính một tấm lưới bị bịt dần: còn @@SEAL_LEFT@@ trong @@SEAL_ALL@@ lỗ thì đèn đã đổi màu ở @@SEAL@@ trong 100 giờ. Dấu hiệu nhóm thử chỉ bắt được một trong ba mức bịt, nên máy chưa tự biết: mỗi lần mở tổ phải cạo lưới (<a href="@@REPO@@/blob/main/docs/phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không">câu 37</a>).</p></li>
         <li><h4>Một bản ghi lẻ không đủ, và có phần may rủi</h4><p>Có mốc, máy xếp đúng @@ONE_MARK@@ trên 100 lần so; không có mốc, @@ONE_ABS@@. Ghi cả ngày mà bắt đầu sớm hay muộn vài giây thì ước tính @@SECOND@@ trong 100 giờ vẫn đổi màu đèn; @@SECOND_TOLD@@% số giờ đó đã kèm nhãn “Chưa chắc” (<a href="@@REPO@@/blob/main/docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không">câu 26</a>).</p></li>
       </ul>
       <p class="note">Kiểm lại từng con số bằng một lệnh, hoặc đọc @@N_QUESTIONS@@ câu hỏi khó đã trả lời sẵn: <a href="@@REPO@@/blob/main/docs/phan_bien.md">hỏi và đáp phản biện</a>, <a href="@@REPO@@/blob/main/reports/nhat_ky_huan_luyen.md">nhật ký @@N_TRIALS@@ lần thử</a>, <a href="@@REPO@@/blob/main/models/nghe_to/README.md">thẻ mô hình</a>. Cần một tờ để in: <a href="@@REPO@@/blob/main/docs/tom-tat-mot-trang.pdf">tóm tắt một trang</a>.</p>

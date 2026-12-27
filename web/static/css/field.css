@@ -250,7 +250,7 @@ html[data-sun="on"] .fd-hero {
   height: 100%;
   object-fit: contain;
 }
-/* the lights of the still, in the colour of the moment; where they are: python web/scene/stills.py lights */
+/* the light of the still, in the colour of the moment; where it is: python web/scene/stills.py lights */
 .fd-hero__still i {
   position: absolute;
   top: 59.1%;
@@ -267,11 +267,6 @@ html[data-sun="on"] .fd-hero {
     transparent 100%
   );
   transform: translate(-50%, -50%);
-}
-.fd-hero__still i + i {
-  top: 30.23%;
-  left: 53.3%;
-  width: 9%;
 }
 [data-lamp] {
   --glow: 125 125 125;
@@ -1348,6 +1343,40 @@ html[data-sun="on"] .fd-play {
   margin-top: 16px;
   font-size: 17px;
 }
+/* when else the lamp is not to be trusted: the trials of the technical part in a keeper's words (src/beehive/misleads.py) */
+.fd-doubt {
+  margin-top: 4px;
+}
+.fd-doubt summary {
+  display: inline-flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 46px;
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.fd-doubt ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--gap);
+  margin: 4px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.fd-doubt li {
+  display: grid;
+  gap: 2px;
+  padding: 12px 0 16px;
+  border-top: 1px solid var(--line);
+  line-height: 1.45;
+}
+.fd-doubt b {
+  font-weight: 600;
+}
+.fd-doubt span {
+  color: var(--soft);
+}
 /* the quiet hives: a line each until somebody asks, then one small button a hive */
 .fd-rest {
   display: grid;
@@ -1366,19 +1395,19 @@ html[data-sun="on"] .fd-play {
   list-style: none;
   cursor: pointer;
 }
-.fd-rest summary::-webkit-details-marker {
+:is(.fd-rest, .fd-doubt) summary::-webkit-details-marker {
   display: none;
 }
-.fd-rest summary::after {
+:is(.fd-rest, .fd-doubt) summary::after {
   content: "";
   width: 9px;
   height: 9px;
   margin: -4px 4px 0 auto;
-  border: solid var(--u-muted);
+  border: solid var(--u-muted, var(--muted));
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-.fd-rest details[open] summary::after {
+:is(.fd-rest details, .fd-doubt)[open] summary::after {
   margin-top: 4px;
   transform: rotate(225deg);
 }
@@ -2835,6 +2864,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 1023px) {
+  .fd-doubt ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   /* the hive itself comes right under the question, then its nine days, then the words */
   .fd-hero {
     display: flex;
@@ -3030,6 +3062,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
 }
 @media (max-width: 767px) {
+  .fd-doubt ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .fd-hero .btn {
     flex: 1 1 auto;
     padding: 0 10px;

@@ -1245,14 +1245,16 @@ html[data-sun="on"] .chain__say dt[data-done]::before {
   text-align: left;
 }
 .fd-dict :is(th, td),
-.goals :is(th, td) {
+.goals :is(th, td),
+.wr :is(th, td) {
   padding: 11px 24px 11px 0;
   border-top: 1px solid var(--line);
   text-align: left;
   vertical-align: top;
 }
 .fd-dict thead th,
-.goals thead th {
+.goals thead th,
+.wr thead th {
   padding-top: 0;
   border-top: 0;
   color: var(--muted);
@@ -1264,7 +1266,8 @@ html[data-sun="on"] .chain__say dt[data-done]::before {
   font-weight: 600;
 }
 .fd-dict td,
-.goals td {
+.goals td,
+.wr td {
   color: var(--soft);
 }
 
@@ -1983,16 +1986,63 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
   }
 }
 
+/* ---- what misleads the lamp: a bar for each trial, and the dashed line of what was allowed */
+.wr__bar {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 24px;
+}
+.wr__bar i {
+  flex: none;
+  width: var(--w);
+  height: 14px;
+  border-radius: 3px;
+  background: var(--ink);
+}
+.wr__bar span {
+  color: var(--ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.wr__bar::after {
+  content: "";
+  position: absolute;
+  inset-block: -11px;
+  left: var(--at);
+  border-left: 1.5px dashed var(--muted);
+}
+[data-ok] .wr__bar i {
+  background: var(--muted);
+}
+/* a short bar's number stands behind the line, not on it */
+[data-ok] .wr__bar span {
+  margin-left: calc(var(--at) - var(--w));
+}
+.wr td a {
+  margin-left: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  white-space: nowrap;
+}
+
 /* ---- how far each goal got, and the limits */
-.goals {
+.goals,
+.wr {
   width: 100%;
   border-collapse: collapse;
   font-size: 16.5px;
   line-height: 1.45;
 }
-.goals tbody th {
+.goals tbody th,
+.wr tbody th {
   width: 38%;
   font-weight: 600;
+}
+.wr td:last-child {
+  width: 34%;
+  padding-right: 0;
 }
 .goals :is(th, td):last-child {
   width: 130px;
@@ -2048,27 +2098,38 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
 }
 @media (max-width: 767px) {
   .fd-dict thead,
-  .goals thead {
+  .goals thead,
+  .wr thead {
     display: none;
   }
   .fd-dict :is(caption, tbody, tr, th, td),
-  .goals :is(tbody, tr, th, td) {
+  .goals :is(tbody, tr, th, td),
+  .wr :is(tbody, tr, th, td) {
     display: block;
   }
   .fd-dict tbody th,
-  .goals tbody th {
+  .goals tbody th,
+  .wr tbody th {
     width: auto;
     padding: 12px 0 0;
   }
   .fd-dict tbody td,
-  .goals tbody td {
+  .goals tbody td,
+  .wr tbody td {
     width: auto;
     padding: 2px 0;
     border-top: 0;
   }
   .fd-dict tbody td:last-child,
-  .goals tbody td:last-child {
+  .goals tbody td:last-child,
+  .wr tbody td:last-child {
     padding-bottom: 12px;
+  }
+  .wr tbody td:last-child {
+    width: auto;
+  }
+  .wr__bar::after {
+    inset-block: -2px;
   }
   .limits {
     grid-template-columns: minmax(0, 1fr);

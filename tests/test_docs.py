@@ -308,8 +308,7 @@ def test_the_first_second_is_told_as_measured():
     assert round(sum(lower) / 2, 2) == 0.08 and "điểm của phút đó thấp đi chừng 0,08" in answer
     whole, cut = (next(r for r in rows("round21_first_second.csv") if r["how"] == "the same second" and r["second"] == k)["auroc"] for k in ("s0.0", "s0.5"))
     assert f"bỏ nó ra, AUROC của phút đầu là {vn(cut)}, còn nguyên thì {vn(whole)}" in part("docs/phan_bien.md", "### 5. ")
-    readme, page, guide = text("README.md"), text("web/static/index.html"), text("docs/tram_o_trai.md")
-    assert f"{100 * float(lamp['found']):.0f} trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn {share(five, 'other_lamp')} nếu ghi năm phút" in readme
+    page, guide = text("web/static/index.html"), text("docs/tram_o_trai.md")
     assert f"ước tính {share(five, 'other_lamp')} trong 100 giờ vẫn đổi màu đèn; {share(five, 'of_those_called_not_certain')}% số giờ đó" in page
     lo, hi, wrong_lo, wrong_hi = (f"{float(five[k]):.0f}" for k in ("reminders_p5", "reminders_p95", "for_nothing_p5", "for_nothing_p95"))
     assert f"ước tính từ {lo} đến {hi} lời nhắc, trong đó {wrong_lo} đến {wrong_hi} là nhầm" in guide
@@ -338,14 +337,13 @@ def test_rain_and_wind_are_told_as_measured():
     assert f"Sáu giờ mưa vẫn còn đổi đèn ở {share('spell', '6', guard='True')[0]:.0f} trong 100 giờ" in answer and f"cũng làm {100 * float(found['G1 clean hours changed']['found']):.0f} trong 100 giờ đổi đèn" in answer
     assert cells(log, "G1: lúc khô ráo, số giờ đổi đèn hay tắt đèn")[1] == f"{vn(100 * float(found['G1 clean hours changed']['found']), 1)}%"
     assert cells(log, "G4: bản ghi bị bỏ ở Montréal, nơi có mưa gió thật")[1] == f"{vn(100 * float(found['G4 left out in Montréal']['found']), 1)}%"
-    assert f"làm {rain} trong 100 giờ đổi màu đèn, gió thì {wind}" in text("README.md") and f"in {rain} of 100 hours; wind changes it in {wind}" in text("README.en.md")
-    assert f"{rain} trong 100 giờ đổi màu đèn; gió là {wind}" in text("web/static/index.html") and f"đổi đèn ở {rain} trong 100 giờ" in text("docs/tram_o_trai.md")
+    assert f"đổi đèn ở {rain} trong 100 giờ" in text("docs/tram_o_trai.md")      # README and page: tests/test_misleads.py
     dry = f"{share('in the mark only', '0')[0]:.0f}"
     assert f"ở chừng {dry} trong 100 giờ" in part("docs/huong_dan_nguoi_nuoi.md", "## 2. ") and "24 giờ khô ráo" in part("docs/huong_dan_nguoi_nuoi.md", "## 3. ")
 
 
 def test_a_sealed_microphone_is_told_as_measured():
-    """Question 37, the log, the README and the page quote round 33; and scraping the mesh stands where the keeper reads it at every opening."""
+    """Question 37 and the log quote round 33; and scraping the mesh stands where the keeper reads it at every opening."""
     pct = lambda x: f"{int(float(x) * 100 + 0.5)}"  # noqa: E731
     by = {r["holes"]: r for r in rows("round33_sealed_microphone.csv") if r["version"] != "as recorded"}
     answer, log = text("docs/phan_bien.md").split("### 37. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 33 ")[1].split("\n## Vòng 32 ")[0]
@@ -357,7 +355,7 @@ def test_a_sealed_microphone_is_told_as_measured():
     assert f"(97% số giờ); lúc còn 97 lỗ được {pct(by['97']['carries_sign'])}%, lúc còn một lỗ được {pct(by['1']['carries_sign'])}%" in answer and pct(by["10"]["carries_sign"]) == "97"
     assert not any(int(r["calls"]) for r in rows("round33_false_calls.csv") if r["in_a_row"] == "3") and rows("round33_verdict.csv")[0]["verdict"].startswith("K4")
     told = f"{pct(by['97']['other_colour'])} trong 100 giờ"
-    assert all(told in x for x in (answer, log, text("README.md"), text("web/static/index.html"), text("NHAT_KY_CAI_TIEN.md")))
+    assert all(told in x for x in (answer, log, text("NHAT_KY_CAI_TIEN.md")))        # README and page: tests/test_misleads.py
     assert "Cạo sạch keo trên lưới micro" in text("web/static/acts.js") and "Cạo sạch keo trên lưới micro" in text("docs/huong_dan_nguoi_nuoi.md")
 
 
@@ -447,7 +445,7 @@ def test_automatic_volume_is_told_as_measured():
     found = {r["rule"]: r for r in rows("round25_verdict.csv")}
     assert [r["kept"] for k, r in found.items() if k.startswith("A1")] == ["True"] * 4      # so A2 asks nothing of the keeper
     assert [r["kept"] for k, r in found.items() if k.startswith("A3")] == ["True", "False", "False"]      # so no page warns
-    for path in ("README.md", "docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/page/index.template.html"):
+    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/page/index.template.html"):      # the README: tests/test_misleads.py
         assert re.search(r"tự chỉnh âm lượng[^|\n]*(không hại|trong mức cho phép)", text(path)), path
 
 

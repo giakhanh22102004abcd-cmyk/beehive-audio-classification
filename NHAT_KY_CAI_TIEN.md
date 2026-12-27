@@ -44,8 +44,13 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Trạm chạy trên máy tính nhỏ giá rẻ.** Trước đây muốn chạy trạm phải cài cả bộ thư viện dùng lúc học. Nay trạm và máy chủ đọc đúng tệp mô hình của trang, chỉ bằng numpy: cài 71 MB, sẵn sàng trong chưa tới nửa giây (trước là 2,8 giây), nghe một bản năm phút hết 0,6 giây trên một nhân, bộ nhớ từ 770 MB còn 204 MB. Kết luận giống hệt bản đầy đủ trên 36 bản ghi thử ([câu 22](docs/phan_bien.md#22-trang-web-và-bản-python-có-cho-cùng-kết-quả)). GitHub chạy lại trạm trên chip ARM64 ở mỗi lần đẩy lên; chưa chạy trên Raspberry Pi thật.
 - **Đặt trạm bằng một lần bấm đúp.** Trước đây muốn trạm tự nhắn phải mở cửa sổ lệnh, đặt biến môi trường, rồi tự tạo việc trong Task Scheduler, quá khó với người chỉ quen nuôi ong. Nay trên Windows bấm đúp `mo-tram.cmd`, trả lời ba câu: thư mục ở đâu, điện thoại nào nhận tin, có tự chạy khi bật máy không ([cách làm](docs/tram_o_trai.md#4-chạy-trạm)). Trạm cũng tự giữ cho Windows không ngủ, vì máy ngủ thì trạm không nghe được. GitHub bấm thử trên một máy Windows thật ở mỗi lần đẩy lên, điện thoại thì vẫn là máy chủ giả.
+- **Ai mới cài Python hôm nay cũng đặt được trạm.** Trang python.org nay đưa bản 3.15, mà thư viện tính toán trạm dùng ra đời trước đó nên không có bản cho 3.15: cài sẽ hỏng, rồi trạm lại khuyên "xem lại mạng". Nay trạm nhận Python từ 3.11 đến 3.15, mỗi bản có thư viện hợp với nó, cùng câu trả lời; Python lạ hơn thì trạm nói đúng việc phải làm. Máy Windows của GitHub cài thử bằng 3.15 mỗi lần đẩy lên.
 - **Mở trang của trạm trên điện thoại: quét một mã.** Trước đây phải gõ một dãy số, và nhãn dán thùng in từ chính máy chạy trạm thì không có mã quét. Nay bấm **Mở trên điện thoại** là hiện mã, còn nhãn in ở đó tự mang địa chỉ của trạm.
 - **Trang trên iPhone đời cũ.** Mở bằng nhân của Safari 15 (iPhone 6s, 7) thì nút mất viền, thùng ong nhỏ một nửa, và không nghe được bản ghi mẫu nào, vì iPhone trước iOS 18.4 không đọc tệp OGG. Nay màu và hình giống máy mới, trang tự đọc tệp OGG bằng bộ đọc 41 KB của mình. Kèm một lời dặn cạnh sổ: Safari có thể tự xóa sổ khi bảy ngày không mở trang, nên thêm trang vào màn hình chính. Mới thử bằng nhân trình duyệt trên máy tính, chưa thử trên iPhone thật.
+
+**Lúc nào khoan tin đèn**
+
+- **Gom mười một phép thử vào một hình.** Mưa, gió, keo ong, tệp nén, máy tự chỉnh âm lượng, ghi thiếu giờ: mỗi thứ nằm ở một câu phản biện riêng, muốn biết thứ nào nặng nhất thì phải đọc bảy câu. Bảy vòng ấy cùng một thước đo và cùng một mức cho phép viết trước, nên nay xếp được cạnh nhau: ba thứ không hại, tám thứ làm đèn sai, nặng nhất là mưa to (53 trong 100 giờ) và lưới micro bị bịt (47). Phần kỹ thuật của trang có đủ con số; phần người nuôi có đúng những thứ đó, viết thành việc phải làm. Cả hai và [hình trong README](README.md#giới-hạn) lấy từ một chỗ, nên không lệch nhau được.
 
 **Keo ong và micro**
 
@@ -97,6 +102,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Mở được mà không phải cài gì**
 
+- **Micro trong hình 3D nay đúng như hướng dẫn.** Hướng dẫn dặn bọc micro trong khung gỗ căng lưới thép, còn hình 3D lại vẽ một hộp nhựa trắng có đèn, dán thẳng lên bánh tổ: làm theo hình thì vài tuần sau ong trét keo kín. Nay trong hình là đúng cái khung 10 × 10 cm ấy, nhìn qua lưới thấy micro treo bên trong; đèn chỉ còn ở hộp ngoài vách. Ảnh tĩnh, tờ treo ở lán, ảnh và phim trong README chụp lại hết.
 - **Làm lại đúng theo README trên một bản tải mới.** Tải kho từ GitHub, dựng môi trường trống, chạy đủ các lệnh của [phần tự kiểm chứng](README.md#tự-kiểm-chứng). Lộ một chỗ: trên Linux, cài theo mặc định chiếm 5,6 GB đĩa, phần lớn là thư viện cho card NVIDIA mà các lệnh đó không dùng tới. Nay `requirements.txt` mở đầu bằng dòng cài bản nhẹ, và GitHub cài đúng bằng dòng đó mỗi lần đẩy lên.
 - **Soi thư viện theo danh sách lỗ hổng đã biết.** Bốn thư viện lên bản vá. Hai thư viện giữ nguyên vì mô hình phát hành tính bằng đúng bản đó; [vì sao vẫn dùng được](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu).
 - Trên Windows, bấm đúp `mo-trang.cmd` là trang mở. Trước đây phải cài Python rồi gõ lệnh, người nuôi ong khó qua được bước này. Tệp dùng thứ có sẵn trong Windows, chỉ cho chính máy đó vào, và không đưa ra tệp nào ngoài trang. Mỗi lần đẩy lên, một máy Windows thật của GitHub bấm thử, so từng tệp của trang rồi mở bằng Edge ([bộ thử](tests/test_launcher.py)).

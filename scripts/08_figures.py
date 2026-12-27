@@ -35,6 +35,7 @@ from matplotlib.ticker import MaxNLocator
 
 import _bootstrap  # noqa: F401
 from beehive.config import FIGURES_DIR, PREDICTIONS_DIR, REPORTS_DIR, TABLES_DIR, ensure_dirs
+from beehive.misleads import LIMIT, ranked
 
 BLUE, ORANGE, AQUA, GREY = "#257de0", "#f47230", "#00b894", "#8a94a3"
 INK, MUTED, GRID = "#1c2430", "#5d6878", "#e3e7ec"
@@ -44,6 +45,7 @@ SPLIT_VI = {"random": "Phút ngẫu nhiên", "recording": "Giờ chưa nghe", "d
             "cohort": "Tổ và đợt chưa nghe", "device": "Máy ghi chưa nghe"}
 SPLITS = tuple(SPLIT_VI)
 MODEL_VI = {"logreg": "Hồi quy logistic", "svm_rbf": "SVM (RBF)", "random_forest": "Rừng ngẫu nhiên", "xgboost": "XGBoost", "lightgbm": "LightGBM"}
+NUMBER = "không một hai ba bốn năm sáu bảy tám chín mười".split()
 INSTALLED = {f.name for f in fontManager.ttflist}
 
 plt.rcParams.update({
@@ -639,6 +641,25 @@ def weather(final: dict) -> None:
     save(fig, "weather")
 
 
+def misleads(final: dict) -> None:
+    trials = ranked()
+    good = sum(s <= LIMIT for _, s in trials)
+    fig, ax = sheet(5.05, f"{NUMBER[good].capitalize()} thứ không hại, {NUMBER[len(trials) - good]} thứ làm đèn sai; thứ nào cũng có việc để làm",
+                    "Trong 100 giờ, bao nhiêu giờ đèn ra màu khác hoặc tắt, khi đổi đúng một thứ trong bản ghi của bốn tổ thật.\nMưa, gió, keo ong và ong nội do máy tính dựng từ bản ghi thật. Mức cho phép viết ra trước khi chạy: 10.", left=3.62, right=2.5, bottom=0.36, head=0.16)
+    ax.barh(range(len(trials)), [100 * s for _, s in trials], height=0.56, color=[BLUE if s <= LIMIT else ORANGE for _, s in trials], alpha=0.9, zorder=3)
+    for i, (trial, s) in enumerate(trials):
+        ax.annotate(f"{100 * s:.0f}", (100 * max(s, LIMIT), i), xytext=(5, 0), textcoords="offset points", va="center", fontweight=600, zorder=6, **CLEAR)
+        ax.annotate(trial.do, (1, i), xycoords=("axes fraction", "data"), xytext=(12, 0), textcoords="offset points", va="center", fontsize=SMALL, color=MUTED if s <= LIMIT else INK)
+    rows_of(ax, [t.what for t, _ in trials])
+    ax.tick_params(axis="y", labelsize=SMALL)
+    ax.axvline(100 * LIMIT, color=INK, lw=1, ls=(0, (4, 3)), zorder=5)
+    ax.annotate("cho phép 10", (100 * LIMIT, 1), xycoords=("data", "axes fraction"), xytext=(0, 4), textcoords="offset points", ha="center", va="bottom", fontsize=SMALL, color=MUTED)
+    ax.annotate("Việc phải làm", (1, 1), xycoords="axes fraction", xytext=(12, 4), textcoords="offset points", va="bottom", fontsize=SMALL, color=MUTED)
+    ax.set_xlim(0, 62)
+    ax.set_xticks([0, 20, 40, 60])
+    save(fig, "misleads")
+
+
 def confusion(final: dict) -> None:
     cm = np.array(final["protocols"]["hive"]["confusion"]["matrix"], float)
     share = cm / cm.sum(axis=1, keepdims=True)
@@ -660,7 +681,7 @@ def confusion(final: dict) -> None:
     save(fig, "confusion")
 
 
-ALL = (three_steps, results, per_hundred, timeline, new_farm, published, ladder, environment, own_mark, models, season, recorder, hives_needed, per_day, mark_sweep, weather, confusion)
+ALL = (three_steps, results, per_hundred, timeline, new_farm, published, ladder, environment, own_mark, models, season, recorder, hives_needed, per_day, mark_sweep, weather, misleads, confusion)
 
 
 def main(names: list[str]) -> None:

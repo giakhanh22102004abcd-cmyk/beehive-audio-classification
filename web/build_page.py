@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from beehive.hush import RULE as HUSH  # noqa: E402
 from beehive.keeper import FAR, FOUND, WORDS, named, reason  # noqa: E402  the same words as the station's messages
+from beehive.misleads import LIMIT, ranked  # noqa: E402
 
 TEMPLATE = ROOT / "web" / "page" / "index.template.html"
 PRICES = TEMPLATE.parent / "prices.json"
@@ -43,7 +44,7 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
@@ -296,6 +297,25 @@ def believed(ci_low: float, p_shift: float | None) -> str:
     return ("no", "part", "yes")[int(ci_low > 0.5) + int(p_shift is not None and p_shift <= 0.10)]
 
 
+def question(n: int) -> str:
+    """The address of one question of docs/phan_bien.md, by the anchor that GitHub gives its heading."""
+    title = re.search(rf"^### ({n}\. .+)$", (ROOT / "docs" / "phan_bien.md").read_text(encoding="utf-8"), re.M)
+    if not title:
+        raise SystemExit(f"docs/phan_bien.md has no question {n}")
+    return f"{REPO}/blob/main/docs/phan_bien.md#" + re.sub(r"[^\w\- ]", "", title[1].lower()).replace(" ", "-")
+
+
+def misleads() -> dict:
+    """What puts the lamp wrong, twice from the same trials: with the numbers for the technical part, and in a keeper's words, the
+    worst first, for the yard."""
+    trials, full = ranked(), 0.60
+    rows = "".join(
+        f'<tr{" data-ok" if s <= LIMIT else ""}><th scope="row">{t.what}</th><td><span class="wr__bar" style="--w:{100 * s / full:.1f}%"><i></i><span>{per100(s)}</span></span></td>'
+        f'<td>{t.do} <a href="{question(t.question)}">câu {t.question}</a></td></tr>' for t, s in trials)
+    wrong = "".join(f"<li><b>{t.keeper}</b><span>{t.do}</span></li>" for t, _ in reversed(trials) if t.keeper)
+    return {"MISLEADS": rows, "DOUBT": wrong, "MISLEADS_LIMIT": per100(LIMIT), "MISLEADS_AT": f"{100 * LIMIT / full:.2f}%"}
+
+
 def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:
     """The project's goals, each with what was measured and how far it got; then the count in words."""
     words = {"yes": "Đạt", "part": "Một phần", "no": "Chưa đạt"}
@@ -523,10 +543,6 @@ def main(check: bool = False) -> int:
         "FARM_SCORED": thousands(farm["scored"]),
         "CLEAN_HIVE": per100(float(table("round18_repeated_minutes.csv", split="hive", fitted_on="every minute", scored_on="without the repeats")["all"])),
         "FALSE": per100(float(table("round20_minutes_per_hour.csv", minutes="as published, the repeated minute too")["lit_in_calm"])),
-        "SEAL": per100(float(table("round33_sealed_microphone.csv", version="one hole in twenty")["other_colour"])),
-        "SEAL_LEFT": table("round33_sealed_microphone.csv", version="one hole in twenty")["holes"], "SEAL_ALL": thousands(int(table("round33_sealed_microphone.csv", version="open mesh")["holes"])),
-        "RAIN": per100(float(table("round22_verdict.csv", rule="R1 rain")["found"])),
-        "WIND": per100(float(table("round22_verdict.csv", rule="R1 wind")["found"])),
         "BLIND_HIVE": per100(float(table("round29_number_chosen_blind.csv", test="hive")["auroc"])),
         "BLIND_DEVICE": per100(float(table("round29_number_chosen_blind.csv", test="device")["auroc"])),
         "ACCEPTED_LATER": per100(float(table("round26_hour_of_acceptance.csv", how="scored again", hives="all three", move_h="+24")["auroc"])),
@@ -570,6 +586,7 @@ def main(check: bool = False) -> int:
         **quiz_words(rows, samples),
         "TWO_TONGUES": two_tongues(rules, hives),
         **labour(1 - levels["watch"]["specificity"], flagged_at_new_farm()),
+        **misleads(),
     }
     tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE)))
 

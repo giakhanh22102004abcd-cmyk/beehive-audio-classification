@@ -152,7 +152,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 
 Địa chỉ của trang là [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
 
-Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cả ba chỉ cần `pip install -r requirements-tram.txt` (71 MB, Python 3.11 trở lên), nên một máy tính nhỏ giá rẻ là đủ; riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
+Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cả ba chỉ cần `pip install -r requirements-tram.txt` (71 MB, Python từ 3.11 đến 3.15), nên một máy tính nhỏ giá rẻ là đủ; riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
 
 ## Tự kiểm chứng
 
@@ -172,8 +172,12 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 
 ## Giới hạn
 
-> **Mục tiêu:** dùng đúng chỗ.\
-> **Điểm nhấn:** máy không nhắc chưa có nghĩa là tổ khỏe.
+> **Mục tiêu:** dùng đúng chỗ, và biết lúc nào khoan tin đèn.\
+> **Điểm nhấn:** máy không nhắc chưa có nghĩa là tổ khỏe. Mưa to, gió lớn và lưới micro bị keo ong bịt đều làm đèn sai mà máy không tự biết.
+
+![Mười một phép thử, trong 100 giờ có bao nhiêu giờ đèn ra màu khác hoặc tắt. Trong mức cho phép 10: tệp MP3 hay M4A nén từ 128 kbit/s 5, máy ghi tự chỉnh âm lượng 9, bấm máy sớm hay muộn vài giây mà mỗi giờ ghi 5 phút 10. Vượt mức: sáu giờ gió lớn 16, bấm máy sớm hay muộn vài giây mà mỗi giờ ghi 1 phút 18, sáu giờ không có bản ghi 23, tiếng cao như ong nội 27, đổi sang tệp nén mạnh 32, ghi tiếng lúc khỏe đúng hôm mưa to 40, lưới micro bị keo ong bịt còn 1 trong 20 lỗ 47, sáu giờ mưa to 53](reports/figures/misleads.png)
+
+*Từng phép thử: loại tệp ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), giây bấm máy ([26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), mưa gió và mất bản ghi ([27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), âm lượng ([29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)), ong nội ([34](docs/phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)), keo ong ([37](docs/phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)). Nhóm chưa có bản ghi thật nào của mưa to, lưới bịt keo hay ong nội.*
 
 - **Ít sự kiện.** Hai đợt bắt chúa ở một nơi, hai lần mất chúa ở một trại khác. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, có ghi ngày; hiện có 2.
 - **Bỏ sót.** Mức theo dõi bỏ sót 35% số giờ có vấn đề, mức báo động bỏ sót 62%.
@@ -182,12 +186,9 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 - **Gặp máy ghi lạ thì chưa hơn một con số đơn giản.** Cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ được 0,67, kém mô hình; ở máy ghi lạ được 0,69, ngang mô hình. Cũng một con số, nếu chọn sau khi đã nhìn cả bốn tổ thì được 0,86: phần hơn là nhờ nhìn trước ([câu 7](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 - **Chỉ nghe ra chuyện ong chúa.** Máy chưa học bệnh ấu trùng hay ve, và chưa tách được mất chúa với chúa mới chưa được nhận.
 - **Đàn bỏ đi thì mới đo được một nửa.** Tiếng ong chưa bằng một phần mười lúc khỏe (nhỏ hơn 10 dB) ba bản ghi liền thì máy báo tổ gần như im tiếng. Trên bảy đàn còn đông ong, 76 ngày ghi âm, chưa lần nào báo nhầm. Bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống ([câu 33](docs/phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
-- **Đèn chưa dùng được cho ong nội.** Mô hình chỉ học ong ngoại. Ong nội nhỏ hơn, đập cánh 306 lần một giây thay vì 235; kéo tiếng lên cao như vậy thì đèn đổi màu ở 27 trong 100 giờ, luật cho phép 10. Vì vậy chọn “Ong nội” là trang và trạm thôi thắp đèn, chỉ giữ sổ, lịch mở và lời báo khi tổ gần như im tiếng ([câu 34](docs/phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)).
-- **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
-- **Một phần là may rủi.** Máy ghi bắt đầu sớm hay muộn vài giây cũng đủ đổi màu đèn: 18 trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn 10 nếu ghi năm phút. Chín phần mười số giờ ấy trang đã ghi "Chưa chắc lắm" ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
-- **Mưa to, gió lớn làm đèn sai.** Nhóm phủ tiếng mưa, tiếng gió do máy tính dựng lên bản ghi thật: sáu giờ mưa to ngang tiếng ong làm 53 trong 100 giờ đổi màu đèn, gió thì 16. Chờ đủ 24 giờ khô ráo rồi hãy tin đèn; mưa nhiều ngày liền thì mở theo lịch. Chưa có bản ghi mưa thật nào để thử ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
-- **Ong trét keo bịt micro thì đèn sai, và máy chưa tự biết.** Dựng bằng máy tính một tấm lưới bịt dần: còn một trong hai mươi lỗ thì đèn đổi màu ở 47 trong 100 giờ. Vì vậy cạo lưới nằm trong động tác cuối của mỗi lần mở tổ ([câu 37](docs/phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)).
-- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, [máy ghi tự ráp](docs/may_ghi_tu_rap.md) mới chạy trong máy giả lập, chưa có cán bộ thú y xem lại phần nhìn bệnh. Máy ghi tự chỉnh âm lượng mới thử bằng máy tính, và không hại ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
+- **Đèn chưa dùng được cho ong nội.** Mô hình chỉ học ong ngoại. Ong nội đập cánh 306 lần một giây thay vì 235; kéo tiếng lên cao như vậy thì đèn đổi màu ở 27 trong 100 giờ. Chọn “Ong nội” là trang và trạm thôi thắp đèn, chỉ giữ sổ, lịch mở và lời báo khi tổ gần như im tiếng ([câu 34](docs/phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)).
+- **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)). Mưa nhiều ngày liền thì đừng nhìn đèn, mở tổ theo lịch.
+- **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, [máy ghi tự ráp](docs/may_ghi_tu_rap.md) mới chạy trong máy giả lập, chưa có cán bộ thú y xem lại phần nhìn bệnh. Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
 
 ## Năng lực thể hiện qua dự án
 

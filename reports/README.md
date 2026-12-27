@@ -14,7 +14,7 @@
 | Biết máy nghe thấy gì mà báo | [`why.json`](why.json), giải thích ở [câu 7 phần phản biện](../docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) |
 | Tự tính lại các con số | `python scripts/check_report.py` |
 
-## 17 hình, 17 câu trả lời
+## 18 hình, 18 câu trả lời
 
 > **Mục tiêu:** hiểu dự án chỉ bằng cách xem hình.\
 > **Điểm nhấn:** xem bốn hình đầu là đủ nắm ý chính.
@@ -39,6 +39,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | [per_day](figures/per_day.png) | Mỗi ngày cần ghi mấy lần? | Càng đều càng tốt: 24 bản 0,81, 4 bản 0,66 |
 | [hives_needed](figures/hives_needed.png) | Thêm tổ có giúp không? | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm |
 | [weather](figures/weather.png) | Khi nào hay nhắc nhầm? | Buổi tối, và khi trong tổ 25–32 °C |
+| [misleads](figures/misleads.png) | Cái gì làm đèn sai, cái gì không? | Ba thứ không hại, tám thứ làm đèn sai; nặng nhất là mưa to và lưới micro bị keo bịt |
 | [confusion](figures/confusion.png) | Máy có gọi được tên vấn đề không? | Chưa: chỉ 27% bản ghi mất chúa được đoán đúng tên |
 
 ## Bảng số

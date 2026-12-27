@@ -99,9 +99,23 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **A colony that has left is only half measured.** When three recordings running are 10 dB softer than the hive's own healthy sound, a tenth of its power, the keeper is told that the hive has fallen nearly silent. On seven living colonies and 76 days of recordings this was never wrong. How many empty boxes it catches is unknown: there is no recording of one.
 - **No lamp for the native bee.** The model has only heard *Apis mellifera*. *Apis cerana*, which many keepers in Vietnam have, is smaller and beats its wings 306 times a second, not 235. Raising the pitch of every recording by as much changes the lamp in 27 of 100 hours; the rule written beforehand allowed 10. So page and station light no lamp for a hive marked as native bees; the notebook, the calendar of inspections and the warning that a hive has fallen nearly silent stay.
 - **It needs regular recordings.** A single minute reaches an AUROC of 0.64; going from 24 to 4 recordings a day lowers it from 0.81 to 0.66.
-- **Partly luck.** A recorder that starts a few seconds earlier or later changes the lamp in 18 of 100 hours at one minute per hour; at five minutes per hour the estimate is 10.
-- **Rain and wind mislead the lamp.** Computer-made rain, as loud as the bees and laid over the real recordings for six hours, changes the lamp in 53 of 100 hours; wind changes it in 16. Wait for 24 dry hours before trusting a lamp; in weeks of rain, open the hives on schedule. There is no recording of real rain to test with.
-- **Not tried in the field.** No real beekeeper has used it, our [low-cost recorder](docs/may_ghi_tu_rap.md) has only run on a simulated board, and no veterinarian has reviewed the part on diseases. Recorders that set their own volume were tried by computer only, where they did no harm. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
+- **Not tried in the field.** No real beekeeper has used it, our [low-cost recorder](docs/may_ghi_tu_rap.md) has only run on a simulated board, and no veterinarian has reviewed the part on diseases. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
+
+**What misleads the lamp, and what does not.** One thing at a time was changed in the recordings of the same four hives, and the lamp of every hour was read again. The rules allowed 10 hours in 100. Rain, wind, propolis and the native bee were made by computer; there is no real recording of any of them yet. The model cannot tell by itself that rain or a sealed microphone has misled it.
+
+| Changed | Hours in 100 with a wrong lamp | What the keeper does |
+| --- | ---: | --- |
+| MP3 or M4A files from 128 kbit/s | 5 | Fine to use |
+| A recorder that sets its own volume | 9 | Fine to use |
+| Starting a few seconds earlier or later, 5 minutes an hour | 10 | Fine to use |
+| Six hours of strong wind | 16 | Wait for 24 calm hours |
+| Starting a few seconds earlier or later, 1 minute an hour | 18 | Record 5 minutes an hour |
+| Six hours without a recording | 23 | Wait for a full day of recordings |
+| A hum as high as that of the native bee | 27 | Mark the hive as native bees: no lamp then |
+| Changing to MP3 files at 32 kbit/s halfway | 32 | Keep to one kind of file, WAV at best |
+| The healthy sound recorded in heavy rain | 40 | Record it on a dry day |
+| Propolis: 1 hole in 20 left in the microphone's mesh | 47 | Scrape the mesh at every inspection |
+| Six hours of heavy rain | 53 | Wait for 24 dry hours; in weeks of rain, open on schedule |
 
 ## Try it
 
