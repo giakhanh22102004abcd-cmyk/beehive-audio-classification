@@ -173,11 +173,11 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 ## Giới hạn
 
 > **Mục tiêu:** dùng đúng chỗ, và biết lúc nào khoan tin đèn.\
-> **Điểm nhấn:** máy không nhắc chưa có nghĩa là tổ khỏe. Mưa to, gió lớn và lưới micro bị keo ong bịt đều làm đèn sai mà máy không tự biết.
+> **Điểm nhấn:** máy không nhắc chưa có nghĩa là tổ khỏe. Mưa to, gió lớn, tiếng ồn sát thùng và lưới micro bị keo ong bịt đều làm đèn sai mà máy không tự biết.
 
-![Mười một phép thử, trong 100 giờ có bao nhiêu giờ đèn ra màu khác hoặc tắt. Trong mức cho phép 10: tệp MP3 hay M4A nén từ 128 kbit/s 5, máy ghi tự chỉnh âm lượng 9, bấm máy sớm hay muộn vài giây mà mỗi giờ ghi 5 phút 10. Vượt mức: sáu giờ gió lớn 16, bấm máy sớm hay muộn vài giây mà mỗi giờ ghi 1 phút 18, sáu giờ không có bản ghi 23, tiếng cao như ong nội 27, đổi sang tệp nén mạnh 32, ghi tiếng lúc khỏe đúng hôm mưa to 40, lưới micro bị keo ong bịt còn 1 trong 20 lỗ 47, sáu giờ mưa to 53](reports/figures/misleads.png)
+![Mười bốn phép thử, trong 100 giờ có bao nhiêu giờ đèn ra màu khác hoặc tắt. Trong mức cho phép 10: tệp MP3 hay M4A nén từ 128 kbit/s 5, máy ghi tự chỉnh âm lượng 9, bấm máy sớm hay muộn vài giây mà mỗi giờ ghi 5 phút 10. Vượt mức: sáu giờ gió lớn 16, bấm máy sớm hay muộn vài giây mà mỗi giờ ghi 1 phút 18, sáu giờ không có bản ghi 23, sáu giờ có máy nổ hay xe chạy hay loa sát thùng 27, tiếng cao như ong nội 27, đổi sang tệp nén mạnh 32, ghi tiếng lúc khỏe đúng hôm mưa to 40, lưới micro bị keo ong bịt còn 1 trong 20 lỗ 47, sáu giờ mưa to 53, sát đường xe chạy ồn suốt ngày đêm 56, ghi tiếng lúc khỏe khi máy nổ đang chạy 74](reports/figures/misleads.png)
 
-*Từng phép thử: loại tệp ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), giây bấm máy ([26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), mưa gió và mất bản ghi ([27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), âm lượng ([29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)), ong nội ([34](docs/phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)), keo ong ([37](docs/phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)). Nhóm chưa có bản ghi thật nào của mưa to, lưới bịt keo hay ong nội.*
+*Từng phép thử: loại tệp ([câu 25](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), giây bấm máy ([26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)), mưa gió và mất bản ghi ([27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)), âm lượng ([29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)), ong nội ([34](docs/phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)), keo ong ([37](docs/phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)), máy nổ, xe và loa ([38](docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Nhóm chưa có bản ghi thật nào của mưa to, lưới bịt keo, máy nổ cạnh thùng hay ong nội.*
 
 - **Ít sự kiện.** Hai đợt bắt chúa ở một nơi, hai lần mất chúa ở một trại khác. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, có ghi ngày; hiện có 2.
 - **Bỏ sót.** Mức theo dõi bỏ sót 35% số giờ có vấn đề, mức báo động bỏ sót 62%.
@@ -199,8 +199,8 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [37 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 57 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [38 câu phản biện](docs/phan_bien.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 58 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -215,10 +215,10 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
-| 37 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 38 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 57 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 58 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

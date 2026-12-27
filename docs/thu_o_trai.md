@@ -75,6 +75,7 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 | Một tổ mất chúa bị mở năm lần, đếm thành năm lần đúng | Mỗi tổ một lần trong 28 ngày |
 | Tổ kêu lạ vì vừa bị mở hôm qua | Ghi lại mọi lần mở, kể cả lần không theo đèn |
 | Đèn đỏ vì vừa mưa to, gió lớn | Chỉ đi mở theo đèn khi đã khô ráo đủ 24 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)) |
+| Đèn đỏ vì máy nổ, loa hay đường xe sát thùng | Chọn thùng ở chỗ yên; ngày nào có máy chạy thì ghi vào sổ, chờ đủ 24 giờ yên mới đi mở theo đèn ([câu 38](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)) |
 | Đổi tiếng lúc khỏe giữa chừng | Mỗi tổ một tiếng lúc khỏe từ đầu tới cuối ([câu 28](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)) |
 | Trộn ong nội với ong ngoại | Khai *Giống ong* ở từng tổ. Tổ ong nội không có đèn, nên lệnh chấm tự bỏ ra |
 | Bắt chúa ra cho đủ số | Đó là thí nghiệm khác: chấm riêng, nói rõ là chúa bị bắt |

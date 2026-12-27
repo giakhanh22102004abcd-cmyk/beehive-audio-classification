@@ -1,6 +1,6 @@
 """What puts the lamp wrong and what does not, told in one place.
 
-Seven rounds of trials asked the same question of the same four hives: change one thing in the recordings, read the lamp of
+Eight rounds of trials asked the same question of the same four hives: change one thing in the recordings, read the lamp of
 every scored hour again, and count the hours whose lamp shows another colour or has gone out. The limit was written down before each
 run: at most 10 in 100 hours. Each trial has its own table in ``reports/tables``; this module puts them side by side for the figure of
 the README (``scripts/08_figures.py``), for both lists on the page (``web/build_page.py``: the numbers for the technical part, the same
@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 TABLES = Path(__file__).resolve().parents[2] / "reports" / "tables"
-LIMIT = 0.10  # of the scored hours, written before each of the seven rounds
+LIMIT = 0.10  # of the scored hours, written before each of the eight rounds
 
 
 class Trial(NamedTuple):
@@ -38,6 +38,9 @@ TRIALS = (
     Trial("Giữa chừng đổi sang tệp nén mạnh, MP3 32 kbit/s", "Giữ một loại tệp, tốt nhất là WAV", 25, "round19_compressed_files.csv", {"format": ("mp3_32",), "use": ("later",)}, ("other_lamp",), "Giữa chừng đổi sang loại tệp khác"),
     Trial("Ghi tiếng lúc khỏe đúng hôm mưa to", "Chọn ngày khô ráo mà ghi", 27, "round22_verdict.csv", {"rule": ("R2 mark in rain",)}, ("found",), "Tiếng lúc khỏe ghi đúng hôm mưa to"),
     Trial("Ong trét keo, lưới micro còn 1 trong 20 lỗ", "Cạo lưới mỗi lần mở tổ", 37, "round33_sealed_microphone.csv", {"version": ("one hole in twenty",)}, ("other_colour", "gone_dark"), "Lâu chưa cạo lưới micro"),
+    Trial("Sáu giờ ồn sát thùng: máy nổ, xe chạy hay loa", "Dời ra xa, chờ đủ 24 giờ yên", 38, "round34_verdict.csv", {"rule": tuple(f"N1 {k}, six hours" for k in ("engine", "road", "voices"))}, ("found",), "Máy nổ, loa hay xe chạy sát thùng mấy giờ liền"),
+    Trial("Sát đường, xe chạy ồn suốt ngày đêm", "Đừng đặt máy ghi ở đó", 38, "round34_verdict.csv", {"rule": ("N3 road, every hour",)}, ("found",), "Thùng sát đường, xe chạy suốt ngày"),
+    Trial("Ghi tiếng lúc khỏe khi máy nổ đang chạy", "Tắt máy nổ, tắt loa rồi mới ghi", 38, "round34_verdict.csv", {"rule": ("N4 engine, in the healthy hours only",)}, ("found",), "Tiếng lúc khỏe ghi khi máy nổ, loa đang ồn"),
     Trial("Sáu giờ mưa to", "Chờ đủ 24 giờ khô ráo", 27, "round22_verdict.csv", {"rule": ("R1 rain",)}, ("found",)),
 )
 

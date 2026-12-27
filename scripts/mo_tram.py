@@ -104,7 +104,7 @@ def the_yard(before: str) -> Path:
     many = ask("     Thư mục còn trống. Trại có mấy tổ?", "5")
     for k in range(1, min(int(many) if many.isdecimal() else 5, 500) + 1):
         (yard / f"To {k}" / "khoe").mkdir(parents=True, exist_ok=True)
-    print(f"     Đã tạo thư mục cho từng tổ trong {yard}. Bản ghi của tổ nào bỏ vào thư mục của tổ đó; mười hai bản đầu, lúc vừa"
+    print(f"     Đã tạo thư mục cho từng tổ trong {yard}. Bản ghi của tổ nào bỏ vào thư mục của tổ đó; mười hai bản đầu, ngày khô ráo, tắt máy nổ và loa ở gần, lúc vừa"
           "\n     mở tổ thấy chúa và trứng mới, bỏ vào thư mục khoe. Trại chia khu thì tạo thư mục Khu A, Khu B rồi kéo các tổ vào.")
     return yard
 

@@ -22,7 +22,7 @@
 | --- | --- |
 | Xếp thứ tự tổ cần mở khi có nhiều tổ | Kết luận tổ khỏe vì máy không nhắc |
 | Theo dõi một tổ qua nhiều ngày, có mốc | Đoán từ một bản ghi lẻ, không mốc (AUROC 0,57) |
-| Khi 24 giờ qua khô ráo, lặng gió | Trong lúc mưa to, gió lớn và một ngày sau đó ([câu 27](../../docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)) |
+| Khi 24 giờ qua khô ráo, lặng gió, không có máy nổ hay loa sát thùng | Trong lúc mưa to, gió lớn, ồn sát thùng và một ngày sau đó ([câu 27](../../docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không), [câu 38](../../docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)) |
 | Nghiên cứu, học tập, so cách chấm | So mức tuyệt đối giữa hai tổ hoặc hai máy ghi |
 | Kèm việc mở tổ kiểm tra bằng mắt | Tự động ra quyết định thay người nuôi |
 

@@ -1,7 +1,7 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 57 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 58 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md), từ 08/12/2026; phần mềm quanh nó: 2.1.0, từ 27/12/2026.
 
@@ -51,7 +51,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Lúc nào khoan tin đèn**
 
-- **Gom mười một phép thử vào một hình.** Mưa, gió, keo ong, tệp nén, máy tự chỉnh âm lượng, ghi thiếu giờ: mỗi thứ nằm ở một câu phản biện riêng, muốn biết thứ nào nặng nhất thì phải đọc bảy câu. Bảy vòng ấy cùng một thước đo và cùng một mức cho phép viết trước, nên nay xếp được cạnh nhau: ba thứ không hại, tám thứ làm đèn sai, nặng nhất là mưa to (53 trong 100 giờ) và lưới micro bị bịt (47). Phần kỹ thuật của trang có đủ con số; phần người nuôi có đúng những thứ đó, viết thành việc phải làm. Cả hai và [hình trong README](README.md#giới-hạn) lấy từ một chỗ, nên không lệch nhau được.
+- **Máy nổ, đường xe, loa cạnh trại (58).** Mưa, gió, keo ong đã thử, còn tiếng ồn do người làm ra thì hướng dẫn chưa có một chữ nào. Dựng ba tiếng bằng máy tính, phủ lên bản ghi thật: to ngang tiếng ong sáu giờ thì đèn sai ở 21 đến 27 trong 100 giờ; máy nổ dời ra xa gấp ba, loa và đường xe xa gấp mười thì hết hại. Điều không ai ngờ: nặng nhất là lỡ ghi *tiếng lúc khỏe* khi máy nổ đang chạy, đèn về sau sai ở 74 trong 100 giờ, hơn cả mưa to. Nay trang, hướng dẫn, trạm và tờ treo ở lán đều dặn tắt máy nổ, tắt loa trước khi ghi tiếng khỏe ([câu 38](docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Thêm [quy tắc 58](reports/chung_cat/quy_tac.md).
+- **Gom mười bốn phép thử vào một hình.** Mưa, gió, keo ong, tiếng ồn, tệp nén, máy tự chỉnh âm lượng, ghi thiếu giờ: mỗi thứ nằm ở một câu phản biện riêng, muốn biết thứ nào nặng nhất thì phải đọc tám câu. Tám vòng ấy cùng một thước đo và cùng một mức cho phép viết trước, nên nay xếp được cạnh nhau: ba thứ không hại, mười một thứ làm đèn sai, nặng nhất là tiếng khỏe ghi trong tiếng máy nổ (74 trong 100 giờ), đường xe ồn suốt ngày đêm (56), mưa to (53) và lưới micro bị bịt (47). Phần kỹ thuật của trang có đủ con số; phần người nuôi có đúng những thứ đó, viết thành việc phải làm. Cả hai và [hình trong README](README.md#giới-hạn) lấy từ một chỗ, nên không lệch nhau được.
 
 **Keo ong và micro**
 

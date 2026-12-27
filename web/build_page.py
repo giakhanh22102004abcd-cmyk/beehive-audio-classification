@@ -308,12 +308,12 @@ def question(n: int) -> str:
 def misleads() -> dict:
     """What puts the lamp wrong, twice from the same trials: with the numbers for the technical part, and in a keeper's words, the
     worst first, for the yard."""
-    trials, full = ranked(), 0.60
+    trials, full = ranked(), 0.90
     rows = "".join(
         f'<tr{" data-ok" if s <= LIMIT else ""}><th scope="row">{t.what}</th><td><span class="wr__bar" style="--w:{100 * s / full:.1f}%"><i></i><span>{per100(s)}</span></span></td>'
         f'<td>{t.do} <a href="{question(t.question)}">câu {t.question}</a></td></tr>' for t, s in trials)
     wrong = "".join(f"<li><b>{t.keeper}</b><span>{t.do}</span></li>" for t, _ in reversed(trials) if t.keeper)
-    return {"MISLEADS": rows, "DOUBT": wrong, "MISLEADS_LIMIT": per100(LIMIT), "MISLEADS_AT": f"{100 * LIMIT / full:.2f}%"}
+    return {"MISLEADS": rows, "DOUBT": wrong, "MISLEADS_LIMIT": per100(LIMIT), "ENGINE_MARK": per100(dict((t.what, s) for t, s in trials)["Ghi tiếng lúc khỏe khi máy nổ đang chạy"]), "MISLEADS_AT": f"{100 * LIMIT / full:.2f}%"}
 
 
 def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:

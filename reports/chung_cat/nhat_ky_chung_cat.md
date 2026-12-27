@@ -1,11 +1,40 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 27 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao.
+> **Điểm nhấn:** 28 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 34 (lần 58), 27/12/2026: máy nổ, đường xe, loa cạnh trại thì đèn có còn đúng
+
+> **Mục tiêu:** biết tiếng ồn do người làm ra hại tới đâu, và phải đặt thùng xa bao nhiêu.\
+> **Điểm nhấn:** **cả ba thứ tiếng đều làm đèn sai.** Nặng nhất không phải ngày ồn mà là *tiếng lúc khỏe ghi trong tiếng ồn*: máy nổ chạy đúng lúc đó thì về sau đèn sai ở **74 trong 100 giờ**, nặng nhất trong mười bốn thứ đã thử.
+
+Tệp: `scripts/experiments/round34_noise_of_people.py`, luật ở đầu tệp, lên GitHub trong commit [`c12bae2`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/c12bae2) lúc 14:50, trước khi phủ tiếng nào lên bản ghi nào. Bảng: `round34_noise_of_people.csv`, `round34_noise_of_people_scores.csv`, `round34_verdict.csv`.
+
+**Vì sao có vòng này.** Mưa, gió, keo ong đã thử. Trại ở ta còn có máy bơm, máy phát điện, đường xe máy, nhà có loa, mà hướng dẫn chưa có một chữ nào về chúng.
+
+**Cách đo.** Ba tiếng do máy tính dựng, đi qua vách thùng (tiếng cao trên 500 Hz bị chặn dần, 6 dB mỗi quãng tám), phủ lên phút đầu của 1.222 bản ghi SBCM ở ba mức: to bằng tiếng ong lúc chính tổ đó khỏe, nhỏ hơn 10 dB, nhỏ hơn 20 dB. Mức ồn đứng yên, không to nhỏ theo ong. Công thức phát hành học trên ba tổ kia, đọc như sản phẩm đọc.
+
+| Đèn đổi màu, phần trăm số giờ | Máy nổ | Xe chạy | Người nói, loa |
+| --- | ---: | ---: | ---: |
+| N1: sáu giờ, to ngang tiếng ong | 21,3% | 27,0% | 21,9% |
+| N2: sáu giờ, nhỏ hơn 10 dB | 9,6% | 14,1% | 16,7% |
+| N2: sáu giờ, nhỏ hơn 20 dB | 2,4% | 2,3% | 4,1% |
+| N3: suốt ngày đêm, cả lúc ghi tiếng khỏe | 29,2% | 55,9% | 39,6% |
+| N3: ba giờ mỗi tối, cả lúc ghi tiếng khỏe | 10,3% | 18,6% | 15,0% |
+| N4: chỉ lúc ghi tiếng khỏe | 73,8% | 66,2% | 60,0% |
+| Đã yên 18 giờ, sau một đợt sáu giờ | 15,3% | 17,8% | 15,8% |
+
+Phút giữ nguyên cho AUROC 0,700, đúng bằng vòng 25, nên lần chạy được tính (N5).
+
+**Quyết định theo luật.** N1: cả ba đều làm đèn sai. N2: máy nổ dời ra xa gấp ba là đủ (vừa trong mức cho phép), đường xe và loa phải xa gấp mười. N3: chỗ ồn suốt ngày đêm thì đừng đặt máy ghi, vì ghi tiếng khỏe trong đúng tiếng ồn ấy cũng không cứu được. N4: lúc ghi tiếng khỏe phải tắt máy nổ, tắt loa. N6: không đi tìm dấu hiệu tự nhận. Mô hình và hai vạch giữ nguyên. Thêm quy tắc 58.
+
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Khi ồn suốt ngày đêm và to ngang tiếng ong, máy nổ không làm hỏng việc xếp giờ xấu trên giờ yên (AUROC 0,76), còn đường xe thì hỏng hẳn (0,50, bằng đoán mò). Tiếng máy nổ đều đều; tiếng xe lúc có lúc không, mà mô hình lại nghe chính độ đều của tiếng.
+
+**Chưa biết.** Chưa có bản ghi thật nào của một thùng có máy nổ chạy bên cạnh. Vách thùng thật có thể chặn nhiều hơn, còn cửa tổ thì hở.
 
 ## Vòng 33 (lần 57), 27/12/2026: ong trét keo bịt micro thì đèn sai từ lúc nào
 

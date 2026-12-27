@@ -30,6 +30,14 @@
 ✅ *Đúng khi:* Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
 ❌ *Hay sai:* Micro không bọc lưới, hay lưới lâu không cạo: ong trét keo bịt mất, đèn sai mà máy không tự biết ([câu 37 phần phản biện](phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)). Tháng sau đổi sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
 
+**Chỗ có ồn không?** Máy nổ, máy bơm, loa hay đường xe sát thùng làm đèn sai mà máy không tự biết ([câu 38 phần phản biện](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Trước khi đặt hẳn, ghi thử một phút lúc đang ồn rồi nghe lại.
+
+| Nghe lại thấy | Làm gì |
+| --- | --- |
+| Tiếng ồn to ngang tiếng ong | Dời ra xa rồi ghi thử lại: máy nổ xa gấp ba, loa và đường xe xa gấp mười |
+| Chỉ ồn vài giờ rồi thôi | Chờ đủ 24 giờ yên rồi hãy tin đèn |
+| Ồn suốt ngày đêm mà không dời được | Đừng đặt máy ở đó, mở tổ theo lịch. Ghi tiếng khỏe trong đúng tiếng ồn ấy cũng không cứu được |
+
 **Chỉnh máy thế nào**
 
 | Trong máy ghi | Chọn | Vì sao |
@@ -60,13 +68,13 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 <img src="../web/static/hive/step-2.webp" width="560" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
 
-1. Chọn ngày khô ráo, lặng gió. Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
+1. Chọn ngày khô ráo, lặng gió. **Tắt máy nổ, máy bơm, loa ở gần.** Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
 2. Đậy nắp, chờ ong yên lại.
 3. Ghi ít nhất 3 bản; tốt nhất là mỗi giờ một bản, đủ 12 giờ.
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
-❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ.
+❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ; ghi khi máy nổ đang chạy thì tới 74.
 
 **Tiếng này dùng được bao lâu?** Nhóm mới thử tới 30 ngày, và tới đó vẫn dùng được. Lâu hơn, hay sang mùa khác, thì chưa ai biết. Vì vậy cứ giữ lịch mở định kỳ, và đừng tự ý thay tiếng mới sau mỗi lần mở tổ: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 
@@ -80,7 +88,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 1. Để máy ghi cả ngày lẫn đêm, mỗi giờ một bản năm phút; ít nhất 8 bản mỗi ngày.
 2. Trước mỗi lượt đi mở tổ, rút thẻ rồi [đưa cả thẻ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần). Mỗi tuần một lần là đủ; đưa vào thường hơn thì biết sớm hơn. Có [trạm ở trại](tram_o_trai.md) thì tiếng tự về, không phải rút thẻ.
 3. Nhìn đèn: xanh thì để yên, vàng thì ghi thêm, đỏ thì mở tổ hôm nay hoặc ngày mai.
-4. Vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Mưa hết ngày này qua ngày khác thì đừng dựa vào đèn: mở tổ theo lịch định kỳ. Trong phép thử, sáu giờ mưa to đổi màu đèn ở quá nửa số giờ ([câu 27 phần phản biện](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
+4. Vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Mưa hết ngày này qua ngày khác thì đừng dựa vào đèn: mở tổ theo lịch định kỳ. Trong phép thử, sáu giờ mưa to đổi màu đèn ở quá nửa số giờ ([câu 27 phần phản biện](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Máy nổ, loa vừa chạy mấy giờ sát thùng thì cũng chờ như vậy.
 5. **Lịch mở định kỳ thì để trang đếm.** Đèn xanh không thay được lượt này, vì máy không nghe ra bệnh và ve. Tổ nào lâu chưa mở, trang xếp riêng vào mục *Tới lịch mở định kỳ*; bấm **Xếp vào lượt đi hôm nay** là đi luôn cùng các tổ đỏ. Trang tính từ lần mở cuối bạn ghi trong sổ, hoặc từ ngày lấy tiếng lúc khỏe. Lúc đầu lịch là 30 ngày, vì ve cần đếm [mỗi tháng một lần](https://www.ars.usda.gov/pacific-west-area/tucson-az/carl-hayden-bee-research-center/research/varroa/how-to-monitor-sample-and-treat-for-varroa/sugar-shake/); trại bạn mở dày hơn thì chọn lại ngay ở đó.
 
 ✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
@@ -481,7 +489,7 @@ Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e
 
 | Thấy | Có thể là vì | Làm gì |
 | --- | --- | --- |
-| Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo rồi xem lại đèn |
+| Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, máy nổ hay loa chạy sát thùng, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo, yên tiếng rồi xem lại đèn |
 | Đổi micro xong thì đèn sáng hoài | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Đã đổi micro**, rồi ghi lại tiếng lúc khỏe (bước 2) |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
 | “Không nghe rõ ong”, hay tiếng nhỏ dần | Đàn yếu đi; máy ghi hỏng, micro xa bánh tổ, lưới bị ong trét keo | Xem ong ra vào cửa tổ, nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |

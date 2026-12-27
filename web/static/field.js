@@ -771,7 +771,7 @@ export function start(app) {
         mon,
         words: [
           'Ghi tiếng lúc khỏe',
-          `Chọn ngày khô ráo. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
+          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
         ],
       };
     if (hush && old <= 1.5) {

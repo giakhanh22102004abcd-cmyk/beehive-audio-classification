@@ -250,7 +250,7 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
     colours = [LAMP[s["level"]] if s["recordings"] >= least else "none" for s in v["series"]]
     lamp = colours[-1] if colours else "none"
     if v["status"] == "need_mark":
-        words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
+        words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
     elif last is not None and now - last > quiet:
         lamp, words = "none", ("không có bản ghi", f"Bản cuối lúc {last:%d/%m %H:%M}. Xem lại máy ghi, pin và thẻ nhớ.")
     elif last is not None and (soft := hushed(readable)):
@@ -620,7 +620,7 @@ class Station:
             if len(these) > LONGEST and kind != "ok":
                 lines.append(f"Và {len(these) - LONGEST} tổ nữa.")
             if kind in ("alarm", "watch"):
-                lines += ["Nhiều tổ đổi đèn cùng lúc: nếu vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi xem lại đèn.", f"Làm gì: {do[0].lower()}{do[1:]}"]
+                lines += ["Nhiều tổ đổi đèn cùng lúc: nếu vừa mưa to, gió lớn, hay có máy nổ, loa chạy sát trại thì chờ đủ 24 giờ khô ráo, yên tiếng rồi xem lại đèn.", f"Làm gì: {do[0].lower()}{do[1:]}"]
             if kind == "hush":
                 lines += ["Nhiều tổ cùng im một lúc thường là do máy ghi: xem dây, nguồn và mức âm lượng trước.", f"Làm gì: {do[0].lower()}{do[1:]}"]
             if kind == "alarm":

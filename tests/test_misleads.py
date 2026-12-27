@@ -22,7 +22,7 @@ SAID = [(t, round(100 * s), s <= LIMIT) for t, s in ranked()]
 def test_all_trials_had_the_same_limit_beforehand():
     """The verdict tables carry the 10 % that each round wrote down; round 19 and 33 keep it in their scripts."""
     for name, rule in (("round21", "median share of hours with another lamp"), ("round22", "R1 rain"), ("round22", "R1 wind"), ("round22", "R2 mark in rain"),
-                       ("round24", "a) worst share after 6 hours of rain"), ("round25", "A1 a) slow"), ("round25", "A1 a) quick"), ("round31", "P1 a) native bee")):
+                       ("round24", "a) worst share after 6 hours of rain"), ("round25", "A1 a) slow"), ("round25", "A1 a) quick"), ("round31", "P1 a) native bee"), ("round34", "N1 engine"), ("round34", "N3 road"), ("round34", "N4 engine")):
         with (ROOT / "reports" / "tables" / f"{name}_verdict.csv").open(encoding="utf-8", newline="") as f:
             rows = [r for r in csv.DictReader(f) if any(v.startswith(rule) for v in r.values())]
         assert rows and {float(r["at_most"]) for r in rows} == {LIMIT}, rule

@@ -117,6 +117,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round31_*.csv` | Vòng 31, tiếng cao như ong nội: đèn đổi màu ở 27 trong 100 giờ, không đạt, nên ong nội không có đèn. `round31_higher_hum_scores.csv`: điểm từng bản ghi ở ba độ cao |
 | `round32_*.csv` | Vòng 32, một máy ghi đi vòng 1 đến 4 tổ: trung bình bao lâu mới biết tổ mất chúa, bao nhiêu lần không có tin, nhắc nhầm mấy lần. `round32_shared_recorder_hives.csv`: từng tổ |
 | `round33_*.csv` | Vòng 33, ong trét keo bịt lưới micro: đèn đổi màu bao nhiêu khi lưới còn 97, 10, 1 lỗ; dấu hiệu "tiếng đục đi" bắt được bao nhiêu. `round33_clearness.csv`: tiếng cao so với tiếng rì ở mọi bản ghi của bảy đàn. `round33_sealed_microphone_scores.csv`: điểm từng bản ghi ở từng mức |
+| `round34_*.csv` | Vòng 34, máy nổ, xe chạy, người nói và loa cạnh thùng: đèn đổi màu bao nhiêu khi ồn 1 tới 24 giờ, mỗi tối, suốt ngày đêm, hay chỉ lúc ghi tiếng khỏe. `round34_noise_of_people_scores.csv`: điểm từng bản ghi ở từng mức |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào

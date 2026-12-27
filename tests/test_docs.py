@@ -587,6 +587,31 @@ def test_published_numbers_and_page_are_current(command, tmp_path):
     assert done.returncode == 0, (done.stdout + done.stderr).decode("utf-8", "replace")[-1500:]
 
 
+def test_noises_that_people_make_are_told_as_measured():
+    """Question 38, the log and the guide quote round 34; and "switch the engine off" stands wherever the healthy sound is asked for."""
+    found = {(r["noise"], r["how"], r["hours"], r["softer_db"]): float(r["other_colour"]) + float(r["gone_dark"]) for r in rows("round34_noise_of_people.csv")}
+    answer, log = text("docs/phan_bien.md").split("### 38. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 34 ")[1].split("\n## Vòng 33 ")[0]
+    cells = lambda body, name: [c.strip("* %") for c in re.search(rf"^\| {re.escape(name)} \| (.+) \|$", body, re.M)[1].split(" | ")]  # noqa: E731
+    for told, logged, how, hours, softer in (("To ngang tiếng ong, sáu giờ liền", "N1: sáu giờ, to ngang tiếng ong", "spell", "6", "0"),
+                                             ("Nhỏ hơn 10 dB, sáu giờ liền", "N2: sáu giờ, nhỏ hơn 10 dB", "spell", "6", "10"),
+                                             ("Nhỏ hơn 20 dB, sáu giờ liền", "N2: sáu giờ, nhỏ hơn 20 dB", "spell", "6", "20"),
+                                             ("To ngang tiếng ong, tối nào cũng ba giờ", "N3: ba giờ mỗi tối, cả lúc ghi tiếng khỏe", "every evening", "3", "0"),
+                                             ("To ngang tiếng ong, suốt ngày đêm", "N3: suốt ngày đêm, cả lúc ghi tiếng khỏe", "always", "24", "0"),
+                                             ("To ngang tiếng ong, chỉ lúc ghi tiếng khỏe", "N4: chỉ lúc ghi tiếng khỏe", "in the mark only", "0", "0")):
+        shares = [100 * found[k, how, hours, softer] for k in ("engine", "road", "voices")]
+        assert cells(answer, told) == [f"{s:.0f}" for s in shares], told
+        assert cells(log, logged) == [f"{s:.1f}".replace(".", ",") for s in shares], logged
+    # three times as far is enough for an engine, ten times for a road and for voices, by the rule written beforehand
+    assert found["engine", "spell", "6", "10"] <= 0.10 < min(found[k, "spell", "6", "10"] for k in ("road", "voices"))
+    assert max(found[k, "spell", "6", "20"] for k in ("engine", "road", "voices")) <= 0.05
+    guide = text("docs/huong_dan_nguoi_nuoi.md")
+    assert "máy nổ xa gấp ba, loa và đường xe xa gấp mười" in guide and "Dời máy nổ ra xa gấp ba" in answer
+    worst = f"{100 * found['engine', 'in the mark only', '0', '0']:.0f}"
+    assert f"thì tới {worst}." in guide and f"về sau đèn sai ở {worst} trong 100 giờ" in text("web/static/index.html") and f"ở {worst} trong 100 giờ" in text("NHAT_KY_CAI_TIEN.md")
+    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/static/index.html", "web/static/field.js", "src/beehive/station.py", "scripts/mo_tram.py"):
+        assert re.search(r"[Tt]ắt máy nổ", text(path)), path
+
+
 def test_program_and_model_each_carry_one_version_everywhere():
     """The program moves on while the model stays: both numbers stand in several files, and a new one must reach them all."""
     program = re.search(r'^version = "([\d.]+)"', text("pyproject.toml"), re.M)[1]

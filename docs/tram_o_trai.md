@@ -35,7 +35,7 @@ flowchart LR
 trai/
   Khu A/                          mỗi khu một thư mục
     To 1/                         trong đó mỗi tổ một thư mục
-      khoe/                       ngày khô ráo, mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (ít nhất 3 bản, tốt nhất 12 giờ)
+      khoe/                       ngày khô ráo, tắt máy nổ và loa ở gần, mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (ít nhất 3 bản, tốt nhất 12 giờ)
         20261216_090000.wav
       20261226_060000.wav         mọi bản ghi sau đó
     To 2/
@@ -300,6 +300,7 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 
 - Độ đúng của đèn là độ đúng của mô hình: 81 trên 100 lần so ở tổ chưa từng nghe, 56 ở một trại lạ. Xem [câu hỏi phản biện](phan_bien.md).
 - **Mưa to, gió lớn làm đèn sai, kể cả một ngày sau khi tạnh.** Trong phép thử, sáu giờ mưa to ngang tiếng ong đổi đèn ở 53 trong 100 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Trạm không tự biết trời mưa. Nhiều tổ đổi đèn cùng một lúc thì tin nhắn có nhắc chờ đủ 24 giờ khô ráo. Mùa mưa dầm thì mở tổ theo lịch định kỳ, đừng dựa vào đèn.
+- **Máy nổ, loa, đường xe sát thùng cũng làm đèn sai như vậy**, nặng nhất là khi nó chạy đúng lúc ghi tiếng khỏe ([câu 38](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Trạm không tự biết.
 - **Đàn bỏ đi thì chưa chắc trạm báo được.** Trên bảy đàn còn đông ong, 76 ngày ghi âm, lời nhắc "tổ gần như im tiếng" chưa lần nào nhầm. Còn bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống. Chỗ đặt ồn, hay máy ghi tự chỉnh âm lượng, thì dấu hiệu này dễ mất ([câu 33](phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
 - **Khóa của trang chặn người tò mò, không chặn người rành mạng.** Trang chạy bằng `http`, nên ai nghe lén được mạng Wi-Fi thì đọc được cả mã lẫn sổ. Giữ mật khẩu Wi-Fi của trại, và đừng mở cổng này ra Internet ([câu 35](phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)).
 - Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin và đoạn tiếng gửi tới một máy chủ giả đứng thay ntfy, Zalo và Telegram, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [Zalo](../tests/test_zalo.py), [micro](../tests/test_micro.py), [máy ghi tự ráp](../tests/test_may_ghi.py)).

@@ -1,0 +1,19 @@
+rule,found,at_most,kept
+"N1 engine, six hours",0.2128,0.1000,False
+"N2 engine, six hours, 10 dB softer",0.0962,0.1000,True
+"N2 engine, six hours, 20 dB softer",0.0240,0.1000,True
+"N3 engine, every hour",0.2921,0.1000,False
+"N3 engine, every evening",0.1033,0.1000,False
+"N4 engine, in the healthy hours only",0.7382,0.1000,False
+"N1 road, six hours",0.2698,0.1000,False
+"N2 road, six hours, 10 dB softer",0.1407,0.1000,False
+"N2 road, six hours, 20 dB softer",0.0232,0.1000,True
+"N3 road, every hour",0.5592,0.1000,False
+"N3 road, every evening",0.1861,0.1000,False
+"N4 road, in the healthy hours only",0.6625,0.1000,False
+"N1 voices, six hours",0.2191,0.1000,False
+"N2 voices, six hours, 10 dB softer",0.1674,0.1000,False
+"N2 voices, six hours, 20 dB softer",0.0410,0.1000,True
+"N3 voices, every hour",0.3963,0.1000,False
+"N3 voices, every evening",0.1505,0.1000,False
+"N4 voices, in the healthy hours only",0.6002,0.1000,False
