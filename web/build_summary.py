@@ -84,6 +84,7 @@ def filled() -> str:
         "VERSION": card["public"]["version"],
         "HIVE": vn(unseen["hive"]["auroc"]), "HIVE100": per100(unseen["hive"]["auroc"]), "RAW": vn(raw), "GUESS": vn(0.5),
         "FEATURES": str(card["public"]["n_features"]), "MARK_HOURS": str(round(rules["mark_hours"])), "DAY_HOURS": str(round(rules["monitor_hours"])),
+        "OTHER": vn(float(table("round36_other_healthy_hours.csv", recordings=str(round(rules["mark_hours"])))["auroc_median"])),
         "TRIALS": str(last_number(ROOT / "reports" / "nhat_ky_huan_luyen.md", r"^\| (\d+) \|")), "RULED": str(ruled()), "QUESTIONS": str(last_number(ROOT / "docs" / "phan_bien.md", r"^### (\d+)\. ")),
         "BAND_OFF": reasons()["WHY_OUT"], "HIVES": {4: "Bốn"}[len(hives)],
         "BLIND_HIVE": vn(float(table("round29_number_chosen_blind.csv", test="hive")["auroc"])), "BLIND_DEVICE": vn(float(table("round29_number_chosen_blind.csv", test="device")["auroc"])),
@@ -139,8 +140,8 @@ def main() -> int:
           for (let k = 3; k < d.data.length; k += 4) if (d.data[k] < 40) d.data[k] = 0;
           g.putImageData(d, 0, 0); i.src = c.toDataURL(); await i.decode();
           await document.fonts.ready; }""", REPO)
-        high = tab.evaluate("[document.body.scrollHeight, document.body.clientHeight, document.body.scrollWidth, document.body.clientWidth]")
-        assert high[0] <= high[1] and high[2] <= high[3], f"the page does not fit: {high}"
+        high = tab.evaluate("[document.body.scrollHeight, document.body.clientHeight, document.body.scrollWidth, document.body.clientWidth, document.querySelector('.end').getBoundingClientRect().bottom]")
+        assert high[0] <= high[1] and high[2] <= high[3] and high[1] - high[4] >= 30, f"the page does not fit, or a printer would cut its last line: {high}"   # 30 px are 8 mm
         tab.pdf(path=PDF, prefer_css_page_size=True, print_background=True)
         if "--picture" in sys.argv[1:]:
             tab.set_viewport_size({"width": 794, "height": 1123})

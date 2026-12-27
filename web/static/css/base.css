@@ -578,7 +578,11 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
   margin-top: 10px;
 }
 .note a,
-.rules > li > p a {
+.rules > li > p a,
+.limits p a,
+.fd-check a,
+.chain__say a,
+.wr a {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;

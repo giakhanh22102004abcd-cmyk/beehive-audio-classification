@@ -51,7 +51,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 
 | What it has to do | How it was measured | Result | Status |
 | --- | --- | --- | --- |
-| 1. Notice trouble in **a hive it never heard** | Train on three hives, score the fourth | AUROC **0.81** (0.70–0.91) | ● Met |
+| 1. Notice trouble in **a hive it never heard** | Train on three hives, score the fourth | AUROC **0.81** (0.70–0.91); median 0.76 over other healthy hours | ● Met |
 | 2. Hold when **the recorder changes** | Train on one recorder, score the other (two units of the same model) | 0.69 (0.56–0.82), but one of the four hives is ranked backwards | ◐ In part |
 | 3. Hold on **another date and another farm** | Leave out a whole requeening round; take the unchanged model to Montréal | **0.59** (0.45–0.73) and **0.56** (0.45–0.73) | ○ Not met |
 | 4. **Choose the model** without peeking at the scored hive | Compare 24 configurations with nested cross-validation | 0.77 with the choice included | ● Met |

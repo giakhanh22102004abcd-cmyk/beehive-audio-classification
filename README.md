@@ -69,7 +69,7 @@
 
 | Việc phải làm được | Đo bằng cách | Tới đâu | Trạng thái |
 | --- | --- | --- | --- |
-| 1. Nhận ra vấn đề ở **tổ chưa từng nghe** | Học ba tổ, chấm tổ còn lại | AUROC **0,81** (0,70–0,91) | ● Đạt |
+| 1. Nhận ra vấn đề ở **tổ chưa từng nghe** | Học ba tổ, chấm tổ còn lại | AUROC **0,81** (0,70–0,91); lấy mốc lúc khác thì ở giữa là 0,76 | ● Đạt |
 | 2. Vẫn đúng khi **đổi máy ghi** | Học trên máy này, chấm trên máy kia (hai chiếc cùng kiểu) | 0,69 (0,56–0,82), nhưng một trong bốn tổ xếp ngược | ◐ Một phần |
 | 3. Vẫn đúng ở **ngày khác, trại khác** | Giấu cả đợt thay chúa; đem nguyên mô hình sang Montréal | **0,59** (0,45–0,73) và **0,56** (0,45–0,73) | ○ Chưa đạt |
 | 4. **Chọn mô hình** mà không nhìn trộm tổ đem chấm | So 24 cấu hình bằng kiểm định lồng nhau | 0,77 khi tính cả bước chọn | ● Đạt |

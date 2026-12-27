@@ -712,6 +712,19 @@ def test_a_healthy_sound_of_a_few_recordings_is_called_shaky(visitor, tmp_path):
     assert "6 bản, cần đủ 12" in seen["Tổ 2"] and "tiếng lúc khỏe mới có" not in seen["Tổ 2"]
 
 
+@pytest.mark.parametrize("part", ["", "#ky-thuat"], ids=["người nuôi", "kỹ thuật"])
+def test_a_link_inside_a_sentence_can_be_told_from_it(visitor, part):
+    """Question numbers in the limits and in the table of what misleads the lamp once stood there as plain grey words."""
+    page = visitor((1366, 768))
+    page.goto(page.url.split("#")[0] + part)
+    page.evaluate("document.querySelectorAll('details').forEach((d) => (d.open = true))")
+    hidden = page.evaluate("""() => [...document.querySelectorAll('main a[href]')].filter((a) => {
+      const s = getComputedStyle(a);
+      return a.offsetWidth && a.parentElement.textContent.trim() !== a.textContent.trim() && !s.textDecorationLine.includes('underline') && !/btn/.test(a.className) && s.borderBottomStyle === 'none';
+    }).map((a) => a.textContent.trim())""")
+    assert not hidden
+
+
 PRINTED = "() => { window.printed = 0; window.print = () => { window.printed++; }; }"   # the browser's own print window would wait for a hand
 
 

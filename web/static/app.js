@@ -88,7 +88,7 @@ function pressedOf(h) {
 // every close-call flag in plain words
 const dayFlag = (k, mon) =>
   ({
-    few_marks: `Mốc mới có ${mon.mark_recordings} bản ghi; cần ít nhất ${R.mark_min_recordings}.`,
+    few_marks: `Mốc mới có ${mon.mark_recordings} bản ghi; cần đủ ${R.mark_hours}.`,
     few_recordings: `${Math.round(mon.hours)} giờ gần nhất mới có ${mon.recordings} bản ghi; cần ít nhất ${R.monitor_min_recordings}.`,
     alarm_threshold: `Điểm ngày nằm cách một vạch dưới ${num(R.monitor_margin)}.`,
   })[k] || k;
@@ -1027,7 +1027,7 @@ async function renderDay() {
   )}</div>
     <dl class="hv-facts">
       <div><dt>Bản ghi trong ${Math.round(mon.hours)} giờ gần nhất</dt><dd>${mon.recordings}<span> cần ${R.monitor_min_recordings}</span></dd></div>
-      <div><dt>Mốc của tổ</dt><dd>${num(mon.mark)}<span> từ ${mon.mark_recordings} bản ghi, cần ${R.mark_min_recordings}</span></dd></div>
+      <div><dt>Mốc của tổ</dt><dd>${num(mon.mark)}<span> từ ${mon.mark_recordings} bản ghi, cần đủ ${R.mark_hours}</span></dd></div>
       <div><dt>Khoảng đang tính</dt><dd>${mon.from ? `${stamp(mon.from)}<span> đến ${stamp(mon.to)}</span>` : '–'}</dd></div>
     </dl>
     ${flags ? `<ul class="hv-flags">${flags}</ul>` : ''}

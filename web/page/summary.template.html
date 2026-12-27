@@ -9,8 +9,8 @@
   * { box-sizing: border-box; margin: 0; }
   html { background: #fff; }
   body { --ink: #111; --soft: #4a4a4a; --brown: #7a5c45; --line: #d5d0c9; --pale: #f4f1ec; --good: #13724b; --fair: #a35f00; --bad: #c22a10;
-    width: 210mm; height: 297mm; padding: 11mm 14mm 10mm; background: #fff; color: var(--ink); font: 400 10.2pt/1.4 var(--font-text); font-feature-settings: normal;
-    display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 4.6mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    width: 210mm; height: 297mm; padding: 10mm 14mm 9mm; background: #fff; color: var(--ink); font: 400 10.2pt/1.4 var(--font-text); font-feature-settings: normal;
+    display: grid; grid-template-rows: auto auto auto auto 1fr auto; gap: 3.8mm; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   h1 { font-size: 25pt; font-weight: 500; line-height: 1.1; letter-spacing: -0.01em; }
   h2 { font-size: 13pt; font-weight: 600; line-height: 1.2; }
   h2 small { font-size: 9.2pt; font-weight: 400; letter-spacing: 0; color: var(--soft); }
@@ -36,11 +36,11 @@
   .how svg text { font: 400 8.2pt var(--font-text); fill: var(--soft); }
   .how svg .on { font-weight: 600; fill: var(--ink); }
   .rows { margin-top: 2mm; }
-  .row { display: grid; grid-template-columns: 58mm 1fr 47mm; gap: 5mm; align-items: center; padding: 1.5mm 0; border-top: 0.2mm solid var(--line); }
+  .row { display: grid; grid-template-columns: 58mm 1fr 47mm; gap: 5mm; align-items: center; padding: 1.1mm 0; border-top: 0.2mm solid var(--line); }
   .row b { display: block; line-height: 1.25; }
   .row > div > span { display: block; font-size: 8.8pt; line-height: 1.3; color: var(--soft); }
   .plot { position: relative; height: 6.4mm; }
-  .plot::before { content: ""; position: absolute; left: var(--guess); top: -1.5mm; bottom: -1.5mm; border-left: 0.3mm dashed #8b867e; }
+  .plot::before { content: ""; position: absolute; left: var(--guess); top: -1.1mm; bottom: -1.1mm; border-left: 0.3mm dashed #8b867e; }
   .plot i { position: absolute; left: var(--lo); width: calc(var(--hi) - var(--lo)); top: 2.5mm; height: 1.4mm; border-radius: 1mm; background: #cfc6bb; }
   .plot u { position: absolute; left: calc(var(--v) - 1.7mm); top: 1.5mm; width: 3.4mm; height: 3.4mm; border-radius: 50%; background: var(--c); }
   .row[data-clear="yes"] { --c: var(--good); } .row[data-clear="part"] { --c: var(--fair); } .row[data-clear="no"] { --c: var(--bad); }
@@ -51,7 +51,7 @@
   .axis { position: relative; height: 4mm; margin: 0.4mm 52mm 0 63mm; font-size: 8.2pt; color: var(--soft); }
   .axis i { position: absolute; font-style: normal; transform: translateX(-50%); white-space: nowrap; }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8mm; }
-  .two ul { margin-top: 1.8mm; padding: 0; list-style: none; display: grid; gap: 1.6mm; }
+  .two ul { margin-top: 1.5mm; padding: 0; list-style: none; display: grid; gap: 1.2mm; }
   .two li { padding-left: 4.2mm; position: relative; }
   .two li::before { content: ""; position: absolute; left: 0.4mm; top: 1.9mm; width: 1.5mm; height: 1.5mm; padding: 0; border-radius: 50%; background: var(--brown); }
   .end { padding-top: 2.6mm; border-top: 0.2mm solid var(--line); font-size: 9pt; line-height: 1.4; color: var(--soft); }
@@ -109,14 +109,15 @@
     <div>
       <h2>Giới hạn</h2>
       <ul>
-        <li><b>Ít dữ liệu.</b> @@HIVES@@ tổ, hai đợt bắt chúa, một nơi, một mùa hè. Ở trại khác chưa hơn đoán mò.</li>
+        <li><b>Ít dữ liệu.</b> @@HIVES@@ tổ, hai đợt bắt chúa, một mùa hè. Ở trại khác chưa hơn đoán mò.</li>
+        <li><b>Đèn tùy lúc ghi tiếng khỏe.</b> Lấy @@MARK_HOURS@@ giờ khỏe khác thì @@HIVE@@ thường còn @@OTHER@@.</li>
         <li><b>Chỉ nghe ra chuyện ong chúa.</b> Bệnh ấu trùng và ve phải nhìn bằng mắt.</li>
         <li><b>Còn sót, còn nhầm.</b> Trong 100 giờ có vấn đề, đèn vàng hoặc đỏ sáng @@WATCH@@ giờ; trong 100 giờ yên ổn, sáng nhầm @@FALSE@@.</li>
-        <li><b>Chưa thử ngoài trại.</b> Chưa có người nuôi thật nào dùng. Đèn không dùng cho ong nội. Mưa to, gió lớn làm đèn sai.</li>
+        <li><b>Chưa thử ngoài trại.</b> Đèn không dùng cho ong nội; mưa to, gió lớn làm đèn sai.</li>
       </ul>
     </div>
   </section>
 
-  <footer class="end">Tự kiểm con số, 5 giây: <code>python scripts/check_report.py</code>. Trọn đường từ micro tới tin nhắn, 1 phút: <code>python scripts/thu_tron_duong.py</code>. @@QUESTIONS@@ câu hỏi khó đã trả lời ở <b>docs/phan_bien.md</b>. Bản @@VERSION@@.</footer>
+  <footer class="end">Tự kiểm con số, 5 giây: <code>python scripts/check_report.py</code>. Trọn đường từ micro tới tin nhắn, 1 phút: <code>python scripts/thu_tron_duong.py</code>. @@QUESTIONS@@ câu hỏi khó đã trả lời ở <b>docs/phan_bien.md</b>. Mô hình @@VERSION@@.</footer>
 </body>
 </html>

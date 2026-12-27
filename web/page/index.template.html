@@ -511,7 +511,7 @@
         <li>
           <h3 aria-level="2">So tổ với chính nó</h3>
           <p>Lúc còn ổn, điểm của bốn tổ đã khác nhau: từ @@MARK_LOW@@ tới @@MARK_HIGH@@. Vì vậy mọi điểm đều trừ đi mốc, là trung bình các bản ghi lúc chính tổ đó còn ổn.</p>
-          <p>Kết quả tùy vào lúc lấy mốc: @@MARK_HOURS@@ giờ đầu xếp đúng @@MARK_FIRST@@ trên 100 lần so, @@MARK_HOURS@@ giờ khỏe khác thường là @@MARK_OTHER@@, có khi chỉ @@MARK_LOWEST@@. Hai mốc của cùng một tổ cho đèn khác màu ở @@MARK_APART@@ trong 100 giờ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không">câu 40</a>).</p>
+          <p>@@MARK_HOURS@@ giờ đầu xếp đúng @@MARK_FIRST@@ trên 100 lần so; lấy @@MARK_HOURS@@ giờ khỏe khác làm mốc thì thường là @@MARK_OTHER@@, có khi chỉ @@MARK_LOWEST@@ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không">câu 40</a>).</p>
           <div class="plot"><p>Xếp đúng trên 100 lần so, theo số giờ làm mốc</p><ul class="hv-dotplot">@@LIMIT_MARK@@</ul>@@DOT_AXIS@@</div>
         </li>
         <li>
@@ -691,6 +691,7 @@
         <li><h4>Chưa chứng minh được ở trại khác</h4><p>Ở trại Montréal máy xếp đúng @@FARM@@ trên 100 lần so, có thể chỉ từ @@FARM_LO@@ đến @@FARM_HI@@. Cần thêm nhiều lần mất chúa có ghi ngày. Cách thử, với luật chấm viết trước: <a href="@@REPO@@/blob/main/docs/thu_o_trai.md">thử máy ở một trại thật</a>.</p></li>
         <li><h4>Thí nghiệm, không phải trại thường</h4><p>Chúa do tác giả bộ dữ liệu bắt ra để thử, và tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Một phần tiếng lạ có thể là do tổ bị mở. Giờ “đàn đã nhận chúa” do người xem phim định: nếu nó sớm quá một ngày thì @@AUROC_ALL@@ còn @@ACCEPTED_LATER@@ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không">câu 5</a>).</p></li>
         <li><h4>Còn bỏ sót</h4><p>Vạch theo dõi bỏ sót @@WATCH_MISS@@% số giờ có vấn đề, vạch báo động @@ALARM_MISS@@%. Vì vậy vẫn phải giữ lịch mở định kỳ.</p></li>
+        <li><h4>Đèn tùy vào lúc ghi tiếng khỏe</h4><p>Hai lần ghi tiếng khỏe của cùng một tổ, mỗi lần đủ @@MARK_HOURS@@ bản, cho đèn khác màu ở @@MARK_APART@@ trong 100 giờ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không">câu 40</a>). Vì vậy đèn chỉ để biết mở tổ nào trước.</p></li>
         <li><h4>Chỉ nghe ra chuyện ong chúa</h4><p>Mô hình chưa từng học bệnh ấu trùng hay ve. Mất chúa và chúa mới chưa được nhận nghe gần giống nhau, nên máy chỉ nhắc chung. Đoạn không có tiếng ong cũng mới loại được khoảng @@NOBEE_SPEC@@ trên 100.</p></li>
         <li><h4>Đàn bỏ đi thì mới đo được một nửa</h4><p>Tiếng ong nhỏ hơn lúc khỏe từ 10 dB ba bản ghi liền thì máy báo tổ gần như im tiếng. Trên bảy đàn còn đông ong, @@HUSH_DAYS@@ ngày ghi âm, chưa lần nào báo nhầm; bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống (<a href="@@REPO@@/blob/main/docs/phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không">câu 33</a>).</p></li>
         <li><h4>Ít tổ, một loài, một mùa</h4><p>Bốn tổ ong ngoại (<i>Apis mellifera</i>), tháng 6 và 7, hai máy ghi cùng kiểu. Ong nội (<i>Apis cerana</i>) chưa đo. Tính trung bình từng tổ đem chấm, học một tổ xếp đúng @@HIVES_1@@, học ba tổ @@HIVES_3@@; phần tăng chủ yếu nhờ tổ cùng máy ghi, cùng đợt.</p></li>
