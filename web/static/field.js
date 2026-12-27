@@ -642,7 +642,9 @@ export function start(app) {
           : all.filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR).length,
         c = h.checks || [],
         score = kept(c),
-        unfolded = shown === h.id && $('.fd-one__recs', rest)?.open; // painting again must not fold what the keeper has opened
+        reds = c.filter((x) => x.st === 'alarm').slice(-2),
+        twice = reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
+        unfolded = (shown === h.id && $('.fd-one__recs', rest)?.open) || !!sure; // painting again must not fold what the keeper has opened, nor hide a question
       shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
       const lamps = h.bee
@@ -675,7 +677,11 @@ export function start(app) {
                   (x) =>
                     `<li><i class="fd-lamp" data-st="${x.st === 'hush' ? 'alarm' : x.st}"></i><span>${stamp(x.t)}</span><b>${FOUND[x.found]}</b></li>`,
                 )
-                .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}</div>`
+                .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}${
+                twice
+                  ? `<p class="hv-hint" data-one-twice><b>Hai lần đỏ gần nhất, mở ra tổ đều khỏe.</b> Xem lưới micro có bị keo bịt không, chỗ đặt có ồn không. Rồi nhớ lại lúc ghi tiếng khỏe: có mưa to, có máy nổ hay loa chạy gần, hay chưa đủ ${R.mark_hours} bản? Có thì ${fromStation ? 'xóa các tệp trong thư mục “khoe” của tổ rồi ghi lại' : '<button type="button" class="fd-link" data-one-micro="ask">ghi lại tiếng khỏe</button>'}. Không thì giữ nguyên.</p>`
+                  : ''
+              }</div>`
             : ''
         }
         <details class="fd-one__recs"${unfolded || (all.length && all.length < 4) ? ' open' : ''}><summary>${all.length} bản ghi trong sổ</summary><ul>${all

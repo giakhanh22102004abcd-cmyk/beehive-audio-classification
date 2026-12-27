@@ -179,7 +179,7 @@ export const FINDINGS = {
         steps: [
           'Đậy tổ lại như cũ, để yên.',
           'Lưu điều vừa thấy vào sổ, để máy đếm một lần báo nhầm.',
-          'Đèn hay báo nhầm ở tổ này thì xem lưới micro có bị keo bịt không, rồi xem lại chỗ đặt. Đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.',
+          'Đèn hay báo nhầm ở tổ này thì xem ba điều: lưới micro có bị keo bịt không, chỗ đặt có ồn không, tiếng lúc khỏe có ghi trong mưa hay lúc máy nổ chạy không. Không gặp điều nào thì đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.',
         ],
         again: {
           days: 3,

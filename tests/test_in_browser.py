@@ -172,6 +172,30 @@ COVERED = """async () => {
 }"""
 
 
+def test_two_red_lamps_that_were_wrong_put_the_healthy_sound_in_doubt(visitor, tmp_path):
+    """The lamp of a hive that is well and yet red again and again: the page asks how its healthy sound was recorded, and lets it be recorded anew."""
+    page = visitor((1366, 768))
+    lamps = open_notebook(page, tmp_path)
+    red = next(k.split("/")[1] for k, v in lamps.items() if v["lamp"] == "alarm")
+    write = """async ([name, found]) => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)), book = await B.load();
+      const h = book.hives.find((x) => x.name === name);
+      h.checks = found.map((f, i) => ({ t: `2026-12-0${i + 1}T08:00`, found: f, st: 'alarm', score: 0.4 }));
+      await B.store(book);
+    }"""
+    for found, asked in ((["queen", "none"], 0), (["queen", "queen"], 1)):
+        page.evaluate(write, [red, found])
+        page.reload()
+        page.locator("#hv-hive").select_option(label=red)
+        expect(page.locator("[data-lampday]")).to_contain_text(red)
+        assert page.locator("[data-one-twice]").count() == asked, found
+    page.locator("[data-one-twice] [data-one-micro='ask']").click()
+    yes = page.locator("[data-one-micro='yes']")
+    expect(yes).to_be_in_viewport()                                     # the question stands before the eyes, not folded away
+    yes.click()
+    expect(page.locator("[data-lampday]")).to_contain_text("0 bản, cần đủ 12")
+
+
 @pytest.mark.parametrize("part", ["", "#ky-thuat"], ids=["người nuôi", "kỹ thuật"])
 @pytest.mark.parametrize("size", SIZES.values(), ids=SIZES)
 def test_everything_fits_and_nothing_is_covered(visitor, size, part):

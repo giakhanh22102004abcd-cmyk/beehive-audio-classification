@@ -247,7 +247,7 @@ Bấm vào từng dòng để xem phải làm gì:
 
 1. Đậy tổ lại như cũ, để yên.
 2. Lưu điều vừa thấy vào sổ, để máy đếm một lần báo nhầm.
-3. Đèn hay báo nhầm ở tổ này thì xem lưới micro có bị keo bịt không, rồi xem lại chỗ đặt. Đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.
+3. Đèn hay báo nhầm ở tổ này thì xem ba điều: lưới micro có bị keo bịt không, chỗ đặt có ồn không, tiếng lúc khỏe có ghi trong mưa hay lúc máy nổ chạy không. Không gặp điều nào thì đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.
 
 📅 **3 ngày sau, mở xem lại:** Còn trứng mới không?
 
@@ -494,7 +494,7 @@ Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e
 | Thấy | Có thể là vì | Làm gì |
 | --- | --- | --- |
 | Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, máy nổ hay loa chạy sát thùng, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo, yên tiếng rồi xem lại đèn |
-| Đèn đỏ hoài mà lần nào mở ra tổ cũng khỏe | Tiếng lúc khỏe ghi khi có máy nổ, loa chạy gần, hay hôm mưa gió: mọi ngày sau đều đem so với một cái mốc sai | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe** để bỏ tiếng cũ, rồi ghi vào ngày khô ráo, yên tiếng (bước 2) |
+| Đèn đỏ hoài mà lần nào mở ra tổ cũng khỏe | Tiếng lúc khỏe ghi khi có máy nổ, loa chạy gần, hôm mưa gió, hay chưa đủ mười hai bản: mọi ngày sau đều đem so với một cái mốc sai | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe** để bỏ tiếng cũ, rồi ghi vào ngày khô ráo, yên tiếng (bước 2). Hai lần đỏ liền mà mở ra đều khỏe thì sổ của tổ tự hỏi bạn chuyện này |
 | Đổi micro xong thì đèn sáng hoài | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe**, rồi làm lại bước 2 |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
 | “Không nghe rõ ong”, hay tiếng nhỏ dần | Đàn yếu đi; máy ghi hỏng, micro xa bánh tổ, lưới bị ong trét keo | Xem ong ra vào cửa tổ, nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |
