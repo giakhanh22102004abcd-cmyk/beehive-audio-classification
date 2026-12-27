@@ -11,14 +11,27 @@
 | `model/export.py` | Tính bóng khuất bằng Blender Cycles, xuất hai tệp glTF và danh sách ô của bánh tổ |
 | `src/kit.js` | Vật liệu, ánh sáng, đàn ong nhiều bản; vân mịn của gỗ, vẽ ngay trong trình duyệt nên không phải tải thêm |
 | `src/stage.js` | Máy quay, xoay bằng chuột hay ngón tay, tự nghỉ khi không ai nhìn. Máy còn sức thì tự tăng nét tới khoảng gấp đôi màn hình; máy chậm thì tự giảm nét, rồi bớt bóng đổ và lông ong. Máy không có card đồ họa, hay đường mạng tính tiền, thì trang để ảnh tĩnh, bấm *Xem mô hình 3D* mới vẽ |
-| `src/comb.js` | Từng lỗ của bánh tổ khi nhìn gần: gờ sáp, đáy ba cánh, trứng, ấu trùng lớn dần, nắp nhộng có thớ, mũ chúa. Nắng chỉ rọi tới đáy lỗ khi cầu được nghiêng, tính cho từng điểm ảnh |
-| `src/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
-| `src/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
-| `src/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |
-| `src/hive.js` | Một thùng: ghép các phần trên, ong chúa và đàn vây quanh, đèn, vòng sóng chạy theo tiếng đang phát. Cầu có năm dáng: khỏe, mất chúa, ấu trùng bệnh, có ve, ong chết trước cửa |
-| `src/yard.js` | Cả trại chia khu, trên cỏ và đất thật mắt: cỏ mọc thành bụi, trong khu thì cắt ngắn, lối đi trơ đất, bóng lá chỉ rơi ngoài khu, gầm thùng tối. Biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, vạch chỉ lượt đi; tên tổ không đè lên nhau và không bị mép hình cắt; bay tới một khu hay một tổ |
-| `src/bushes.js` | Bụi cây phía sau và hai bên trại: mỗi bụi là một khối tối phủ nhiều cành lá nhỏ. Chỗ gần vẽ trước, chỗ khuất không vẽ, nên khung hình không chậm đi; lá vẽ ngay trong trình duyệt, không phải tải thêm |
 | `src/engine.js` | Máy nổ nhỏ dài 62 cm cạnh một thùng, chỗ quá gần và chỗ xa gấp ba. Chỉ để chụp ảnh `place.webp`, không nằm trong tệp mà trang phải tải |
+| `src/hive/hive.js` | Một thùng, ghép từ các tệp dưới đây: thân thùng, nắp, đèn, biển tên, và những nút mà trang bấm vào |
+| `src/hive/middle.js` | Cầu giữa, cầu được rút ra: bánh tổ, micro, cầm nghiêng hay lật mặt thế nào. Nhìn xa là ảnh, nhìn gần là từng lỗ |
+| `src/hive/comb.js` | Từng lỗ của bánh tổ khi nhìn gần: gờ sáp, đáy ba cánh, trứng, ấu trùng lớn dần, nắp nhộng có thớ, mũ chúa. Nắng chỉ rọi tới đáy lỗ khi cầu được nghiêng, tính cho từng điểm ảnh |
+| `src/hive/colony.js` | Ong chúa, đàn vây quanh và ong đi trên bánh tổ; mất chúa thì cả đàn đi lại không yên. Cầu có năm dáng: khỏe, mất chúa, ấu trùng bệnh, có ve, ong chết trước cửa |
+| `src/hive/porch.js` | Ong đậu trên thanh cầu, trên bàn đậu, và ong bay ra bay về |
+| `src/hive/lead.js` | Dây từ micro ra hộp đèn; vòng sóng chạy theo tiếng đang phát |
+| `src/hive/views.js` | Máy quay đứng đâu: nhìn bánh tổ, cửa tổ, micro, và từng động tác |
+| `src/hive/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
+| `src/hive/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
+| `src/hive/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |
+| `src/yard/yard.js` | Cả trại, ghép từ các tệp dưới đây: đổi màu đèn, bay tới một khu hay một tổ, bấm trúng thùng nào |
+| `src/yard/layout.js` | Thùng nào đứng đâu, khu nào nối khu nào, sao cho vừa khung hình |
+| `src/yard/hives.js` | Vẽ mọi thùng trong vài lượt: mỗi thùng một đèn, vòng đỏ và chấm sáng quanh tổ cần mở, gầm thùng tối |
+| `src/yard/meadow.js` | Cỏ và đất thật mắt: cỏ mọc thành bụi, trong khu thì cắt ngắn, lối đi trơ đất, bóng lá chỉ rơi ngoài khu; đường viền từng khu |
+| `src/yard/bushes.js` | Bụi cây phía sau và hai bên trại: mỗi bụi là một khối tối phủ nhiều cành lá nhỏ. Chỗ gần vẽ trước, chỗ khuất không vẽ, nên khung hình không chậm đi; lá vẽ ngay trong trình duyệt, không phải tải thêm |
+| `src/yard/boards.js` | Biển tên từng khu |
+| `src/yard/names.js` | Tên tổ trên màn hình: không đè lên nhau, không bị mép hình cắt |
+| `src/yard/views.js` | Máy quay lùi bao xa thì đủ chỗ cho cả thùng lẫn tên |
+| `src/yard/walk.js` | Vạch chỉ lượt đi, từ tổ này sang tổ kia |
+| `src/yard/doors.js` | Ong bay trước cửa mấy tổ đầu |
 | `pictures.py`, `stills.py`, `icons.py` | Thu nhỏ ảnh, chụp ảnh tĩnh, vẽ biểu tượng ứng dụng |
 
 ## Dựng lại

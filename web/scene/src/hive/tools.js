@@ -29,7 +29,7 @@ import {
   Vector2,
   Vector3,
 } from 'three';
-import { GLOW, TAU, clamp, ease, lerp, seeded, smooth } from './kit.js';
+import { GLOW, TAU, clamp, ease, lerp, seeded, smooth } from '../kit.js';
 
 const steel = (o) => new MeshStandardMaterial({ color: '#c3c7c9', metalness: 1, roughness: 0.3, ...o }),
   paint = (color, roughness = 0.45) => new MeshStandardMaterial({ color, roughness }),

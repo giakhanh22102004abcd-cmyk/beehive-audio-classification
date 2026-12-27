@@ -125,6 +125,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 **Mã nguồn dễ đọc hơn**
 
 - **Tách hai tệp mã dài nhất của trang.** `field.js` từng là một hàm dài hai nghìn dòng, `app.js` thì một nghìn chín trăm dòng: người khác khó đọc, khó sửa. Nay mỗi việc một tệp, thêm mười lăm tệp mới, tệp dài nhất trong số đó 493 dòng; [hướng dẫn vận hành](docs/quan_ly_van_hanh.md) kể tệp nào làm việc gì. Trang chạy y như cũ, mọi phép thử trong trình duyệt vẫn qua. Các tệp được gọi cùng một lúc thay vì lần lượt, nên trên đường mạng yếu, danh sách hôm nay hiện sau 6,9 giây thay vì 7,4.
+- **Tách hai hàm dài nhất của hình 3D.** Hàm dựng trại dài 936 dòng, hàm dựng một thùng dài 886 dòng. Nay mã chia hai thư mục, `hive/` và `yard/`, mỗi tệp một việc: đứng đâu, cỏ, bụi cây, biển tên, đàn ong, dây micro, máy quay; hai hàm ấy còn 170 và 289 dòng. So hình trước và sau ở 34 lúc của sáu cảnh, từng điểm ảnh đều trùng. Lúc tách còn thấy một lỗi cũ: cỏ dưới bóng cây không tối theo bóng; đã sửa.
 
 ## 26/12/2026
 

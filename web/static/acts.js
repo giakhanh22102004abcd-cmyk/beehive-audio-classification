@@ -43,7 +43,7 @@ const LS = [
   ];
 
 /**
- * Opening a hive, one movement at a time. The names are those of the 3D scene (web/scene/src/opening.js), which shows each one.
+ * Opening a hive, one movement at a time. The names are those of the 3D scene (web/scene/src/hive/opening.js), which shows each one.
  *   act   what to do, in one or two sentences            how   what helps while doing it
  *   good  how to know that it went well                  bad   what goes wrong most often
  *   pins  words on the picture, by the place they name

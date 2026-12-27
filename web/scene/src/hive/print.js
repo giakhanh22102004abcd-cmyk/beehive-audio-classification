@@ -8,7 +8,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
-import { seeded } from './kit.js';
+import { seeded } from '../kit.js';
 
 const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
 

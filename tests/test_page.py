@@ -327,7 +327,7 @@ def acts(tmp_path_factory) -> dict:
 
 def test_every_movement_is_shown_told_and_sourced(acts):
     """The same eight movements in the 3D scene, on the page, in the still pictures and in the guide on paper."""
-    source = {n: (ROOT / "web" / "scene" / "src" / f"{n}.js").read_text(encoding="utf-8") for n in ("opening", "hive")}
+    source = {n: (ROOT / "web" / "scene" / "src" / "hive" / f"{n}.js").read_text(encoding="utf-8") for n in ("opening", "hive")}
     guide = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8")
     assert [m["id"] for m in acts["moves"]] == re.findall(r"'(\w+)'", re.search(r"export const MOVES = \[(.*?)\]", source["opening"], re.S).group(1))
     places = source["hive"][source["hive"].index("anchors = {") :]

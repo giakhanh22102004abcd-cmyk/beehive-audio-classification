@@ -17,7 +17,7 @@ import {
   SRGBColorSpace,
   Vector3,
 } from 'three';
-import { TAU, lerp, seeded, smooth } from './kit.js';
+import { TAU, lerp, seeded, smooth } from '../kit.js';
 
 const sheet = (w, h) => {
   const c = document.createElement('canvas');
@@ -132,7 +132,7 @@ function sprays(n = 384) {
 }
 
 /** ``room``: bushes at most; ``cards``: sprays on each. */
-export function hedge({ room = 40, cards = 130 } = {}) {
+function hedge({ room = 40, cards = 130 } = {}) {
   const card = new PlaneGeometry(1, 1, 1, 2).translate(0, 0.42, 0),
     at = card.attributes.position;
   for (let i = 0; i < at.count; i++) at.setZ(i, 0.2 * (at.getY(i) - 0.42) ** 2 - 0.02); // a spray is never flat
@@ -244,4 +244,41 @@ export function hedge({ room = 40, cards = 130 } = {}) {
       time.uTime.value = seconds;
     },
   };
+}
+
+/** Bushes behind the yard and on both sides of it: they frame it, and leave the paths and the painted boards free. ``shade``: the dark on the ground under
+ *  them; ``touchy``: a phone, which gets fewer leaves. */
+export function border(shade, touchy) {
+  const green = hedge({ cards: touchy ? 70 : 130 }),
+    foot = new InstancedMesh(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), shade, 40),
+    M = new Matrix4(),
+    P = new Vector3(),
+    Q = new Quaternion(),
+    S = new Vector3();
+  foot.renderOrder = -1;
+  /** ``yard``: layout.js. */
+  function round({ area, list }) {
+    const r = seeded(29),
+      bushes = [],
+      put = (x, z) => {
+        const wide = 0.5 + 0.32 * r();
+        if (r() < 0.22) return; // a gap to go through
+        bushes.push({ x: x + 0.3 * (r() - 0.5), z: z + 0.3 * (r() - 0.5), r: wide, h: wide * (1.25 + 0.35 * r()) });
+      },
+      [x0, x1, z0, z1] = [area.x0 - 1.5, area.x1 + 1.35, area.z0 - 1.75, area.z1 + (list.length > 8 ? 0.4 : -0.6)]; // a small yard is looked at from close by
+    for (let x = x0; x <= x1; x += 1.05) put(x, z0);
+    for (let z = z0 + 1.1; z <= z1; z += 1.15) {
+      put(x0, z);
+      put(x1, z);
+    }
+    green.grow(bushes);
+    bushes
+      .slice(0, 40)
+      .forEach((b, i) =>
+        foot.setMatrixAt(i, M.compose(P.set(b.x, 0.004, b.z), Q.identity(), S.set(b.r * 3.1, 1, b.r * 3.1))),
+      );
+    foot.count = Math.min(40, bushes.length);
+    foot.instanceMatrix.needsUpdate = true;
+  }
+  return { parts: [foot, ...green.parts], round, sway: green.sway };
 }

@@ -57,6 +57,26 @@ export const GLOW = {
   blendSrcAlpha: ZeroFactor,
   blendDstAlpha: OneFactor,
 };
+/** A soft round light, bright in the middle. */
+export function glowPicture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d'),
+    q = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const [t, a] of [
+    [0, 1],
+    [0.08, 0.72],
+    [0.2, 0.3],
+    [0.45, 0.08],
+    [1, 0],
+  ])
+    q.addColorStop(t, `rgba(255,255,255,${a})`);
+  g.fillStyle = q;
+  g.fillRect(0, 0, 128, 128);
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  return t;
+}
 export function seeded(s) {
   // the same bees stand in the same places on every visit
   return () => {

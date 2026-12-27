@@ -16,7 +16,7 @@ import {
   Vector3,
 } from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { TAU, clamp, lerp, seeded, tile } from './kit.js';
+import { TAU, clamp, lerp, seeded, tile } from '../kit.js';
 
 /* What an opened comb can look like. The page chooses.
      ok     a laying queen: eggs, round them larvae, round those flat brown caps

@@ -16,7 +16,8 @@ import {
 } from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { LAMP } from './kit.js';
-import { chevrons, mountYard } from './yard.js';
+import { chevrons } from './yard/walk.js';
+import { mountYard } from './yard/yard.js';
 
 export * from './index.js';
 

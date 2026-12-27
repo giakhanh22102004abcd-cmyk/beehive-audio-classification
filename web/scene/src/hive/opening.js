@@ -4,7 +4,7 @@
 // and everything back the same way. The sizes are those of the hive in hive.json.
 import { Euler, Quaternion, Vector3 } from 'three';
 import { arrow, mountTools, ray } from './tools.js';
-import { clamp, ease, smooth } from './kit.js';
+import { clamp, ease, smooth } from '../kit.js';
 
 /** What can move, in the order it is opened. Closing goes the other way round. */
 export const ORDER = ['lid', 'inner', 'first', 'gap', 'up', 'show', 'tilt', 'flip'];
