@@ -1819,14 +1819,17 @@ export function start(app) {
     paint();
   }
 
-  /** What goes on paper (paper.js): the list of the day, the labels, the sheet for the shed. Fetched when somebody prints. */
+  $('[data-print="mount"]')?.addEventListener('click', async () => (await paper()).mount(app.hives()));
+  /** What goes on paper (paper.js): the list of the day, the labels, the sheets for the shed and for the day of mounting. Fetched when somebody prints. */
   const paper = async () => {
     const [m, { drawn }, acts] = await Promise.all(['paper', 'qr', 'acts'].map((k) => import(at(D.files[k]))));
     return m.start({
       ...{ esc, keyOf: app.B.keyOf, LAMP, RANK, DO, drawn, acts },
       least: R.monitor_min_recordings,
       day: R.monitor_hours,
+      whole: R.mark_hours,
       picture: (id) => `${base}move-${id}.webp${tag}`,
+      scene: (id) => `${base}${id}.webp${tag}`,
       door: app.door,
     });
   };

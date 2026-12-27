@@ -78,6 +78,8 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 12 bản.\
 ❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ; ghi khi máy nổ đang chạy thì tới 74. **Lỡ lẫn dù chỉ một giờ mưa to hay ồn cũng ghi lại** ([câu 39 phần phản biện](phan_bien.md#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền)).
 
+**Đi đặt máy thì mang theo một tờ giấy.** Một mặt A4: đặt micro ở đâu, chỗ nào là quá ồn, năm điều phải đủ trước khi ghi tiếng khỏe, và mỗi tổ một dòng để đánh dấu. [Tải tờ in sẵn](to-ngay-dat-may.pdf), hoặc ở mục **Đặt máy** bấm **In tờ mang theo ngày đặt máy**: trại đã lập thì tên từng tổ có sẵn trên tờ.
+
 **Vì sao phải đủ mười hai bản?** Tiếng của một tổ khỏe cũng lên xuống theo giờ. Ghi tiếng khỏe hai lần cho cùng một tổ, mỗi lần chỉ ba bản, thì hai lần ấy cho đèn khác màu ở 48 trong 100 giờ; mỗi lần đủ mười hai bản thì còn 36. Vẫn còn nhiều, nên đèn chỉ để biết mở tổ nào trước; tổ có chuyện hay không thì phải mở ra nhìn ([câu 40 phần phản biện](phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)).
 
 **Tiếng này dùng được bao lâu?** Nhóm mới thử tới 30 ngày, và tới đó vẫn dùng được. Lâu hơn, hay sang mùa khác, thì chưa ai biết. Vì vậy cứ giữ lịch mở định kỳ, và đừng tự ý thay tiếng mới sau mỗi lần mở tổ: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).

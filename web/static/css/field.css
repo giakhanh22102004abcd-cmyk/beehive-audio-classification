@@ -2494,6 +2494,17 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 
 /* ---- placing the recorder: three steps on one line each */
+.fd-steps__paper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  align-items: center;
+  margin: 22px 0 28px;
+  color: var(--muted);
+}
+.fd-steps__paper > span {
+  flex: 1 1 260px;
+}
 .fd-steps {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -3489,6 +3500,65 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   flex: 1;
   border-bottom: 0.3mm solid #000;
   text-decoration: none;
+}
+.fd-mount__where {
+  display: grid;
+  grid-template-columns: 46mm minmax(0, 1fr) 46mm; /* the picture in the middle is wide: a hive, and an engine moved away from it */
+  gap: 5mm;
+}
+.fd-mount__where img {
+  display: block;
+  width: 100%;
+  height: 34mm;
+  margin-bottom: 1.6mm;
+  border-radius: 1.5mm;
+  object-fit: cover;
+}
+.fd-mount__where b {
+  display: block;
+  font-size: 11pt;
+}
+.fd-mount__ask {
+  display: grid;
+  gap: 1.7mm;
+  font-size: 11.5pt;
+}
+.fd-mount__ask li {
+  display: grid;
+  grid-template-columns: 5mm minmax(0, 1fr);
+  gap: 3mm;
+  align-items: center;
+}
+.fd-mount__ask i {
+  width: 5mm;
+  height: 5mm;
+  border: 0.4mm solid #000;
+  border-radius: 0.8mm;
+}
+.fd-paper--mount th,
+.fd-paper--mount th + td {
+  width: auto;
+}
+.fd-paper--mount thead th {
+  vertical-align: bottom;
+}
+.fd-paper--mount tbody td {
+  height: 7.6mm;
+}
+.fd-paper--mount tbody tr {
+  break-inside: avoid;
+}
+.fd-paper--mount :is(th, td):nth-child(1) {
+  width: 13%;
+}
+.fd-paper--mount :is(th, td):nth-child(2) {
+  width: 12%;
+}
+.fd-paper--mount :is(th, td):nth-child(3) {
+  width: 19%;
+}
+.fd-paper--mount .fd-tick {
+  width: 12%;
 }
 @page {
   size: A4;

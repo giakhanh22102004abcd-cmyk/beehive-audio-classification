@@ -51,7 +51,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 
 | What it has to do | How it was measured | Result | Status |
 | --- | --- | --- | --- |
-| 1. Notice trouble in **a hive it never heard** | Train on three hives, score the fourth | AUROC **0.81** (0.70–0.91); median 0.76 over other healthy hours | ● Met |
+| 1. Notice trouble in **a hive it never heard** | Train on three hives, score the fourth | AUROC **0.81** (0.70–0.91); median 0.76 over every choice of healthy hours | ● Met |
 | 2. Hold when **the recorder changes** | Train on one recorder, score the other (two units of the same model) | 0.69 (0.56–0.82), but one of the four hives is ranked backwards | ◐ In part |
 | 3. Hold on **another date and another farm** | Leave out a whole requeening round; take the unchanged model to Montréal | **0.59** (0.45–0.73) and **0.56** (0.45–0.73) | ○ Not met |
 | 4. **Choose the model** without peeking at the scored hive | Compare 24 configurations with nested cross-validation | 0.77 with the choice included | ● Met |
@@ -83,7 +83,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 
 - **Data.** First three rows: 4 hives in California, June and July 2022, 118 hours of audio, 1,184 scored hours of which 417 in trouble, **2 requeening rounds**. Last row: 3 hives in Montréal, 1,315 recordings. The 95% intervals resample whole days.
 - **Why both 0.81 and 0.59?** In each round, two hives lost their queen on the same day. Leaving out one hive keeps the other hive of that day in the training part; leaving out both gives 0.59.
-- **A healthy sound taken at another time.** 0.81 uses the first twelve hours of each hive. Over every other choice of twelve healthy hours the median is 0.76, and nine tenths of the choices lie between 0.64 and 0.84.
+- **A healthy sound taken at another time.** 0.81 uses the first twelve hours of each hive. Over every choice of twelve healthy hours in a row the median is 0.76, and nine tenths of the choices lie between 0.64 and 0.84.
 - **Is there a model with a higher score?** Yes, 0.84 on these four hives. On the new farm it drops to **0.47**, so it is not used.
 - **Faults in the source data.** In 1,135 of 7,100 minutes a piece of 4.2 seconds repeats; without those minutes 0.81 becomes 0.78. Every recording opens with 0.4 seconds of switch-on noise.
 - **Two levels.** Of 100 troubled hours the watch level (amber or red) catches **65**, and it wrongly flags **19** of 100 calm hours. The alarm level (red) catches 38 and wrongly flags 11.

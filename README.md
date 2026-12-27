@@ -45,7 +45,7 @@
 4. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai. Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
 5. **Thấy gì, làm gì.** Tám phiếu việc: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại. Đã hẹn ngày thì trang thôi giục tới ngày đó; trại có trạm thì điện thoại nào cũng thấy tổ nào đã mở, thấy gì.
 6. **Nhận tin trên điện thoại,** qua ứng dụng ntfy hoặc [ngay trong Zalo](docs/tram_o_trai.md#4-chạy-trạm). Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó. Dùng ntfy thì máy trạm mất điện hay mất mạng điện thoại cũng có tin, để [im lặng không bị nhầm là trại yên](docs/phan_bien.md#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng).
-7. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy.
+7. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy, và [một tờ mang theo ngày đặt máy](docs/to-ngay-dat-may.pdf).
 
 ![Trại của tôi, 14 tổ ở ba khu trên hình 3D: ba tổ có vòng đỏ, hai tổ có vòng vàng; bên cạnh ghi 217 bản ghi đã vào sổ, 3 tổ cần mở ra xem, 2 tổ cần ghi âm thêm, 8 tổ chưa cần mở, 1 tổ chưa sáng đèn](assets/screenshots/trai-cua-toi.jpg)
 

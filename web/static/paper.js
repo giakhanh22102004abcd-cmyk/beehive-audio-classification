@@ -1,4 +1,5 @@
-// What the page puts on paper: the list of the day, a label for every hive, and a sheet for the wall of the shed.
+// What the page puts on paper: the list of the day, a label for every hive, a sheet for the wall of the shed, and one for the day the
+// recorders are put in.
 // It is loaded when somebody prints, and works without a network like the rest of the page.
 
 const pad2 = (n) => String(n).padStart(2, '0');
@@ -24,7 +25,7 @@ async function put(kind, inside) {
   print();
 }
 
-export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, picture, door }) {
+export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, acts, picture, scene, door }) {
   /** The list of the day: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
   const list = (rows, round) => {
     const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100),
@@ -117,5 +118,44 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
         )}</tbody></table><p class="fd-sheet__foot">Máy chỉ nghe ra chuyện ong chúa và có thể nhầm: bệnh và ve phải nhìn bằng mắt.</p><p class="fd-sheet__who">Người trông trại, điện thoại:<u></u> Cán bộ thú y, điện thoại:<u></u></p>`,
     );
   };
-  return { list, labels, sheet };
+  /** One page to carry along on the day the recorders are put in: everything else rests on the healthy sound, so it is asked for box by box. */
+  const mount = (hives) => {
+    const rows = [...hives, ...Array(Math.max(0, 12 - hives.length)).fill({ name: '', zone: '' })];
+    return put(
+      'sheet fd-paper--mount',
+      `<h1>Ngày đặt máy</h1><ol class="fd-mount__where">${[
+        [
+          'step-1',
+          'Micro giữa thùng, hộp ngoài vách',
+          'Gắn khung lưới có micro vào giữa cầu ở giữa thùng, sát dưới thanh trên. Luồn dây ra, pin và thẻ ở ngoài.',
+        ],
+        [
+          'place',
+          'Chỗ yên',
+          'Lúc máy nổ, loa hay xe đang chạy, ghi thử một phút rồi nghe lại. To ngang tiếng ong là quá gần: máy nổ dời xa gấp ba, loa và đường xe xa gấp mười.',
+        ],
+        ['step-2', 'Chỉnh máy ghi', 'Mỗi giờ năm phút, lưu tệp WAV. Xem lại ngày giờ, pin, chỗ trống trong thẻ.'],
+      ]
+        .map(([id, what, how], i) => `<li><img src="${scene(id)}" alt=""><p><b>${i + 1}. ${what}</b>${how}</p></li>`)
+        .join('')}</ol><h2>Trước khi ghi tiếng lúc khỏe: đủ năm điều</h2><ul class="fd-mount__ask">${[
+        'Trời khô ráo, lặng gió, và còn khô ít nhất nửa ngày nữa.',
+        'Đã tắt máy nổ, máy bơm, loa ở gần.',
+        'Đã mở tổ, thấy ong chúa và trứng mới.',
+        'Đã đậy nắp, ong đã yên lại.',
+        'Máy đang ghi, giờ trên máy đúng.',
+      ]
+        .map((x) => `<li><i></i>${x}</li>`)
+        .join(
+          '',
+        )}</ul><p class="fd-sheet__rain"><b>Rồi để yên cho máy ghi đủ ${whole} bản, mỗi giờ một bản.</b> Lẫn dù một giờ mưa to hay máy nổ thì ghi lại: mọi ngày sau đều đem so với tiếng này.</p><h2>Đánh dấu cho từng tổ</h2><table><thead><tr><th>Khu</th><th>Tổ</th><th>Ngày, giờ bắt đầu ghi</th><th class="fd-tick">Thấy chúa, trứng mới</th><th class="fd-tick">Trời khô, xung quanh yên</th><th class="fd-tick">Đủ ${whole} bản</th><th>Ghi chú</th></tr></thead><tbody>${rows
+        .map(
+          (h) =>
+            `<tr><td>${esc(h.zone || '')}</td><td><b>${esc(h.name)}</b></td><td></td><td></td><td></td><td></td><td></td></tr>`,
+        )
+        .join(
+          '',
+        )}</tbody></table><p class="fd-sheet__foot">Về nhà: mở trang Nghe Tổ, bấm <b>Đưa bản ghi vào</b>, chọn cả thẻ nhớ, đánh dấu “Tổ này khỏe lúc bắt đầu ghi”.</p>`,
+    );
+  };
+  return { list, labels, sheet, mount };
 }

@@ -852,6 +852,25 @@ def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(vi
     expect(page.locator("[data-today-msg]")).to_contain_text("không có mã quét")
 
 
+@pytest.mark.skipif(ENGINE != "chromium", reason="only Chromium can print to a file, which is how the pages are counted")
+def test_the_sheet_for_the_day_of_mounting_is_one_page_with_the_keepers_own_hives(visitor, tmp_path):
+    """Everything rests on the healthy sound (rounds 34 to 36): its five conditions stand on paper, with a line for every hive."""
+    page = visitor((390, 844))
+    page.evaluate(PRINTED)
+    page.locator("[data-print='mount']").click()
+    page.wait_for_function("window.printed === 1")
+    sheet = page.locator(".fd-paper").text_content()
+    for word in ("Trời khô ráo", "Đã tắt máy nổ", "thấy ong chúa và trứng mới", "ong đã yên lại", "giờ trên máy đúng", "đủ 12 bản, mỗi giờ một bản", "Lẫn dù một giờ mưa to", "máy nổ dời xa gấp ba"):
+        assert word in sheet, word
+    assert page.locator(".fd-mount__ask li").count() == 5 and page.locator(".fd-paper tbody tr").count() == 12
+    assert pages(page, tmp_path / "dat-may.pdf") == 1
+    open_notebook(page, tmp_path)
+    page.locator("[data-print='mount']").click()
+    page.wait_for_function("window.printed === 2")
+    lines = page.locator(".fd-paper tbody tr").evaluate_all("(rows) => rows.map((r) => [...r.cells].slice(0, 2).map((c) => c.textContent))")
+    assert lines[:3] == [["Khu A", "Tổ 1"], ["Khu A", "Tổ 2"], ["Khu B", "Tổ 3"]] and len(lines) == 12
+
+
 def memory_card(tmp_path: Path) -> Path:
     """Three recordings of a healthy day and eight of today, all of them real, and a file that is none."""
     folder, samples = tmp_path / "the nho" / "Khu A" / "To 1", STATIC / "samples"

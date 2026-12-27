@@ -129,19 +129,19 @@ def lights(browser, port: int) -> None:
         more.paste(0, (int(x - 90), int(y - 90), int(x + 90), int(y + 90)))
 
 
-def sheet(browser, port: int) -> None:
-    """The page's own sheet (web/static/paper.js), for a keeper who has no page open yet."""
+def sheet(browser, port: int, which: str = "sheet", name: str = "to-treo-o-trai.pdf") -> None:
+    """The page's own sheets (web/static/paper.js), for a keeper who has no page open yet."""
     context = browser.new_context(locale="vi-VN", reduced_motion="reduce")
     context.add_init_script("window.print = () => { window.printed = true; }")
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{port}/index.html")
     page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
-    page.evaluate("document.querySelector('[data-print=sheet]').click()")
+    page.evaluate("(which) => document.querySelector(`[data-print=${which}]`).click()", which)
     page.wait_for_function("window.printed", timeout=60_000)
     page.evaluate("""() => Promise.all([...document.querySelectorAll('.fd-paper img')].map((i) => {
       const c = document.createElement('canvas'); c.width = 400; c.height = Math.round(400 * i.naturalHeight / i.naturalWidth);
       const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); i.src = c.toDataURL('image/jpeg', 0.86); return i.decode(); }))""")  # 450 dots an inch are enough
-    target = HERE.parents[1] / "docs" / "to-treo-o-trai.pdf"
+    target = HERE.parents[1] / "docs" / name
     page.pdf(path=target, prefer_css_page_size=True)
     context.close()
     print(target.name, target.stat().st_size)
@@ -157,6 +157,7 @@ def main(names: list[str]) -> None:
             lights(browser, server.server_port)
         if not names or "sheet" in names:
             sheet(browser, server.server_port)
+            sheet(browser, server.server_port, "mount", "to-ngay-dat-may.pdf")
         for name in [] if names == ["lights"] else [n for n in names if n != "sheet"] or (() if names else SHOTS):
             size, clear, scene = SHOTS[name]
             picture = shoot(browser, server.server_port, size, clear, scene, name in STILL)
