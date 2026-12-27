@@ -71,6 +71,7 @@ STEADY = 3          # recordings in a row with one colour before the keeper is t
 QUIET_HOURS = 36    # no recording for this long: look at the recorder
 COPYING = 20        # seconds: a file this fresh may still be on its way from the card
 DETAIL = 45         # days of a hive that its lamp is worked out from and the page is given; the notebook itself keeps every recording
+ASKED = 3           # days: a healthy sound no older than this is asked about once, whether it was recorded in quiet: the keeper still remembers
 TOGETHER = 3        # more hives than this with the same news in one pass make one message
 STANDS = 3          # passes in a row that must fail, or without a hive's folder, before the keeper is told
 MISSED = 2          # recordings in a row that a microphone must miss before the keeper is told
@@ -463,6 +464,16 @@ class Station:
                 self.save()
         hive["entries"].sort(key=lambda e: e["t"])
 
+    def healthy(self, hive: dict) -> dict:
+        """The healthy sound of a hive once it is whole: enough recordings, and half a day of them or already one that came after. The
+        keeper is told of it once, for this is the moment to throw it away: with an engine or heavy rain in it, the lamp is wrong ever after."""
+        well = [e for e in hive["entries"] if e["mark"] and e.get("score_raw") is not None]
+        if len(well) < self.rules["mark_min_recordings"] or (len(well) < self.rules.get("mark_hours", 12) and not any(e["t"] > well[-1]["t"] for e in hive["entries"])):
+            return {}
+        a, b = (datetime.fromisoformat(well[k]["t"]) for k in (0, -1))
+        return {"from": well[0]["t"], "to": b, "how": f"{len(well)} bản, từ {a:%H:%M}{'' if a.date() == b.date() else f' ngày {a:%d/%m}'} đến {b:%H:%M ngày %d/%m}.",
+                "then": f"Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần thì xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng: tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
+
     # ------------------------------------------------------------ one pass
     def scan(self) -> list[dict]:
         """Read what is new, light the lamps, tell the keeper. Returns the messages of this pass."""
@@ -475,7 +486,13 @@ class Station:
         for key, folder in folders.items():
             hive = hives.setdefault(key, {"entries": [], "told": "ok", "quiet": False})
             hive.pop("away", None)
+            hive.setdefault("marked", self.healthy(hive).get("from", ""))   # a notebook from before this was told
             self.listen(hive, folder)
+            whole = self.healthy(hive)
+            if whole and whole["from"] != hive["marked"]:
+                hive["marked"] = whole["from"]
+                if now - whole["to"] <= timedelta(days=ASKED):
+                    news.append((key, "mark", whole))
             ahead = (now + timedelta(hours=AHEAD)).isoformat(timespec="minutes")
             wrong = [e for e in hive["entries"] if e["t"] > ahead]
             hive["bee"] = "noi" if self.native or keeper.is_native(key) else ""
@@ -604,14 +621,14 @@ class Station:
 
     def messages(self, news: list[tuple[str, str, dict]], now: datetime) -> list[dict]:
         """One message for every hive with news; one for all of them where more than ``TOGETHER`` have the same."""
-        titles = {"silent": "không có bản ghi", "blind": "không nghe rõ ong", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "micro": "cần xem lại micro"}
+        titles = {"silent": "không có bản ghi", "blind": "không nghe rõ ong", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "micro": "cần xem lại micro", "mark": "đã có tiếng lúc khỏe"}
         out = []
         for kind in dict.fromkeys(k for _, k, _ in news):
             these = [(key, state) for key, k, state in news if k == kind]
             lamp = "alarm" if kind == "hush" else kind if kind in RANK else "none"
             if len(these) <= TOGETHER:
                 for key, state in these:
-                    title, text = said(kind, state) if kind in RANK else (titles[kind], state["how"])
+                    title, text = said(kind, state) if kind in RANK else (titles[kind], " ".join(filter(None, (state["how"], state.get("then")))))
                     heard = {"sound": {"hive": key, "places": state["places"], **({"as_it_is": True} if kind == "hush" else {})}} if kind in ("hush", "alarm", "watch") and len(state["places"]) == 2 else {}
                     out.append({**self.message(key, lamp, title, text, now), **heard})
                 continue
@@ -625,6 +642,8 @@ class Station:
                 lines += ["Nhiều tổ cùng im một lúc thường là do máy ghi: xem dây, nguồn và mức âm lượng trước.", f"Làm gì: {do[0].lower()}{do[1:]}"]
             if kind == "alarm":
                 lines.append(keeper.MAYBE)
+            if kind == "mark":
+                lines.append(these[0][1]["then"])
             out.append(self.yard_message(f"{told_together([k for k, _ in these])}: {'đèn đã xanh lại' if kind == 'ok' else what}", "\n".join(lines), lamp, now))
         return out
 

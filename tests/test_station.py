@@ -186,6 +186,34 @@ def test_a_lamp_that_wavers_does_not_ring(tmp_path):
     assert colours.count("alarm") <= 1 and "ok" not in colours
 
 
+def test_a_fresh_healthy_sound_is_asked_about_once(tmp_path):
+    """With an engine or heavy rain in it the lamp is wrong ever after (round 34), so the keeper is asked while he still remembers the day."""
+    healthy = lambda hive, hours, end: [record(tmp_path / hive / "khoe" / f"{end - timedelta(hours=k):%Y%m%d_%H%M%S}.wav", 0.2, end) for k in range(hours)]  # noqa: E731
+    healthy("Khu A/To 1", 5, NOW - timedelta(hours=16))
+    s = station(tmp_path, [])
+    assert s.scan() == []                                                  # five hours and nothing after them: more may be on its way
+    record(tmp_path / "Khu A" / "To 1" / f"{NOW - timedelta(hours=2):%Y%m%d_%H%M%S}.wav", 0.2)
+    (told,) = s.scan()
+    assert (told["title"], told["lamp"]) == ("Tổ 1, khu A: đã có tiếng lúc khỏe", "none")
+    assert told["text"].startswith("5 bản, từ 13:30 đến 17:30 ngày 09/07. ") and "máy nổ" in told["text"] and "“khoe”" in told["text"]
+    assert s.scan() == station(tmp_path, []).scan() == []                  # once, and not again after a power cut
+    book = json.loads((tmp_path / BOOK).read_text(encoding="utf-8"))
+    del book["hives"]["Khu A/To 1"]["marked"]                              # a notebook from before the station asked
+    (tmp_path / BOOK).write_text(json.dumps(book), encoding="utf-8")
+    assert station(tmp_path, []).scan() == []
+    later = NOW + timedelta(days=1)
+    shutil.rmtree(tmp_path / "Khu A" / "To 1" / "khoe")                    # it was noisy: recorded again, and asked about again
+    healthy("Khu A/To 1", 12, later)
+    (again,) = station(tmp_path, [], later).scan()
+    assert again["text"].startswith("12 bản, từ 22:30 ngày 10/07 đến 09:30 ngày 11/07. ")
+    for k in (2, 3, 4, 5):
+        healthy(f"Khu A/To {k}", 12, later)
+    (all_,) = station(tmp_path, [], later).scan()                          # a whole zone at once is one message, with the question once
+    assert all_["title"] == "4 tổ (khu A): đã có tiếng lúc khỏe" and all_["text"].count("máy nổ") == 1 and all_["text"].count("12 bản") == 4
+    healthy("Khu A/To 6", 12, later - timedelta(days=5))                   # a card from last week: nobody remembers that day any more
+    assert not [m for m in station(tmp_path, [], later).scan() if "tiếng lúc khỏe" in m["title"]]
+
+
 def test_too_few_recordings_light_no_lamp(tmp_path):
     fill(tmp_path, "Tổ 3", [0.9] * (RULES["monitor_min_recordings"] - 1))
     sent: list = []

@@ -302,6 +302,7 @@ def test_the_demonstration_shows_what_it_says():
     run = subprocess.run([sys.executable, str(ROOT / "scripts" / "thu_tron_duong.py"), "--thoi", "--to", "2", "--gio", "10"],
                          capture_output=True, text=True, encoding="utf-8", env={**os.environ, "PYTHONIOENCODING": "utf-8"}, timeout=240)
     assert run.returncode == 0, run.stderr[-900:]
-    assert "TIN NHẮN  Tổ 2, khu Đồi: ong chúa có vấn đề" in run.stdout and "TIN NHẮN  Tổ 1" not in run.stdout
+    assert "TIN NHẮN  Tổ 2, khu Đồi: ong chúa có vấn đề" in run.stdout and "TIN NHẮN  Tổ 1, khu Đồi: đã có tiếng lúc khỏe" in run.stdout
+    assert run.stdout.count("TIN NHẮN  Tổ 1") == 1          # and of the calm hive nothing else
     assert re.search(r"(\d+) bản ghi nằm trên thẻ, \1 bản đã về tới trạm", run.stdout)
     assert re.search(r"Tổ 1, khu Đồi .* xanh +đúng", run.stdout) and re.search(r"Tổ 2, khu Đồi .* đỏ +đúng", run.stdout)
