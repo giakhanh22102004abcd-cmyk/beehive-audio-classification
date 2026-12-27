@@ -1,4 +1,4 @@
-// What is written on things: the name painted on a hive, and the small print and screws on the face of the recorder.
+// What is written on things: the name painted on a hive, and the one burnt into the microphone's frame.
 import {
   CanvasTexture,
   LinearFilter,
@@ -8,7 +8,7 @@ import {
   PlaneGeometry,
   SRGBColorSpace,
 } from 'three';
-import { TAU, seeded } from './kit.js';
+import { seeded } from './kit.js';
 
 const FONT = '"Be Vietnam Pro", system-ui, sans-serif';
 
@@ -78,62 +78,29 @@ export function nameplate(W, L) {
   };
 }
 
-/** The face of the recorder: the seam of its lid, four screws, its name. One for each side of the comb. */
-export function recorderFace([half, wide, high], z) {
-  const w = 2 * wide,
-    h = 2 * high,
-    mm = 16; // dots a millimetre
+/** The name burnt into the upper slat of the microphone's frame, one for each side of the comb. */
+export function brand([half, , high], z) {
+  const w = 0.034,
+    h = 0.0072;
   return [0, Math.PI].map((turn) => {
     const m = decal(
       w,
       h,
-      Math.round(w * 1000 * mm),
+      1088,
       (g, W, H) => {
-        g.lineWidth = 5;
-        for (const [d, c] of [
-          [0, 'rgba(60,54,44,.55)'],
-          [5, 'rgba(255,255,255,.7)'],
-        ]) {
-          g.strokeStyle = c;
-          g.beginPath();
-          g.roundRect(3.1 * mm + d, 3.1 * mm + d, W - 6.2 * mm - 2 * d, H - 6.2 * mm - 2 * d, 5.5 * mm);
-          g.stroke();
-        }
-        for (const [x, y, a] of [
-          [6.6, 6.6, 0.3],
-          [W / mm - 6.6, 6.6, 1.1],
-          [6.6, H / mm - 6.6, 0.8],
-          [W / mm - 6.6, H / mm - 6.6, 0.1],
-        ]) {
-          g.save();
-          g.translate(x * mm, y * mm);
-          g.fillStyle = 'rgba(50,44,36,.5)';
-          g.beginPath();
-          g.arc(0, 0, 2 * mm, 0, TAU);
-          g.fill();
-          const q = g.createLinearGradient(-mm, -mm, mm, mm);
-          q.addColorStop(0, '#f2f2ef');
-          q.addColorStop(1, '#8b8d8c');
-          g.fillStyle = q;
-          g.beginPath();
-          g.arc(0, 0, 1.6 * mm, 0, TAU);
-          g.fill();
-          g.rotate(a);
-          g.fillStyle = '#2f2f2e';
-          g.fillRect(-1.05 * mm, -0.22 * mm, 2.1 * mm, 0.44 * mm);
-          g.fillRect(-0.22 * mm, -1.05 * mm, 0.44 * mm, 2.1 * mm);
-          g.restore();
-        }
-        g.fillStyle = 'rgba(52,47,40,.86)';
-        g.font = `600 ${3.6 * mm}px ${FONT}`;
+        g.font = `700 ${H * 0.62}px ${FONT}`;
         g.textAlign = 'center';
-        g.fillText('Nghe Tổ', W / 2, H - 5.4 * mm);
+        g.textBaseline = 'middle';
+        g.shadowColor = 'rgba(70,34,10,.55)'; // the wood is browned a little beside every stroke
+        g.shadowBlur = H * 0.09;
+        g.fillStyle = 'rgba(52,26,10,.88)';
+        g.fillText('NGHE TỔ', W / 2, H * 0.55);
       },
-      { roughness: 0.42 },
+      { roughness: 0.85 },
     );
     m.userData.draw();
     m.rotation.y = Math.PI / 2 + turn;
-    m.position.set((turn ? -1 : 1) * (half + 0.0002), z, 0);
+    m.position.set((turn ? -1 : 1) * (half - 0.0003), z + high - 0.0043, 0);
     return m;
   });
 }

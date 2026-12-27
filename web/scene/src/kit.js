@@ -308,6 +308,8 @@ export function hiveMaterials(k, hole = newHole()) {
     steel: new MeshStandardMaterial({ color: '#cfcfcf', metalness: 1, roughness: 0.28, ...ao }),
     case: sunk(new MeshPhysicalMaterial({ color: '#f3f1ea', roughness: 0.38, specularIntensity: 0.8, ...ao }), hole),
     hole: new MeshStandardMaterial({ color: '#0a0a0a', roughness: 0.7 }),
+    mic: new MeshStandardMaterial({ color: '#17181a', roughness: 0.42, metalness: 0.2, ...ao }),
+    cloth: sunk(new MeshStandardMaterial({ color: '#c3c8c8', metalness: 0.9, roughness: 0.42 }), hole),
     lamp: newLamp(),
   };
 }

@@ -21,10 +21,10 @@
 > **Mục tiêu:** tổ nào cũng đặt cùng một cách, và chỉ phải mở tổ một lần để đặt.\
 > **Điểm nhấn:** micro ở trong tổ, pin và thẻ nhớ ở ngoài vách. Đã đặt chỗ nào thì giữ nguyên chỗ đó.
 
-<img src="../web/static/hive/step-1.webp" width="560" alt="Micro trong vỏ trắng nằm giữa bánh tổ, có ong đi quanh, đèn xanh đang sáng">
+<img src="../web/static/hive/step-1.webp" width="560" alt="Khung gỗ nhỏ bọc lưới thép gắn sát thanh trên của cầu, micro treo bên trong, ong đi quanh trên bánh tổ">
 
 1. Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV. Máy tự chỉnh âm lượng cũng được: đã thử bằng máy tính, không hại.
-2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác). Gắn micro bọc lưới vào giữa khung cầu ở giữa thùng, chỗ ong nuôi con, sát dưới thanh trên.
+2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác). Gắn khung lưới có micro bên trong vào giữa cầu ở giữa thùng, chỗ ong nuôi con, sát dưới thanh trên.
 3. Luồn dây ra, để hộp pin và thẻ nhớ ngoài vách, chỗ khô. Về sau lấy thẻ, thay pin không phải mở tổ.
 
 ✅ *Đúng khi:* Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
@@ -44,7 +44,7 @@
 | Thứ | Chọn loại | Vì sao |
 | --- | --- | --- |
 | Micro | Loại rời, có dây, như micro cài áo | Micro ở trong, máy ở ngoài thì lấy thẻ không phải mở tổ |
-| Vỏ micro | Khung gỗ nhỏ, hai mặt căng lưới thép mắt khoảng 3 mm | Ong trét keo và sáp lên vật lạ. Một nghiên cứu năm 2025 để micro trong vỏ như vậy, giữa khung cầu, ghi được 29 ngày. Mỗi lượt mở cả trại thì cạo lưới một lần |
+| Vỏ micro | Khung gỗ nhỏ rộng chừng 10 × 10 cm, dày 2 cm, hai mặt căng lưới thép mắt khoảng 3 mm, như trong hình trên. Lưới càng rộng càng lâu bị bịt | Ong trét keo và sáp lên vật lạ. Một nghiên cứu năm 2025 để micro trong vỏ như vậy, giữa khung cầu, ghi được 29 ngày. Mỗi lượt mở cả trại thì cạo lưới một lần |
 | Máy ghi | Có lỗ cắm micro, lưu WAV ra thẻ nhớ, đặt được lịch, như AudioMoth Dev | Máy ghi âm bỏ túi không có lịch cũng dùng được: để nó ghi một mạch, trang tự lấy năm phút của mỗi giờ. Biết hàn mạch thì có [bộ tự ráp](may_ghi_tu_rap.md) giá rẻ, chưa thử ngoài trại |
 | Pin | Ba viên AA cho AudioMoth | Ghi liền được 224 giờ. Mỗi ngày ghi hai giờ thì được chừng ba tháng |
 | Thẻ nhớ | Hai thẻ 32 GB cho mỗi tổ | Rút thẻ này thì cắm ngay thẻ kia, không mất giờ nào |

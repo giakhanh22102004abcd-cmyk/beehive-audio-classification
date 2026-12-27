@@ -1,4 +1,4 @@
-// One hive, close: a ten-frame Langstroth deep that opens, with the recorder in its middle comb, the queen and her court.
+// One hive, close: a ten-frame Langstroth deep that opens, with the microphone in its middle comb, the queen and her court.
 import {
   BoxGeometry,
   BufferGeometry,
@@ -43,7 +43,7 @@ import {
 } from './kit.js';
 import { CAPS, COMBS, NEST, ROYAL, combCells } from './comb.js';
 import { MOVES, TILT, mountOpening, poseOf, turning } from './opening.js';
-import { nameplate, recorderFace } from './print.js';
+import { brand, nameplate } from './print.js';
 import { coarse, openStage, pool } from './stage.js';
 
 const M = new Matrix4(),
@@ -127,7 +127,7 @@ export async function mountHive(
     inBox,
     mid,
   );
-  mid.add(part('frame'), part('recorder'), part('recorder_lamp', false), ...recorderFace(z.rec, z.recZ));
+  mid.add(part('frame'), part('recorder'), part('recorder_cloth'), ...brand(z.rec, z.recZ));
   const plate = nameplate(z.W, z.L);
   plate.write(name);
   hive.add(...plate.parts);
@@ -177,13 +177,22 @@ export async function mountHive(
       );
   };
   const sheet = new Mesh(kit.parts.comb[0].geometry, flat);
-  // the wax foundation in the middle of the comb: no daylight round the recorder or along the frame
-  const core = new Mesh(
-    new BoxGeometry(0.001, z.combH + 0.003, z.combL + 0.006),
-    new MeshStandardMaterial({ color: '#4a2f16', roughness: 0.85 }),
-  );
-  core.position.y = z.combZ;
-  sheet.receiveShadow = core.receiveShadow = true;
+  // the wax foundation in the middle of the comb: no daylight along the frame or round the microphone, but through its two cloths one sees
+  const core = new Group(),
+    wax = new MeshStandardMaterial({ color: '#4a2f16', roughness: 0.85 }),
+    [reach, foot] = [z.combL / 2 + 0.003, z.combZ - z.combH / 2 - 0.0015],
+    [side, under] = [z.rec[1] - 0.002, z.recZ - z.rec[2] + 0.002];
+  for (const [u0, u1, v0, v1] of [
+    [-reach, reach, foot, under],
+    [-reach, -side, under, foot + z.combH + 0.003],
+    [side, reach, under, foot + z.combH + 0.003],
+  ]) {
+    const m = new Mesh(new BoxGeometry(0.001, v1 - v0, u1 - u0), wax);
+    m.position.set(0, (v0 + v1) / 2, (u0 + u1) / 2);
+    m.receiveShadow = true;
+    core.add(m);
+  }
+  sheet.receiveShadow = true;
   mid.add(sheet, core);
   const combs = {};
   let combNow = null,
@@ -207,20 +216,15 @@ export async function mountHive(
   dark.position.set(0, board + 0.0049, z.L / 2 - 0.0215);
   hive.add(dark);
 
-  // ---- the lamps glow
+  // ---- the lamp on the outside wall glows; in the comb there is none, it is dark in there
   const halo = new SpriteMaterial({ map: glowPicture(), color: LAMP[state], opacity: 0.95, ...GLOW }),
     far = new Sprite(halo),
-    near = new Sprite(halo),
     shine = new PointLight(LAMP[state], 0.02, 0.6, 2);
-  const lampAt = kit.parts.side_lamp[0].geometry.boundingSphere.center.clone(),
-    lampIn = new Vector3(z.rec[0] + 0.006, z.recZ + 0.006, -0.019);
+  const lampAt = kit.parts.side_lamp[0].geometry.boundingSphere.center.clone();
   far.scale.setScalar(0.075);
   far.position.copy(lampAt).x += 0.008;
   shine.position.copy(lampAt).x += 0.05;
-  near.scale.setScalar(0.034);
-  near.position.copy(lampIn);
   hive.add(far, shine);
-  mid.add(near);
 
   // ---- views. The middle comb looks along ``yaw`` once it is out.
   function hold({ up, show, tilt = 0, flip = 0 }) {
@@ -301,12 +305,12 @@ export async function mountHive(
       open: 1,
     }),
     recorder: () => ({
-      at: atComb(face, z.recZ - 0.01, -0.004),
+      at: atComb(face, z.recZ - 0.012, -0.004),
       az: yaw + 0.3,
       el: 0.16,
       fov: 24,
-      w: 0.185,
-      h: 0.128,
+      w: 0.215,
+      h: 0.15,
       light: 0.15,
       open: 1,
     }),
@@ -363,7 +367,7 @@ export async function mountHive(
     eggs: [NEST.u, NEST.v, 0.054],
     cells: [ROYAL[0][0], ROYAL[0][1] - 0.02, 0.098],
     caps: [CAPS.u, CAPS.v, 0.078],
-    recorder: [-0.004, z.recZ - 0.01 - z.combZ, 0.185],
+    recorder: [-0.004, z.recZ - 0.012 - z.combZ, 0.215],
     queen: [REST.u, REST.v - z.combZ, 0.088],
   };
   function sharpen() {
@@ -406,9 +410,9 @@ export async function mountHive(
   const LIM = { u: z.combL / 2 - 0.008, lo: z.combZ - z.combH / 2 + 0.008, hi: z.combZ + z.combH / 2 - 0.008 },
     court = 9,
     walkers = [],
-    // nobody walks over the recorder; in the inspection the places to look at stay clear as well
+    // nobody walks over the microphone's frame; in the inspection the places to look at stay clear as well
     taken = (u, v) =>
-      (Math.abs(u) < 0.043 && v > LIM.hi - 0.052) ||
+      (Math.abs(u) < z.rec[1] + 0.005 && v > z.recZ - z.rec[2] - 0.005) ||
       (closeUp &&
         (Math.hypot(u - NEST.u, v - z.combZ - NEST.v) < 0.026 ||
           Math.hypot(u - CAPS.u, v - z.combZ - CAPS.v) < 0.024 ||
@@ -758,7 +762,7 @@ export async function mountHive(
   const lampNow = new Color(LAMP[state]),
     lampGoal = lampNow.clone(),
     anchors = {
-      recorder: [mid, new Vector3(face, z.recZ - 0.02, 0.018)], // under the holes of the microphone
+      recorder: [mid, new Vector3(z.rec[0], z.recZ - 0.006, 0)], // the head of the microphone, behind the cloth
       queen: [mid, null],
       lamp: [hive, new Vector3(lampAt.x - 0.006, lampAt.y + 0.031, lampAt.z - 0.04)],
       door: [hive, new Vector3(0.05, z.boxZ - 0.012, z.L / 2 + 0.004)],

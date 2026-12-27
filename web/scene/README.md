@@ -6,7 +6,7 @@
 | Tệp | Làm gì |
 | --- | --- |
 | `model/textures.py` | Vẽ vân gỗ thông, đầu gỗ và bánh tổ từ nhiễu và hình học |
-| `model/hive.py` | Thùng Langstroth 10 cầu theo mét: 505 × 413 × 244 mm, khung 482 × 232 mm, cách nhau 35 mm; máy ghi, hộp đèn, nắp, chân |
+| `model/hive.py` | Thùng Langstroth 10 cầu theo mét: 505 × 413 × 244 mm, khung 482 × 232 mm, cách nhau 35 mm; khung gỗ 100 × 100 × 20 mm bọc lưới thép mắt 3,2 mm có micro bên trong, hộp đèn, nắp, chân |
 | `model/bee.py` | Ong thợ và ong chúa theo milimét: ba mức chi tiết, sáu chân, cánh có gân |
 | `model/export.py` | Tính bóng khuất bằng Blender Cycles, xuất hai tệp glTF và danh sách ô của bánh tổ |
 | `src/kit.js` | Vật liệu, ánh sáng, đàn ong nhiều bản; vân mịn của gỗ, vẽ ngay trong trình duyệt nên không phải tải thêm |
@@ -14,7 +14,7 @@
 | `src/comb.js` | Từng lỗ của bánh tổ khi nhìn gần: gờ sáp, đáy ba cánh, trứng, ấu trùng lớn dần, nắp nhộng có thớ, mũ chúa. Nắng chỉ rọi tới đáy lỗ khi cầu được nghiêng, tính cho từng điểm ảnh |
 | `src/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
 | `src/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
-| `src/print.js` | Tên tổ sơn trên thùng, mặt trước của máy ghi |
+| `src/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |
 | `src/hive.js` | Một thùng: ghép các phần trên, ong chúa và đàn vây quanh, đèn, vòng sóng chạy theo tiếng đang phát. Cầu có năm dáng: khỏe, mất chúa, ấu trùng bệnh, có ve, ong chết trước cửa |
 | `src/yard.js` | Cả trại chia khu, trên cỏ và đất thật mắt: cỏ mọc thành bụi, trong khu thì cắt ngắn, lối đi trơ đất, bóng lá chỉ rơi ngoài khu, gầm thùng tối. Biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, vạch chỉ lượt đi; tên tổ không đè lên nhau và không bị mép hình cắt; bay tới một khu hay một tổ |
 | `pictures.py`, `stills.py`, `icons.py` | Thu nhỏ ảnh, chụp ảnh tĩnh, vẽ biểu tượng ứng dụng |
@@ -33,7 +33,7 @@ python web/build_page.py                       # ghi phiên bản mới của c�
 
 Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giống hệt từng byte trên cùng một máy. Sang máy có bộ xử lý khác, chỉ tấm bóng khuất `light.webp` lệch nhẹ: trung bình chưa tới 0,1 trên 255 mức sáng. Ảnh tĩnh thì khác nhau đôi chút, vì đàn ong đứng mỗi lần một chỗ. Ảnh tĩnh được vẽ to gấp đôi rồi thu lại cho nét; mỗi động tác có một ảnh `move-*.webp`, dùng khi máy không có 3D và trong [hướng dẫn cho người nuôi](../../docs/huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác).
 
-Ảnh `poster` chụp lúc hai đèn tắt; trang tự vẽ đèn theo màu của giờ đang xem, nên máy không có 3D vẫn thấy đèn đổi màu. Đổi mô hình hay góc nhìn thì chạy `python web/scene/stills.py lights` để lấy lại chỗ của hai đèn, ghi vào `.fd-hero__still` trong `web/static/css/field.css`.
+Ảnh `poster` chụp lúc đèn tắt; trang tự vẽ đèn theo màu của giờ đang xem, nên máy không có 3D vẫn thấy đèn đổi màu. Đổi mô hình hay góc nhìn thì chạy `python web/scene/stills.py lights` để lấy lại chỗ của đèn, ghi vào `.fd-hero__still` trong `web/static/css/field.css`.
 
 ## Cái gì là thật, cái gì là minh họa
 
@@ -43,7 +43,7 @@ Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giốn
 | Thật | Minh họa |
 | --- | --- |
 | Kích thước thùng và khung | Màu gỗ, chân thùng, cỏ |
-| Màu đèn theo điểm ngày của tổ S4 từng giờ | Hình dáng máy ghi và hộp đèn: nhóm chưa có thiết bị riêng |
+| Màu đèn theo điểm ngày của tổ S4 từng giờ | Hình dáng micro và hộp đèn: nhóm chưa có thiết bị riêng. Khung gỗ và lưới thép thì đúng cỡ [hướng dẫn](../../docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) khuyên dùng |
 | Lúc nào còn chúa, mất chúa, có chúa mới: theo sổ nuôi | Số ong, đường bay, đường đi trên bánh tổ |
 | Chỗ đặt máy: giữa khung cầu ở giữa thùng, như [một nghiên cứu đã làm](https://arxiv.org/abs/2105.10536) | Mức xáo động của ong khi mất chúa: đổi theo điểm ngày để dễ thấy, không phải số đo chuyển động |
 | Kích thước bình khói, dao, trứng (dài 1,55 mm), lỗ tổ (rộng 5,35 mm) | Tám động tác: dựng theo sách hướng dẫn, tay người được bỏ đi cho dễ thấy |

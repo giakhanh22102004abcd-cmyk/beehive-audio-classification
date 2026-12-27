@@ -352,53 +352,62 @@ def move(o, m):
     return o
 
 
-REC = (0.0098, 0.0370, 0.0265)  # half sizes of the recorder in the comb: 20 x 74 x 53 mm
-REC_Z = -BAR - 0.004 - REC[2]
+REC = (0.0100, 0.0500, 0.0500)  # half sizes of the microphone's frame in the comb: 20 x 100 x 100 mm, as the keeper's guide asks for
+REC_Z = -BAR - 0.002 - REC[2]
+SLAT, PITCH, WIRE = 0.0085, 0.0032, 0.00023  # its wood; the steel cloth: three wires a centimetre, and half their thickness
 
 
-def recorder():
-    """The recorder that hangs in the middle comb, and the small box with the lamp on the outside wall."""
+def rod(bm, radius, length, matrix, segments=20, tip=None, caps=True):
+    bmesh.ops.create_cone(bm, cap_ends=caps, segments=segments, radius1=radius, radius2=radius if tip is None else tip, depth=length, matrix=matrix)
+
+
+def microphone():
+    """What hangs in the middle comb: a small wooden frame with steel cloth on both faces, too fine for a bee to get through, and in the
+    middle of it a clip-on microphone on its lead. The cloth is a part of its own: its wires are finer than a dot of the baked shadows."""
     x, y, z = REC
+    d, s, top = x - 2 * WIRE, SLAT, SLAT + 0.0045  # the upper slat is wider: the name is burnt into it, above the cloth
+    parts = [
+        plank("mic_up", -d, d, -y, y, z - top, z, 1, 71, 0.0006),
+        plank("mic_down", -d, d, -y, y, -z, -z + s, 1, 72, 0.0006),
+        plank("mic_l", -d, d, -y, -y + s, -z + s + 0.0001, z - top - 0.0001, 2, 73, 0.0006),
+        plank("mic_r", -d, d, y - s, y, -z + s + 0.0001, z - top - 0.0001, 2, 74, 0.0006),
+    ]
+    at = lambda h: Matrix.Translation((0, 0, h))  # noqa: E731
+    bm = bmesh.new()  # the microphone's bright can, 9.7 mm across as the capsules in the shops are
+    rod(bm, 0.00485, 0.0085, at(0.0), 32)
+    can = obj("mic_can", bm, ("steel",))
+    soften(can, 0.0005, 3)
+    bm = bmesh.new()  # black: the felt over its mouth, the sleeve of the lead, the lead up to the slat
+    rod(bm, 0.0041, 0.0006, at(-0.0045), 28)
+    rod(bm, 0.0030, 0.0070, at(0.0077), 20, tip=0.0018)
+    rod(bm, 0.0013, z - top - 0.0105, at((z - top + 0.0105) / 2), 12)
+    lead = obj("mic_lead", bm, ("mic",), smooth=40)
+    parts += [can, lead]
+
+    e, low, high = y - 0.0036, -z + 0.0036, z - 0.0090
     bm = bmesh.new()
-    rounded(bm, x, y, z, 0.009)
-    body = obj("rec_body", bm, ("case",))
-    soften(body, 0.0022, 4, 40)
-    parts = [body]
-    bm = bmesh.new()
-    for s in (1, -1):  # the microphone's grille: a ring of drilled holes on both faces
-        for ring, n in ((0, 1), (0.0042, 6), (0.0084, 12)):
-            for k in range(n):
-                a = 2 * math.pi * k / n
-                bmesh.ops.create_circle(
-                    bm,
-                    cap_ends=True,
-                    radius=0.00125,
-                    segments=12,
-                    matrix=Matrix.Translation((s * (x + 0.00012), -0.014 + ring * math.cos(a), ring * math.sin(a) - 0.001))
-                    @ Matrix.Rotation(math.pi / 2 * s, 4, "Y"),
-                )
-    parts.append(obj("rec_holes", bm, ("hole",)))
-    bm = bmesh.new()
-    for s in (1, -1):
-        bmesh.ops.create_cone(
-            bm,
-            cap_ends=True,
-            segments=28,
-            radius1=0.0040,
-            radius2=0.0034,
-            depth=0.0012,
-            matrix=Matrix.Translation((s * (x + 0.0003), 0.019, 0.006)) @ Matrix.Rotation(math.pi / 2 * s, 4, "Y"),
-        )
-    lamp = obj("rec_lamp", bm, ("lamp",), smooth=40)
-    bm = bmesh.new()
-    rounded(bm, 0.0014, 0.0075, 0.0065, 0.0012)
-    hook = obj("hook", bm, ("steel",))
-    move(hook, Matrix.Translation((0, 0, z + 0.004)))
-    parts.append(hook)
-    for o in parts + [lamp]:
+    x0, x1, w = d, d + 5 * WIRE, 0.0035
+    for face in (1, -1):
+        for k in range(int(2 * e / PITCH) + 1):
+            across = -int(2 * e / PITCH) * PITCH / 2 + k * PITCH
+            rod(bm, WIRE, high - low, Matrix.Translation((face * (d + WIRE), across, (high + low) / 2)), 6, caps=False)
+        for k in range(int((high - low) / PITCH) + 1):
+            rod(bm, WIRE, 2 * e, Matrix.Translation((face * (d + 3 * WIRE), 0, low + 0.0006 + k * PITCH)) @ Matrix.Rotation(math.pi / 2, 4, "X"), 6, caps=False)
+        for a in (-0.032, 0.0, 0.032):  # staples hold it to the wood
+            for h in (high - 0.0016, -z + s / 2):
+                block(bm, *sorted((face * x0, face * x1)), a - w, a + w, h - 0.00035, h + 0.00035)
+            for b in (y - s / 2, -y + s / 2):
+                block(bm, *sorted((face * x0, face * x1)), b - 0.00035, b + 0.00035, a - w - 0.003, a + w - 0.003)
+    cloth = obj("mic_cloth", bm, ("cloth",), smooth=70)
+    for o in [*parts, cloth]:
         move(o, Matrix.Translation((0, 0, REC_Z)))
     rec = join("recorder", parts)
-    lamp.name = "recorder_lamp"
+    cloth.name = "recorder_cloth"
+    return rec, cloth
+
+
+def lamp_box():
+    """The small box on the outside wall: battery, memory card and the only lamp."""
     bm = bmesh.new()
     rounded(bm, 0.0135, 0.046, 0.032, 0.010)
     a = obj("side_box", bm, ("case",))
@@ -435,7 +444,7 @@ def recorder():
     at = Matrix.Translation((W / 2 + 0.0137, 0.085, BOX_Z + 0.150))
     move(side, at)
     move(lens, at)
-    return rec, lamp, side, lens
+    return side, lens
 
 
 def covers():
