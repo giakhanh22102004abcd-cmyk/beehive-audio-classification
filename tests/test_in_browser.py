@@ -47,6 +47,7 @@ CARD = """for (const P of [WebGL2RenderingContext, WebGLRenderingContext]) {
   const ask = P.prototype.getParameter;
   P.prototype.getParameter = function (n) { return n === 37446 ? 'ANGLE (NVIDIA GeForce)' : ask.call(this, n); };
 }"""
+LEFT = "status=2152398850"   # Firefox: a font was still on its way when the test went to another page (NS_BINDING_ABORTED)
 # Safari never says that a processor draws for want of a card, so on GitHub's machines the scene would slow every test down
 NO_CARD = """{
   const canvas = HTMLCanvasElement.prototype, ask = canvas.getContext;
@@ -106,7 +107,7 @@ def visitor(engine, address):
         page = c.new_page()
         page.faults, page.address = [], start + at
         page.on("pageerror", lambda e: page.faults.append(f"error: {e}"))
-        page.on("console", lambda m: m.type == "error" and page.faults.append(f"console: {m.text} {m.location.get('url', '')}"))
+        page.on("console", lambda m: m.type == "error" and LEFT not in m.text and page.faults.append(f"console: {m.text} {m.location.get('url', '')}"))
         page.on("response", lambda r: r.status >= 400 and page.faults.append(f"{r.status}: {r.url}"))
         page.on("request", lambda r: r.url.startswith(("http:", "https:")) and not r.url.startswith(start) and page.faults.append(f"another site: {r.url}"))
         page.clock.set_fixed_time(f"{NOW.isoformat()}+07:00")
