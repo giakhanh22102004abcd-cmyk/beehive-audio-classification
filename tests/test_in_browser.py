@@ -1048,10 +1048,11 @@ def test_a_card_full_of_broken_files_is_heard_to_its_end(visitor, tmp_path):
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
 def test_six_rounds_of_listening_against_the_machine(visitor, size):
-    """Nothing gives the answer away before it is given; the sounds play; the tallies at the end are those of the six rounds."""
+    """The first round lies open without a press; nothing gives the answer away before it is given; the sounds play; the tallies at the end
+    are those of the six rounds."""
     page = visitor(size, at="#ket-qua")
-    game, stage = page.locator("[data-quiz]"), page.locator("[data-quiz-stage]")
-    game.locator("[data-again]").click()
+    stage = page.locator("[data-quiz-stage]")
+    page.locator("[data-quiz]").scroll_into_view_if_needed()
     right = [0, 0, 0]
     for n in range(6):
         expect(stage).to_contain_text(f"Lượt {n + 1} trên 6")

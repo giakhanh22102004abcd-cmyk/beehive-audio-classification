@@ -138,6 +138,7 @@
 .hv-meter {
   display: grid;
   gap: 4px;
+  align-content: start;
 }
 .hv-meter__track {
   position: relative;
@@ -1962,13 +1963,16 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
   gap: 12px;
   align-items: center;
 }
+.fd-ladder--wide li {
+  grid-template-columns: 134px minmax(0, 1fr) 28px;
+}
+.fd-ladder + p {
+  margin-top: 14px;
+}
 .fd-ladder i {
   height: 14px;
   border-radius: 4px;
   background: linear-gradient(90deg, var(--bar, var(--fill-ink-3)) calc(var(--v) * 100%), var(--fill) 0);
-}
-.fd-ladder li:first-child {
-  --bar: var(--fill-ink-1);
 }
 .fd-ladder li[data-top] {
   --bar: var(--accent);

@@ -115,6 +115,24 @@ def shoot(browser, port: int, size: tuple[int, int], behind: bool | str, scene: 
     return picture.resize(size, Image.LANCZOS)
 
 
+def melt(picture: Image.Image, width: float = 0.14) -> Image.Image:
+    """The lit ground fades out before the picture ends, left, right and below, so that no edge shows on the page; the hive itself, which is
+    solid, stays whole."""
+    w, h = picture.size
+
+    def ramp(n: int, both: bool) -> list[int]:
+        far = [min(1.0, (min(i, n - 1 - i) if both else n - 1 - i) / (width * n)) for i in range(n)]
+        return [round(255 * t * t * (3 - 2 * t)) for t in far]
+
+    across, down = Image.new("L", (w, 1)), Image.new("L", (1, h))
+    across.putdata(ramp(w, True))
+    down.putdata(ramp(h, False))
+    alpha = picture.getchannel("A")
+    soft = ImageChops.multiply(ImageChops.multiply(alpha, across.resize((w, h))), down.resize((w, h)))
+    picture.putalpha(Image.composite(alpha, soft, alpha.point([255 if v > 200 else 0 for v in range(256)])))
+    return picture
+
+
 def lights(browser, port: int) -> None:
     """The brightest green left when the unlit picture is taken from the lit one, in per cent of the side."""
     size, clear, scene = SHOTS["poster"]
@@ -166,6 +184,8 @@ def main(names: list[str]) -> None:
         for name in [] if names == ["lights"] else [n for n in names if n != "sheet"] or (() if names else SHOTS):
             size, clear, scene = SHOTS[name]
             picture = shoot(browser, server.server_port, size, clear, scene, name in STILL)
+            if name == "poster":
+                picture = melt(picture)
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"
             if name in GRASS and size[0] == 1200:
                 picture = picture.resize((960, size[1] * 4 // 5), Image.LANCZOS)

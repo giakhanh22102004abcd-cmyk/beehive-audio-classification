@@ -110,6 +110,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - Thêm [đường đi bảy phút cho người chấm](docs/xem_trong_7_phut.md): phút nào bấm vào đâu, nhớ câu gì, và bốn câu hay bị hỏi nhất. Bộ thử bấm đúng từng nút mà trang đó nêu tên.
 - Thêm [một tờ A4 tóm tắt cả dự án](docs/tom-tat-mot-trang.pdf) để in hay đưa cho người chấm. Mọi con số trên đó lấy thẳng từ báo cáo; số trong báo cáo đổi mà tờ này chưa in lại thì bộ kiểm báo lỗi.
 - Bóng cây trong hình trại nay có hình lá, mọc thành chùm, nắng lọt qua giữa. Trước đây là những hình thoi to, nhìn gần thấy giả.
+- **Soi lại từng màn hình, sửa ba chỗ yếu nhất.** Màn đầu trên máy tính dồn hết chữ lên sát thanh trên, còn nền dưới thùng ong bị cắt ngang một đường; nay chữ đứng ngang thùng và nền tan dần, xem ở sáu cỡ màn hình đều cân. Trò *Thi nghe với máy* từng là một ô trống với mỗi nút *Bắt đầu*; nay lượt đầu mở sẵn, cuộn tới là nghe được. Trong ba con số về đèn đỏ (68, 97 và 32) trước chỉ con đầu có hình; nay con nào cũng có, và thấy ngay trả từng dải tiếng về thì mỗi dải làm tắt bao nhiêu giờ.
 
 **Mở được mà không phải cài gì**
 

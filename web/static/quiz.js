@@ -38,6 +38,7 @@ export function start(app, { PLAY, STOP }) {
     n = 0, // the round on show
     score = [0, 0, 0], // the listener, the machine with one minute, the machine with the day
     said = null, // what the listener has answered
+    seen = false, // the game is on the screen: only then are its sounds worth their bytes
     playing = null;
   const ear = new Ear(() => {
     playing = null;
@@ -93,7 +94,7 @@ export function start(app, { PLAY, STOP }) {
     guess = (bad) => (bad ? 'có chuyện' : 'tổ khỏe');
   function ask() {
     const m = turns[n];
-    stage.innerHTML = `<p class="qz-n" tabindex="-1">Lượt ${n + 1} trên ${ROUNDS}</p>
+    stage.innerHTML = `<p class="qz-n" tabindex="-1">Lượt ${n + 1} trên ${ROUNDS}${n || said != null ? '' : '. Nên đeo tai nghe'}</p>
       <div class="qz-ears">${voice('well', 'Lúc tổ này khỏe')}${voice('now', 'Lúc cần đoán')}</div>
       ${
         said == null
@@ -103,7 +104,12 @@ export function start(app, { PLAY, STOP }) {
         <div class="qz-do"><button type="button" class="hv-btn hv-btn--go" data-next>${n + 1 < ROUNDS ? 'Lượt tiếp' : 'Xem kết quả'}</button></div>`
       }`;
     paint();
-    for (const s of [m.s, m.well]) load(s).catch(() => {}); // on their way while the listener reads
+    ahead();
+  }
+  /** The two sounds of the round, on their way while the listener reads. */
+  function ahead() {
+    if (!seen || n >= ROUNDS || navigator.connection?.saveData) return;
+    for (const s of [turns[n].s, turns[n].well]) load(s).catch(() => {});
   }
   function end() {
     const names = ['Bạn, nghe một phút', 'Máy, nghe một phút', 'Máy, nghe cả ngày'];
@@ -118,17 +124,21 @@ export function start(app, { PLAY, STOP }) {
     n = next;
     if (n < ROUNDS) ask();
     else end();
-    $('.qz-n', stage).focus({ preventScroll: true });
   }
+  function begin() {
+    turns = draw(moments(D));
+    score = [0, 0, 0];
+    go(0);
+  }
+  const point = () => $('.qz-n', stage).focus({ preventScroll: true });
   box.addEventListener('click', (ev) => {
     const b = ev.target.closest('button');
     if (!b) return;
     const kind = b.closest('[data-ear]')?.dataset.ear;
     if (kind) listen(kind);
     else if ('again' in b.dataset) {
-      turns = draw(moments(D));
-      score = [0, 0, 0];
-      go(0);
+      begin();
+      point();
     } else if (b.dataset.say) {
       const m = turns[n];
       said = b.dataset.say === '1';
@@ -138,6 +148,15 @@ export function start(app, { PLAY, STOP }) {
       ear.stop();
       ask();
       $('[data-next]', stage).focus({ preventScroll: true });
-    } else if ('next' in b.dataset) go(n + 1);
+    } else if ('next' in b.dataset) {
+      go(n + 1);
+      point();
+    }
   });
+  begin();
+  new IntersectionObserver((e) => {
+    if (seen || !e.at(-1).isIntersecting) return;
+    seen = true;
+    ahead();
+  }).observe(box);
 }

@@ -44,7 +44,7 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "WHY_BANDS", "WHY_SPLIT", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
@@ -380,6 +380,16 @@ def measured_reason() -> dict:
     return json.loads((ROOT / "reports" / "why.json").read_text(encoding="utf-8"))
 
 
+def band_name(band: str) -> str:
+    low, high = (int(x) for x in band.split("_"))
+    return f"{thousands(low)}–{thousands(high)} Hz"
+
+
+def rungs(rows: list[tuple[str, float]], marked: str) -> str:
+    """Bars of so many in a hundred; the marked one is the number written large above them."""
+    return "".join(f'<li{" data-top" if name == marked else ""}><span>{name}</span><i style="--v:{v:.3f}"></i><b>{per100(v)}</b></li>' for name, v in rows)
+
+
 def reasons() -> dict:
     """What the page says about the reason of a lamp, and how many minutes of the data repeat."""
     why = measured_reason()
@@ -391,14 +401,20 @@ def reasons() -> dict:
     steps = [("Chọn bừa", why["lamp"]["base"])] + [(name, why["ladder"][k]["right"]) for k, name in (("piece", "Nghe 5 giây"), ("minute", "Một phút"), ("hour", "Một giờ"), ("day", "Cả ngày"))]
     when = why["lamp"]["trouble_when"]
     wrong = table("why_bands.csv", minutes="every minute", band=main_band)
+    red, same = why["lamp"]["red_wrong"] / (1 - when["alarm"]), float(wrong["largest_in_wrong_red"])
+    split = [("Đúng", when["alarm"]), ("Nhầm, vì dải này", same / red), ("Nhầm, vì dải khác", (why["lamp"]["red_wrong"] - same) / red)]
+    if sum(int(per100(v)) for _, v in split) != 100:
+        raise SystemExit(f"the three parts of the red hours do not add up to 100 as the page rounds them: {split}")
     return {
-        "WHY_OUT": per100(out[main_band]), "WHY_OTHER": per100(max(v for k, v in out.items() if k != main_band)),
+        "WHY_OUT": per100(out[main_band]),
+        "WHY_BANDS": rungs([(band_name(k), v) for k, v in out.items() if k != "whole"], band_name(main_band)),
+        "WHY_SPLIT": rungs(split, split[1][0]),
         "WHY_RIGHT": per100(when["alarm"]), "WHY_GREEN": per100(when["ok"]),
         "HUSH_DAYS": str(floor(float(table("round30_verdict.csv")["days"]))),
         "NATIVE_FLIPS": str(round(100 * float(table("round31_verdict.csv", rule="P1 a) native bee: hours of another colour or dark")["found"]))),
         "REPEATS": thousands(why["repeated_minutes"]), "MINUTES": thousands(why["minutes"]),
-        "WHY_WRONG": per100(1 - when["alarm"]), "WHY_WRONG_SAME": f"{float(wrong['largest_in_wrong_red']):.0f}", "WHY_WRONG_N": str(why["lamp"]["red_wrong"]),
-        "WHY_LADDER": "".join(f'<li{" data-top" if i == len(steps) - 1 else ""}><span>{name}</span><i style="--v:{v:.3f}"></i><b>{per100(v)}</b></li>' for i, (name, v) in enumerate(steps)),
+        "WHY_WRONG": per100(1 - when["alarm"]),
+        "WHY_LADDER": rungs(steps, "Cả ngày"),
     }
 
 

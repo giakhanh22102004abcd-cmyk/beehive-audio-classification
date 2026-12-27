@@ -553,10 +553,10 @@
       <div class="ui ui-panel qz" id="thi-nghe" data-quiz data-n="@@QUIZ_N@@">
         <div class="qz__say">
           <h3>Thi nghe với máy</h3>
-          <p>Nghe một phút tiếng của một tổ thật, bên cạnh tiếng lúc chính tổ đó khỏe, rồi đoán. Máy cũng đoán, và máy chưa từng nghe tổ đó.</p>
+          <p>Nghe một phút tiếng của một tổ thật, bên cạnh tiếng lúc chính tổ đó khỏe, rồi đoán. Máy cũng đoán, và máy chưa từng nghe tổ đó. Sáu lượt, chừng ba phút.</p>
           <p><b>Cả @@QUIZ_N@@ lúc có trong trò này:</b> nghe một phút, máy đúng @@QUIZ_MINUTE@@, như tung đồng xu; nghe cả ngày, máy đúng @@QUIZ_DAY@@. Vì vậy máy phải ghi đều cả ngày.</p>
         </div>
-        <div class="qz__stage" data-quiz-stage><p class="qz-q">Sáu lượt, chừng ba phút. Nên đeo tai nghe.</p><div class="qz-do"><button type="button" class="hv-btn hv-btn--go" data-again>Bắt đầu thi</button></div></div>
+        <div class="qz__stage" data-quiz-stage><div class="qz-do"><button type="button" class="hv-btn hv-btn--go" data-again>Bắt đầu thi</button></div></div>
       </div>
     </div>
   </section>
@@ -605,15 +605,18 @@
         <div>
           <h3>Trả dải đó về, đèn tắt</h3>
           <p class="fd-big"><b>@@WHY_OUT@@</b><span>trên 100 giờ đèn đỏ</span></p>
-          <p>sẽ tắt nếu riêng dải 300–600 Hz nghe như lúc khỏe. Trả bất cứ dải nào khác về, nhiều nhất @@WHY_OTHER@@ giờ tắt. Đo trên @@N_HIVES@@ tổ, mỗi tổ chấm bằng bản mô hình chưa từng nghe tổ đó.</p>
+          <p>sẽ tắt nếu riêng dải 300–600 Hz nghe như lúc khỏe. Lần lượt trả riêng từng dải, số giờ tắt là:</p>
+          <ol class="fd-ladder fd-ladder--wide">@@WHY_BANDS@@</ol>
         </div>
         <div>
           <h3>Vẫn có lúc nhầm</h3>
           <p class="fd-big"><b>@@WHY_WRONG@@</b><span>trên 100 giờ đèn đỏ</span></p>
-          <p>là nhầm, gần như lần nào cũng vì chính dải này (@@WHY_WRONG_SAME@@ trong @@WHY_WRONG_N@@ giờ). Trại thường ít tổ mất chúa hơn @@N_HIVES@@ tổ thử này, nên sẽ nhầm nhiều hơn. Vì vậy máy nói “mở ra xem”, không nói “tổ đã mất chúa”.</p>
+          <p>là nhầm, gần như lần nào cũng vì chính dải này:</p>
+          <ol class="fd-ladder fd-ladder--wide">@@WHY_SPLIT@@</ol>
+          <p>Trại thường ít tổ mất chúa hơn @@N_HIVES@@ tổ thử này, nên sẽ nhầm nhiều hơn. Vì vậy máy nói “mở ra xem”, không nói “tổ đã mất chúa”.</p>
         </div>
       </div>
-      <p class="note">Tiếng ở đây là bản ghi thật của tổ S4. Ba tổ kia không có tiếng nào nổi rõ như vậy: phần lệch nhỏ, chỉ hiện ra khi cộng cả ngày. Chưa có người chuyên môn nghe để gọi tên các tiếng này. <a href="@@REPO@@/blob/main/docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa">Cách tính và các phép thử</a></p>
+      <p class="note">Ba con số trên đo ở @@N_HIVES@@ tổ, mỗi tổ chấm bằng bản mô hình chưa từng nghe tổ đó. Tiếng ở đây là bản ghi thật của tổ S4. Ba tổ kia không có tiếng nào nổi rõ như vậy: phần lệch nhỏ, chỉ hiện ra khi cộng cả ngày. Chưa có người chuyên môn nghe để gọi tên các tiếng này. <a href="@@REPO@@/blob/main/docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa">Cách tính và các phép thử</a></p>
     </div>
   </section>
 

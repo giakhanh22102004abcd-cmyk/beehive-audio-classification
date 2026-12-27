@@ -1894,19 +1894,20 @@ const shared = {
 };
 W.start(shared);
 {
-  // the listening game is fetched by whoever presses its button
-  const go = $('[data-quiz] [data-again]'),
-    first = async (ev) => {
-      ev.stopPropagation();
+  // the listening game is fetched when it comes near the screen, and lies there with its first round open
+  const box = $('[data-quiz]'),
+    near = box && new IntersectionObserver((e) => e.at(-1).isIntersecting && fetchGame(), { rootMargin: '40% 0px' }),
+    fetchGame = async () => {
+      near.disconnect();
       try {
         const [quiz, icons] = await Promise.all([import(at(D.files.quiz)), import(at(D.files.visit))]);
-        go.removeEventListener('click', first);
         quiz.start(shared, icons);
-        go.click();
       } catch {
-        go.textContent = 'Chưa tải được, bấm lại';
+        const again = $('[data-again]', box);
+        again.textContent = 'Chưa tải được, bấm lại';
+        again.addEventListener('click', fetchGame, { once: true });
       }
     };
-  go?.addEventListener('click', first);
+  near?.observe(box);
 }
 (await import(at(D.files.field))).start(shared);
