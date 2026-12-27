@@ -388,7 +388,7 @@ Nguồn: [Bộ Nông nghiệp Hoa Kỳ](https://www.ars.usda.gov/pacific-west-ar
 <details>
 <summary><b>Ong chết nhiều trước cửa, lưỡi thè ra</b>: nghi trúng thuốc trừ sâu. Máy không nghe ra chuyện này</summary>
 
-*Cho chắc:* Xem luôn các tổ bên cạnh: nhiều tổ cùng bị một lúc thì càng giống trúng thuốc.
+*Cho chắc:* Xem luôn các tổ bên cạnh: nhiều tổ cùng bị một lúc thì càng giống trúng thuốc. Có ong bắp cày to rình trước cửa thì nghĩ tới chúng trước: thu cửa tổ nhỏ lại.
 
 Cần có: nước sạch; đường: 1 phần đường pha 2 phần nước.
 
@@ -403,7 +403,7 @@ Cần có: nước sạch; đường: 1 phần đường pha 2 phần nước.
 - *Hết:* Mở xem chúa và trứng còn không.
 - *Vẫn còn:* Dời tổ và gọi cán bộ thú y.
 
-Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf).
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf), [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e05.htm).
 
 </details>
 
@@ -450,6 +450,30 @@ Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 l�
 
 Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có người nuôi hay cán bộ thú y nào xem lại giúp nhóm. Chúng giúp nhận ra điều đáng ngờ và biết việc đầu tiên phải làm, không thay cán bộ thú y.
 
+## 9. Nuôi ong nội
+
+> **Mục tiêu:** biết phần nào của Nghe Tổ dùng được cho ong nội, và ong nội cần để ý thêm chỗ nào.\
+> **Điểm nhấn:** không dùng đèn xanh, vàng, đỏ cho ong nội. Mở theo lịch; máy chỉ báo khi tổ gần như im tiếng.
+
+**Vì sao không có đèn.** Máy học từ ong ngoại. Ong nội nhỏ hơn, đập cánh 306 lần một giây, ong ngoại 235, nên tiếng cao hơn. Nhóm kéo tiếng lên cao như vậy để thử thì đèn đổi màu ở 27 trong 100 giờ. Thà không thắp đèn còn hơn báo sai ([câu 34 phần phản biện](phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)).
+
+**Chọn thế nào.** Lúc **Lập trại**, ở ô *Giống ong* chọn **Ong nội**. Trại đã lập rồi thì vào *Sổ tổ*, chọn từng tổ rồi đổi ở ô đó. Thư mục của thẻ nhớ có chữ “ong nội” trong tên khu, như `Khu ong nội/Tổ 3`, thì trang tự hiểu. Có trạm thì xem [cách đặt cho trạm](tram_o_trai.md#2-xếp-thư-mục).
+
+**Vẫn dùng được:** sổ của từng tổ, tám động tác mở tổ, phiếu việc, ngày hẹn xem lại, và lời nhắc *tổ gần như im tiếng*. Lịch mở định kỳ đặt sẵn 7 ngày, vì FAO khuyên mỗi tuần soi mũ chúa một lần; đổi được ở mục *Lịch mở định kỳ*.
+
+| Chuyện | Ong nội khác gì | Nên làm |
+| --- | --- | --- |
+| Đàn bỏ đi (bốc bay) | Là cách ong nội tránh lúc thiếu ăn và tránh kẻ thù; ở Lạng Sơn hay gặp tháng 1–4 và 6–9 | Giữ đủ mật vít nắp và một, hai cầu phấn; hết hoa thì cho ăn thêm |
+| Chia đàn | Mất một phần lớn ong thợ, mật ít đi | Mỗi tuần soi mũ chúa. Chúa còn mà không muốn chia thì gỡ hết mũ và thêm chỗ |
+| Mất chúa | Số ong thợ biết đẻ nhiều khác thường, nên dễ gặp cảnh một lỗ mấy trứng | Đừng để quá ngày hẹn xem lại |
+| Ấu trùng túi | Bệnh nặng nhất của ong nội, chưa có thuốc chữa | Bỏ cầu bệnh, thay chúa trẻ, cho ăn thêm, giữ thùng khô và ấm; gọi cán bộ thú y |
+| Ve | Ve này vốn sống trên ong nội từ xưa. Mức 3 con trên 100 lấy từ ong ngoại | Thấy nhiều thì hỏi cán bộ thú y |
+| Ong bắp cày lớn | Quanh cửa tổ có nhiều chấm phân: đàn đang chống chúng, hay gặp vào cuối tháng 8 | Thu cửa tổ nhỏ lại, không quá 5 cm² |
+
+Trên trang, mỗi phiếu việc của tổ ong nội có thêm dòng tương ứng.
+
+Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e05.htm); [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf); theo PubMed: [Tan và cộng sự 2012](https://doi.org/10.1007/s00359-012-0710-9) (ong thợ đẻ), [Huang và cộng sự 2017](https://doi.org/10.1016/j.jip.2017.04.001) (ấu trùng túi), [Traynor và cộng sự 2020](https://doi.org/10.1016/j.pt.2020.04.004) (ve), [Mattila và cộng sự 2020](https://doi.org/10.1371/journal.pone.0242668) (ong bắp cày, làm ở Việt Nam); nhịp cánh: [Park và cộng sự 2015](https://doi.org/10.1186/1471-2164-16-1).
+
 ## Khi có gì đó lạ
 
 > **Mục tiêu:** tự xử lý được những chuyện hay gặp.\
@@ -464,4 +488,4 @@ Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có
 | Trang bỏ qua nhiều tệp | Đã có trong sổ, tệp hỏng, hoặc không rõ ghi lúc nào | Bấm dòng *Bỏ qua … tệp* để xem lý do từng tệp |
 | Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Bấm **Mở sổ đã lưu**, chọn tệp *Sao lưu sổ* gần nhất ([mục 4](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)) |
 
-Trang chưa được thử với người nuôi thật ở Việt Nam, và số đo là trên ong ngoại (*Apis mellifera*). Ong nội (*Apis cerana*) chưa được đo.
+Trang chưa được thử với người nuôi thật ở Việt Nam. Mọi số đo là trên ong ngoại (*Apis mellifera*); ong nội thì xem [mục 9](#9-nuôi-ong-nội).

@@ -55,12 +55,13 @@ def main() -> int:
     ap.add_argument("--phut", type=float, default=5, help="số phút giữa hai lần xem (mặc định 5)")
     ap.add_argument("--gio-sang", type=int, default=6, help="giờ gửi danh sách cả trại mỗi sáng (mặc định 6; -1 là không gửi)")
     ap.add_argument("--web", type=int, metavar="CỔNG", help="mở trang Nghe Tổ ở cổng này")
+    ap.add_argument("--ong-noi", action="store_true", help="cả trại nuôi ong nội: không thắp đèn, chỉ báo khi tổ im tiếng (trại nuôi hai giống thì đặt chữ “ong nội” vào tên khu)")
     a = ap.parse_args()
     if not a.trai.is_dir():
         print(f"Không thấy thư mục {a.trai}. Tạo thư mục này, mỗi tổ một thư mục con (hoặc mỗi khu một thư mục, trong đó mỗi tổ một thư mục).", file=sys.stderr)
         return 1
     ways = senders()
-    station = Station(a.trai, light.analyzer(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang)
+    station = Station(a.trai, light.analyzer(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang, native=a.ong_noi)
     print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
     if a.web:
         station.page = web(a.trai, a.web)

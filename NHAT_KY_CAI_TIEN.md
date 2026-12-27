@@ -1,13 +1,13 @@
 # Sổ cải tiến Nghe Tổ
 
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
-> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 54 lần thử, một bản phát hành.
+> **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 55 lần thử, một bản phát hành.
 
 Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md).
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Máy ghi tự ráp 307.000 đồng, tự gửi về trạm; một lệnh chạy trọn đường từ micro tới tin nhắn, chưa ráp chiếc nào thật. Riêng tiền công chưa đủ bù một máy mua sẵn. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ. Đàn bỏ đi hay chết thì trạm thôi nhắn nhầm là hết pin |
+| [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Máy ghi tự ráp 307.000 đồng, tự gửi về trạm; một lệnh chạy trọn đường từ micro tới tin nhắn, chưa ráp chiếc nào thật. Riêng tiền công chưa đủ bù một máy mua sẵn. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ. Đàn bỏ đi hay chết thì trạm thôi nhắn nhầm là hết pin. Ong nội thì không thắp đèn nữa, vì thử thấy đèn sai |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
 | [21/12/2026](#21122026) | Thêm công cụ đọc kết quả ba cách chia không cần cài thư viện |
@@ -24,6 +24,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Đo thêm**
 
+- **Ong nội thì đèn không dùng được, nên trang thôi thắp (55).** Trước đây trang thắp đèn cho mọi tổ và chỉ nhắc "ong nội chưa đo" ở một dòng chữ nhỏ. Chưa có bản ghi ong nội kèm tình trạng chúa, nên nhóm thử phần thử được: ong nội đập cánh nhanh hơn, kéo tiếng lên cao như vậy thì đèn đổi màu ở 27 trong 100 giờ, luật cho phép 10. Nay lập trại có ô *Giống ong*; chọn ong nội thì trang và trạm giữ sổ, nhắc lịch mở mỗi tuần, báo khi tổ gần như im tiếng, còn phiếu việc có thêm dòng về bốc bay, ấu trùng túi, ong bắp cày ([câu 34](docs/phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không), [hướng dẫn, mục 9](docs/huong_dan_nguoi_nuoi.md#9-nuôi-ong-nội)). Thêm quy tắc 54 và 55.
 - **Đàn bỏ đi hay chết (54).** Trạm từng nhắn "không có bản ghi, xem lại pin" khi đàn đã bốc bay, vì những bản không nghe thấy ong bị bỏ ra trong im lặng. Nay trang và trạm so độ to của tiếng ong với lúc chính tổ đó khỏe: ba bản liền chưa bằng một phần mười thì nhắn "tổ gần như im tiếng", kèm việc phải làm và một phiếu mới cho thùng trống. Trên bảy đàn còn ong, 76 ngày ghi âm, không lần nào báo nhầm; bắt trúng được bao nhiêu thì chưa đo được ([câu 33](docs/phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)). Thêm [quy tắc 53](reports/chung_cat/quy_tac.md).
 - **Một con số đơn giản có thay được mô hình không (51, 52, 53).** Người có nghề sẽ hỏi 522 số để làm gì khi máy chỉ dựa vào một dải. Đối thủ khó nhất nhóm có sẵn, độ chênh giữa mười hai đoạn của một phút, được 0,86 ở cả tổ lạ lẫn máy ghi lạ, hơn mô hình. Nhưng nhóm chọn nó sau khi đã nhìn bốn tổ; chọn lại mà không nhìn thì còn 0,67 ở tổ lạ, mô hình 0,81. Ở máy ghi lạ hai bên cùng 0,69, nên điều này vào [phần giới hạn của README](README.md#giới-hạn) ([câu 7](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)). Thêm [quy tắc 52](reports/chung_cat/quy_tac.md).
 - **Một nhãn do người định (50).** Giờ "đàn đã nhận chúa" trong dữ liệu do người xem phim ghi, mỗi ngày một lần. Dời nó đi rồi chấm lại: sớm hơn một ngày thì không đổi gì; muộn hơn một ngày thì 0,81 còn 0,76, học lại từ đầu còn 0,63. Luật cho phép đổi 0,03, nên điều này vào [phần giới hạn của README](README.md#giới-hạn) ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Thêm [quy tắc 51](reports/chung_cat/quy_tac.md).

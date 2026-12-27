@@ -843,6 +843,9 @@ const zoneBox = $('[data-zone-field]'),
   nameIn = $('[data-name-in]'),
   zoneIn = $('[data-zone-in]'),
   zoneList = $('[data-zone-list]');
+const beeBox = $('[data-bee-field]'),
+  beeIn = $('[data-bee-in]'),
+  beeHint = $('[data-bee-hint]');
 const timeIn = $('[data-time]'),
   markIn = $('[data-mark]'),
   fileIn = $('[data-file]'),
@@ -892,18 +895,24 @@ function renderHives() {
   zoneBox.hidden = !h || !!demo;
   if (h && document.activeElement !== zoneIn) zoneIn.value = h.zone || '';
   if (h && document.activeElement !== nameIn) nameIn.value = h.name;
+  beeBox.hidden = zoneBox.hidden || h.id.startsWith('tram:'); // what lives in a hive of the station, its folder says
+  if (h) beeIn.value = h.bee || '';
+  beeHint.hidden = !h?.bee;
   zoneList.innerHTML = [...new Set(book.hives.map((x) => x.zone).filter(Boolean))]
     .map((z) => `<option value="${esc(z)}">`)
     .join('');
 }
-/** New hives, each { name, zone }; the last one is then the open one. */
+/** New hives, each { name, zone, bee }; the last one is then the open one. Where nobody says which bees live in them, their names do,
+ *  or else the yard: 'noi' in a yard of native bees. */
 function addHives(list) {
-  const made = list.map(({ name, zone }) => ({
-    id: B.newId('h'),
-    name: name.slice(0, 40),
-    zone: zone || '',
-    entries: [],
-  }));
+  const native = book.hives.length > 0 && book.hives.every((h) => h.bee === 'noi'),
+    made = list.map(({ name, zone, bee }) => ({
+      id: B.newId('h'),
+      name: name.slice(0, 40),
+      zone: zone || '',
+      ...((bee ?? (native || B.isNative(`${zone || ''} ${name}`) ? 'noi' : '')) ? { bee: 'noi' } : {}),
+      entries: [],
+    }));
   if (!made.length) return made;
   if (!book.hives.length) navigator.storage?.persist?.().catch(() => {}); // a notebook of one's own is not for the browser to clear away
   book.hives.push(...made);
@@ -916,7 +925,7 @@ function addHives(list) {
 function addHive(name) {
   hiveName.value = '';
   hiveNew.hidden = true;
-  return addHives([{ name, zone: hive()?.zone }])[0]; // a new hive most often stands beside the last one
+  return addHives([{ name, zone: hive()?.zone, bee: hive()?.bee }])[0]; // a new hive most often stands beside the last one
 }
 
 dayEl.innerHTML = `<div class="hv-day"><div data-day-verdict aria-live="polite"></div><div data-day-legend></div><div class="hv-chart" data-series></div>
@@ -968,6 +977,9 @@ async function renderDay() {
     flags = [
       ...mon.close_call.map((k) => dayFlag(k, mon)),
       ...(hard ? [`Có tệp nén ${Math.round(B.rateOf(hard))} kbps. ${B.KEEP_WHOLE}`] : []),
+      ...(!d && h?.bee
+        ? ['Ong nội: mô hình chỉ học ong ngoại. Đèn và điểm ở đây để nghiên cứu, không phải lời khuyên.']
+        : []),
     ]
       .map((x) => `<li>${esc(x)}</li>`)
       .join('');
@@ -1424,6 +1436,15 @@ for (const el of [nameIn, zoneIn])
     renderHives();
     renderDay();
   });
+beeIn.addEventListener('change', () => {
+  const h = demo ? null : hive();
+  if (!h) return;
+  if (beeIn.value) h.bee = beeIn.value;
+  else delete h.bee;
+  save(h);
+  renderHives();
+  renderDay();
+});
 $('[data-hive-add]').addEventListener('click', () => {
   hiveNew.hidden = !hiveNew.hidden;
   if (!hiveNew.hidden) hiveName.focus();
@@ -1770,6 +1791,7 @@ function fromStation(list) {
     if (
       h.id === s.id &&
       (h.zone || '') === (s.zone || '') &&
+      (h.bee || '') === (s.bee || '') &&
       h.entries.length === s.entries.length &&
       h.entries.at(-1)?.t === s.entries.at(-1)?.t
     )

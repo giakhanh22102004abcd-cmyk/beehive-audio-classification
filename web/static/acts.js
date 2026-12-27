@@ -32,6 +32,11 @@ const LS = [
   DAVIS = ['Đại học California, Davis', 'https://cambp.ucdavis.edu/knowledge-base/requeening'],
   EXT = ['Khuyến nông Hoa Kỳ', 'https://ask.extension.org/kb/faq.php?id=937304'],
   EXT_JOIN = ['Khuyến nông Hoa Kỳ', 'https://ask.extension.org/kb/faq.php?id=790722'],
+  FAO_NATIVE = ['FAO, nuôi ong nội ở châu Á', 'https://www.fao.org/4/x0083e/x0083e05.htm'],
+  LAYERS = ['Tan và cộng sự 2012', 'https://doi.org/10.1007/s00359-012-0710-9'],
+  SAC = ['nghiên cứu ở Đài Loan, 2017', 'https://doi.org/10.1016/j.jip.2017.04.001'],
+  HOST = ['Traynor và cộng sự 2020', 'https://doi.org/10.1016/j.pt.2020.04.004'],
+  HORNET = ['Mattila và cộng sự 2020, làm ở Việt Nam', 'https://doi.org/10.1371/journal.pone.0242668'],
   USDA = [
     'Bộ Nông nghiệp Hoa Kỳ',
     'https://www.ars.usda.gov/pacific-west-area/tucson-az/carl-hayden-bee-research-center/research/varroa/how-to-monitor-sample-and-treat-for-varroa/sugar-shake/',
@@ -157,6 +162,7 @@ export const MOVES = [
  *   now    the first thing to do, in one line, for the sheet on the wall of the shed (paper.js)
  *   means  what it points to                              sure       how to tell it from its neighbour, before anything is done
  *   ways   one or more ways on: { name, when, need, steps, not, again }
+ *   native what is different where native bees (Apis cerana) live in the box, and who says so: [words, sources]
  *   again  { days, ask, then: [[what is seen, what to do, the finding it leads to]] }: when to look again and what for
  */
 export const FINDINGS = {
@@ -193,6 +199,7 @@ export const FINDINGS = {
     at: 'eggs',
     means: 'Nghi đã mất chúa.',
     sure: 'Tìm lại một lượt: đủ các cầu, cả hai mặt, vách thùng và mặt dưới nắp trong.',
+    native: ['Ở ong nội, số ong thợ biết đẻ nhiều khác thường, nên đừng để quá ngày hẹn.', [LAYERS]],
     ways: [
       {
         name: 'Cho một cầu có trứng',
@@ -243,6 +250,10 @@ export const FINDINGS = {
     at: 'cells',
     means: 'Đàn đang nuôi chúa mới, hoặc sắp chia đàn.',
     sure: 'Vài mũ ở giữa mặt cầu, không thấy chúa: đang thay chúa. Nhiều mũ ở mép dưới cầu mà chúa còn: sắp chia đàn.',
+    native: [
+      'FAO khuyên mỗi tuần soi mũ chúa một lần. Chúa còn mà không muốn chia đàn thì gỡ hết mũ và thêm chỗ; mũ gỡ ra dùng để gây đàn mới.',
+      [FAO_NATIVE],
+    ],
     ways: [
       {
         name: 'Đang thay chúa',
@@ -289,6 +300,7 @@ export const FINDINGS = {
     at: 'eggs',
     means: 'Nghi ong thợ đẻ: đàn mất chúa đã lâu.',
     sure: 'Ong thợ đẻ: mỗi lỗ 2 đến 8 trứng, nằm nghiêng, nhiều nắp nhô cao như đầu đạn. Chúa mới tập đẻ cũng có khi đẻ mấy trứng một lỗ: chưa chắc thì ba ngày sau xem lại rồi hãy nhập.',
+    native: ['Ong nội mất chúa thì số ong thợ biết đẻ nhiều khác thường, nên cảnh này dễ gặp.', [LAYERS]],
     ways: [
       {
         name: 'Nhập vào đàn có chúa',
@@ -319,6 +331,10 @@ export const FINDINGS = {
     at: 'caps',
     means: 'Nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này.',
     sure: 'Chọc que nhỏ vào một con chết, khuấy rồi kéo ra thật chậm. Kéo thành sợi dai từ 2,5 cm trở lên: nghi loại nặng (thối ấu trùng châu Mỹ). Con chết đầu nhọn, gắp lên như cái túi nước: nghi ấu trùng túi.',
+    native: [
+      'Nghĩ tới ấu trùng túi trước: đây là bệnh nặng nhất của ong nội, và chưa có thuốc chữa. Cách làm: bỏ cầu bệnh, thay chúa trẻ, cho ăn thêm, giữ thùng khô và ấm.',
+      [SAC, FAO_NATIVE, LS],
+    ],
     ways: [
       {
         need: ['que nhỏ', 'điện thoại để chụp ảnh', 'số của cán bộ thú y'],
@@ -348,6 +364,10 @@ export const FINDINGS = {
     at: 'queen',
     means: 'Nghi ve ký sinh. Máy không nghe ra bệnh này.',
     sure: 'Đếm mới biết nhiều hay ít. Cách dễ làm: lắc ong với đường bột, ong không chết. Mức 3 con ở dưới là của Hoa Kỳ, cho ong ngoại; nuôi ong nội thì hỏi cán bộ thú y.',
+    native: [
+      'Ve này vốn sống trên ong nội từ xưa. Mức 3 con trên 100 lấy từ ong ngoại; thấy nhiều thì hỏi cán bộ thú y.',
+      [HOST],
+    ],
     count: true, // the page offers a small sum: mites in the tray, divided by three
     ways: [
       {
@@ -379,7 +399,11 @@ export const FINDINGS = {
     look: 'dead',
     at: 'porch',
     means: 'Nghi trúng thuốc trừ sâu. Máy không nghe ra chuyện này.',
-    sure: 'Xem luôn các tổ bên cạnh: nhiều tổ cùng bị một lúc thì càng giống trúng thuốc.',
+    sure: 'Xem luôn các tổ bên cạnh: nhiều tổ cùng bị một lúc thì càng giống trúng thuốc. Có ong bắp cày to rình trước cửa thì nghĩ tới chúng trước: thu cửa tổ nhỏ lại.',
+    native: [
+      'Quanh cửa tổ có nhiều chấm phân: đàn đang chống ong bắp cày lớn, hay gặp vào cuối tháng 8. Thu cửa tổ nhỏ lại, không quá 5 cm².',
+      [HORNET, FAO_NATIVE],
+    ],
     ways: [
       {
         need: ['nước sạch', 'đường: 1 phần đường pha 2 phần nước'],
@@ -399,7 +423,7 @@ export const FINDINGS = {
         },
       },
     ],
-    from: [LS],
+    from: [LS, FAO_NATIVE],
   },
   empty: {
     say: 'Thùng trống, hay chỉ còn vài con ong',
@@ -408,6 +432,10 @@ export const FINDINGS = {
     at: 'caps',
     means: 'Đàn đã bỏ đi (bốc bay), hoặc đã chết.',
     sure: 'Mật hết sạch mà không có xác ong: đàn bốc bay. Nhiều xác ong trong thùng: đàn chết, chụp ảnh lại trước khi dọn.',
+    native: [
+      'Bỏ đi là cách ong nội tránh lúc thiếu ăn và tránh kẻ thù; ở Lạng Sơn hay gặp tháng 1–4 và 6–9. Giữ các tổ còn lại: đủ mật vít nắp, một hai cầu phấn, cho ăn thêm khi hết hoa.',
+      [FAO_NATIVE, LS],
+    ],
     ways: [
       {
         name: 'Đàn còn đậu gần đó',

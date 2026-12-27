@@ -72,6 +72,17 @@ def test_one_hive_has_one_name(js):
                 nice: Object.fromEntries(Object.keys(job.nice).map((k) => [k, B.nice(k)])) };""", {"same": same, "other": other, "nice": nice})
     assert got == {"same": [1] * len(same), "other": [False] * len(other), "nice": nice}
     assert {k: keeper.nice(k) for k in nice} == nice and [len({keeper.key_of(keeper.nice(x)) for x in g}) for g in same] == [1] * len(same)   # the station's messages use the same names
+    bees = ["Khu ong nội", "ONG NOI", "ong_nội A Tổ 3", "Dãy ong-nội", "Khu A Tổ 1", "Khu trong nội đồng", "Phong nội", "Ong ngoại"]          # and tell native bees by the same names
+    assert js("return job.map((x) => B.isNative(x));", bees) == [keeper.is_native(x) for x in bees] == [True] * 4 + [False] * 4
+
+
+def test_the_kind_of_bee_travels_with_the_notebook(js):
+    """In one file from phone to phone, and a hive that is new there brings it along; one that the other phone knows better keeps its own."""
+    got = js("""const hives = [{ id: 'haaaaa', name: 'Tổ 1', zone: 'Khu A', bee: 'noi', entries: [] }, { id: 'hbbbbb', name: 'Tổ 2', zone: 'Khu A', entries: [] }];
+                const file = JSON.stringify(B.pack(hives, { made: '2026-12-27T09:00', model: 'x' })), here = [{ id: 'hccccc', name: 'Tổ 2', zone: 'Khu A', bee: 'noi', entries: [] }];
+                B.join(here, B.unpack(file));
+                return { back: B.unpack(file).map((h) => h.bee ?? null), here: here.map((h) => [h.name, h.bee ?? null]) };""", None)
+    assert got == {"back": ["noi", None], "here": [["Tổ 2", "noi"], ["Tổ 1", "noi"]]}
 
 
 def moth(path: Path, clock: str) -> Path:

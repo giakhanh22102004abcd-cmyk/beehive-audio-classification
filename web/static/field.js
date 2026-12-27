@@ -6,7 +6,7 @@
 
 const DAY = 24 * 3600e3,
   HOUR = 3600e3;
-const RANK = { hush: -1, alarm: 0, watch: 1, none: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
+const RANK = { hush: -1, alarm: 0, watch: 1, none: 2, native: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
 const LAMP = { alarm: 'Đỏ', watch: 'Vàng', ok: 'Xanh', none: 'Chưa sáng' };
 const FACT = {
   0: 'chúa còn trong tổ',
@@ -92,7 +92,7 @@ export function start(app) {
   const silenceOf = (softer, since) =>
     `${first(sinceWord(since))} tiếng ong chưa bằng một phần ${softer >= 20 ? 'trăm' : 'mười'} lúc khỏe, dù máy vẫn ghi đều.`;
   /** What a hive asks for: the colour of its lamp, or that it has fallen silent. */
-  const needOf = (s) => (s.hush ? 'hush' : s.state);
+  const needOf = (s) => (s.hush ? 'hush' : s.native ? 'native' : s.state);
   const html = (el, s) => {
     if (el && el.dataset.was !== s) {
       el.innerHTML = s;
@@ -645,10 +645,12 @@ export function start(app) {
         unfolded = shown === h.id && $('.fd-one__recs', rest)?.open; // painting again must not fold what the keeper has opened
       shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
-      const lamps = monitorLocal(h.entries).series.map((x) => ({
-        ms: wall(x.t),
-        state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
-      }));
+      const lamps = h.bee
+        ? []
+        : monitorLocal(h.entries).series.map((x) => ({
+            ms: wall(x.t),
+            state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
+          }));
       line.hidden = lamps.length < 2;
       range.hidden = true;
       if (lamps.length > 1)
@@ -794,6 +796,19 @@ export function start(app) {
           `Vẫn có bản ghi mới, mà từ ${stamp(clear)} không bản nào nghe rõ tiếng ong. Ra xem ong còn ra vào cửa tổ không, micro có bị rơi, bị bít không.`,
         ],
       };
+    if (h.bee === 'noi')
+      return {
+        state: 'none',
+        native: true, // no lamp: the model has only heard the western bee (reports/tables/round31_higher_hum.csv)
+        mon,
+        checked,
+        words: [
+          first(DO.native[0]),
+          old > 1.5
+            ? `${DO.native[1]} Bản cuối đã ${Math.round(old)} ngày trước: có ghi đều thì máy mới biết tổ im tiếng.`
+            : DO.native[1],
+        ],
+      };
     if (mon.status === 'need_recordings')
       return {
         state: 'none',
@@ -877,9 +892,11 @@ export function start(app) {
   };
   // ---- the regular opening, which a green lamp does not replace: the page counts the days, so that nobody has to
   const EVERY = [7, 10, 14, 21, 30, 45, 60];
-  let every = 30; // days: the month in which mites want to be counted once, until the keeper sets his own
+  let every = null; // days, as the keeper has set them
+  // until he does: the month in which mites want to be counted once; for native bees, which have no lamp, the week of FAO's look for queen cells
+  const everyOf = (r) => every ?? (r.bee ? 7 : 30);
   try {
-    every = EVERY.find((d) => d === Number(localStorage.getItem('nghe-to:lich'))) || every;
+    every = EVERY.find((d) => d === Number(localStorage.getItem('nghe-to:lich'))) || null;
   } catch {
     /* a browser that keeps nothing: a month, then */
   }
@@ -989,6 +1006,8 @@ export function start(app) {
           zone: h.zone || '',
           state: s.state,
           hush: !!s.hush,
+          native: !!s.native,
+          bee: h.bee || '',
           softer: s.softer,
           score: s.mon.score,
           since: s.since ?? null,
@@ -1006,7 +1025,7 @@ export function start(app) {
           // that has turned worse since that opening is news, and calls.
           wait: !due && lit(s) && !!last?.again && RANK[last.st] <= RANK[needOf(s)],
           idle,
-          turn: !due && s.state !== 'alarm' && idle >= every, // not opened for longer than the keeper's own schedule
+          turn: !due && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
           lot: h.lot === today_(),
         };
       });
@@ -1015,9 +1034,9 @@ export function start(app) {
       `<button type="button" class="fd-chip" data-visit-go="${esc(r.id)}" data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}</button>`;
     /** One group of quiet hives, zone by zone, folded away until somebody asks. */
     const fold = (state, words) => {
-      const here = rows.filter((r) => r.state === state);
+      const here = rows.filter((r) => needOf(r) === state);
       if (!here.length) return '';
-      return `<details><summary><i class="fd-lamp" data-st="${state}"></i><b>${here.length} tổ</b> ${words}</summary>${zones
+      return `<details><summary><i class="fd-lamp" data-st="${state === 'native' ? 'none' : state}"></i><b>${here.length} tổ</b> ${words}</summary>${state === 'native' ? `<p><span>${DO.native[1]}</span></p>` : ''}${zones
         .concat('')
         .map((z) => {
           const some = here.filter((r) => r.zone === z);
@@ -1034,16 +1053,22 @@ export function start(app) {
       const known = rows.filter((r) => r.idle != null);
       if (!known.length) return '';
       const late = known.filter((r) => r.turn).sort((a, b) => b.idle - a.idle),
-        left = every - Math.max(0, ...known.filter((r) => r.idle < every).map((r) => r.idle));
+        left = Math.min(...known.map((r) => everyOf(r) - r.idle).filter((d) => d > 0)),
+        native = rows.every((r) => r.bee),
+        now_ = every ?? (native ? 7 : 30);
       return `<details data-regular${$('[data-regular]', rest)?.open ? ' open' : ''}><summary><svg class="fd-cal" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16v13H4zM4 10.5h16M8.5 4v4M15.5 4v4"/></svg>${
         late.length
           ? `<b>${late.length} tổ</b> tới lịch mở định kỳ`
-          : `<b>Lịch mở định kỳ</b> ${known.every((r) => r.idle >= every) ? 'đã tới, đi cùng tổ đỏ' : `còn ${left} ngày`}`
-      }</summary><p><span>Đèn xanh không thay được lượt này: máy không nghe ra bệnh và ve, và có lúc để sót.</span></p>${
+          : `<b>Lịch mở định kỳ</b> ${known.every((r) => r.idle >= everyOf(r)) ? 'đã tới, đi cùng tổ đỏ' : `còn ${left} ngày`}`
+      }</summary><p><span>${
+        native
+          ? 'Ong nội không có đèn, nên đây là lời nhắc chính. FAO khuyên mỗi tuần soi mũ chúa một lần để biết đàn sắp chia.'
+          : `Đèn xanh không thay được lượt này: máy không nghe ra bệnh và ve, và có lúc để sót.${!every && rows.some((r) => r.bee) ? ' Tổ ong nội không có đèn, nên tới lượt sau 7 ngày.' : ''}`
+      }</span></p>${
         late.length
           ? `<p>${late.map((r) => `<button type="button" class="fd-chip" data-visit-go="${esc(r.id)}" data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}<small>${r.idle} ngày</small></button>`).join('')}</p>`
           : ''
-      }<p><label class="fd-every">Mở cả trại mỗi <select class="hv-in" data-every>${EVERY.map((d) => `<option value="${d}"${d === every ? ' selected' : ''}>${d} ngày</option>`).join('')}</select></label>${
+      }<p><label class="fd-every">Mở cả trại mỗi <select class="hv-in" data-every>${EVERY.map((d) => `<option value="${d}"${d === now_ ? ' selected' : ''}>${d} ngày</option>`).join('')}</select></label>${
         late.length && !(walking && regular)
           ? '<button type="button" class="hv-btn hv-btn--sm" data-turn>Xếp vào lượt đi hôm nay</button>'
           : ''
@@ -1059,7 +1084,9 @@ export function start(app) {
         wait = rows.filter((r) => r.wait).length,
         some = (hush) => rows.filter((r) => r.state === 'alarm' && !!r.hush === hush && !r.due && !r.wait).length, // a hive that is due stands in its own group
         still = some(true),
-        red = some(false);
+        red = some(false),
+        native = rows.filter((r) => r.native && !r.wait).length,
+        dark = n('none') - native; // too few recordings
       if (!rows.length) return 'Trại của bạn chưa có tổ nào.';
       return [
         still ? `${still} tổ gần như im tiếng, ra xem ngay.` : '',
@@ -1068,11 +1095,13 @@ export function start(app) {
           ? `${red} tổ kêu khác lúc khỏe, cần mở ra xem.`
           : due || still
             ? ''
-            : n('none') === rows.length
-              ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
-              : n('watch')
-                ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
-                : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${n('none') ? `; ${n('none')} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+            : native && native === rows.filter((r) => !r.wait).length
+              ? `Ong nội: không tổ nào im tiếng${late ? '' : ', chưa tổ nào tới lịch mở'}.`
+              : dark === rows.length
+                ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
+                : n('watch')
+                  ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
+                  : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${dark ? `; ${dark} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
         late && !red && !due && !still ? `${late} tổ tới lịch mở định kỳ.` : '',
         wait ? `${wait} tổ đã mở, chờ ngày hẹn.` : '',
       ]
@@ -1113,7 +1142,7 @@ export function start(app) {
       $('b', line).textContent = dayOfYard(mine);
       $('span', line).textContent = say.length
         ? `${[...where].map(([z, names]) => (z ? `${z}: ` : '') + names.join(', ')).join('; ')}${say.length > 6 ? ` và ${say.length - 6} tổ khác` : ''}.`
-        : `${last ? `Bản ghi mới nhất: ${stamp(last)}.` : ''}${some((r) => r.state !== 'none').length ? '' : ' Đưa bản ghi hôm nay vào thì đèn mới sáng.'}`;
+        : `${last ? `Bản ghi mới nhất: ${stamp(last)}.` : ''}${some((r) => r.state !== 'none' || r.native).length ? '' : ' Đưa bản ghi hôm nay vào thì đèn mới sáng.'}`;
       $('a', line).textContent = must.length > 1 ? 'Mở tổ nào trước' : must.length ? 'Xem vì sao' : 'Xem cả trại';
     }
     function draw() {
@@ -1139,7 +1168,7 @@ export function start(app) {
       }
       note.hidden = own;
       key.textContent = own
-        ? `Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.${drawn.length < rows.length ? ` Hình vẽ ${drawn.length} tổ, đủ mọi tổ đỏ và vàng; ${rows.length - drawn.length} tổ khác xem ở danh sách.` : ''}`
+        ? `${rows.length && rows.every((r) => r.bee) ? 'Ong nội không có đèn xanh, vàng, đỏ: mở theo lịch. Tổ gần như im tiếng thì trang báo ngay.' : 'Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.'}${drawn.length < rows.length ? ` Hình vẽ ${drawn.length} tổ, đủ mọi tổ đỏ và vàng; ${rows.length - drawn.length} tổ khác xem ở danh sách.` : ''}`
         : keyText;
       for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
       const ios = $('[data-ios]', box);
@@ -1155,8 +1184,9 @@ export function start(app) {
             const red = n('alarm', z),
               amber = n('watch', z),
               green = n('ok', z),
-              later = waiting.filter((r) => r.zone === z).length;
-            return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ<i> cần mở</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
+              later = waiting.filter((r) => r.zone === z).length,
+              plan_ = rows.some((r) => r.native && r.zone === z);
+            return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ<i> cần mở</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : plan_ ? '<i>mở </i>theo lịch' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
           })
           .join(''),
       );
@@ -1196,7 +1226,10 @@ export function start(app) {
         $('[data-book-save]', box).textContent =
           `Sao lưu sổ${much && (old == null || old > 6) ? (old == null ? ' (chưa lưu lần nào)' : ` (lần cuối ${old} ngày trước)`) : ''}`;
       }
-      html(rest, `${own ? schedule() : ''}${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`);
+      html(
+        rest,
+        `${own ? schedule() : ''}${fold('native', 'ong nội, mở theo lịch')}${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`,
+      );
       tags.forEach((t, i) => {
         const r = drawn[i];
         html(
@@ -1464,7 +1497,12 @@ export function start(app) {
           ...wait.map((r) => `- ${inZone(r)}: ${FOUND[r.checked.found]}, xem lại ${dayOf(r.checked.again)}.`),
         );
       const turn = rows.filter((r) => r.turn);
-      if (turn.length) l.push(`TỚI LỊCH MỞ ĐỊNH KỲ, quá ${every} ngày chưa mở: ${turn.map(inZone).join('; ')}.`);
+      const spans = new Set(turn.map(everyOf));
+      if (turn.length)
+        l.push(
+          `TỚI LỊCH MỞ ĐỊNH KỲ${spans.size === 1 ? `, quá ${[...spans][0]} ngày chưa mở` : ''}: ${turn.map(inZone).join('; ')}.`,
+        );
+      if (pick('native').length) l.push(`Ong nội, mở theo lịch: ${names(pick('native'))}.`);
       if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
       if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
       l.push('Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.');
@@ -1756,7 +1794,7 @@ export function start(app) {
         worse = { ok: 0, none: 0, watch: 1, alarm: 2, hush: 3 },
         need = needOf(s),
         before = worse[h.told] || 0;
-      if (need !== 'none' && worse[need] !== before) {
+      if (need in worse && need !== 'none' && worse[need] !== before) {
         const was = h.told;
         h.told = need;
         app.save(h);

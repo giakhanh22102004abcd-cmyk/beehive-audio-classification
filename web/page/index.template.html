@@ -179,7 +179,7 @@
         </dl>
       </header>
       <p class="fd-miss ui" data-visit-miss role="status" hidden>Điện thoại này chưa có sổ của tổ vừa quét. Ở máy đang giữ sổ, bấm <b>Sao lưu sổ</b> rồi gửi tệp sang đây; trên điện thoại này, bấm <button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button>.</p>
-      <div class="fd-visit ui ui-panel" data-visit data-step="1" data-right="@@WHY_RIGHT@@" data-hush="@@HUSH_DAYS@@">
+      <div class="fd-visit ui ui-panel" data-visit data-step="1" data-right="@@WHY_RIGHT@@" data-hush="@@HUSH_DAYS@@" data-native="@@NATIVE_FLIPS@@">
         <div class="fd-visit__scene" data-visit3d tabindex="0" role="group" aria-label="Mô hình 3D: khung cầu ở giữa thùng được nhấc lên, micro nằm trong bánh tổ">
           <img class="fd-visit__still" src="hive/comb-lost.webp@@HIVE_V@@" width="1200" height="1100" alt="Khung cầu ở giữa thùng: micro nằm trong bánh tổ, không còn trứng mới, có mũ chúa chúc xuống" loading="lazy">
           <button type="button" class="fd-pin" data-pin="recorder" data-want="under" hidden><i></i><span>Máy nghe ở đây</span></button>
@@ -251,7 +251,16 @@
           <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Ghi dồn vào một buổi, hoặc mỗi giờ chỉ một phút: đèn hay đỏ nhầm hơn.</dd></div></dl>
         </li>
       </ol>
-      <p class="note">Máy trong hình là minh họa; <a href="@@REPO@@/blob/main/docs/may_ghi_tu_rap.md">máy ghi tự ráp</a> của nhóm mới có bản vẽ và chương trình, chưa ráp chiếc nào thật. Chỗ đặt ở khung cầu giữa thùng theo <a href="https://arxiv.org/abs/2105.10536">một nghiên cứu trên 26 tổ</a>; micro bọc lưới trong khung, máy để ngoài theo <a href="https://doi.org/10.3390/s25144424">một nghiên cứu năm 2025</a>. <a href="@@REPO@@/blob/main/docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi">Cần tìm máy nào, pin và thẻ dùng được bao lâu</a>. Máy khác kiểu kém chính xác tới đâu thì chưa đo. Số đo của trang lấy từ tổ ong ngoại; ong nội chưa đo.</p>
+      <p class="note">Máy trong hình là minh họa; <a href="@@REPO@@/blob/main/docs/may_ghi_tu_rap.md">máy ghi tự ráp</a> của nhóm mới có bản vẽ và chương trình, chưa ráp chiếc nào thật. Chỗ đặt ở khung cầu giữa thùng theo <a href="https://arxiv.org/abs/2105.10536">một nghiên cứu trên 26 tổ</a>; micro bọc lưới trong khung, máy để ngoài theo <a href="https://doi.org/10.3390/s25144424">một nghiên cứu năm 2025</a>. <a href="@@REPO@@/blob/main/docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi">Cần tìm máy nào, pin và thẻ dùng được bao lâu</a>. Máy khác kiểu kém chính xác tới đâu thì chưa đo.</p>
+      <div class="fd-bees" id="ong-noi">
+        <h3>Nuôi ong nội</h3>
+        <dl>
+          <div data-is="good"><dt>Dùng được</dt><dd>Sổ của từng tổ, phiếu việc, lịch mở định kỳ, và lời báo khi tổ <b>gần như im tiếng</b>: lời này chỉ so độ to với chính tổ đó.</dd></div>
+          <div data-is="bad"><dt>Chưa dùng được</dt><dd><b>Đèn xanh, vàng, đỏ.</b> Máy học từ ong ngoại. Ong nội nhỏ hơn, <a href="https://doi.org/10.1186/1471-2164-16-1">đập cánh 306 lần một giây, ong ngoại 235</a>. Nhóm kéo tiếng lên cao như vậy để thử: đèn đổi màu ở @@NATIVE_FLIPS@@ trong 100 giờ.</dd></div>
+          <div><dt>Cách chọn</dt><dd>Lúc <b>Lập trại</b>, hoặc ở <a href="#so-to">sổ của tổ</a>, chọn “Ong nội”. Trang thôi thắp đèn cho tổ đó, khỏi báo sai.</dd></div>
+          <div><dt>Hay gặp</dt><dd>Đàn bỏ đi lúc <a href="https://www.fao.org/4/x0083e/x0083e05.htm">thiếu ăn hay bị kẻ thù quấy</a>; <a href="https://doi.org/10.1016/j.jip.2017.04.001">ấu trùng túi</a>, bệnh nặng nhất của ong nội; <a href="https://doi.org/10.1371/journal.pone.0242668">chấm phân quanh cửa tổ</a> là đàn đang chống ong bắp cày lớn. Mỗi phiếu việc có dòng riêng cho ong nội.</dd></div>
+        </dl>
+      </div>
     </div>
   </section>
 
@@ -296,6 +305,11 @@
                   <input class="hv-in" id="hv-zone" type="text" autocomplete="off" maxlength="30" list="hv-zones" placeholder="Khu A, bờ ao, dãy trên…" data-zone-in>
                   <datalist id="hv-zones" data-zone-list></datalist>
                 </div>
+              </div>
+              <div class="hv-field" data-bee-field hidden>
+                <label class="hv-lab" for="hv-bee">Giống ong</label>
+                <select class="hv-in" id="hv-bee" data-bee-in><option value="">Ong ngoại</option><option value="noi">Ong nội</option></select>
+                <p class="hv-hint" data-bee-hint hidden>Ong nội: trang không thắp đèn cho tổ này, vì máy học từ ong ngoại. Vẫn giữ sổ, nhắc lịch mở và báo khi tổ gần như im tiếng.</p>
               </div>
             </div>
             <form class="hv-form" data-form novalidate>

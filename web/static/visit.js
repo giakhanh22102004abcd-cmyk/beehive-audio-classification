@@ -336,7 +336,7 @@ export function start(app) {
     `<div class="fd-voice" data-voice="${kind}"><button type="button" aria-pressed="false" aria-label="Nghe tiếng ${title.toLowerCase()}">${PLAY}</button><div><p><b>${title}</b><span>${when}</span></p><div class="fd-voice__bars" aria-hidden="true"></div><small></small></div></div>`;
   function why() {
     const s = row.state,
-      need = row.hush ? 'hush' : s,
+      need = row.hush ? 'hush' : row.native ? 'native' : s,
       far = row.score != null ? farWord(row.score) : '',
       since = row.since != null ? sinceWord(Math.max(1, row.since)).replace(/^h/, 'H') : '';
     const lead = {
@@ -345,6 +345,7 @@ export function start(app) {
       watch: `<b>${since}</b> đàn này kêu <b>${far}</b> so với lúc nó còn khỏe.`,
       ok: 'Đàn này vẫn kêu gần như lúc còn khỏe.',
       none: 'Máy chưa có đủ bản ghi của tổ này để so.',
+      native: 'Ong nội: máy <b>không thắp đèn</b> cho tổ này.',
     }[need];
     const rows = {
       hush: [
@@ -368,6 +369,14 @@ export function start(app) {
         ['Làm gì', D.keeper.watch[1]],
       ],
       ok: [['Làm gì', 'Chưa cần mở. Vẫn giữ lịch mở định kỳ, vì có lúc máy để sót.']],
+      native: [
+        [
+          'Vì sao',
+          `Đèn học từ ong ngoại. Ong nội nhỏ hơn, đập cánh nhanh hơn. Nhóm kéo tiếng lên cao như ong nội để thử: đèn đổi màu ở ${box.dataset.native} trong 100 giờ, nên không tin được.`,
+        ],
+        ['Máy vẫn làm', 'So độ to với chính tổ này: tổ gần như im tiếng thì báo ngay.'],
+        ['Làm gì', 'Mở theo lịch định kỳ. Lúc mở nhìn đủ bốn chỗ trên cầu.'],
+      ],
       none: [['Làm gì', row.need || `Ghi ít nhất ${app.R.monitor_min_recordings} bản trong 24 giờ rồi xem lại.`]],
     }[need];
     whyBox.innerHTML = `<p class="fd-lead">${lead}</p>
@@ -443,7 +452,7 @@ export function start(app) {
       done = (ticks[`${chosen}:${way}`] ??= new Set()),
       a = w.again;
     return `<div class="fd-verdict" data-kind="${chosen === 'queen' ? 'ok' : OTHER_TROUBLE.includes(chosen) ? 'sick' : 'lost'}">
-      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>
+      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>${row.bee && f.native ? `<p class="fd-native"><b>Ong nội</b>${f.native[0]} <small>Theo ${links(f.native[1])}.</small></p>` : ''}
       ${
         f.ways.length > 1
           ? `<div class="fd-choice" role="group" aria-label="Chọn cách làm">${f.ways
@@ -579,7 +588,7 @@ export function start(app) {
       return `Bạn thấy gì? ${Object.values(FINDINGS)
         .map((x) => `${x.say}.`)
         .join(' ')}`;
-    return `${f.say}. ${f.means} Cho chắc: ${f.sure} ${w.name ? `${w.name}. ` : ''}${w.need ? `Cần có: ${w.need.join('; ')}. ` : ''}${w.steps
+    return `${f.say}. ${f.means} Cho chắc: ${f.sure} ${row.bee && f.native ? `Ong nội: ${f.native[0]} ` : ''}${w.name ? `${w.name}. ` : ''}${w.need ? `Cần có: ${w.need.join('; ')}. ` : ''}${w.steps
       .map((x, i) => `Bước ${i + 1}: ${x}`)
       .join(' ')}${w.not ? ` Nhớ: ${w.not}` : ''} ${later(w.again.days)} mở xem lại: ${w.again.ask}`;
   }

@@ -114,7 +114,7 @@ def openings(path: Path) -> list[dict]:
     book = json.loads(path.read_text(encoding="utf-8-sig"))
     if not isinstance(book.get("hives"), dict):
         raise SystemExit(f"{path.name}: tệp này không phải sổ của Nghe Tổ.")
-    return [{"hive": f"{path.name}: {key}", "t": datetime.fromisoformat(c["t"]), "lamp": c.get("st"), "lot": bool(c.get("pick")), "found": c.get("found")}
+    return [{"hive": f"{path.name}: {key}", "t": datetime.fromisoformat(c["t"]), "lamp": c.get("st"), "lot": bool(c.get("pick")), "found": c.get("found"), "native": h.get("bee") == "noi"}
             for key, h in book["hives"].items() for c in h.get("checks") or []]
 
 
@@ -138,12 +138,14 @@ def once(rows: list[dict]) -> list[dict]:
 def groups(rows: list[dict], start: datetime | None = None) -> tuple[dict[str, list[dict]], dict[str, int]]:
     """The openings that count, in time order, under red and under green; and how many do not, by the reason."""
     kept: dict[str, list[dict]] = {"red": [], "green": []}
-    out = dict.fromkeys(("trước ngày bắt đầu", "đèn vàng hoặc chưa sáng", "đèn xanh nhưng không phải bốc thăm", "chưa rõ ong chúa thế nào", f"tổ đó đã tính trong {APART} ngày trước"), 0)
-    early, dim, chosen, unclear, again = out
+    out = dict.fromkeys(("trước ngày bắt đầu", "tổ ong nội, đèn không dùng cho giống này", "đèn vàng hoặc chưa sáng", "đèn xanh nhưng không phải bốc thăm", "chưa rõ ong chúa thế nào", f"tổ đó đã tính trong {APART} ngày trước"), 0)
+    early, native, dim, chosen, unclear, again = out
     last: dict[str, datetime] = {}
     for r in sorted(rows, key=lambda r: r["t"]):
         if start and r["t"] < start:
             out[early] += 1
+        elif r.get("native"):
+            out[native] += 1
         elif r["lamp"] not in ("alarm", "ok"):
             out[dim] += 1
         elif r["lamp"] == "ok" and not r["lot"]:

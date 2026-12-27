@@ -21,6 +21,8 @@ WORDS = {   # colour of the lamp: (what is suspected, what to do)
     "ok": ("chưa cần mở", "Đàn vẫn kêu như lúc khỏe. Giữ lịch mở định kỳ."),
     # not a colour of its own: the lamp is red, but it is not the queen that is suspected (hush.py)
     "hush": ("tổ gần như im tiếng", "Ra xem ngay hôm nay: ong còn ra vào cửa tổ không? Hết ong là đàn đã bỏ đi hoặc đã chết. Còn ong thì xem micro có bị rơi, bị bít keo không."),
+    # no lamp at all: the model has only heard Apis mellifera, and a hum as high as the native bee's misleads it (round 31)
+    "native": ("ong nội: mở theo lịch", "Đèn xanh, vàng, đỏ học từ ong ngoại, chưa dùng được cho ong nội. Mở theo lịch định kỳ; máy vẫn báo khi tổ gần như im tiếng."),
 }
 FOUND = {   # what a keeper may write after an opening
     "queen": "thấy chúa hoặc trứng mới",
@@ -71,19 +73,28 @@ def first(text: str) -> str:
     return text[:1].upper() + text[1:]
 
 
+def plain(name: str) -> str:
+    """Words without accents or case, one space between them: 'Khu_Ong nội' is 'khu ong noi'."""
+    bare = "".join(c for c in unicodedata.normalize("NFD", name.replace("đ", "d").replace("Đ", "D")) if not unicodedata.combining(c))
+    return re.sub(r"[^a-z0-9]+", " ", bare.lower()).strip()
+
+
 def key_of(name: str) -> str:
     """Letters and digits alone, without accents or case: 'Tổ số 03', 'To 3' and 'to_3' are one hive."""
-    plain = "".join(c for c in unicodedata.normalize("NFD", name.replace("đ", "d").replace("Đ", "D")) if not unicodedata.combining(c))
-    plain = re.sub(r"[^a-z0-9]+", " ", plain.lower()).strip()
-    return re.sub(r"(^|\D)0+(?=\d)", r"\1", re.sub(r"^to so ", "to ", plain)).replace(" ", "")
+    return re.sub(r"(^|\D)0+(?=\d)", r"\1", re.sub(r"^to so ", "to ", plain(name))).replace(" ", "")
+
+
+def is_native(name: str) -> bool:
+    """Does a hive or its zone say by its name that native bees (Apis cerana) live there: 'Khu ong nội/Tổ 1'? The page reads names by the same rule."""
+    return bool(re.search(r"\bong noi\b", plain(name)))
 
 
 def nice(name: str) -> str:
     """A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a1' is 'Khu A1'; any other name, like 'Khu Đồi', stays as it is.
     The page names the hives of a memory card by the same rule (web/static/book.js)."""
-    plain = re.sub(r"[_\s]+", " ", name).strip()
-    hive, zone = re.fullmatch(r"(to|hive|thung|dan|)(\d{1,4})", key_of(plain)), re.fullmatch(r"khu([a-z]?\d{1,3}|[a-z])", key_of(plain))
-    return f"{WORD[hive[1]]} {hive[2]}" if hive else f"Khu {zone[1].upper()}" if zone else plain
+    tidy = re.sub(r"[_\s]+", " ", name).strip()
+    hive, zone = re.fullmatch(r"(to|hive|thung|dan|)(\d{1,4})", key_of(tidy)), re.fullmatch(r"khu([a-z]?\d{1,3}|[a-z])", key_of(tidy))
+    return f"{WORD[hive[1]]} {hive[2]}" if hive else f"Khu {zone[1].upper()}" if zone else tidy
 
 
 def named(name: str, zone: str = "") -> str:

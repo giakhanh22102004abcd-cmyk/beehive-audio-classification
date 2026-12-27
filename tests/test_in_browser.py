@@ -502,6 +502,58 @@ def test_a_hive_whose_bees_have_left_is_called_first_and_for_that_reason(visitor
     expect(why).to_contain_text("không bản nào nghe rõ tiếng ong")
 
 
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_a_keeper_of_native_bees_gets_no_lamp_but_all_the_rest(visitor, tmp_path, size):
+    """He says at the set-up which bees he keeps. No lamp is lit for them, whatever the model says; the page tells why, counts the days to the
+    next opening, calls when a hive falls silent, and the sheets say what is different. Set back to the western bee, the lamps are there again."""
+    pytest.importorskip("numpy")
+    page = visitor(size, extra="navigator.clipboard.writeText = async (text) => { window.sent = text; };")
+    page.click("[data-farm='own']")
+    page.locator("[data-card-go='setup']:visible").first.click()
+    page.locator("[data-setup-bee]").select_option("noi")
+    expect(page.locator("[data-setup-native]")).to_be_visible()
+    page.locator("[data-setup-go]").click()
+    bees = """async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)); return (await B.load()).hives.map((h) => h.bee); }"""
+    page.wait_for_function(f"({bees})().then((all) => all.length === 16 && all.every((b) => b === 'noi'))")
+    page = visitor(size, extra="navigator.clipboard.writeText = async (text) => { window.sent = text; };")
+    lamps = open_notebook(page, tmp_path, gone="Khu B/Tổ 3")
+    assert lamps["Khu A/Tổ 2"]["lamp"] == "alarm" and lamps["Khu B/Tổ 3"]["hush"]
+    day, rows, rest = page.locator(".fd-mine"), page.locator("[data-today-rows]"), page.locator("[data-today-rest]")
+    expect(day).to_contain_text("1 tổ kêu khác lúc khỏe")
+    form = page.locator("[data-book] [data-view-btn='list']")          # a phone shows the notebook in two leaves
+    if form.is_visible():
+        form.click()
+    for name in ("Tổ 1", "Tổ 2", "Tổ 3"):
+        page.locator("#hv-hive").select_option(label=name)
+        page.locator("[data-bee-in]").select_option("noi")
+        expect(page.locator("[data-bee-hint]")).to_be_visible()
+    expect(day).to_contain_text("1 tổ gần như im tiếng, ra xem ngay.")
+    expect(day).not_to_contain_text("kêu khác")
+    expect(page.locator("[data-board-key]")).to_contain_text("Ong nội không có đèn")
+    assert rows.locator(".fd-row").count() == 1
+    expect(rest).to_contain_text("2 tổ ong nội, mở theo lịch")
+    expect(rest).not_to_contain_text("chưa đủ bản ghi")
+    rest.locator("[data-regular] summary").click()
+    expect(rest.locator("[data-every]")).to_have_value("7")
+    page.click("[data-today-send]")
+    page.wait_for_function("window.sent")
+    sent = page.evaluate("window.sent")
+    assert "Ong nội, mở theo lịch: Tổ 1, Tổ 2." in sent and "nghi ong chúa" not in sent and "RA XEM NGAY HÔM NAY" in sent
+    rest.locator("summary", has_text="ong nội").click()
+    rest.locator("details", has_text="ong nội, mở theo lịch").locator("[data-visit-go]", has_text="Tổ 2").click()
+    expect(page.locator("[data-visit-why]")).to_contain_text("máy không thắp đèn cho tổ này")
+    page.locator("[data-visit] h3 [data-step-go='4']").click()
+    for found in ("none", "cells", "laying", "brood", "mite", "dead", "empty"):
+        page.locator(f"[data-find='{found}']:visible").click()
+        expect(page.locator(".fd-native a").first).to_have_attribute("href", re.compile("^https://"))
+        page.locator("[data-find='" + found + "']", has_text="Đổi").click()
+    if form.is_visible():
+        form.click()
+    page.locator("#hv-hive").select_option(label="Tổ 2")
+    page.locator("[data-bee-in]").select_option("")
+    expect(day).to_contain_text("1 tổ kêu khác lúc khỏe")
+
+
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844), (320, 568)], ids=["máy tính", "điện thoại", "điện thoại nhỏ"])
 def test_a_keeper_with_hives_of_his_own_meets_his_day_first(visitor, tmp_path, size):
     """He opens the page again: which hives, and where, stands above everything else, in the words of the list below. A newcomer never sees that line."""

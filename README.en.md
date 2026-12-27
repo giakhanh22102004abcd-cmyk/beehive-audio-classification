@@ -97,10 +97,11 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **0.81 rests on an hour set by a person.** That a colony had accepted its new queen was judged from film, once a day. If the colonies really accepted a day later than logged, 0.81 becomes 0.76, and 0.63 when the model is fitted again; a day earlier changes nothing.
 - **On an unheard recorder it is no better than one plain number.** One of 24 single numbers, chosen without looking at the hive being scored, reaches 0.67 at an unheard hive, less than the model, and 0.69 at an unheard recorder, the same as the model. Chosen after looking at all four hives, one number reaches 0.86: the extra is owed to the looking.
 - **A colony that has left is only half measured.** When three recordings running are 10 dB softer than the hive's own healthy sound, a tenth of its power, the keeper is told that the hive has fallen nearly silent. On seven living colonies and 76 days of recordings this was never wrong. How many empty boxes it catches is unknown: there is no recording of one.
+- **No lamp for the native bee.** The model has only heard *Apis mellifera*. *Apis cerana*, which many keepers in Vietnam have, is smaller and beats its wings 306 times a second, not 235. Raising the pitch of every recording by as much changes the lamp in 27 of 100 hours; the rule written beforehand allowed 10. So page and station light no lamp for a hive marked as native bees; the notebook, the calendar of inspections and the warning that a hive has fallen nearly silent stay.
 - **It needs regular recordings.** A single minute reaches an AUROC of 0.64; going from 24 to 4 recordings a day lowers it from 0.81 to 0.66.
 - **Partly luck.** A recorder that starts a few seconds earlier or later changes the lamp in 18 of 100 hours at one minute per hour; at five minutes per hour the estimate is 10.
 - **Rain and wind mislead the lamp.** Computer-made rain, as loud as the bees and laid over the real recordings for six hours, changes the lamp in 53 of 100 hours; wind changes it in 16. Wait for 24 dry hours before trusting a lamp; in weeks of rain, open the hives on schedule. There is no recording of real rain to test with.
-- **Not tried in the field.** No real beekeeper has used it, it has not been measured on *Apis cerana*, our [low-cost recorder](docs/may_ghi_tu_rap.md) has only run on a simulated board, and no veterinarian has reviewed the part on diseases. Recorders that set their own volume were tried by computer only, where they did no harm. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
+- **Not tried in the field.** No real beekeeper has used it, our [low-cost recorder](docs/may_ghi_tu_rap.md) has only run on a simulated board, and no veterinarian has reviewed the part on diseases. Recorders that set their own volume were tried by computer only, where they did no harm. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
 
 ## Try it
 
@@ -139,9 +140,9 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 
 | To learn | Open (in Vietnamese) |
 | --- | --- |
-| 33 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| 34 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
-| 54 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
+| 55 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |
 | Which question each table and figure answers | [Index of the reports](reports/README.md) |
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |

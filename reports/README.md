@@ -113,6 +113,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round28_*.csv` | Vòng 28, con số đứng sau câu nói với người nuôi (mười hai đoạn của một phút chênh nhau bao nhiêu): 0,86 ở tổ lạ, máy ghi lạ và đợt lạ; Montréal 0,50 |
 | `round29_*.csv` | Vòng 29, cũng một con số nhưng chọn mà không nhìn tổ đem chấm: tổ lạ 0,67, máy ghi lạ 0,69, đợt lạ 0,66. `round29_noise.csv`: chọn trong 24 cột nhiễu ngẫu nhiên thì trông đẹp tới đâu |
 | `round30_*.csv` | Vòng 30, tổ im hẳn: ba bản liền nhỏ hơn lúc khỏe 10 dB, trên bảy đàn còn ong chưa lần nào báo nhầm. `round30_loudness.csv`: độ to của từng bản ghi, đủ để tính lại mà không cần tệp âm thanh |
+| `round31_*.csv` | Vòng 31, tiếng cao như ong nội: đèn đổi màu ở 27 trong 100 giờ, không đạt, nên ong nội không có đèn. `round31_higher_hum_scores.csv`: điểm từng bản ghi ở ba độ cao |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào

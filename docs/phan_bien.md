@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 33 câu khó
+# Hỏi và đáp phản biện: 34 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) |
 
 ## Phép đo có đúng không
 
@@ -618,3 +618,23 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 - **Chỗ còn hở.** Nơi đặt ồn thì thùng trống cũng chưa chắc nhỏ hơn được 10 dB. Máy ghi tự chỉnh âm lượng giấu mất dấu hiệu này ([câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Micro rơi hay bị bít keo thì trông y như đàn bỏ đi, nên lời nhắc nêu cả hai và bảo ra xem, không nói chắc.
 
 *Tự kiểm:* [`round30_silent_hive.csv`](../reports/tables/round30_silent_hive.csv), [`round30_how_soft.csv`](../reports/tables/round30_how_soft.csv); luật ở đầu [`round30_silent_hive.py`](../scripts/experiments/round30_silent_hive.py).
+
+### 34. Nuôi ong nội thì dùng được không?
+
+**Dùng được sổ, phiếu việc, lịch mở và lời báo khi tổ im tiếng. Đèn xanh, vàng, đỏ thì không, nên chọn "Ong nội" là trang và trạm thôi thắp đèn.** Mô hình chưa từng nghe một con ong nội nào, và phép thử duy nhất nhóm làm được cho kết quả xấu.
+
+| Kéo tiếng lên cao | Đèn đổi màu | AUROC cả bốn tổ | AUROC từng tổ: S1 · S3 · S4 · S5 |
+| --- | ---: | ---: | --- |
+| Không kéo | – | 0,67 | 0,69 · 0,56 · 0,83 · 0,97 |
+| 1,15 lần, nửa đường | 33 trong 100 giờ | 0,64 | 0,35 · 0,34 · 0,91 · 0,75 |
+| **1,30 lần, như ong nội** | **27 trong 100 giờ** | 0,73 | 0,71 · 0,98 · 0,84 · 0,36 |
+
+- **Vì sao kéo 1,30 lần.** Ong nội nặng chừng 44 mg, ong ngoại 77 mg; ong nội [đập cánh 306 lần một giây, ong ngoại 235](https://doi.org/10.1186/1471-2164-16-1) (bảng 1 của bài). Tiếng rì vì thế cao hơn chừng 1,3 lần, mà mô hình lại nhìn tiếng rì nằm ở dải nào.
+- **Đèn đổi màu ở 27 trong 100 giờ, luật viết trước cho phép 10.** AUROC cả bốn tổ không giảm, nhưng đó không phải tin mừng: tổ S5 từ 0,97 rơi xuống 0,36, tổ S3 từ 0,56 vọt lên 0,98. Từng tổ nhảy như vậy thì con số chung chỉ là may rủi.
+- **Phép thử này chỉ nói được một chiều.** Tiếng ong ngoại kéo cao không phải là ong nội: tiếng nền cũng cao theo, và cách một đàn ong nội phản ứng khi mất chúa không có trong đó. Kết quả xấu đủ để nói "đừng tin đèn"; kết quả tốt cũng chưa đủ để nói "tin được".
+- **Sao không hạ tiếng ong nội xuống rồi mới cho mô hình nghe?** Trên máy tính, cách đó chỉ gỡ lại đúng thứ vừa làm nên không chứng minh được gì. Đó là việc đầu tiên phải thử khi có bản ghi ong nội thật.
+- **Ong nội còn khác ở những chuyện khác.** Theo PubMed: trời nóng thì ong nội [quạt sớm hơn ong ngoại](https://doi.org/10.1016/j.jinsphys.2009.12.011); bị ong bắp cày lớn tấn công thì tiếng ra hiệu trong tổ [tăng bảy, tám lần](https://doi.org/10.1098/rsos.211215) (ghi ở Hà Nội); mất chúa thì số ong thợ biết đẻ [nhiều khác thường](https://doi.org/10.1007/s00359-012-0710-9); bệnh nặng nhất là [ấu trùng túi](https://doi.org/10.1016/j.jip.2017.04.001). Phiếu việc có dòng riêng cho ong nội ở từng chỗ này.
+- **Lời báo im tiếng cũng chưa thử trên ong nội.** Nó chỉ so độ to với chính tổ đó nên không cần biết giống ong ([câu 33](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)), nhưng chưa có bản ghi nào để đo.
+- **Muốn có đèn cho ong nội thì cần gì.** Bản ghi của ít nhất năm lần mất chúa có ghi ngày, ở những đàn khác nhau, cùng vài tổ khỏe để so ([cách làm](thu_o_trai.md)). Tìm trên PubMed ngày 27/12/2026 thì không thấy nghiên cứu nào ghi tiếng ong nội kèm tình trạng chúa.
+
+*Tự kiểm:* [`round31_higher_hum.csv`](../reports/tables/round31_higher_hum.csv), [`round31_verdict.csv`](../reports/tables/round31_verdict.csv); luật ở đầu [`round31_higher_hum.py`](../scripts/experiments/round31_higher_hum.py), lên GitHub trước khi có con số nào.

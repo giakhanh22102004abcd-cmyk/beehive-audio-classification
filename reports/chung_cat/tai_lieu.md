@@ -5,7 +5,7 @@
 
 Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng bài, không phải bản đọc toàn văn, trừ khi mục đó ghi rõ. Bảng so sánh đầy đủ nằm ở [so với các kết quả đã công bố](moc_cong_bo.md); các lần thử dựa trên những ý này nằm ở [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
-## Đọc nhanh: 28 mục, mỗi mục một câu
+## Đọc nhanh: 29 mục, mỗi mục một câu
 
 > **Mục tiêu:** tìm đúng mục cần đọc.\
 > **Điểm nhấn:** đọc mục 12, 19 và 21 trước.
@@ -40,6 +40,7 @@ Nội dung ghi theo phần tóm tắt và các đoạn liên quan của từng b
 | [26](#26-bộ-smart-bee-colony-monitor-được-ghi-thế-nào) | Bộ dữ liệu chính được ghi thế nào | Hai máy ghi cùng kiểu; tổ bị mở mỗi ngày lúc chờ nhận chúa |
 | [27](#27-micro-trong-tổ-máy-ngoài-vách-keo-ong-pin-và-thẻ-nhớ) | Lắp máy ghi ở tổ thật | Micro bọc lưới trong khung, máy ngoài vách; ba viên AA được chừng ba tháng |
 | [28](#28-máy-ghi-tự-chỉnh-âm-lượng-bảng-thông-số-của-max9814) | Máy ghi tự chỉnh âm lượng | Ép nhiều nhất 20 dB rồi thả dần; dựng lại bằng máy tính ở vòng 25 |
+| [29](#29-ong-nội-nhịp-cánh-bệnh-bốc-bay-ong-bắp-cày) | Ong nội | Tiếng cao hơn chừng 1,3 lần; bệnh và cách ứng xử khác ong ngoại, nên có dòng riêng trên phiếu việc |
 
 ## Chưng cất là gì, nói gọn
 
@@ -316,6 +317,26 @@ Dùng cho mục *Mở tổ* của trang và mục 6 đến 8 của [hướng d�
 - **Đọc tới đâu.** Đọc phần thông số và phần mô tả của bảng, qua trích đoạn của công cụ tìm kiếm, không đọc trọn tài liệu.
 - **Với Nghe Tổ.** Đây là một loại bo micro, không phải mọi máy ghi. Điện thoại và máy ghi âm bỏ túi có cách chỉnh riêng mà hãng không công bố.
 - Dựng lại bằng máy tính thì đèn đổi màu ở 9 trong 100 giờ, trong mức cho phép ([vòng 25](nhat_ky_chung_cat.md#vòng-25-lần-49-27122026-máy-ghi-tự-chỉnh-âm-lượng)). Chưa có bo thật nào trong tổ thật.
+
+### 29. Ong nội: nhịp cánh, bệnh, bốc bay, ong bắp cày
+
+Tìm qua PubMed ngày 27/12/2026, trừ hai dòng ghi FAO và Lạng Sơn.
+
+| Điều tìm được | Nguồn |
+| --- | --- |
+| Ong thợ: ong nội nặng 43,8 mg, đập cánh 306 lần một giây; ong ngoại 77,2 mg và 235 lần (bảng in đơn vị khối lượng là "mm", hẳn là lỗi in) | [Park và cộng sự, BMC Genomics 2015, bảng 1](https://doi.org/10.1186/1471-2164-16-1) |
+| Trời nóng, ong thợ của ong nội nhạy hơn và quạt sớm hơn ong ngoại | [Yang và cộng sự 2010](https://doi.org/10.1016/j.jinsphys.2009.12.011) |
+| Nghe tiếng trong tổ ong nội mà đoán được đàn đang được cho ăn nước đường loại nào, đúng hơn 90%: tiếng tổ ong nội có mang thông tin, và việc cho ăn cũng làm tiếng đổi | [Yu và cộng sự 2023](https://doi.org/10.1007/s11356-022-23322-z) |
+| Bị ong bắp cày lớn tấn công thì tiếng ra hiệu tăng bảy, tám lần; ghi ở Ba Vì, Hà Nội | [Mattila và cộng sự 2021](https://doi.org/10.1098/rsos.211215) |
+| Đàn bôi phân thú quanh cửa tổ để chống ong bắp cày lớn; hỏi 72 người nuôi ở Việt Nam vào cuối tháng 8, lúc hay bị tấn công | [Mattila và cộng sự 2020](https://doi.org/10.1371/journal.pone.0242668) |
+| Mất chúa thì tỉ lệ ong thợ biết đẻ cao khác thường | [Tan và cộng sự 2012](https://doi.org/10.1007/s00359-012-0710-9) |
+| Ấu trùng túi là bệnh nặng nhất khi nuôi ong nội, có khi làm sụp cả đàn | [Huang và cộng sự 2017](https://doi.org/10.1016/j.jip.2017.04.001) |
+| Ong nội là vật chủ gốc của ve *Varroa destructor* | [Traynor và cộng sự 2020](https://doi.org/10.1016/j.pt.2020.04.004) |
+| Bốc bay là cách ong nội tránh thiếu ăn và kẻ thù; nên soi mũ chúa mỗi tuần; cửa tổ không quá 5 cm² để ngăn ong bắp cày và sâu ăn sáp; ấu trùng túi chưa có thuốc | [FAO 1990, chương 4](https://www.fao.org/4/x0083e/x0083e05.htm) |
+| Bốc bay hay gặp tháng 1–4 và 6–9; giữ đủ mật vít nắp và một, hai cầu phấn | [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) |
+
+- **Đọc tới đâu.** Bài của Mattila 2020 đọc các đoạn nói về Việt Nam trong toàn văn; các bài khác trên PubMed đọc phần tóm tắt; bảng của Park đọc ngay trên trang của bài; chương 4 của FAO đọc qua công cụ đọc trang.
+- **Với Nghe Tổ.** Chỉ dùng được con số nhịp cánh để thử ([vòng 31](nhat_ky_chung_cat.md#vòng-31-lần-55-27122026-tiếng-cao-như-ong-nội-thì-đèn-còn-đúng-không)). Không bài nào trong số này ghi tiếng ong nội kèm tình trạng của ong chúa.
 
 ## Rút ra cho Nghe Tổ
 

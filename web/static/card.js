@@ -211,7 +211,8 @@ export function start(app) {
   let stage = '',
     plan = null, // what the card holds, hive by hive
     going = null, // the hearing under way
-    zones = []; // the lines of a yard about to be set up
+    zones = [], // the lines of a yard about to be set up
+    bee = ''; // and the kind of bee in it: 'noi', native bees
   const sum = (list, f) => list.reduce((n, x) => n + f(x), 0),
     first = (t) => t.charAt(0).toUpperCase() + t.slice(1),
     place = (g) => `<b>${esc(g.name)}</b>${g.zone ? ` · ${esc(g.zone)}` : ''}`,
@@ -240,6 +241,7 @@ export function start(app) {
   const zonesNow = () => [...new Set(app.hives().map((h) => h.zone))].filter(Boolean);
   function setup() {
     const here = zonesNow();
+    bee = app.hives().at(-1)?.bee || '';
     zones = here.length
       ? [[here.at(-1), 1]]
       : app.hives().length
@@ -269,6 +271,8 @@ export function start(app) {
           )
           .join('')}</ul>
         <button type="button" class="fd-link" data-setup-more>Thêm một khu</button>
+        <label class="fd-setup__bee"><span>Giống ong</span><select class="hv-in" data-setup-bee><option value="">Ong ngoại</option><option value="noi"${bee ? ' selected' : ''}>Ong nội</option></select></label>
+        <p class="hv-hint" data-setup-native${bee ? '' : ' hidden'}><b>Ong nội:</b> trang không thắp đèn xanh, vàng, đỏ, vì máy học từ ong ngoại. Trang vẫn giữ sổ, nhắc lịch mở và báo khi tổ gần như im tiếng.</p>
         <p class="hv-hint">Tên khu là tên người ở trại vẫn gọi: Khu A, bờ ao, dãy trên. Tổ được đánh số nối tiếp: <b data-setup-say></b> Đổi tên từng tổ ở mục <a href="#so-to">Sổ tổ</a>.</p>
         <div class="fd-card__do"><button type="submit" class="hv-btn hv-btn--go" data-setup-go></button></div>
       </form>`,
@@ -279,7 +283,7 @@ export function start(app) {
     const list = [];
     let k = B.lastNumber(app.hives());
     for (const [z, n] of zones)
-      for (let i = 0; i < n; i++) list.push({ name: `Tổ ${++k}`, zone: z.trim() ? B.nice(z) : '' });
+      for (let i = 0; i < n; i++) list.push({ name: `Tổ ${++k}`, zone: z.trim() ? B.nice(z) : '', bee });
     if (!list.length) return;
     const fresh = !app.hives().length;
     app.addHives(list);
@@ -745,7 +749,10 @@ export function start(app) {
   box.addEventListener('change', (ev) => {
     const k = ev.target.dataset;
     if (k.cardWell) plan.groups[k.cardWell].well = ev.target.checked;
-    else if (k.cardTo) {
+    else if ('setupBee' in k) {
+      bee = ev.target.value;
+      $('[data-setup-native]', box).hidden = !bee;
+    } else if (k.cardTo) {
       plan.groups[k.cardTo].to = ev.target.value;
       check();
       $(`[data-card-to="${k.cardTo}"]`, box)?.focus();

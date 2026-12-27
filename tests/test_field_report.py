@@ -49,7 +49,7 @@ def test_only_fair_openings_count():
             opening("f", 0, "alarm", "brood"), opening("g", 0, "alarm", "unsure"), opening("h", -3, "alarm", "none")]
     kept, out = F.groups(rows, datetime(2027, 1, 10))
     assert [r["hive"] for r in kept["red"]] == ["a"] and [r["hive"] for r in kept["green"]] == ["c", "a"]
-    assert list(out.values()) == [1, 2, 1, 2, 1]
+    assert list(out.values()) == [1, 0, 2, 1, 2, 1]
 
 
 def yard(red: list[str], green: list[str]) -> dict:

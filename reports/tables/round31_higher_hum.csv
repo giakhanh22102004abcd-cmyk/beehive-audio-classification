@@ -1,0 +1,4 @@
+pitch,times_as_high,scored_hours,other_colour,gone_dark,auroc,auroc_S1,auroc_S3,auroc_S4,auroc_S5,calm_lit,trouble_lit,without_bees,reminders,wrong,losses_told,slowest_h
+untouched,1.0000,1123,0.0000,0.0000,0.6711,0.6869,0.5622,0.8349,0.9744,0.2146,0.4927,0.0000,14,6,3,inf
+half way,1.1500,1123,0.3321,0.0000,0.6353,0.3525,0.3411,0.9140,0.7549,0.1164,0.1707,0.0008,10,5,1,inf
+native bee,1.3020,1123,0.2725,0.0000,0.7282,0.7118,0.9846,0.8422,0.3563,0.1052,0.4512,0.0041,14,4,3,inf

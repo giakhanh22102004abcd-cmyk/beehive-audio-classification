@@ -1,11 +1,34 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 24 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không.
+> **Điểm nhấn:** 25 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 31 (lần 55), 27/12/2026: tiếng cao như ong nội thì đèn còn đúng không
+
+> **Mục tiêu:** biết phải nói gì với người nuôi ong nội, khi chưa có bản ghi nào của giống này.\
+> **Điểm nhấn:** **không đạt.** Kéo tiếng lên cao 1,30 lần thì đèn đổi màu ở **27 trong 100 giờ**, luật cho phép 10. Trang và trạm thôi thắp đèn cho ong nội.
+
+Tệp: `scripts/experiments/round31_higher_hum.py`, luật ở đầu tệp, lên GitHub trong commit [`38cda9d`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/38cda9d) lúc 12:50, trước khi có con số nào. Bảng: `round31_higher_hum.csv`, `round31_higher_hum_scores.csv`, `round31_verdict.csv`.
+
+**Vì sao có vòng này.** Nhiều người nuôi ở ta có ong nội (*Apis cerana*), còn mọi bản ghi mô hình học và được chấm đều là ong ngoại. Trang vẫn thắp đèn cho mọi tổ, chỉ nhắc "ong nội chưa đo" ở một dòng chữ nhỏ. Chưa có bản ghi ong nội kèm tình trạng chúa, nên chỉ thử được một phần của câu hỏi: ong nội đập cánh 306 lần một giây, ong ngoại 235 ([Park và cộng sự 2015, bảng 1](https://doi.org/10.1186/1471-2164-16-1)), nên tiếng rì cao hơn chừng 1,3 lần.
+
+**Cách đo.** Phút đầu của 1.222 bản ghi SBCM, phát nhanh lên cho mọi tần số cùng cao, cả lúc khỏe lẫn về sau; cắt cả ba bản còn 46 giây cho bằng nhau. Công thức phát hành học trên ba tổ kia, đọc như sản phẩm đọc.
+
+| Độ cao | Đèn đổi màu | AUROC | S1 | S3 | S4 | S5 | Mất chúa báo được | Nhắc, nhắc nhầm |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Giữ nguyên | – | 0,671 | 0,69 | 0,56 | 0,83 | 0,97 | 3 trong 4 | 14, 6 |
+| 1,15 lần | 33,2% | 0,635 | 0,35 | 0,34 | 0,91 | 0,75 | 1 trong 4 | 10, 5 |
+| 1,30 lần, như ong nội | **27,2%** | 0,728 | 0,71 | 0,98 | 0,84 | 0,36 | 3 trong 4 | 14, 4 |
+
+**Quyết định theo luật.** P1 a) không đạt (27,2% so với 10%), P1 b) đạt (AUROC không giảm). Theo P2: trang, trạm và hướng dẫn nói với người nuôi ong nội là đừng dựa vào đèn, và nêu kết quả này làm lý do; lời báo im tiếng và lịch mở giữ nguyên vì không dùng mô hình. Theo P3 không thêm bước hạ tiếng xuống trước khi nghe. Mô hình giữ nguyên.
+
+**AUROC tăng không cứu được kết quả.** Từng tổ nhảy từ 0,97 xuống 0,36, hay từ 0,56 lên 0,98, theo những hướng không ai giải thích được. Bốn tổ và hai ngày bắt chúa thì con số chung lên xuống như vậy là may rủi.
+
+**Lần chạy đầu bị bỏ, không đổi luật nào.** Nó đọc nhầm một kho âm thanh gần như trống (tệp 7 GB mà chỉ có 69 MB dữ liệu thật). Lộ ra vì bản *giữ nguyên* chỉ được 0,59 trong khi cùng phút đó ở vòng 25 được 0,70, và cả ba độ cao cho đúng một AUROC ở từng tổ. Nay chương trình dừng ngay khi gặp bản ghi trống. Thêm quy tắc 54 và 55.
 
 ## Vòng 30 (lần 54), 27/12/2026: đàn bỏ đi hay chết thì máy có biết không
 

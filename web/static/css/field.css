@@ -1230,6 +1230,9 @@ html[data-sun="on"] .fd-play {
 .fd-setup li .hv-btn {
   min-height: 44px;
 }
+.fd-setup__bee .hv-in {
+  min-width: 190px;
+}
 .fd-walk__lot {
   display: grid;
   gap: 6px;
@@ -1949,6 +1952,54 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   background: #dc2e12;
   color: #fff;
 }
+/* native bees: what the page can do for them, what it cannot yet, how to say so, what to look out for */
+.fd-bees {
+  display: grid;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 22px 24px 24px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--panel-1);
+}
+.fd-bees h3 {
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+.fd-bees dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px 34px;
+}
+.fd-bees dt {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  margin-bottom: 3px;
+  font-weight: 600;
+}
+.fd-bees a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.fd-bees [data-is] dt::before {
+  content: "✓";
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--st-ok);
+  color: var(--bg);
+  font-size: 14px;
+  font-weight: 700;
+}
+.fd-bees [data-is="bad"] dt::before {
+  content: "✕";
+  background: #dc2e12;
+  color: #fff;
+}
 .fd-act__go {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -2047,6 +2098,15 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   font-weight: 600;
   line-height: 1.35;
   letter-spacing: -0.01em;
+}
+.fd-verdict > .fd-native {
+  padding: 11px 14px 12px;
+  border-radius: 10px;
+  background: var(--u-bg);
+}
+.fd-native small {
+  color: var(--u-text-2);
+  font-size: 15px;
 }
 /* the steps are ticked off as they are done: a number until then, a tick after */
 .fd-todo {

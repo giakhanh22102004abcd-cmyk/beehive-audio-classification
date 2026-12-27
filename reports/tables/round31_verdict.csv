@@ -1,0 +1,3 @@
+rule,found,at_most,kept
+P1 a) native bee: hours of another colour or dark,0.2725,0.1000,False
+P1 b) native bee: AUROC lost,-0.0571,0.0200,True

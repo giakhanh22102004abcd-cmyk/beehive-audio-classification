@@ -96,6 +96,7 @@ def first_minutes(clips: np.ndarray) -> np.ndarray:
         out.flush()
     y = np.load(kept, mmap_mode="r")
     assert y.shape == (len(clips), MINUTE)
+    assert np.asarray(y[:, ::997]).any(axis=1).all(), f"{kept} holds silent recordings: audio_8k.i16 is not the whole store"
     return y
 
 

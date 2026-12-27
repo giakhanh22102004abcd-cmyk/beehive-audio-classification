@@ -51,6 +51,7 @@ trai/
 
 - Tin nhắn gọi tổ theo tên thư mục: thư mục `To 1` thì tin viết *Tổ 1, khu A*; tên riêng như `thùng vàng` giữ nguyên. Trang cũng đọc tên theo đúng cách đó.
 - Trại nhỏ không chia khu thì bỏ bớt một tầng: để thẳng `trai/To 1/`.
+- **Nuôi ong nội** thì đặt chữ “ong nội” vào tên khu, như `Khu ong nội/To 3`, hoặc chạy trạm với `--ong-noi` nếu cả trại một giống. Trạm không thắp đèn cho các tổ đó, vì mô hình chỉ học ong ngoại ([câu 34 phần phản biện](phan_bien.md#34-nuôi-ong-nội-thì-dùng-được-không)); tổ gần như im tiếng, micro hỏng hay máy ghi dừng thì vẫn nhắn.
 - Dời tổ sang khu khác thì kéo cả thư mục của tổ sang khu mới. Sổ của tổ đi theo, không phải nghe lại từ đầu.
 - Bán tổ hay bỏ tổ thì xóa thư mục của tổ. Trạm nhắn một tin là thôi theo dõi tổ đó.
 - Đổi micro hay dời chỗ micro thì tiếng lúc khỏe cũ không còn dùng được: xóa các tệp trong `khoe` của tổ, cất bản ghi mới lúc tổ khỏe vào đó. Trạm chỉ tính những tệp đang nằm trong `khoe`. Còn khi mở tổ thấy khỏe thì **đừng** thay: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).

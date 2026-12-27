@@ -341,6 +341,7 @@ def reasons() -> dict:
         "WHY_OUT": per100(out[main_band]), "WHY_OTHER": per100(max(v for k, v in out.items() if k != main_band)),
         "WHY_RIGHT": per100(when["alarm"]), "WHY_GREEN": per100(when["ok"]),
         "HUSH_DAYS": str(floor(float(table("round30_verdict.csv")["days"]))),
+        "NATIVE_FLIPS": str(round(100 * float(table("round31_verdict.csv", rule="P1 a) native bee: hours of another colour or dark")["found"]))),
         "REPEATS": thousands(why["repeated_minutes"]), "MINUTES": thousands(why["minutes"]),
         "WHY_WRONG": per100(1 - when["alarm"]), "WHY_WRONG_SAME": f"{float(wrong['largest_in_wrong_red']):.0f}", "WHY_WRONG_N": str(why["lamp"]["red_wrong"]),
         "WHY_LADDER": "".join(f'<li{" data-top" if i == len(steps) - 1 else ""}><span>{name}</span><i style="--v:{v:.3f}"></i><b>{per100(v)}</b></li>' for i, (name, v) in enumerate(steps)),

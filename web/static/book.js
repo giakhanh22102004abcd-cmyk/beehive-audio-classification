@@ -8,28 +8,33 @@ export const RECENT = 48; // of a hive the last recordings keep their windows; t
 const LONGEST = 40; // letters in a name
 
 // ---------------------------------------------------------------- names
-/** Letters and digits alone, without accents or case: 'Tổ số 03', 'To 3' and 'to_3' are one hive. */
-export const keyOf = (name) =>
+/** Words without accents or case, one space between them: 'Khu_Ong nội' is 'khu ong noi'. */
+const plain = (name) =>
   String(name ?? '')
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/gi, 'd')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
-    .trim()
+    .trim();
+/** Does a hive or its zone say by its name that native bees (Apis cerana) live there? As ``is_native`` in src/beehive/keeper.py. */
+export const isNative = (name) => /\bong noi\b/.test(plain(name));
+/** Letters and digits alone, without accents or case: 'Tổ số 03', 'To 3' and 'to_3' are one hive. */
+export const keyOf = (name) =>
+  plain(name)
     .replace(/^to so /, 'to ')
     .replace(/(^|\D)0+(?=\d)/g, '$1')
     .replace(/ /g, '');
 const WORD = { '': 'Tổ', to: 'Tổ', hive: 'Tổ', thung: 'Thùng', dan: 'Đàn' };
 /** A folder's name as a keeper would write it: 'to_01' is 'Tổ 1', 'khu a1' is 'Khu A1'; any other name, like 'Khu Đồi', stays as it is. */
 export function nice(name) {
-  const plain = String(name ?? '')
+  const tidy = String(name ?? '')
       .replace(/[_\s]+/g, ' ')
       .trim(),
-    key = keyOf(plain),
+    key = keyOf(tidy),
     hive = /^(to|hive|thung|dan|)(\d{1,4})$/.exec(key),
     zone = /^khu([a-z]?\d{1,3}|[a-z])$/.exec(key);
-  return (hive ? `${WORD[hive[1]]} ${hive[2]}` : zone ? `Khu ${zone[1].toUpperCase()}` : plain).slice(0, LONGEST);
+  return (hive ? `${WORD[hive[1]]} ${hive[2]}` : zone ? `Khu ${zone[1].toUpperCase()}` : tidy).slice(0, LONGEST);
 }
 export const sameName = (a, b) => keyOf(nice(a)) === keyOf(nice(b));
 /** The highest number a hive of the yard carries: new hives count on from there. */
@@ -151,6 +156,7 @@ export function pack(hives, { made, model }) {
     for (let n = 2; out[key]; n++) key = `${name} (${n})`;
     out[key] = {
       id: h.id,
+      ...(h.bee ? { bee: h.bee } : {}),
       entries: h.entries.map((e) => ({
         t: e.t,
         mark: !!e.mark,
@@ -214,6 +220,7 @@ export function unpack(text) {
         id: /^h[a-z0-9]{4,24}$/.test(h?.id) ? h.id : null, // a hive of a station gets one of its own
         name: nice(key.slice(cut + 1)) || 'Tổ',
         zone: cut < 0 ? '' : nice(key.slice(0, cut)),
+        ...(h?.bee === 'noi' ? { bee: 'noi' } : {}),
         entries: (Array.isArray(h?.entries) ? h.entries : [])
           .filter((e) => TIME.test(e?.t) && (e.score_raw == null || number(e.score_raw)))
           .map((e) => ({
@@ -247,7 +254,14 @@ export function join(hives, more) {
         hives.find((x) => x.id === m.id) ||
         like.find((x) => sameName(x.zone || '', m.zone)) ||
         (like.length === 1 && (!m.zone || !like[0].zone) ? like[0] : null);
-    const into = h || { id: m.id || newId('h'), name: m.name, zone: m.zone, entries: [], checks: [] };
+    const into = h || {
+      id: m.id || newId('h'),
+      name: m.name,
+      zone: m.zone,
+      ...(m.bee ? { bee: m.bee } : {}),
+      entries: [],
+      checks: [],
+    };
     if (h) told.met++;
     else {
       hives.push(into);
