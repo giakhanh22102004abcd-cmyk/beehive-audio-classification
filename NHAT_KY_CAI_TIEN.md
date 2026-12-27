@@ -26,6 +26,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Trang tự khóa đường ra.** Trang vẫn nói không gửi âm thanh đi đâu, và đúng là không gửi. Nhưng một thư viện bị cài mã xấu, hay một lần sửa nhầm, là lời ấy sai mà không ai biết. Nay ngay đầu trang có một dòng dặn trình duyệt chỉ nói chuyện với chính nơi đã mở trang. Phép thử mở trang thật rồi thử gửi ra ngoài bằng sáu đường, cả sáu bị chặn. Hai đường mà không dòng dặn nào chặn được thì ghi rõ, và mã của trang không dùng tới ([câu 35](docs/phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)).
 - **Máy chủ của trạm cũng dặn thêm ba điều.** Tệp là gì thì trình duyệt chỉ được hiểu đúng như vậy, không trang nào khác được lồng trang này vào khung của mình, và không nơi nào khác biết người xem từ đâu tới.
 - **Một lỗi chờ sẵn trên Windows.** Windows có danh sách riêng về loại tệp, và chương trình khác có thể đã sửa nó: khi đó tệp `.js` bị gọi là văn bản thường, trình duyệt không chịu chạy, trang của trạm trắng trơn. Nay máy chủ tự gọi tên mười lăm loại tệp của trang, và phép thử đòi loại nào cũng có tên.
+- **Ảnh trong README chụp lại theo trại mới**, có bụi cây quanh; ảnh *trại của tôi* nay là một thẻ nhớ mười bốn tổ. Phim *mở tổ* nhẹ bớt một MB.
 
 ## 27/12/2026
 
