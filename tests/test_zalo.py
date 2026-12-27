@@ -81,9 +81,9 @@ def zalo(monkeypatch, tmp_path):
     monkeypatch.setattr(ways, "ZALO", f"http://127.0.0.1:{server.server_port}")
     for name, value in {"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1", "NGHE_TO_CAI_DAT": str(tmp_path / "cai-dat"), "APPDATA": str(tmp_path / "AppData")}.items():
         monkeypatch.setenv(name, value)
-    for name in ("NGHE_TO_NTFY", "NGHE_TO_ZALO_TOKEN", "NGHE_TO_ZALO_CHAT", "NGHE_TO_TELEGRAM_TOKEN", "NGHE_TO_WEBHOOK", "NGHE_TO_GUI_TIENG"):
-        monkeypatch.setenv(name, "")   # so that what the setup puts there is gone again after the test
-        monkeypatch.delenv(name)
+    for name in ("NTFY", "KHOA", "ZALO_TOKEN", "ZALO_CHAT", "TELEGRAM_TOKEN", "WEBHOOK", "GUI_TIENG", "TRAI", "MA", "THE", "DIA_CHI"):
+        monkeypatch.setenv(f"NGHE_TO_{name}", "")   # so that what the setup and the station put there is gone again after the test
+        monkeypatch.delenv(f"NGHE_TO_{name}")
     yield server
     server.shutdown()
 

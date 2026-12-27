@@ -51,9 +51,9 @@ def phone(monkeypatch, tmp_path):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     for name, value in {"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1", "NGHE_TO_CAI_DAT": str(tmp_path / "cai-dat"), "APPDATA": str(tmp_path / "AppData")}.items():
         monkeypatch.setenv(name, value)
-    for name in ("NGHE_TO_NTFY", "NGHE_TO_TRAI", "NGHE_TO_KHOA", "NGHE_TO_TELEGRAM_TOKEN", "NGHE_TO_ZALO_TOKEN", "NGHE_TO_WEBHOOK"):
-        monkeypatch.setenv(name, "")   # so that what the setup puts there is gone again after the test
-        monkeypatch.delenv(name)
+    for name in ("NTFY", "KHOA", "TELEGRAM_TOKEN", "ZALO_TOKEN", "WEBHOOK", "TRAI", "MA", "THE", "DIA_CHI"):
+        monkeypatch.setenv(f"NGHE_TO_{name}", "")   # so that what the setup and the station put there is gone again after the test
+        monkeypatch.delenv(f"NGHE_TO_{name}")
     (tmp_path / "cai-dat").mkdir()
     (tmp_path / "cai-dat" / "tram.json").write_text(json.dumps({"kenh": server.address}), encoding="utf-8")   # else the answer would be a new channel at ntfy.sh
     yield server
