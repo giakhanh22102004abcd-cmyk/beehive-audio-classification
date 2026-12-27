@@ -39,7 +39,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | [per_day](figures/per_day.png) | Mỗi ngày cần ghi mấy lần? | Càng đều càng tốt: 24 bản 0,81, 4 bản 0,66 |
 | [hives_needed](figures/hives_needed.png) | Thêm tổ có giúp không? | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm |
 | [weather](figures/weather.png) | Khi nào hay nhắc nhầm? | Buổi tối, và khi trong tổ 25–32 °C |
-| [misleads](figures/misleads.png) | Cái gì làm đèn sai, cái gì không? | Ba thứ không hại, tám thứ làm đèn sai; nặng nhất là mưa to và lưới micro bị keo bịt |
+| [misleads](figures/misleads.png) | Cái gì làm đèn sai, cái gì không? | Bốn thứ không hại, mười ba thứ làm đèn sai; nặng nhất là ghi tiếng khỏe lúc máy nổ đang chạy |
 | [confusion](figures/confusion.png) | Máy có gọi được tên vấn đề không? | Chưa: chỉ 27% bản ghi mất chúa được đoán đúng tên |
 
 ## Bảng số
@@ -121,6 +121,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round35_*.csv` | Vòng 35, một tới sáu giờ ồn lẫn vào tiếng lúc khỏe, mốc lấy trung bình hay trung vị: đèn đổi màu bao nhiêu. `round35_by_hive.csv`: từng tổ, riêng ba tổ có đủ mười hai giờ mốc, và khi bỏ bớt giờ mà không có tiếng ồn |
 | `round36_*.csv` | Vòng 36, mốc lấy vào lúc khác hay ngắn hơn: AUROC của mọi cách chọn 3, 6, 12, 24 bản khỏe liền nhau, và bao nhiêu giờ hai mốc của cùng một tổ cho đèn khác màu. `round36_by_hive.csv`: từng tổ, kèm điểm giờ khỏe lên xuống bao nhiêu |
 | `round37_*.csv` | Vòng 37, đèn nào chắc: bao nhiêu giờ được gọi là chắc, mốc khác đổi màu bao nhiêu trong số đó, từng tổ và gộp lại. `round37_right.csv`: với mốc đã công bố, mỗi màu đèn chắc hay không chắc thì bao nhiêu giờ thật sự có vấn đề |
+| `round38_*.csv` | Vòng 38, đổi micro: năm chiếc cùng loại và tám loại khác, thay giữa chừng hay dùng từ đầu thì đèn ra màu khác ở bao nhiêu giờ. `round38_another_microphone_scores.csv`: điểm của từng bản ghi qua từng loại micro |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào

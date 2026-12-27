@@ -1,0 +1,12 @@
+rule,found,says
+"L2 changed midway, the same kind (middle of five)",0.0721,no new healthy sound
+"L3 changed midway, another kind, the worst (duller)",0.2262,a new healthy sound
+"L4 the highest beginning of a sheet that will do, Hz",0.0000,take an INMP441
+L4 from the start: from 100 Hz,0.1460,will not do
+L4 from the start: from 200 Hz,0.1781,will not do
+L4 from the start: from 300 Hz,0.2021,will not do
+L4 from the start: speech only,0.1763,will not do
+L4 from the start: brighter,0.0329,will do
+L4 from the start: duller,0.0793,will do
+L4 from the start: a peak,0.0525,will do
+L4 from the start: more hiss,0.1077,will not do

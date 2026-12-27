@@ -1,7 +1,7 @@
 # Bộ quy tắc: những việc không được làm
 
 > **Mục tiêu:** mỗi sai lầm chỉ mắc một lần.\
-> **Điểm nhấn:** 61 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
+> **Điểm nhấn:** 62 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
 
 Đọc trước khi đổi bất cứ thứ gì trong khâu huấn luyện. "Lần N" là dòng N trong [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng); "vòng N" có chi tiết trong [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
@@ -113,6 +113,7 @@
 - **59. Đếm từng tổ trước khi viết luật.** Lần 59: luật viết "mười hai giờ đầu của mỗi tổ", trong khi tổ S5 mất chúa sau hai giờ, điều đã ghi sẵn trong mã và trong câu 8 phần phản biện. Lần chạy vẫn giữ nguyên, bảng tính riêng ba tổ đủ giờ để bên cạnh, và lần này kết luận không đổi. Trước khi viết con số nào vào luật, in ra mỗi tổ có bao nhiêu bản, bao nhiêu giờ, bao nhiêu lần đổi trạng thái.
 - **60. Con số nào tựa vào một lựa chọn "đầu tiên" thì đem mọi lựa chọn cùng loại ra thử, rồi hãy công bố.** Lần 60: 0,81 dùng mười hai giờ đầu của mỗi tổ. Thử mọi mười hai giờ khỏe khác thì ở giữa là 0,76, và 79 trong 100 cách thấp hơn con số đã công bố suốt mười chín ngày. Con số cũ không sai, nhưng đứng một mình thì đẹp hơn sự thật. Kể kèm con số giữa và khoảng của nó.
 - **61. Đừng lấy sai số chuẩn của những giờ liền nhau làm thước đo độ chắc.** Lần 61: hai lần sai số chuẩn của mười hai giờ mốc đáng lẽ giữ được chừng 95% theo sách, mà mốc khác vẫn đổi màu 15 trong 100 giờ được gọi là chắc. Giờ này giống giờ kế bên, nên mười hai bản không phải mười hai lần đo độc lập. Muốn nói "chắc" thì đo thẳng: ghi lại lần khác xem có ra như cũ không.
+- **62. Lời khuyên bắt người nuôi tốn công thì phải có số, kể cả khi nghe hiển nhiên.** Lần 62: hướng dẫn bảo đổi micro nào cũng mở tổ, ghi lại tiếng khỏe từ đầu, vì "một cái tai khác" nghe rất có lý. Đo ra là hai chuyện khác nhau: thay đúng loại thì đèn chỉ lệch 7 trong 100 giờ và không phải làm gì, đổi loại thì lệch 14 đến 23 và phải làm. Trước khi viết "phải làm lại", hỏi: tốn của họ bao nhiêu công, và số nào nói là phải.
 
 **Đọc lại các quy tắc 26, 27 và 32.** Lý do của quy tắc 26, 27 và 32 dựa một phần vào chênh lệch trên Bulić, mà vòng 12 cho thấy nằm trong nhiễu của bộ đó. Các quyết định vẫn giữ, vì vòng 8 và vòng 10 cũng đã hỏng điều kiện lấy mẫu lại trên SBCM (83,7% và 82%, cần 90%), nhưng câu "hỏng ở trại ngoài" trong ba quy tắc đó chỉ còn là quan sát, không phải bằng chứng. Riêng quy tắc 27 đổi vế sau: mọi lần đổi mô hình vẫn phải qua một trại ngoài, nhưng Bulić chỉ dùng được làm phép thử khói (không sụp xuống dưới 0,5); trại ngoài dùng để phân xử phải có cùng tổ ở hai trạng thái qua nhiều ngày (quy tắc 30), như UrBAN.
 

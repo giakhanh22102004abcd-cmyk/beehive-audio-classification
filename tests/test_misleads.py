@@ -20,7 +20,7 @@ SAID = [(t, round(100 * s), s <= LIMIT) for t, s in ranked()]
 
 
 def test_all_trials_had_the_same_limit_beforehand():
-    """The verdict tables carry the 10 % that each round wrote down; round 19 and 33 keep it in their scripts."""
+    """The verdict tables carry the 10 % that each round wrote down; round 19, 33 and 38 keep it in their scripts."""
     for name, rule in (("round21", "median share of hours with another lamp"), ("round22", "R1 rain"), ("round22", "R1 wind"), ("round22", "R2 mark in rain"),
                        ("round24", "a) worst share after 6 hours of rain"), ("round25", "A1 a) slow"), ("round25", "A1 a) quick"), ("round31", "P1 a) native bee"), ("round34", "N1 engine"), ("round34", "N3 road"), ("round34", "N4 engine")):
         with (ROOT / "reports" / "tables" / f"{name}_verdict.csv").open(encoding="utf-8", newline="") as f:
@@ -28,6 +28,7 @@ def test_all_trials_had_the_same_limit_beforehand():
         assert rows and {float(r["at_most"]) for r in rows} == {LIMIT}, rule
     assert "(now != lamp)[scored].mean() <= 0.10" in text("scripts/experiments/round19_compressed_files.py")
     assert re.search(r"10 % of the scored hours", text("scripts/experiments/round33_sealed_microphone.py"))
+    assert re.search(r"more than 10 % of the scored hours", text("scripts/experiments/round38_another_microphone.py"))
 
 
 def test_every_answer_gives_the_number_of_its_trial():
@@ -41,6 +42,12 @@ def test_the_readme_describes_its_figure_trial_by_trial():
     allowed, over = said.split("cho phép 10: ")[1].split("Vượt mức: ")
     last = lambda part: [int(re.findall(r"\d+", x)[-1]) for x in part.strip(" .").split(", ")]  # noqa: E731
     assert last(allowed) == [n for _, n, ok in SAID if ok] and last(over) == [n for _, n, ok in SAID if not ok]
+
+
+def test_the_list_of_figures_counts_the_same():
+    number = "không một hai ba bốn năm sáu bảy tám chín mười".split() + ["mười một", "mười hai", "mười ba", "mười bốn", "mười lăm"]
+    good, bad = (number[sum(ok is x for *_, ok in SAID)] for x in (True, False))
+    assert f"{good.capitalize()} thứ không hại, {bad} thứ làm đèn sai" in text("reports/README.md")
 
 
 def test_the_english_table_is_the_same():

@@ -45,7 +45,7 @@ SPLIT_VI = {"random": "Phút ngẫu nhiên", "recording": "Giờ chưa nghe", "d
             "cohort": "Tổ và đợt chưa nghe", "device": "Máy ghi chưa nghe"}
 SPLITS = tuple(SPLIT_VI)
 MODEL_VI = {"logreg": "Hồi quy logistic", "svm_rbf": "SVM (RBF)", "random_forest": "Rừng ngẫu nhiên", "xgboost": "XGBoost", "lightgbm": "LightGBM"}
-NUMBER = [*"không một hai ba bốn năm sáu bảy tám chín mười".split(), "mười một", "mười hai"]
+NUMBER = [*"không một hai ba bốn năm sáu bảy tám chín mười".split(), "mười một", "mười hai", "mười ba"]
 INSTALLED = {f.name for f in fontManager.ttflist}
 
 plt.rcParams.update({
@@ -644,8 +644,8 @@ def weather(final: dict) -> None:
 def misleads(final: dict) -> None:
     trials = ranked()
     good = sum(s <= LIMIT for _, s in trials)
-    fig, ax = sheet(6.05, f"{NUMBER[good].capitalize()} thứ không hại, {NUMBER[len(trials) - good]} thứ làm đèn sai; thứ nào cũng có việc để làm",
-                    "Trong 100 giờ, bao nhiêu giờ đèn ra màu khác hoặc tắt, khi đổi đúng một thứ trong bản ghi của bốn tổ thật.\nMưa, gió, keo ong, tiếng ồn và ong nội do máy tính dựng từ bản ghi thật. Mức cho phép viết ra trước khi chạy: 10.", left=3.62, right=2.5, bottom=0.36, head=0.16)
+    fig, ax = sheet(7.1, f"{NUMBER[good].capitalize()} thứ không hại, {NUMBER[len(trials) - good]} thứ làm đèn sai; thứ nào cũng có việc để làm",
+                    "Trong 100 giờ, bao nhiêu giờ đèn ra màu khác hoặc tắt, khi đổi đúng một thứ trong bản ghi của bốn tổ thật.\nMưa, gió, keo ong, tiếng ồn, micro khác và ong nội do máy tính dựng. Mức cho phép viết ra trước khi chạy: 10.", left=3.62, right=2.5, bottom=0.36, head=0.16)
     ax.barh(range(len(trials)), [100 * s for _, s in trials], height=0.56, color=[BLUE if s <= LIMIT else ORANGE for _, s in trials], alpha=0.9, zorder=3)
     for i, (trial, s) in enumerate(trials):
         ax.annotate(f"{100 * s:.0f}", (100 * max(s, LIMIT), i), xytext=(5, 0), textcoords="offset points", va="center", fontweight=600, zorder=6, **CLEAR)

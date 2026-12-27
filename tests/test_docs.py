@@ -353,6 +353,34 @@ def test_rain_and_wind_are_told_as_measured():
     assert f"ở chừng {dry} trong 100 giờ" in part("docs/huong_dan_nguoi_nuoi.md", "## 2. ") and "24 giờ khô ráo" in part("docs/huong_dan_nguoi_nuoi.md", "## 3. ")
 
 
+def test_another_microphone_is_told_as_measured():
+    """Question 42 and the log quote round 38, and the keeper is told the same thing wherever he may be about to record the healthy sound again."""
+    table = {(r["microphone"], r["use"]): float(r["other_colour"]) + float(r["gone_dark"]) for r in rows("round38_another_microphone.csv")}
+    order = {r["microphone"]: float(r["auroc"]) for r in rows("round38_another_microphone.csv") if r["use"] == "from the start"}
+    says = {r["rule"]: (float(r["found"]), r["says"]) for r in rows("round38_verdict.csv")}
+    answer, log = text("docs/phan_bien.md").split("### 42. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 38 ")[1].split("\n## Vòng 37 ")[0]
+    pieces = sorted(v for (name, use), v in table.items() if name.startswith("the same kind") and use == "changed midway")
+    assert len(pieces) == 5 and abs(pieces[2] - says["L2 changed midway, the same kind (middle of five)"][0]) < 1e-9 and says["L2 changed midway, the same kind (middle of five)"][1] == "no new healthy sound"
+    whole = lambda x: f"{100 * x:.0f}"  # noqa: E731
+    first = sorted(v for (name, use), v in table.items() if name.startswith("the same kind") and use == "from the start")
+    assert f"| **{whole(pieces[2])}** | {whole(first[2])} |" in answer and f"một chiếc vẫn vượt mức ({whole(pieces[-1])})" in answer
+    for name, told, logged in (("from 100 Hz", "Không nghe được tiếng dưới 100 Hz", "Mất tiếng dưới 100 Hz"), ("from 200 Hz", "Không nghe được tiếng dưới 200 Hz", "Mất tiếng dưới 200 Hz"),
+                               ("from 300 Hz", "Không nghe được tiếng dưới 300 Hz", "Mất tiếng dưới 300 Hz"), ("speech only", "Chỉ thu giọng nói", "Chỉ thu giọng nói"), ("brighter", "Nghe tiếng cao to hơn", "Tiếng cao to hơn"),
+                               ("duller", "Nghe tiếng cao nhỏ hơn", "Tiếng cao nhỏ hơn"), ("a peak", "Tiếng quanh 2.500 Hz", "Trội 8 dB"), ("more hiss", "Tiếng xì to", "Tiếng xì chỉ nhỏ hơn")):
+        midway, start = table[name, "changed midway"], table[name, "from the start"]
+        assert re.search(rf"^\| {told}[^|]*\| {whole(midway)} \| {whole(start)} \|$", answer, re.M), name
+        assert re.search(rf"^\| {logged}[^|]*\| {vn(100 * midway, 1)}% \| {vn(100 * start, 1)}% \| {vn(order[name], 3)} \|$", log, re.M), name
+        assert (says[f"L4 from the start: {name}"][1] == "will do") == (start <= 0.10)
+        assert midway > 0.10, "all eight mislead when changed midway"
+    low = [order[k] for k in ("from 100 Hz", "from 200 Hz", "from 300 Hz", "speech only")]
+    assert f"AUROC {vn(min(low), 2)} đến {vn(max(low), 2)}, còn micro cũ {vn(order['old microphone'], 2)}" in answer and f"{vn(order['as recorded'], 3)}" in answer
+    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "docs/may_ghi_tu_rap.md", "web/static/notebook.js", "web/page/index.template.html"):
+        assert "loại khác" in text(path) and "đã đổi micro" not in text(path), path
+    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/phan_bien.md"):
+        assert "bắt đầu từ 70 Hz hay thấp hơn" in text(path), path      # the five pieces that will do from the start begin at 46 to 74 Hz
+    assert "phải nghe được tiếng trầm" in text("web/page/index.template.html")
+
+
 def test_a_sealed_microphone_is_told_as_measured():
     """Question 37 and the log quote round 33; and scraping the mesh stands where the keeper reads it at every opening."""
     pct = lambda x: f"{int(float(x) * 100 + 0.5)}"  # noqa: E731

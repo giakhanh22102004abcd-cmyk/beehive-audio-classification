@@ -206,12 +206,12 @@ export function start(app, K) {
           .join(
             '',
           )}</ul>${all.length > 60 ? `<p class="hv-hint">Còn ${all.length - 60} bản cũ hơn, xem ở <a href="#vi-du">phần kỹ thuật</a>.</p>` : ''}
-          ${fromStation ? '<p class="hv-hint">Tổ này do trạm nghe. Đổi micro thì thay các tệp trong thư mục “khoe” của tổ.</p>' : ''}
+          ${fromStation ? '<p class="hv-hint">Tổ này do trạm nghe. Đổi sang micro loại khác thì thay các tệp trong thư mục “khoe” của tổ; cùng loại, đúng chỗ cũ thì để nguyên.</p>' : ''}
           <div class="fd-one__do">${
             sure === 'gone'
               ? `<span>Xóa ${esc(h.name)} cùng ${all.length} bản ghi?</span><button type="button" class="hv-btn hv-btn--sm" data-one-gone="yes">Xóa</button><button type="button" class="hv-btn hv-btn--sm" data-one-gone="no">Giữ lại</button>`
               : sure === 'micro'
-                ? '<span>Chỉ làm khi đã đổi micro, hoặc tiếng khỏe cũ ghi lúc mưa gió, có máy nổ, loa chạy gần. Bỏ tiếng cũ, ghi lại như một tổ mới?</span><button type="button" class="hv-btn hv-btn--sm" data-one-micro="yes">Bỏ tiếng cũ</button><button type="button" class="hv-btn hv-btn--sm" data-one-micro="no">Giữ lại</button>'
+                ? '<span>Chỉ làm khi đã đổi sang micro loại khác, đã dời chỗ micro, hoặc tiếng khỏe cũ ghi lúc mưa gió, có máy nổ, loa chạy gần. Thay micro cùng loại, đúng chỗ cũ thì giữ nguyên. Bỏ tiếng cũ, ghi lại như một tổ mới?</span><button type="button" class="hv-btn hv-btn--sm" data-one-micro="yes">Bỏ tiếng cũ</button><button type="button" class="hv-btn hv-btn--sm" data-one-micro="no">Giữ lại</button>'
                 : `<button type="button" class="hv-btn hv-btn--sm" data-one-csv>Tải sổ ra tệp</button>${marks && !fromStation ? '<button type="button" class="hv-btn hv-btn--sm" data-one-micro="ask">Ghi lại tiếng khỏe</button>' : ''}<button type="button" class="hv-btn hv-btn--sm" data-one-gone="ask">Xóa tổ này</button>`
           }</div></details>`,
       );

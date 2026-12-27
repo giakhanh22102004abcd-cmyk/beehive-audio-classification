@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 61 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 62 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 61 lần thử trả lời mười ba câu hỏi
+## Đọc nhanh: 62 lần thử trả lời mười ba câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -19,7 +19,7 @@
 | Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
 | Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
-| Ghi âm thế nào cho đèn chắc? | 14, 43, 44, 45, 46, 48, 49 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại. Ghi ngắn hơn thì đèn tùy cả giây bắt đầu. Sau mưa to, gió lớn thì chờ đủ 24 giờ khô ráo. Máy tự chỉnh âm lượng thì thử bằng máy tính, không hại |
+| Ghi âm thế nào cho đèn chắc? | 14, 43, 44, 45, 46, 48, 49, 62 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại. Ghi ngắn hơn thì đèn tùy cả giây bắt đầu. Sau mưa to, gió lớn thì chờ đủ 24 giờ khô ráo. Máy tự chỉnh âm lượng thì thử bằng máy tính, không hại. Micro hỏng thì thay đúng loại; đổi loại thì ghi lại tiếng khỏe |
 | Đàn bỏ đi hay chết thì có biết không? | 54 | Báo bằng độ to của tiếng ong, không bằng mô hình. Chưa lần nào báo nhầm trên bảy đàn còn ong, 76 ngày ghi âm; chưa đo được bắt trúng bao nhiêu |
 | Ong trét keo bịt micro thì đèn còn đúng không? | 57 | Không: lưới còn một trong hai mươi lỗ thì đèn đổi màu ở 47 trong 100 giờ. Dấu hiệu đem thử chỉ bắt được một trong ba mức bịt, nên phải cạo lưới mỗi lần mở tổ |
 | Máy nổ, đường xe, loa cạnh trại thì đèn còn đúng không? | 58 | Không, nếu trong thùng nó to ngang tiếng ong. Nặng nhất là ghi tiếng lúc khỏe khi máy nổ đang chạy: đèn sai ở 74 trong 100 giờ. Máy nổ dời xa gấp ba, loa và đường xe xa gấp mười thì hết hại |
@@ -105,6 +105,7 @@
 | 59 | Vài giờ ồn lẫn vào tiếng lúc khỏe, và trung vị thay trung bình (vòng 35): một tới sáu giờ liền trong mười hai giờ mốc đổi thành giờ có máy nổ, xe chạy, người nói, mưa to hay gió lớn; đọc lại điểm đã lưu của vòng 22 và 34. Luật đẩy lên GitHub trước | Lẫn một giờ, đèn đổi màu ở 12,3% (máy nổ), 9,2%, 10,8%, 13,0% (mưa), 4,5% số giờ; luật cho phép 10%, nên không giờ nào được bỏ qua. Trung vị: AUROC 0,576 thay vì 0,700 trên bản sạch, và cũng hỏng ngay từ một giờ (mưa 16,7%) | Mốc lấy từ mười hai giờ là một con số mỏng: bỏ một giờ sạch cũng làm 9,3% số giờ đổi màu. Trung vị vứt đi chênh lệch giữa giờ này với giờ kia mà trung bình còn giữ | Theo luật: lẫn dù một giờ ồn cũng ghi lại; trạm, trang và hướng dẫn nói rõ. Trung vị không để dành cho mô hình kế tiếp. Mô hình giữ nguyên; quy tắc 59 |
 | 60 | Lấy tiếng lúc khỏe vào lúc khác, hay ngắn hơn (vòng 36): mọi cách lấy 3, 6, 12, 24 bản khỏe liền nhau ở S1, S3, S4; chấm lại điểm đã công bố, rồi so màu đèn giữa hai mốc không chung bản nào. Luật đẩy lên GitHub trước | Mười hai giờ đầu: 0,811. Mọi cách lấy mười hai giờ: giữa 0,764, 90% nằm trong 0,644–0,835; 79% số cách thấp hơn con số công bố. Hai mốc cho đèn khác màu: 47,8% số giờ với 3 bản, 39,6% với 6, 35,5% với 12 | Điểm từng giờ khỏe lên xuống 0,3–0,5 trong khi vạch vàng cách mốc 0,12; ở S3 ban ngày cao hơn ban đêm 0,35. Mốc là chỗ yếu nhất của cả cách làm | Theo luật: 0,81 từ nay kể kèm con số giữa và khoảng 90%; trang, trạm, hướng dẫn đòi đủ mười hai bản, dưới sáu bản thì nói đèn chưa chắc. Mô hình, hai vạch và mười hai giờ giữ nguyên; quy tắc 60 |
 | 61 | Nói được đèn nào chắc không (vòng 37): gọi là chắc khi điểm ngày cách vạch hơn hai lần sai số chuẩn của mốc; thử trên đúng các cặp mốc của vòng 36. Luật đẩy lên GitHub trước | 32,1% số giờ được gọi là chắc (luật đòi 30%), nhưng mốc khác vẫn đổi màu 15,4% trong số đó (luật cho phép 10%). Đỏ chắc đúng 4 trong 11 giờ, đỏ không chắc đúng 64,4% | Các giờ liền nhau kêu giống nhau, nên sai số chuẩn tính như thể chúng độc lập thì nhỏ hơn thật | Theo luật: không gắn nhãn chắc cho đèn nào. Mô hình giữ nguyên; quy tắc 61 |
+| 62 | Đổi micro (vòng 38): phút đầu của 1.222 bản ghi đi qua năm chiếc micro cùng loại và tám loại khác, dựng bằng bộ lọc cộng tiếng xì riêng; dùng từ đầu, hoặc thay sau khi đã lấy mốc bằng micro cũ. Luật đẩy lên GitHub trước | Thay cùng loại: đèn ra màu khác ở 7,2% số giờ (chiếc ở giữa trong năm; từ 2,2 đến 12,8). Thay loại khác: 14,0 đến 22,6%, cả tám loại vượt mức 10%. Dùng từ đầu: mất tiếng dưới 100, 200, 300 Hz là 14,6, 17,8, 20,2%; chỉ thu giọng nói 17,6%; xì to 10,8%; tiếng cao to hơn, nhỏ hơn hay trội một chỗ là 3,3 đến 7,9% | Mốc lấy bằng một cái tai khác thì phép trừ mốc không triệt được màu của micro. Mất phần trầm thì ngay khi lấy lại mốc, hai vạch cũng không còn đúng chỗ | Theo luật: thay micro cùng loại thì giữ mốc, đổi loại thì ghi lại; người mua được khuyên dùng INMP441. Mô hình và hai vạch giữ nguyên; quy tắc 62 |
 
 ## Đính chính ngày 25/12/2026
 

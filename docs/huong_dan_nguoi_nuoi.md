@@ -53,7 +53,7 @@
 
 | Thứ | Chọn loại | Vì sao |
 | --- | --- | --- |
-| Micro | Loại rời, có dây, như micro cài áo | Micro ở trong, máy ở ngoài thì lấy thẻ không phải mở tổ |
+| Micro | Loại rời, có dây, như micro cài áo. Tờ thông số phải ghi dải tần bắt đầu từ 70 Hz hay thấp hơn, như “50 Hz – 16 kHz”. Tai nghe gọi điện thì không được | Micro ở trong, máy ở ngoài thì lấy thẻ không phải mở tổ. Thử bằng máy tính: micro không nghe được tiếng trầm thì đèn sai tới 20 trong 100 giờ ([câu 42 phần phản biện](phan_bien.md#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không)) |
 | Vỏ micro | Khung gỗ nhỏ rộng chừng 10 × 10 cm, dày 2 cm, hai mặt căng lưới thép mắt khoảng 3 mm, như trong hình trên. Lưới càng rộng càng lâu bị bịt | Ong trét keo và sáp lên vật lạ. Một nghiên cứu năm 2025 để micro trong vỏ như vậy, giữa khung cầu, ghi được 29 ngày. Mỗi lượt mở cả trại thì cạo lưới một lần |
 | Máy ghi | Có lỗ cắm micro, lưu WAV ra thẻ nhớ, đặt được lịch, như AudioMoth Dev | Máy ghi âm bỏ túi không có lịch cũng dùng được: để nó ghi một mạch, trang tự lấy năm phút của mỗi giờ. Biết hàn mạch thì có [bộ tự ráp](may_ghi_tu_rap.md) giá rẻ, chưa thử ngoài trại |
 | Pin | Ba viên AA cho AudioMoth | Ghi liền được 224 giờ. Mỗi ngày ghi hai giờ thì được chừng ba tháng |
@@ -61,7 +61,7 @@
 
 **Tính tiền trước khi mua.** AudioMoth Dev khoảng 2,3 triệu đồng một chiếc, chưa có pin, thẻ và hộp. Riêng công đỡ được thì không trả nổi giá đó: hai năm chỉ được 170.000 đến 300.000 đồng một tổ ([câu 30 phần phản biện](phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)). Một máy đi vòng được tới bốn tổ, mỗi tổ một ngày, nếu tổ nào cũng có sẵn một micro nằm yên; khi đó mất chúa trung bình 3,5 ngày mới biết, thay vì khoảng 1 ngày. Muốn biết có hợp trại mình không, mua một hai máy đặt thử vài tổ, đừng mua cho cả trại ngay.
 
-Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên máy khác có thể kém chính xác hơn. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
+Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro loại khác thì mới thử bằng máy tính, chưa thử bằng máy thật. Chỗ đặt ở khung cầu giữa thùng theo [một nghiên cứu trên 26 tổ](https://arxiv.org/abs/2105.10536); bộ dữ liệu của nhóm không ghi máy nằm ở đâu. Vì vậy bước 2 dưới đây càng quan trọng.
 
 ## 2. Ghi tiếng lúc tổ khỏe
 
@@ -461,7 +461,7 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 
 Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 lần, đúng 3 lần*. Nếu ở trại bạn máy nhắc nhầm nhiều, xem lại chỗ đặt micro, loại tệp và những ngày mưa gió trước khi bỏ máy.
 
-**Đừng thay tiếng lúc khỏe sau mỗi lần mở tổ.** Trang từng mời làm vậy. Nhóm cho bốn tổ thật chạy lại theo lời mời đó: nhắc nhầm chỉ bớt được một phần tám, còn đèn thì tắt ở nhiều giờ tổ đang có vấn đề hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)). Chỉ ghi lại trong hai trường hợp: đã đổi micro hay dời chỗ micro, hoặc tiếng khỏe cũ lỡ ghi lúc mưa gió, có máy nổ, loa chạy gần. Khi đó mở sổ của tổ, bấm **Ghi lại tiếng khỏe**, rồi làm lại bước 2 như một tổ mới.
+**Đừng thay tiếng lúc khỏe sau mỗi lần mở tổ.** Trang từng mời làm vậy. Nhóm cho bốn tổ thật chạy lại theo lời mời đó: nhắc nhầm chỉ bớt được một phần tám, còn đèn thì tắt ở nhiều giờ tổ đang có vấn đề hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)). Chỉ ghi lại trong hai trường hợp: đã đổi sang micro loại khác hay dời chỗ micro, hoặc tiếng khỏe cũ lỡ ghi lúc mưa gió, có máy nổ, loa chạy gần. Khi đó mở sổ của tổ, bấm **Ghi lại tiếng khỏe**, rồi làm lại bước 2 như một tổ mới. Micro hỏng mà thay bằng chiếc cùng loại, gắn đúng chỗ cũ, thì không phải ghi lại ([câu 42 phần phản biện](phan_bien.md#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không)).
 
 Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có người nuôi hay cán bộ thú y nào xem lại giúp nhóm. Chúng giúp nhận ra điều đáng ngờ và biết việc đầu tiên phải làm, không thay cán bộ thú y.
 
@@ -498,7 +498,7 @@ Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e
 | --- | --- | --- |
 | Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, máy nổ hay loa chạy sát thùng, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo, yên tiếng rồi xem lại đèn |
 | Đèn đỏ hoài mà lần nào mở ra tổ cũng khỏe | Tiếng lúc khỏe ghi khi có máy nổ, loa chạy gần, hôm mưa gió, hay chưa đủ mười hai bản: mọi ngày sau đều đem so với một cái mốc sai | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe** để bỏ tiếng cũ, rồi ghi vào ngày khô ráo, yên tiếng (bước 2). Hai lần đỏ liền mà mở ra đều khỏe thì sổ của tổ tự hỏi bạn chuyện này |
-| Đổi micro xong thì đèn sáng hoài | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe**, rồi làm lại bước 2 |
+| Đổi sang micro loại khác xong thì đèn đổi hẳn | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe**, rồi làm lại bước 2. Lần sau mua đúng loại đang dùng thì khỏi phải làm việc này |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
 | Đã thấy trứng của chúa mới mà đèn còn đỏ | Tiếng về lại như cũ chậm hơn đàn: ở một tổ thật, đèn còn sáng tới ngày thứ năm sau khi đàn nhận chúa | Cứ chờ, đừng ghi lại tiếng khỏe. Quá một tuần còn đỏ thì mới nghi tiếng khỏe đã ghi |
 | “Không nghe rõ ong”, hay tiếng nhỏ dần | Đàn yếu đi; máy ghi hỏng, micro xa bánh tổ, lưới bị ong trét keo | Xem ong ra vào cửa tổ, nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |

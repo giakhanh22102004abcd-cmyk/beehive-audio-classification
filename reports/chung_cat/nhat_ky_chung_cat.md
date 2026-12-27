@@ -1,11 +1,40 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 31 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn; vòng 36 hỏi lấy mốc lúc khác thì 0,81 còn bao nhiêu; vòng 37 hỏi có nói được đèn nào chắc không.
+> **Điểm nhấn:** 32 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn; vòng 36 hỏi lấy mốc lúc khác thì 0,81 còn bao nhiêu; vòng 37 hỏi có nói được đèn nào chắc không; vòng 38 hỏi đổi micro thì có phải ghi lại tiếng khỏe không.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 38 (lần 62), 27/12/2026: đổi micro thì có phải ghi lại tiếng khỏe không
+
+> **Mục tiêu:** đo một lời khuyên đang có trong hướng dẫn mà chưa ai đo, và nói được với người mua nên lấy micro nào.\
+> **Điểm nhấn:** **thay cùng loại thì không phải làm gì, đổi loại thì phải ghi lại.** Đèn ra màu khác ở **7 trong 100 giờ** khi thay chiếc cùng loại, 14 đến 23 khi đổi loại (luật cho phép 10).
+
+Tệp: `scripts/experiments/round38_another_microphone.py`, luật ở đầu tệp, lên GitHub trong commit [`3050c9a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3050c9a) lúc 19:57, trước khi có con số nào. Bảng: `round38_another_microphone.csv`, `round38_verdict.csv`; điểm từng bản ghi: `round38_another_microphone_scores.csv`.
+
+**Vì sao có vòng này.** Hướng dẫn bảo đổi micro là phải mở tổ và ghi lại tiếng khỏe từ đầu, mất nửa ngày một tổ, và câu 28 phần phản biện thú nhận lời đó chỉ là suy ra. Trang thì viết về micro loại khác đúng một câu: chưa đo.
+
+**Cách đo.** Phút đầu của 1.222 bản ghi được coi như tiếng thật trong tổ, cho đi qua một bộ lọc thay cho micro, rồi cộng tiếng xì trắng của chính micro, nhỏ hơn tiếng ong 40 dB. Công thức đang phát hành, học ở ba tổ kia, nghe từng bản. So với đèn của cùng giờ đó khi nghe bằng micro cũ, trên 1.123 giờ.
+
+| Micro | Thay sau khi lấy mốc | Dùng từ đầu | AUROC, dùng từ đầu |
+| --- | ---: | ---: | ---: |
+| Cùng loại, chiếc 1, 2, 3, 4, 5 | 5,7; 12,8; 8,2; 2,2; 7,2% | 4,2; 2,6; 5,6; 3,4; 2,6% | 0,69 đến 0,72 |
+| Mất tiếng dưới 100 Hz | 16,0% | 14,6% | 0,742 |
+| Mất tiếng dưới 200 Hz | 18,0% | 17,8% | 0,755 |
+| Mất tiếng dưới 300 Hz | 22,3% | 20,2% | 0,757 |
+| Chỉ thu giọng nói, 300 đến 3.400 Hz | 20,0% | 17,6% | 0,770 |
+| Tiếng cao to hơn, 2 dB mỗi quãng tám từ 500 Hz | 14,0% | 3,3% | 0,728 |
+| Tiếng cao nhỏ hơn, 2 dB mỗi quãng tám từ 500 Hz | 22,6% | 7,9% | 0,663 |
+| Trội 8 dB ở 2.500 Hz | 16,6% | 5,2% | 0,735 |
+| Tiếng xì chỉ nhỏ hơn tiếng ong 25 dB | 17,4% | 10,8% | 0,672 |
+
+**Quyết định theo luật.** L2: chiếc ở giữa trong năm chiếc cùng loại là 7,2%, trong mức 10%, nên thay micro cùng loại ở đúng chỗ cũ thì giữ mốc. L3: đổi loại, nặng nhất 22,6%, nên lời dặn ghi lại vẫn còn, nay có số. L4: micro bắt đầu từ 100, 200 hay 300 Hz đều vượt mức dù dùng từ đầu, nên khuyên người mua lấy INMP441; loại chỉ thu giọng nói và loại xì to cũng không dùng được, ba loại còn lại thì được. L5: phút để nguyên cho AUROC 0,700, đúng bằng vòng 25, nên lần chạy được tính. L6: mô hình và hai vạch giữ nguyên. Thêm quy tắc 62.
+
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Bỏ phần trầm thì xếp hạng đúng hơn: 0,74 đến 0,77, còn micro cũ 0,70, tuy màu đèn khác đi ở 15 đến 20 trong 100 giờ. Bốn tổ này đã xem quá nhiều lần, nên chỉ ghi lại để viết thành luật cho lần có tổ mới. Riêng việc cộng thêm tiếng xì bình thường của micro cũng đổi màu đèn ở 3,9% số giờ: chừng 3 đến 5 giờ trong 100 là mức đèn vốn tự nhảy.
+
+**Lần chạy đầu bị bỏ.** Lần bấm chạy lúc 19:57 dừng ngay vì tệp âm thanh trên máy này rỗng, chưa tô màu bản ghi nào. Nối lại âm thanh rồi chạy trọn một lần từ 20:06, không đổi thiết lập nào.
 
 ## Vòng 37 (lần 61), 27/12/2026: có nói được đèn nào chắc, đèn nào không
 

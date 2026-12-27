@@ -1,6 +1,6 @@
 """What puts the lamp wrong and what does not, told in one place.
 
-Eight rounds of trials asked the same question of the same four hives: change one thing in the recordings, read the lamp of
+Nine rounds of trials asked the same question of the same four hives: change one thing in the recordings, read the lamp of
 every scored hour again, and count the hours whose lamp shows another colour or has gone out. The limit was written down before each
 run: at most 10 in 100 hours. Each trial has its own table in ``reports/tables``; this module puts them side by side for the figure of
 the README (``scripts/08_figures.py``), for both lists on the page (``web/build_page.py``: the numbers for the technical part, the same
@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import NamedTuple
 
 TABLES = Path(__file__).resolve().parents[2] / "reports" / "tables"
-LIMIT = 0.10  # of the scored hours, written before each of the eight rounds
+LIMIT = 0.10  # of the scored hours, written before each of the nine rounds
 
 
 class Trial(NamedTuple):
@@ -29,10 +29,17 @@ class Trial(NamedTuple):
 
 TRIALS = (
     Trial("Tệp MP3 hay M4A nén từ 128 kbit/s", "Dùng được", 25, "round19_compressed_files.csv", {"format": ("mp3_128", "m4a128"), "use": ("later",)}, ("other_lamp",)),
+    Trial("Thay micro cùng loại, đúng chỗ cũ", "Dùng được", 42, "round38_verdict.csv", {"rule": ("L2 changed midway, the same kind (middle of five)",)}, ("found",)),
     Trial("Máy ghi tự chỉnh âm lượng", "Dùng được", 29, "round25_automatic_volume.csv", {"recorder": ("slow", "quick")}, ("other_colour", "gone_dark")),
     Trial("Bấm máy sớm hay muộn vài giây, mỗi giờ ghi 5 phút", "Dùng được", 26, "round21_two_copies.csv", {"minutes": ("5",)}, ("other_lamp",)),
     Trial("Bấm máy sớm hay muộn vài giây, mỗi giờ ghi 1 phút", "Mỗi giờ ghi đủ 5 phút", 26, "round21_verdict.csv", {"what": ("median share of hours with another lamp",)}, ("found",), "Mỗi giờ chỉ ghi một phút"),
     Trial("Sáu giờ gió lớn", "Chờ đủ 24 giờ lặng gió", 27, "round22_verdict.csv", {"rule": ("R1 wind",)}, ("found",)),
+    Trial("Micro không nghe được tiếng trầm, hay xì to", "Mua loại nghe được tiếng trầm", 42, "round38_another_microphone.csv",
+          {"microphone": ("from 100 Hz", "from 200 Hz", "from 300 Hz", "speech only", "more hiss"), "use": ("from the start",)}, ("other_colour", "gone_dark"),
+          "Ghi bằng tai nghe gọi điện, hay micro không nghe được tiếng trầm"),
+    Trial("Giữa chừng đổi sang micro loại khác", "Ghi lại tiếng lúc khỏe", 42, "round38_another_microphone.csv",
+          {"microphone": ("from 100 Hz", "from 200 Hz", "from 300 Hz", "speech only", "brighter", "duller", "a peak", "more hiss"), "use": ("changed midway",)},
+          ("other_colour", "gone_dark"), "Vừa đổi sang micro loại khác"),
     Trial("Sáu giờ không có bản ghi: hết pin, mất điện", "Chờ ghi đủ lại một ngày", 27, "round24_spells.csv", {"way": ("W1",), "spell_h": ("6",), "after_h": ("0",)}, ("other_colour", "gone_dark"), "Máy nghỉ mấy giờ: hết pin, đầy thẻ, mất điện"),
     Trial("Tiếng cao như ong nội", "Chọn “Ong nội”, đèn thôi sáng", 34, "round31_verdict.csv", {"rule": ("P1 a) native bee: hours of another colour or dark",)}, ("found",), "Nuôi ong nội"),
     Trial("Giữa chừng đổi sang tệp nén mạnh, MP3 32 kbit/s", "Giữ một loại tệp, tốt nhất là WAV", 25, "round19_compressed_files.csv", {"format": ("mp3_32",), "use": ("later",)}, ("other_lamp",), "Giữa chừng đổi sang loại tệp khác"),

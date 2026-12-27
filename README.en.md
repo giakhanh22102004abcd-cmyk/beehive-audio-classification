@@ -104,16 +104,19 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **It needs regular recordings.** A single minute reaches an AUROC of 0.64; going from 24 to 4 recordings a day lowers it from 0.81 to 0.66.
 - **Not tried in the field.** No real beekeeper has used it, our [low-cost recorder](docs/may_ghi_tu_rap.md) has only run on a simulated board, and no veterinarian has reviewed the part on diseases. The tools for a fair trial, with rules written beforehand, are [ready](docs/thu_o_trai.md).
 
-**What misleads the lamp, and what does not.** One thing at a time was changed in the recordings of the same four hives, and the lamp of every hour was read again. The rules allowed 10 hours in 100. Rain, wind, propolis, engines, traffic, voices and the native bee were made by computer; there is no real recording of any of them yet. The model cannot tell by itself that rain, an engine or a sealed microphone has misled it.
+**What misleads the lamp, and what does not.** One thing at a time was changed in the recordings of the same four hives, and the lamp of every hour was read again. The rules allowed 10 hours in 100. Rain, wind, propolis, engines, traffic, voices, other microphones and the native bee were made by computer; there is no real recording of any of them yet. The model cannot tell by itself that rain, an engine or a sealed microphone has misled it.
 
 | Changed | Hours in 100 with a wrong lamp | What the keeper does |
 | --- | ---: | --- |
 | MP3 or M4A files from 128 kbit/s | 5 | Fine to use |
+| A new microphone of the same kind, in the same place | 7 | Fine to use |
 | A recorder that sets its own volume | 9 | Fine to use |
 | Starting a few seconds earlier or later, 5 minutes an hour | 10 | Fine to use |
 | Six hours of strong wind | 16 | Wait for 24 calm hours |
 | Starting a few seconds earlier or later, 1 minute an hour | 18 | Record 5 minutes an hour |
+| A microphone that misses the low notes, or hisses | 20 | Buy one whose range begins low enough, such as the INMP441 |
 | Six hours without a recording | 23 | Wait for a full day of recordings |
+| Changing to another kind of microphone halfway | 23 | Record the healthy sound again |
 | Six hours of an engine, passing motorbikes or a loudspeaker beside the hive | 27 | Move it away, wait for 24 quiet hours |
 | A hum as high as that of the native bee | 27 | Mark the hive as native bees: no lamp then |
 | Changing to MP3 files at 32 kbit/s halfway | 32 | Keep to one kind of file, WAV at best |
@@ -160,9 +163,9 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 
 | To learn | Open (in Vietnamese) |
 | --- | --- |
-| 41 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| 42 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
-| 61 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
+| 62 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |
 | Which question each table and figure answers | [Index of the reports](reports/README.md) |
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |

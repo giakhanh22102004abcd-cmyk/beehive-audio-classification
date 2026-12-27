@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 41 câu khó
+# Hỏi và đáp phản biện: 42 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) · [39. Trung bình hay trung vị](#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền) · [40. Lấy mốc lúc khác](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) · [37. Ong trét keo](#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không) · [38. Máy nổ, đường xe, loa](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) · [37. Ong trét keo](#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không) · [38. Máy nổ, đường xe, loa](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không) · [42. Đổi micro](#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không) |
 
 ## Phép đo có đúng không
 
@@ -326,6 +326,7 @@ Nhóm chỉ tìm ra nó ngày 25/12/2026, khi chấm lại cả 15 mô hình b�
 | 35 | Lẫn giờ ồn vào tiếng khỏe; trung vị ([câu 39](#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền)) | 27/12, 15:32, [`ac4ffe8`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/ac4ffe8) | [08:32 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/52081914808) |
 | 36 | Lấy mốc vào lúc khác ([câu 40](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)) | 27/12, 15:43, [`be839bc`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/be839bc) | [08:43 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/52083105103) |
 | 37 | Đèn nào chắc, đèn nào không ([câu 40](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)) | 27/12, 16:10, [`bee1117`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/bee1117) | [09:10 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/52086097291) |
+| 38 | Đổi micro, micro loại khác ([câu 42](#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không)) | 27/12, 19:57, [`3050c9a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3050c9a) | [12:57 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/52111903671) |
 
 Kết quả của mỗi vòng lên sau luật, trong cùng ngày hay cùng đêm. Riêng vòng 15: phần bổ sung phạm vi dữ liệu lên lúc 22:03 ([`4711ecf`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/4711ecf), [15:03 UTC](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/runs/49316556931)) và không đổi luật; điểm tính xong lúc 22:07, giờ này chỉ có trong máy của nhóm; kết quả lên kho ngày 25/12.
 
@@ -521,7 +522,7 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc khô ráo, khi mưa gió to
 - **Biết trước giờ mưa rồi bỏ những bản ghi đó thì sao?** Cũng không đạt (vòng 24, luật lên GitHub trước: [`e884fda`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/e884fda)). Sau sáu giờ mưa, đèn khác màu hoặc tắt ở 23 trong 100 giờ, luật cho phép 10. Có một điểm đáng giữ lại: giả sử ngày nào cũng mưa từ 14 tới 18 giờ và bỏ hết các bản ghi đó, trạm vẫn nhắn đủ cả bốn lần mất chúa, muộn thêm nhiều nhất 5 giờ. Nhưng luật đã viết là phải đạt đủ bốn điều, nên sản phẩm chưa làm việc này.
 - **Mưa hết ngày này qua ngày khác thì làm gì?** Lúc đó không có 24 giờ khô nào để chờ: đừng dựa vào đèn, mở tổ theo lịch định kỳ.
 - **Mưa thật nặng hơn hay nhẹ hơn?** Chưa biết. Micro nằm giữa các cầu, dưới nắp thùng, nên có thể nghe mưa nhỏ hơn nhiều. Khi mưa gió nhỏ hơn tiếng ong 10 dB thì gió chỉ còn đổi 6 trong 100 giờ, mưa vẫn 42.
-- **So với những thứ khác thì sao?** Trong mười bốn thứ đã thử với cùng một thước đo, mưa to đứng thứ ba; nặng hơn nó là [máy nổ chạy đúng lúc ghi tiếng khỏe, và đường xe ồn suốt ngày đêm](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không). [Cả mười bốn thứ trong một hình](../reports/figures/misleads.png).
+- **So với những thứ khác thì sao?** Trong mười bảy thứ đã thử với cùng một thước đo, mưa to đứng thứ ba; nặng hơn nó là [máy nổ chạy đúng lúc ghi tiếng khỏe, và đường xe ồn suốt ngày đêm](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không). [Cả mười bốn thứ trong một hình](../reports/figures/misleads.png).
 
 *Tự kiểm:* `python scripts/experiments/round22_rain_and_wind.py` và `python scripts/experiments/round24_known_rain.py` (không cần âm thanh, đọc điểm đã lưu); [`round22_verdict.csv`](../reports/tables/round22_verdict.csv), [`round22_rain_and_wind.csv`](../reports/tables/round22_rain_and_wind.csv), [`round24_verdict.csv`](../reports/tables/round24_verdict.csv). Luật ở đầu tệp [`round22_rain_and_wind.py`](../scripts/experiments/round22_rain_and_wind.py).
 
@@ -539,7 +540,7 @@ Nhóm cho bốn tổ chạy lại từng giờ, có một người nuôi giả l
 | Được nhắn muộn thêm nhiều nhất | | 8,7 giờ | Nhiều nhất 6 giờ | Không đạt |
 
 - **Vì sao hại?** Người ta mở tổ vì đèn đỏ, tức là đúng lúc tổ đang kêu lạ. Lấy ngày đó làm chuẩn thì tiếng lạ thành chuyện thường. Ở tổ S3, chuẩn mới cao hơn chuẩn cũ 0,11, gần bằng cả vạch vàng (0,12); số giờ có vấn đề mà đèn sáng tụt từ 83 xuống 31 trong 123.
-- **Khi nào thì phải ghi lại?** Khi đổi micro, dời chỗ micro hay đổi loại tệp: tiếng cũ do một cái tai khác nghe. Lúc đó lập lại như một tổ mới. Đổi loại tệp giữa chừng thì đã đo là hại ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)); đổi micro thì nhóm suy ra, chưa đo.
+- **Khi nào thì phải ghi lại?** Khi đổi sang micro loại khác, dời chỗ micro hay đổi loại tệp: tiếng cũ do một cái tai khác nghe. Lúc đó lập lại như một tổ mới. Đổi loại tệp giữa chừng thì đã đo là hại ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)), đổi loại micro cũng vậy; thay micro cùng loại, đúng chỗ cũ thì không phải ghi lại ([câu 42](#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không)). Dời chỗ micro thì nhóm suy ra, chưa đo.
 - **Đàn đã nhận chúa mới mà đèn vẫn sáng?** Cứ chờ, đừng thay tiếng. Từ lúc đàn nhận chúa, ở S5 đèn xanh luôn; ở S1 đèn chỉ sáng lại 9 giờ trong bốn ngày đầu; ở S4 đèn còn sáng tới ngày thứ năm.
 - **Tiếng lúc khỏe dùng được bao lâu?** Dữ liệu chỉ trả lời tới ngày thứ 30. Từ ngày 14 tới ngày 30, đèn sáng ở 5 trong 100 giờ yên ổn (397 giờ, hai tổ S1 và S4, khi đã có chúa mới): chưa thấy tiếng cũ làm đèn nhầm nhiều hơn. Nhưng lúc đó điểm của S4 thấp hơn lúc khỏe 0,2, nên tiếng phải lệch nhiều hơn mới đủ sáng đèn. Lâu hơn một tháng, hay sang mùa khác, thì chưa ai đo.
 - **Giới hạn.** Bốn tổ, hai ngày bắt chúa: đủ để thấy hại, khó mà chứng minh lợi.
@@ -802,3 +803,30 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc yên (luật cho phép 10):
 - **Chương trình có con số tên là `p_alarm`.** Mô hình cho ra số từ 0 đến 1 và mã nguồn gọi nó là xác suất theo thói quen của ngành. Đọc nó như một điểm, đừng đọc như phần trăm.
 
 *Tự kiểm:* bảng `final_calibration.csv`, dòng `ece` trong [`final.json`](../reports/final.json); phép đổi là hàm `nested_probability` trong [`05_analysis.py`](../scripts/05_analysis.py).
+
+### 42. Đổi micro, hay mua micro loại khác, thì đèn có còn đúng không?
+
+**Thay micro cùng loại, đúng chỗ cũ: còn, không phải ghi lại tiếng khỏe. Đổi sang loại khác: không, phải ghi lại.** Trước đây hướng dẫn bảo đổi micro nào cũng ghi lại từ đầu. Lời đó do nhóm suy ra; nay đã thử bằng máy tính, và một nửa là thừa.
+
+| Micro mới | Thay giữa chừng | Dùng từ đầu |
+| --- | ---: | ---: |
+| Cùng loại, năm chiếc khác nhau: chiếc ở giữa | **7** | 3 |
+| Không nghe được tiếng dưới 100 Hz | 16 | 15 |
+| Không nghe được tiếng dưới 200 Hz | 18 | 18 |
+| Không nghe được tiếng dưới 300 Hz | 22 | 20 |
+| Chỉ thu giọng nói, như tai nghe gọi điện | 20 | 18 |
+| Nghe tiếng cao to hơn | 14 | 3 |
+| Nghe tiếng cao nhỏ hơn | 23 | 8 |
+| Tiếng quanh 2.500 Hz trội hẳn lên | 17 | 5 |
+| Tiếng xì to | 17 | 11 |
+
+*Trong 100 giờ, số giờ đèn ra màu khác lúc dùng micro cũ; luật cho phép 10.*
+
+- **Micro hỏng thì thay thế nào?** Mua đúng loại đang dùng, gắn vào đúng chỗ cũ, rồi ghi tiếp. Trong năm chiếc dựng thử, một chiếc vẫn vượt mức (13), nên thay xong mà đèn đổi màu ngay thì nghi micro trước, rồi mới nghi tổ.
+- **Đổi sang loại khác thì sao?** Cả tám loại đều vượt mức, nhẹ nhất cũng 14. Tiếng khỏe cũ do một cái tai khác nghe, nên phải lấy lại từ đầu như một tổ mới.
+- **Vậy mua micro nào?** Loại đã ghi ra dữ liệu học là INMP441, 45.000 đồng. Mua loại khác thì xem tờ thông số: dải tần phải bắt đầu từ 70 Hz hay thấp hơn. Năm chiếc cùng loại ở trên bắt đầu từ 46 đến 74 Hz, và chiếc nào dùng từ đầu cũng ổn; loại bắt đầu từ 100 Hz thì không.
+- **Bỏ tiếng trầm mà xếp hạng lại đúng hơn?** Đúng là vậy: AUROC 0,74 đến 0,77, còn micro cũ 0,70. Nhóm thấy điều này *sau* khi chạy, trên đúng bốn tổ đã xem quá nhiều lần, nên không đổi gì ([câu 16](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất)). Muốn dùng thì phải viết luật trước, rồi thử trên tổ mới.
+- **Đo thế nào.** Phút đầu của 1.222 bản ghi được coi như tiếng thật trong tổ, cho đi qua từng loại micro dựng bằng bộ lọc, rồi cộng tiếng xì của chính micro: nhỏ hơn tiếng ong 40 dB, loại xì to thì 25 dB. Phút để nguyên cho lại đúng 0,700 của [câu 29](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không), nên lần chạy này được tính. Luật lên GitHub trước khi chạy: commit [`3050c9a`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/3050c9a), 19:57 ngày 27/12/2026.
+- **Chưa biết.** Nhóm chưa từng đặt hai micro cạnh nhau trong một tổ thật. Micro thật còn méo tiếng và bắt nhiễu từ dây, những thứ không có ở đây. Dời micro sang chỗ khác trong tổ thì chưa thử, nên cứ ghi lại tiếng khỏe.
+
+*Tự kiểm:* `python scripts/experiments/round38_another_microphone.py` (không cần âm thanh, đọc điểm đã lưu); bảng `round38_*.csv`.
