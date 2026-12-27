@@ -35,6 +35,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 | 🟡 Amber | It sounds somewhat different | Record for another 1–2 days |
 | 🔴 Red | Suspected queen problem | Open it today or tomorrow: look for the queen, fresh eggs and queen cells |
 
+- **The healthy sound, once.** Record it when the queen and fresh eggs have been seen, on a dry day, with engines and loudspeakers nearby switched off. Every later day is compared with it, so a noisy one puts the lamp wrong for good. Three sample sounds on the page let the keeper hear whether a place is too loud.
 - **A whole memory card at once.** The microphone sits inside the hive, the battery and the card in a box outside, so changing a card does not open the hive. The page reads folder and file names to learn which hive, zone and hour a recording belongs to.
 - **The day before anything else.** When a beekeeper with a notebook opens the page, its first line says how many hives need opening, which ones and in which zone.
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
