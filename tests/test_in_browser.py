@@ -832,7 +832,8 @@ def test_a_yard_without_a_network_can_do_all_of_it(visitor, tmp_path):
     expect(page.locator("[data-visit]")).to_contain_text("Tổ 1, khu A")   # and the hive can be opened, movement by movement
     page.locator("[data-visit] h3 [data-step-go='2']").click()
     expect(page.locator(".fd-act__go .hv-btn--go")).to_be_visible()
-    page.faults[:] = [f for f in page.faults if "/samples/" not in f]   # the sounds of the example yard are not kept for the road
+    # the sounds of the example yard are not kept for the road; Safari's engine tells that a file is missing, but not which
+    page.faults[:] = [f for f in page.faults if "/samples/" not in f and "served by service worker is an error" not in f]
 
 
 def test_the_hive_stands_there_in_three_dimensions(visitor):
