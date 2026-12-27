@@ -119,6 +119,10 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Soi thư viện theo danh sách lỗ hổng đã biết.** Bốn thư viện lên bản vá. Hai thư viện giữ nguyên vì mô hình phát hành tính bằng đúng bản đó; [vì sao vẫn dùng được](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu).
 - Trên Windows, bấm đúp `mo-trang.cmd` là trang mở. Trước đây phải cài Python rồi gõ lệnh, người nuôi ong khó qua được bước này. Tệp dùng thứ có sẵn trong Windows, chỉ cho chính máy đó vào, và không đưa ra tệp nào ngoài trang. Mỗi lần đẩy lên, một máy Windows thật của GitHub bấm thử, so từng tệp của trang rồi mở bằng Edge ([bộ thử](tests/test_launcher.py)).
 
+**Mã nguồn dễ đọc hơn**
+
+- **Tách hai tệp mã dài nhất của trang.** `field.js` từng là một hàm dài hai nghìn dòng, `app.js` thì một nghìn chín trăm dòng: người khác khó đọc, khó sửa. Nay mỗi việc một tệp, thêm mười lăm tệp mới, tệp dài nhất trong số đó 493 dòng; [hướng dẫn vận hành](docs/quan_ly_van_hanh.md) kể tệp nào làm việc gì. Trang chạy y như cũ, mọi phép thử trong trình duyệt vẫn qua. Các tệp được gọi cùng một lúc thay vì lần lượt, nên trên đường mạng yếu, danh sách hôm nay hiện sau 6,9 giây thay vì 7,4.
+
 ## 26/12/2026
 
 > **Mục tiêu:** người nuôi ong nhìn là biết tổ nào ở khu nào cần mở, vì sao, mở ra nhìn chỗ nào; người làm kỹ thuật kiểm lại được từng lời máy nói.\

@@ -16,7 +16,7 @@ from pathlib import Path
 from .keeper import FOUND
 
 FILE = "so-mo-to.json"
-NEED = ("alarm", "watch", "none", "ok")   # the lamps, the most urgent first, as web/static/field.js ranks them
+NEED = ("alarm", "watch", "none", "ok")   # the lamps, the most urgent first, as web/static/keeper.js ranks them
 ASKED = ("hush", *NEED)                   # what an opening answered: a hive that had fallen silent shows red too, and is more urgent (hush.py)
 MOST = 200        # openings kept for one hive: years of them, even with one every week
 FARTHEST = 60     # days: no finding of the page asks for another look later than in a month
@@ -98,5 +98,5 @@ def due(last: dict | None, today: str) -> int | None:
 
 def waits(last: dict | None, lamp: str, today: str) -> bool:
     """Opened for this very lamp, and the day agreed for another look is still to come: until then nobody is sent there. A lamp
-    that has turned worse since that opening is news, and calls. The same rule stands in web/static/field.js."""
+    that has turned worse since that opening is news, and calls. The same rule stands in web/static/rows.js."""
     return bool(last and last.get("again", "") > today and lamp in ASKED[:3] and ASKED.index(last["st"]) <= ASKED.index(lamp))

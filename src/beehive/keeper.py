@@ -1,7 +1,7 @@
 """What a lamp means, in the keeper's own words: which hive and where, what is suspected, why, what to do now.
 
 No measure and no score is named here; those are in the technical part of the page and in the notebook. The page
-(``web/build_page.py``, ``web/static/field.js``) and the yard's station (``station.py``) take their words from this
+(``web/build_page.py``, ``web/static/keeper.js``) and the yard's station (``station.py``) take their words from this
 file, so a message on the phone and the page it opens never say two different things. Standard library only: the page
 is built without the packages of the model.
 

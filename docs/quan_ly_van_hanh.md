@@ -167,7 +167,11 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 
 **Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, tám phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
 
-**Mã trang nằm ở đâu.** Trong `web/static/`: `engine.js` phân tích âm thanh, `app.js` sổ và phần kỹ thuật, `field.js` phần của người nuôi, `card.js` đưa cả thẻ nhớ vào, `paper.js` và `qr.js` những gì in ra giấy, `book.js` cất và sao lưu sổ, `sound.js` phát tiếng trên mọi điện thoại, `visit.js` mở tổ, `why.js` lý do của đèn. Khung trang ở `web/page/index.template.html`. iPhone trước iOS 18.4 không đọc được tệp OGG, nên `sound.js` có bộ đọc riêng: `vorbis.wasm`, dựng lại bằng `bash web/vorbis/build.sh`.
+**Mã trang nằm ở đâu.** Trong `web/static/`: `engine.js` phân tích âm thanh, `app.js` sổ và phần kỹ thuật (kèm `analyst.js` ai phân tích bản ghi mới, `chart.js` vẽ biểu đồ, `analysis.js` một bản phân tích, `shelf.js` tiếng được cất lại), `card.js` đưa cả thẻ nhớ vào, `paper.js` và `qr.js` những gì in ra giấy, `book.js` cất và sao lưu sổ, `sound.js` phát tiếng trên mọi điện thoại, `visit.js` mở tổ, `why.js` lý do của đèn. Khung trang ở `web/page/index.template.html`.
+
+Phần của người nuôi do `field.js` dựng lên từ nhiều mảnh, mỗi mảnh một tệp làm một việc: `keeper.js` giữ lời của từng màu đèn và tình trạng một tổ, `hero.js` màn đầu, `today.js` trại hôm nay, `rows.js` danh sách tổ, `round.js` lượt đi và tin gửi người khác, `notebook.js` sổ của từng tổ, `alerts.js` lời nhắc và lịch, `labour.js` tính công, `loud.js` thử chỗ ồn, `from-station.js` nối với trạm, `lazy3d.js` tải hình 3D khi sắp cuộn tới.
+
+iPhone trước iOS 18.4 không đọc được tệp OGG, nên `sound.js` có bộ đọc riêng: `vorbis.wasm`, dựng lại bằng `bash web/vorbis/build.sh`.
 
 **Sửa mã trang** (`web/static/*.js`, `web/static/css/`, `web/scene/src/`) thì soi lại bằng `cd web && npm install && npm run lint`: ESLint tìm lỗi, Prettier giữ một kiểu viết. GitHub chạy lại lệnh này ở mỗi lần đẩy lên. Trang không cần Node để chạy.
 

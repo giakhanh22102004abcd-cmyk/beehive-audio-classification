@@ -1,4 +1,4 @@
-"""The keeper's part of the page (web/static/field.js), its offline copy and the files it stands on."""
+"""The keeper's part of the page (web/static/field.js and its pieces), its offline copy and the files it stands on."""
 
 from __future__ import annotations
 
@@ -91,7 +91,7 @@ def test_every_section_opens_with_its_goal_and_its_highlight():
 
 def test_no_style_is_left_over():
     """Every class in the stylesheets is one that the page or its scripts still write."""
-    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in ("app.js", "nav.js", "field.js", "visit.js", "why.js", "card.js", "paper.js", "quiz.js", "hive/hive3d.js"))
+    written = PAGE + "".join((STATIC / n).read_text(encoding="utf-8") for n in (*sorted(p.name for p in STATIC.glob("*.js")), "hive/hive3d.js"))
     names = set(re.findall(r"\.([a-z][\w-]*[a-z\d])(?![\w-]*\()", re.sub(r"/\*.*?\*/|url\([^)]*\)|\"[^\"]*\"", "", STYLE, flags=re.S)))
     built = set(re.findall(r"([\w-]+--)\$\{", written))   # names finished in the script: hv-key--${...}
     left = sorted(n for n in names if n not in written and not any(n.startswith(b) for b in built))
@@ -120,7 +120,7 @@ def test_a_lamp_goes_green_again_by_itself_after_a_new_queen():
 
 
 def test_the_page_and_the_station_close_a_list_with_the_same_words():
-    assert f"l.push('{keeper.MAYBE}');" in (STATIC / "field.js").read_text(encoding="utf-8")
+    assert f"l.push('{keeper.MAYBE}');" in (STATIC / "round.js").read_text(encoding="utf-8")
 
 
 def test_the_example_yard_leaves_nothing_out_and_its_lamps_are_the_shipped_rules():
@@ -212,15 +212,15 @@ def test_a_shared_recorder_never_stands_without_its_wait():
 
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")
 def test_the_sliders_count_like_the_page_was_built(tmp_path):
-    """The same answer twice: written into the page by Python, and drawn again in the browser by field.js."""
-    shutil.copy(STATIC / "field.js", tmp_path / "field.mjs")
+    """The same answer twice: written into the page by Python, and drawn again in the browser by labour.js."""
+    shutil.copy(STATIC / "labour.js", tmp_path / "labour.mjs")
     low = 1 - json.loads((STATIC / "data" / "index.json").read_text(encoding="utf-8"))["model"]["measured"]["monitor"]["levels"]["watch"]["specificity"]
     high = build_page.flagged_at_new_farm()
     lo, hi = round(low * 100) / 100, round(high * 100) / 100  # the page hands whole per cents to the script
     cases = [(40, 12, 4, 1, 30), (5, 4, 2, 0, 15), (290, 25, 8, 0.5, 100), (120, 10, 3, 3, 45), (30, 4, 4, 3, 60), (60, 20, 1, 0, 30)]
     (tmp_path / "go.mjs").write_text(
         "globalThis.matchMedia = () => ({ matches: false });\n"
-        "const { saved, worth } = await import('./field.mjs');\n"
+        "const { saved, worth } = await import('./labour.mjs');\n"
         "const h = (x) => (x >= 10 ? String(Math.round(x)).replace(/\\B(?=(\\d{3})+$)/g, '.') : String(Math.round(x * 2) / 2).replace('.', ','));\n"
         "const span = (a, b) => (h(a) === h(b) ? h(a) : `${h(a)} đến ${h(b)}`);\n"
         f"const [lo, hi] = [{lo}, {hi}];\n"
@@ -241,10 +241,10 @@ def test_the_sliders_count_like_the_page_was_built(tmp_path):
 @pytest.mark.skipif(NODE is None, reason="Node is not installed")
 def test_a_phone_can_read_the_calendar_file(tmp_path):
     """RFC 5545: 75 bytes a line at most, commas escaped, an alarm inside; an appointment comes once, the daily round every day."""
-    shutil.copy(STATIC / "field.js", tmp_path / "field.mjs")
+    shutil.copy(STATIC / "alerts.js", tmp_path / "alerts.mjs")
     (tmp_path / "go.mjs").write_text(
         "globalThis.matchMedia = () => ({ matches: false });\n"
-        "const { invite } = await import('./field.mjs');\n"
+        "const { invite } = await import('./alerts.mjs');\n"
         "const at = [new Date(2026, 11, 26, 6, 30), new Date(2026, 11, 26, 6, 45)];\n"
         "const title = 'Mở Tổ 4: tìm ong chúa, trứng mới, mũ chúa', note = '22 giờ nay đàn kêu khác rõ so với lúc khỏe; mở xong, vào Nghe Tổ bấm điều bạn thấy để sổ đếm máy đúng hay sai.';\n"
         "console.log(JSON.stringify([invite({ title, note, at }), invite({ title, note, at, daily: true })]));\n",
@@ -278,7 +278,7 @@ def test_the_still_wears_the_lamp_of_the_moment():
     """Before the 3D model is there, or without it, the picture's lights follow the same state as the words beside it."""
     said = re.search(r'data-play-say data-st="(\w+)"', PAGE).group(1)
     assert re.search(r'data-hive3d data-lamp="(\w+)"', PAGE).group(1) == said
-    assert all(re.search(rf'\[data-lamp="{k}"\] {{\s*--glow:', STYLE) for k in ("ok", "watch", "alarm")) and "box.dataset.lamp = r.state" in (STATIC / "field.js").read_text(encoding="utf-8")
+    assert all(re.search(rf'\[data-lamp="{k}"\] {{\s*--glow:', STYLE) for k in ("ok", "watch", "alarm")) and "box.dataset.lamp = r.state" in (STATIC / "hero.js").read_text(encoding="utf-8")
 
 
 def test_the_page_says_when_a_reminder_can_not_come():

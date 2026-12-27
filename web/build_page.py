@@ -42,11 +42,16 @@ REPO = "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classificatio
 SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification/"  # where .github/workflows/pages.yml puts it
 
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
-LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/field.js words them
+LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/keeper.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "WHY_BANDS", "WHY_SPLIT", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "WHY_BANDS", "WHY_SPLIT", "AHEAD", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
+PIECES = {"keeper": "keeper.js", "lazy3d": "lazy3d.js", "alerts": "alerts.js", "hero": "hero.js", "notebook": "notebook.js", "rows": "rows.js", "round": "round.js",
+          "today": "today.js", "loud": "loud.js", "labour": "labour.js", "station": "from-station.js"}   # of the keeper's part, put up by field.js
+PARTS = {"analyst": "analyst.js", "chart": "chart.js", "analysis": "analysis.js", "shelf": "shelf.js"}   # of the notebook and the technical part, put up by app.js
+SCRIPTS |= PIECES | PARTS
+AHEAD = ("engine", "reason", "book", "sound", *PARTS, "field", *PIECES, "visit", "acts", "card")   # what the page needs as soon as it stands: asked for at once, not one after the other
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Of the sounds only the three
 # that a keeper holds a test recording against, for that is done beside the hive.
@@ -137,7 +142,7 @@ def labour(low: float, high: float, hives: int = 40, minutes: int = 12, rounds: 
     rounds open only the hives that were flagged. ``low`` and ``high``: how often a calm hive is flagged for
     nothing, at the four hives and at the new farm. ``card``: minutes a hive to fetch its memory card before every
     round, 0 with a station. ``wage``: thousands of dong an hour, which turns the hours into the price of a recorder
-    they can pay for. web/static/field.js counts the same way as the sliders move."""
+    they can pay for. web/static/labour.js counts the same way as the sliders move."""
     full = hives * minutes * rounds / 60
     best, worst = (hives * (minutes * (1 + (rounds - 1) * f) + card * rounds) / 60 for f in (low, high))
 
@@ -599,6 +604,7 @@ def main(check: bool = False) -> int:
         **{k: version(STATIC / p) for k, p in STYLES.items()},
         "NAV_JS": version(STATIC / SCRIPTS["nav"]),
         "APP_JS": version(STATIC / SCRIPTS["app"]),
+        "AHEAD": "\n".join(f'<link rel="modulepreload" href="{version(STATIC / SCRIPTS[k])}">' for k in AHEAD),
         "HIVE_V": hive_tag(),
         "MARK_HOURS": str(mark_hours),
         **{name: f"{100 * float(other_marks[column]):.0f}" for name, column in (("MARK_FIRST", "auroc_first"), ("MARK_OTHER", "auroc_median"), ("MARK_LOWEST", "auroc_low"), ("MARK_APART", "other_colour"))},

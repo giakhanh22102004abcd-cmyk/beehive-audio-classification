@@ -139,7 +139,7 @@ def test_the_english_readme_tells_the_same():
 def test_the_seven_minutes_point_at_things_that_are_there():
     """docs/xem_trong_7_phut.md: every button that it names stands on the page, and it tells no number of its own."""
     tour, known = text("docs/xem_trong_7_phut.md"), text("README.md") + text("docs/phan_bien.md")
-    page = "".join(text(f"web/static/{name}") for name in ("index.html", "field.js", "visit.js"))
+    page = text("web/static/index.html") + "".join(p.read_text(encoding="utf-8") for p in (ROOT / "web" / "static").glob("*.js"))
     steps = [line for line in tour.split("\n") if re.match(r"\| \d \| ", line)]
     buttons = [b for line in steps for b in re.findall(r"\*\*([^*]+)\*\*", line.split(" | ")[1])]
     assert len(steps) == 7 and len(buttons) >= 5 and not [b for b in buttons if b not in page]
@@ -430,7 +430,7 @@ def test_the_age_of_the_healthy_sound_is_told_as_measured():
             to = marks if r["baseline"] == "True" else latest
             to[r["hive"]] = max(to.get(r["hive"], ""), r["time"])
     oldest = max((datetime.fromisoformat(latest[h]) - datetime.fromisoformat(marks[h])).days for h in marks)
-    assert f"const TRIED = {oldest};" in text("web/static/field.js") and f"tới ngày thứ {oldest}" in answer
+    assert f"const TRIED = {oldest};" in text("web/static/notebook.js") and f"tới ngày thứ {oldest}" in answer
     for path in ("README.md", "docs/huong_dan_nguoi_nuoi.md"):
         assert f"{oldest} ngày" in text(path), path
 
@@ -619,7 +619,7 @@ def test_noises_that_people_make_are_told_as_measured():
     assert "máy nổ xa gấp ba, loa và đường xe xa gấp mười" in guide and "Dời máy nổ ra xa gấp ba" in answer
     worst = f"{100 * found['engine', 'in the mark only', '0', '0']:.0f}"
     assert f"thì tới {worst}." in guide and f"về sau đèn sai ở {worst} trong 100 giờ" in text("web/static/index.html") and f"ở {worst} trong 100 giờ" in text("NHAT_KY_CAI_TIEN.md")
-    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/static/index.html", "web/static/field.js", "src/beehive/station.py", "scripts/mo_tram.py"):
+    for path in ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "web/static/index.html", "web/static/keeper.js", "src/beehive/station.py", "scripts/mo_tram.py"):
         assert re.search(r"[Tt]ắt máy nổ", text(path)), path
 
 
@@ -667,7 +667,7 @@ def test_the_published_number_is_told_with_its_other_healthy_hours():
     for path in ("README.md", "models/nghe_to/README.md", "NHAT_KY_CAI_TIEN.md"):
         assert re.search(r"0,76, chín phần mười (số cách )?nằm giữa 0,64 và 0,84", text(path)) and "khác màu ở 36 trong 100 giờ" in text(path), path
     assert "the median is 0.76" in text("README.en.md") and "36 of 100 hours" in text("README.en.md")
-    asks = ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "src/beehive/station.py", "web/static/field.js", "web/static/index.html")
+    asks = ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "src/beehive/station.py", "web/static/keeper.js", "web/static/index.html")
     for path in asks:
         assert "mỗi giờ một bản" in text(path) and not re.search(r"[Gg]hi ít nhất (3|\$\{R\.mark_min_recordings\}|\{r\['mark_min_recordings'\]\}) bản", text(path)), path
 

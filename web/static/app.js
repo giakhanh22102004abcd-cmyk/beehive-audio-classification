@@ -10,23 +10,10 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
 const at = (path) => new URL(path, document.baseURI).href;
-const {
-  AudioError,
-  SAMPLE_RATE,
-  analyze,
-  faultOf,
-  hushed,
-  monitor,
-  npMean,
-  parseWav,
-  readModel,
-  round4,
-  sniffRate,
-  wall,
-} = await import(at(D.files.engine));
-const W = await import(at(D.files.reason));
-const B = await import(at(D.files.book));
-const S = await import(at(D.files.sound));
+const [E, W, B, S, analyst, chart, analysis, kept] = await Promise.all(
+  ['engine', 'reason', 'book', 'sound', 'analyst', 'chart', 'analysis', 'shelf'].map((k) => import(at(D.files[k]))),
+);
+const { AudioError, SAMPLE_RATE, hushed, monitor, npMean, round4, wall } = E;
 S.reads(at(D.files.vorbis));
 const { go, call } = await import(at(D.files.nav));
 const WS = Math.round(D.first.analysis.window_seconds || 5); // seconds in one window of a recording
@@ -69,6 +56,7 @@ const SHORT = {
 };
 const LEVELS = ['queenright', 'watch', 'alarm'];
 const STATE_VI = { queenright: 'Có chúa', queenless: 'Mất chúa', rejecting: 'Chúa mới chưa nhận' };
+const LIGHT = { ok: 'Xanh', watch: 'Vàng', alarm: 'Đỏ', none: 'Chưa sáng' };
 
 // ---------------------------------------------------------------- times as the keeper reads them
 function dayMonth(ms) {
@@ -112,124 +100,14 @@ const oneFlag = (k, a) =>
     no_mark: 'Tổ chưa có mốc, nên chưa so được với lúc tổ còn ổn.',
   })[k] || k;
 
-// ---------------------------------------------------------------- the analysis of a new recording
+// ---------------------------------------------------------------- the analysis of a new recording (analyst.js)
 const reason = W.reasons(D.bands);
-const files = { engineUrl: at(D.files.engine), modelUrl: at(D.files.model) };
-const LANES = server
-  ? 2
-  : Math.max(1, Math.min(matchMedia('(pointer: coarse)').matches ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1));
-const workers = []; // each { it, jobs }: jobs is what it is busy with
-let noWorkers = false,
-  jobN = 0,
-  own = null;
-function startWorker() {
-  const w = { it: new Worker(at(D.files.worker), { type: 'module' }), jobs: new Map() };
-  w.it.onmessage = ({ data }) => {
-    const job = w.jobs.get(data.id);
-    if (!job) return;
-    if (data.done) {
-      job.onStep?.(data.done, data.all);
-      return;
-    }
-    w.jobs.delete(data.id);
-    if (data.error) job.reject(data.file ? new AudioError(data.error) : new Error(data.error));
-    else job.resolve(data.result);
-  };
-  w.it.onerror = () => {
-    noWorkers = true;
-    workers.splice(workers.indexOf(w), 1);
-    for (const j of w.jobs.values()) j.reject(new Error('worker'));
-  };
-  workers.push(w);
-  return w;
-}
-/** The worker with the least to do; one more is started while all are busy and the machine has room. */
-function freeWorker() {
-  if (noWorkers) return null;
-  const w = workers.reduce((a, b) => (a && a.jobs.size <= b.jobs.size ? a : b), null);
-  if (w && (!w.jobs.size || workers.length >= LANES)) return w;
-  try {
-    return startWorker();
-  } catch {
-    noWorkers = true;
-    return null;
-  }
-}
-/** One recording through the engine: in a worker, or on this thread where a browser has none. */
-async function engineRun(samples, rate, options, onStep) {
-  const w = freeWorker();
-  if (w) {
-    try {
-      return await new Promise((resolve, reject) => {
-        const id = ++jobN;
-        w.jobs.set(id, { resolve, reject, onStep });
-        w.it.postMessage({ id, ...files, samples, rate, options });
-      });
-    } catch (e) {
-      if (e.message !== 'worker') throw e;
-    }
-  }
-  own ??= fetch(files.modelUrl)
-    .then((r) => {
-      if (!r.ok) throw new Error(`model: ${r.status}`);
-      return r.arrayBuffer();
-    })
-    .then(readModel);
-  const model = await own;
-  try {
-    return samples ? analyze(model, samples, rate, options) : null;
-  } catch (e) {
-    throw faultOf(e);
-  }
-}
-/** The engine and its model (1.3 MB) are fetched once the keeper turns to the form, not with the page. */
-let warmed = false;
-function warmUp() {
-  if (server || warmed) return;
-  warmed = true;
-  engineRun(null).catch(() => {
-    warmed = false;
-    own = null;
-  });
-}
-
-const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
-/** Samples of a sound file, mono, at the file's own rate. */
-async function decodeBlob(blob) {
-  const buffer = await blob.arrayBuffer();
-  if (!buffer.byteLength) throw new AudioError('Tệp rỗng.');
-  const wav = parseWav(buffer) || (await S.readOgg(buffer).catch(() => null)); // null for a file that neither can read
-  if (wav) return wav;
-  const own = sniffRate(buffer),
-    rate = own >= 8000 && own <= 96000 ? own : 48000;
-  try {
-    const a = await new Offline(1, 1, rate).decodeAudioData(buffer);
-    const mono = new Float32Array(a.length),
-      n = a.numberOfChannels;
-    for (let c = 0; c < n; c++) {
-      const x = a.getChannelData(c);
-      for (let i = 0; i < x.length; i++) mono[i] += x[i] / n;
-    }
-    return { samples: mono, rate: a.sampleRate };
-  } catch {
-    throw new AudioError('Không đọc được tệp âm thanh. Hãy dùng WAV, FLAC, OGG, MP3 hoặc M4A.');
-  }
-}
-/** The engine's spectrogram rows as an image address. */
-function imageOf({ width, height, rgba }) {
-  const small = Object.assign(document.createElement('canvas'), { width, height }),
-    big = Object.assign(document.createElement('canvas'), { width: 1200, height: 96 });
-  small.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(rgba), width, height), 0, 0);
-  const g = big.getContext('2d');
-  g.imageSmoothingQuality = 'high';
-  g.drawImage(small, 0, 0, 1200, 96);
-  return big.toDataURL('image/png');
-}
+const { Down } = analyst,
+  { LANES, warmUp, imageOf, askServer, askEngine } = analyst.start({ D, at, S, server }, E);
 
 // ---------------------------------------------------------------- the notebook, in this browser (book.js)
 const book = await B.load();
 const pictures = new Map(); // spectrograms of the recordings analysed in this visit (too heavy to store)
-const voices = new Map(); // and their sound, as addresses the player can open
 let source = 'samples'; // what the recordings window lists: 'hive' or 'samples'
 let openKey = null; // 'e:<entry id>' or 's:<sample id>'
 
@@ -375,474 +253,36 @@ async function monitorOf(h) {
   return monitorLocal(entries);
 }
 
-// ---------------------------------------------------------------- charts
-// One renderer: stacked panels on one time axis, a y axis each. Text is drawn in the text colour,
-// lines in the two series colours, status colours only for the two lines and the level strip.
-const charts = new Map();
-const ro =
-  'ResizeObserver' in window
-    ? new ResizeObserver((list) => {
-        for (const e of list) {
-          const draw = charts.get(e.target);
-          if (draw) requestAnimationFrame(draw);
-        }
-      })
-    : null;
-function mount(el, draw) {
-  charts.set(el, draw);
-  if (ro) ro.observe(el);
-  draw();
-}
-
-function ticks(lo, hi, n, least = 0) {
-  // least: the smallest step whose labels do not touch
-  const raw = (hi - lo) / Math.max(n, 1);
-  const mag = 10 ** Math.floor(Math.log10(raw));
-  let step = (raw / mag >= 5 ? 5 : raw / mag >= 2 ? 2 : 1) * mag;
-  step *= Math.max(1, Math.ceil(least / step - 1e-9));
-  const out = [];
-  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-6; v += step)
-    out.push(Math.abs(v) < step * 1e-6 ? 0 : v);
-  return out;
-}
-function timeTicks(t0, t1, max) {
-  const H = 3600e3,
-    DAY = 24 * H,
-    span = t1 - t0,
-    out = [];
-  if (span <= 2 * DAY) {
-    const step = [1, 2, 3, 6, 12].find((h) => span / (h * H) <= max) || 12;
-    for (let v = Math.ceil(t0 / (step * H)) * step * H; v <= t1; v += step * H) out.push([v, clock(v)]);
-  } else {
-    const step = [1, 2, 3, 5, 7, 10, 14].find((d) => span / (d * DAY) <= max) || 14;
-    for (let v = Math.ceil(t0 / DAY) * DAY; v <= t1; v += step * DAY) out.push([v, dayMonth(v)]);
-  }
-  return out;
-}
-
-// A panel's title stands on a line of its own above the panel, and the event lines stop short of it.
-function drawChart(el, { t, panels, events = [], tip, label, breakAt = Infinity, empty = '' }) {
-  const W = Math.max(el.clientWidth, 200),
-    H = Math.max(el.clientHeight, 110);
-  const L = 46,
-    RIGHT = 10,
-    HEAD = panels.some((p) => p.title) ? 20 : 0,
-    TOP = events.length ? 22 : 8,
-    BOT = 24,
-    GAP = 14;
-  let t0 = t.length ? t[0] : Date.UTC(2000, 0, 1),
-    t1 = t.length ? t[t.length - 1] : t0;
-  if (t1 - t0 < 3600e3) {
-    t0 -= 3600e3;
-    t1 += 3600e3;
-  }
-  const sx = (v) => L + ((v - t0) / (t1 - t0)) * (W - L - RIGHT);
-  const room = H - TOP - BOT - GAP * (panels.length - 1) - HEAD * panels.length;
-  const weights = panels.reduce((a, p) => a + (p.weight || 1), 0);
-  const f = (v) => Math.round(v * 10) / 10;
-  const plots = []; // top and bottom of every panel
-  let y = TOP,
-    g = '';
-  panels.forEach((p) => {
-    const h = Math.max((room * (p.weight || 1)) / weights, 24);
-    if (p.title) g += `<text class="hv-pt" x="${W - RIGHT}" y="${f(y + 13)}" text-anchor="end">${esc(p.title)}</text>`;
-    y += HEAD;
-    plots.push([y, y + h]);
-    let lo = Infinity,
-      hi = -Infinity;
-    if (!p.clip)
-      for (const s of p.series)
-        for (const v of s.values)
-          if (v != null) {
-            if (v < lo) lo = v;
-            if (v > hi) hi = v;
-          }
-    for (const l of p.lines || []) {
-      lo = Math.min(lo, l.v);
-      hi = Math.max(hi, l.v);
-    }
-    if (p.domain) {
-      lo = Math.min(lo, p.domain[0]);
-      hi = Math.max(hi, p.domain[1]);
-    }
-    if (!(hi > lo)) {
-      lo = Number.isFinite(lo) ? lo - 0.5 : 0;
-      hi = lo + 1;
-    }
-    const m = (hi - lo) * 0.08;
-    lo -= m;
-    hi += m;
-    const sy = (v) => y + ((hi - Math.min(Math.max(v, lo), hi)) / (hi - lo)) * h;
-    for (const tv of ticks(lo, hi, h > 130 ? 4 : 2, (17 / h) * (hi - lo))) {
-      g += `<line class="hv-g" x1="${L}" x2="${W - RIGHT}" y1="${f(sy(tv))}" y2="${f(sy(tv))}"/><text x="${L - 8}" y="${f(sy(tv))}" dy=".32em" text-anchor="end">${p.fmt ? p.fmt(tv) : num(tv, 1)}</text>`;
-    }
-    for (const l of p.lines || [])
-      g += `<line class="hv-ln hv-ln--${l.cls}" x1="${L}" x2="${W - RIGHT}" y1="${f(sy(l.v))}" y2="${f(sy(l.v))}"/>`;
-    for (const s of p.series) {
-      if (s.type === 'dots') {
-        let c = '';
-        s.values.forEach((v, i) => {
-          if (v != null) c += `<circle cx="${f(sx(t[i]))}" cy="${f(sy(v))}" r="${s.r || 1.6}"/>`;
-        });
-        g += `<g class="hv-dots">${c}</g>`;
-      } else {
-        let d = '',
-          pen = false;
-        s.values.forEach((v, i) => {
-          if (v == null) {
-            pen = false;
-            return;
-          }
-          const gap = i > 0 && t[i] - t[i - 1] > breakAt;
-          d += `${pen && !gap ? 'L' : 'M'}${f(sx(t[i]))} ${f(sy(v))}`;
-          pen = true;
-        });
-        g += `<path class="hv-ln hv-se--${s.cls}" d="${d}"/>`;
-        const end = s.end ? s.values.map((v) => v != null).lastIndexOf(true) : -1;
-        if (end >= 0)
-          g += `<circle class="hv-one hv-se--${s.cls}" cx="${f(sx(t[end]))}" cy="${f(sy(s.values[end]))}" r="4"/>`;
-        if (t.length === 1 && s.values[0] != null)
-          g += `<circle class="hv-one hv-se--${s.cls}" cx="${f(sx(t[0]))}" cy="${f(sy(s.values[0]))}" r="3"/>`;
-      }
-    }
-    y += h;
-    y += GAP;
-  });
-  const foot = H - BOT;
-  events.forEach((e, i) => {
-    if (e.t < t0 || e.t > t1) return;
-    const ex = f(sx(e.t));
-    g += `<path class="hv-ln hv-ln--event" d="${plots.map(([a, b], k) => `M${ex} ${f(k ? a : TOP - 4)}V${f(k === plots.length - 1 ? foot : b)}`).join('')}"/><circle class="hv-evc" cx="${ex}" cy="9" r="8"/><text class="hv-evt" x="${ex}" y="9" dy=".34em" text-anchor="middle">${i + 1}</text>`;
-  });
-  for (const [v, text] of timeTicks(t0, t1, Math.max(Math.floor((W - L) / 76), 2))) {
-    const end = sx(v) + text.length * 3.8 > W;
-    g += `<text x="${f(end ? W : sx(v))}" y="${H - 6}" text-anchor="${end ? 'end' : 'middle'}">${text}</text>`;
-  }
-  g += `<line class="hv-cross" x1="0" x2="0" y1="${TOP - 4}" y2="${foot}" visibility="hidden"/>`;
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label || '')}">${g}</svg>${empty ? `<p class="hv-chart__empty"><span>${esc(empty)}</span></p>` : ''}<div class="hv-tip" hidden></div>`;
-  const cross = $('.hv-cross', el),
-    tipEl = $('.hv-tip', el);
-  const hide = () => {
-    cross.setAttribute('visibility', 'hidden');
-    tipEl.hidden = true;
-  };
-  el.onpointercancel = hide; // a finger that turns out to scroll the page
-  el.onpointerleave = (ev) => {
-    if (ev.pointerType === 'mouse') hide();
-  }; // a tap ends at once: what it read stays
-  el.onpointerdown = el.onpointermove = (ev) => {
-    if (!t.length || !tip) return;
-    const box = el.getBoundingClientRect();
-    const tv = t0 + ((ev.clientX - box.left - L) / (W - L - RIGHT)) * (t1 - t0);
-    let lo = 0,
-      hi = t.length - 1;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (t[mid] < tv) lo = mid;
-      else hi = mid;
-    }
-    const i = Math.abs(t[lo] - tv) <= Math.abs(t[hi] - tv) ? lo : hi;
-    const x = sx(t[i]);
-    cross.setAttribute('x1', x);
-    cross.setAttribute('x2', x);
-    cross.setAttribute('visibility', 'visible');
-    tipEl.innerHTML = tip(i);
-    tipEl.hidden = false;
-    const tw = tipEl.offsetWidth,
-      th = tipEl.offsetHeight;
-    tipEl.style.left = `${Math.max(4, Math.min(x + 12 + tw > W ? x - 12 - tw : x + 12, W - tw - 4))}px`;
-    tipEl.style.top = `${Math.max(4, Math.min(ev.clientY - box.top - th / 2, H - th - 4))}px`;
-  };
-}
-
-const legend = (items) =>
-  `<ul class="hv-legend">${items.map(([cls, text, mark = '']) => `<li><i class="hv-key hv-key--${cls}">${mark}</i>${text}</li>`).join('')}</ul>`;
-
-// a score on its scale with the lines it is read against
-function meter(score, lines, lo, hi, scoreLabel) {
-  if (score != null) {
-    const room = (hi - lo) * 0.08;
-    lo = Math.min(lo, score - room);
-    hi = Math.max(hi, score + room);
-  }
-  const share = (v) => (v - lo) / (hi - lo);
-  const at = (v) => `${(share(v) * 100).toFixed(1)}%`;
-  const edge = (v) => (share(v) < 0.2 ? ' data-edge="l"' : share(v) > 0.8 ? ' data-edge="r"' : '');
-  const first = lines[0],
-    last = lines[lines.length - 1];
-  return (
-    `<div class="hv-meter"><div class="hv-meter__track"><div class="hv-zones" style="--w:${at(first.v)};--a:${at(last.v)}"></div>` +
-    (score != null
-      ? `<b class="hv-pin" style="left:${at(score)}"></b><span class="hv-pin__label" style="left:${at(score)}"${edge(score)}>${esc(scoreLabel)} ${num(score)}</span>`
-      : '') +
-    `</div><div class="hv-ticks" data-n="${lines.length}">${lines.map((l) => `<span style="left:${at(l.v)}"${edge(l.v)}>${esc(l.name)} ${num(l.v)}</span>`).join('')}</div></div>`
-  );
-}
-
-// ---------------------------------------------------------------- one analysis (a recording of the notebook, or a sample)
-const cellKey = (w) => (w.silent || w.label === 'nobee' ? 'none' : w.label === 'queenright' ? 'ok' : 'alarm');
-function analysisHTML(a, meta) {
-  const v = a.verdict;
-  const st = KEY[v.status] || 'none';
-  const own = v.mode === 'own_mark';
-  const ws = Math.round(a.window_seconds || WS);
-  const counts = { ok: 0, alarm: 0, none: 0 };
-  for (const w of a.windows) counts[cellKey(w)]++;
-  const flags = [
-    ...(v.close_call || []).map((k) => oneFlag(k, a)),
-    ...(a.pressed ? [`Tệp nén ${Math.round(a.pressed)} kbps: điểm có thể lệch vì tệp. ${B.KEEP_WHOLE}`] : []),
-  ]
-    .map((x) => `<li>${esc(x)}</li>`)
-    .join('');
-  const scored = v.score != null && v.threshold != null;
-  const scale = scored ? meter(v.score, [{ v: v.threshold, name: 'ngưỡng' }], own ? -1.5 : 0, own ? 2 : 1, 'điểm') : '';
-  const cells = a.windows
-    .map((w, i) => `<i data-i="${i}" data-st="${cellKey(w)}"${w.sure ? '' : ' data-unsure'}></i>`)
-    .join('');
-  const notes = (a.sensors?.notes || [])
-    .map((n) => `<li data-lv="${esc(n.level)}"><i></i><span>${esc(n.text)}</span></li>`)
-    .join('');
-  const map = W.mapOf(a.why, a.windows, meta.band),
-    spot = map.hot && a.windows[map.hot.i];
-  return `<div class="hv-open"><div class="hv-open__a">
-    <div><p class="hv-title">${esc(meta.title)}</p><p class="hv-meta">${esc(meta.sub)}</p>${meta.yard ? `<p class="hv-meta">Ở trại ví dụ: <b>${esc(meta.yard)}</b>. <a href="#mo-to" data-to-visit="${esc(meta.row)}">Xem tổ này trong 3D</a></p>` : ''}</div>
-    ${meta.audio ? `<audio class="hv-audio" controls preload="none" src="${esc(meta.audio)}"></audio>` : ''}
-    ${meta.audio && meta.well ? `<div class="hv-ab" role="group" aria-label="So với tiếng lúc tổ khỏe"><button type="button" class="hv-btn hv-btn--sm" data-ab="${esc(meta.audio)}" aria-pressed="true">Bản ghi này</button><button type="button" class="hv-btn hv-btn--sm" data-ab="${esc(meta.well)}" aria-pressed="false">Lúc tổ khỏe</button></div>` : ''}
-    ${meta.day ? `<p class="hv-log hv-log--day" data-st="${meta.day.st}"><span>Đèn của tổ, tính cả 24 giờ</span><b><i class="fd-lamp"></i>${LIGHT[meta.day.st]}${meta.day.score != null ? `, điểm ngày ${num(meta.day.score)}` : ''}</b></p>` : ''}
-    ${meta.log ? `<p class="hv-log"><span>Sổ nuôi ghi</span><b>${esc(meta.log)}</b></p><p class="hv-ref">Kết luận dưới đây chỉ của riêng phút này, do bản Nghe Tổ chưa từng nghe tổ ${esc(meta.hive)} đưa ra. Đèn của tổ dựa vào cả ngày, nên hai bên có lúc khác nhau.</p>` : ''}
-    <div class="hv-verdict" data-st="${st}">
-      <div class="hv-verdict__top"><span class="hv-chip" data-st="${st}">${LAMP[v.status] || SHORT[v.status] || esc(v.status)}</span>${v.confident && !a.pressed ? '' : '<span class="hv-chip hv-chip--plain">Chưa chắc</span>'}</div>
-      <p class="hv-verdict__title">${esc(v.title)}</p>
-      <p class="hv-verdict__why">${esc(v.meaning)}</p>
-      <p class="hv-verdict__act">${esc(v.action)}</p>
-      ${v.note ? `<p class="hv-verdict__note">${esc(v.note)}</p>` : ''}
-    </div>
-    </div><div class="hv-open__b">
-    ${scored ? `<div class="hv-block"><p class="hv-block__t">${own ? `Điểm so với mốc của tổ (mốc ${num(v.mark)})` : 'Điểm khi tổ chưa có mốc'}</p>${scale}</div>` : ''}
-    ${flags ? `<ul class="hv-flags">${flags}</ul>` : ''}
-    ${
-      a.windows.length
-        ? `<div class="hv-block">
-      <p class="hv-block__t">Từng đoạn ${ws} giây</p>
-      <ul class="hv-legend"><li><i class="hv-key hv-key--st" data-st="ok"></i>Nghe như có chúa <b>${counts.ok}</b></li><li><i class="hv-key hv-key--st" data-st="alarm"></i>Nghe như có vấn đề <b>${counts.alarm}</b></li><li><i class="hv-key hv-key--st" data-st="none"></i>Vắng tiếng ong <b>${counts.none}</b></li></ul>
-      ${a.picture ? `<div class="hv-spec"><img src="${esc(a.picture)}" alt="Ảnh phổ của bản ghi: tần số theo thời gian" loading="lazy" decoding="async">${map.html}</div>` : ''}
-      <div class="hv-strip" data-strip${a.windows.length > 120 ? ' data-many' : ''}>${cells}</div>
-      <div class="hv-axis"><span>0:00</span><span>${mmss((a.duration_s || 0) / 2)}</span><span>${mmss(a.duration_s || 0)}</span></div>
-      <p class="hv-detail" data-detail>Rê chuột hoặc chạm vào dải màu để xem từng đoạn.</p>
-      ${spot ? `<p class="hv-hot"><span>Chỗ đẩy điểm lên nhiều nhất${meta.band === map.hot.g ? ' trong dải làm đèn đổi màu' : ''}: <b>${mmss(spot.start)}–${mmss(spot.end)}</b>, <b>${D.bands[map.hot.g][0]}</b>.</span>${meta.audio ? `<button type="button" class="hv-btn hv-btn--sm" data-hear="${spot.start},${spot.end}" aria-pressed="false">Nghe chỗ này</button>` : ''}</p>` : ''}
-    </div>`
-        : ''
-    }
-    ${notes ? `<div class="hv-block"><p class="hv-block__t">Ghi chú từ cảm biến</p><ul class="hv-notes">${notes}</ul></div>` : ''}
-    ${a.trace_id ? `<p class="hv-ref">Mã truy vết: <code>${esc(a.trace_id)}</code></p>` : ''}
-  </div></div>`;
-}
-function wireStrip(host, a) {
-  const strip = $('[data-strip]', host),
-    detail = $('[data-detail]', host);
-  if (!strip || !detail) return;
-  const rest = detail.textContent;
-  const show = (ev) => {
-    const i = ev.target.dataset?.i;
-    if (i == null) return;
-    const w = a.windows[+i];
-    detail.innerHTML = `<b>${mmss(w.start)}–${mmss(w.end)}</b> ${Object.entries(STATE_VI)
-      .map(([k, name]) => `${name} ${pct(w.p[k])}`)
-      .join(' · ')} · tiếng ong ${pct(w.p_bee)}${w.sure ? '' : ' · máy chưa chắc'}`;
-  };
-  strip.onpointermove = show;
-  strip.onclick = show;
-  strip.onpointerleave = (ev) => {
-    if (ev.pointerType === 'mouse') detail.textContent = rest;
-  };
-}
-/** The two buttons beside a recording's sound: that very place again and again, and the same hive when it was well. */
-function wireSound(host) {
-  const audio = $('.hv-audio', host),
-    hear = $('[data-hear]', host);
-  if (!audio) return;
-  S.playable(audio.src).then(
-    (src) => {
-      if (src !== audio.src) audio.src = src;
-    },
-    () => {}, // no line: the player itself says it has nothing to play
-  );
-  let piece = null;
-  const calm = () => {
-    piece = null;
-    if (hear) {
-      hear.setAttribute('aria-pressed', 'false');
-      hear.textContent = 'Nghe chỗ này';
-    }
-  };
-  audio.addEventListener('timeupdate', () => {
-    if (piece && (audio.currentTime >= piece[1] || audio.currentTime < piece[0] - 0.6)) audio.currentTime = piece[0];
-  });
-  audio.addEventListener('ended', () => {
-    if (piece) {
-      audio.currentTime = piece[0];
-      audio.play().catch(calm);
-    }
-  });
-  audio.addEventListener('pause', () => {
-    if (!audio.ended) calm();
-  });
-  if (hear)
-    hear.onclick = () => {
-      if (piece) {
-        audio.pause();
-        return;
-      }
-      piece = hear.dataset.hear.split(',').map(Number);
-      hear.setAttribute('aria-pressed', 'true');
-      hear.textContent = 'Dừng';
-      const go = () => {
-        audio.currentTime = piece ? piece[0] : 0;
-      };
-      if (audio.readyState) go();
-      else audio.addEventListener('loadedmetadata', go, { once: true });
-      audio.play().catch(calm);
-    };
-  $$('[data-ab]', host).forEach((b) => {
-    b.onclick = async () => {
-      if (b.getAttribute('aria-pressed') === 'true') return;
-      $$('[data-ab]', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      const src = await S.playable(b.dataset.ab).catch(() => b.dataset.ab);
-      if (b.getAttribute('aria-pressed') !== 'true') return; // the other one was pressed meanwhile
-      const t = audio.currentTime,
-        on = !audio.paused,
-        keep = piece;
-      audio.src = src;
-      audio.addEventListener(
-        'loadedmetadata',
-        () => {
-          audio.currentTime = Math.min(t, Math.max(0, (audio.duration || t) - 0.3));
-        },
-        { once: true },
-      );
-      if (on)
-        audio
-          .play()
-          .then(() => {
-            if (keep && hear) {
-              piece = keep;
-              hear.setAttribute('aria-pressed', 'true');
-              hear.textContent = 'Dừng';
-            }
-          })
-          .catch(calm);
-      else audio.load();
-    };
-  });
-}
-
-// the keeper's own hives: of each, one healthy sound, the latest one and the day's most telling one stay in this browser (never sent), so the ear can compare
-const KEPT = ['khoe', 'moi', 'ro'];
-const shelf = (() => {
-  let db = null;
-  const open = () =>
-    (db ??= new Promise((ok, no) => {
-      const r = indexedDB.open('nghe-to-tieng', 1);
-      r.onupgradeneeded = () => r.result.createObjectStore('tieng');
-      r.onsuccess = () => ok(r.result);
-      r.onerror = () => no(r.error);
-    }).catch(() => null));
-  const run = async (mode, f) => {
-    const d = await open();
-    if (!d) return null;
-    return new Promise((ok) => {
-      const q = f(d.transaction('tieng', mode).objectStore('tieng'));
-      q.onsuccess = () => ok(q.result ?? null);
-      q.onerror = () => ok(null);
-    });
-  };
-  /** A large file is kept as the model hears it, about 8,000 samples a second: a fraction of its room. */
-  const small = async (blob) => {
-    if (blob.size < 6e6) return blob;
-    const { y, rate } = await W.decode(await blob.arrayBuffer());
-    return S.wavOf([y], Math.round(rate));
-  };
-  return {
-    put: async (h, kind, x) => {
-      const blob = await small(x.blob).catch(() => null);
-      return blob && blob.size < 12e6 ? run('readwrite', (s) => s.put({ ...x, blob }, `${h}:${kind}`)) : null;
-    },
-    get: (h, kind) => run('readonly', (s) => s.get(`${h}:${kind}`)),
-    drop: (h, kind) => run('readwrite', (s) => s.delete(`${h}:${kind}`)),
-  };
-})();
-/** Where the yard's own station keeps a recording (web/server.py); nothing for a hive of this browser. */
-const atStation = (h, e) =>
-  server && h.id.startsWith('tram:') && e?.file
-    ? `api/yard/${encodeURIComponent(h.id.slice(5))}/${encodeURIComponent(e.file)}${e.from == null ? '' : `?giay=${e.from}`}`
-    : null;
-async function soundsOf(h, e) {
-  if (atStation(h, e)) {
-    const well = byTimeDesc(h).find((x) => x.mark && x.id !== e.id);
-    return { audio: atStation(h, e), well: atStation(h, well) };
-  }
-  const all = await Promise.all(KEPT.map((kind) => shelf.get(h.id, kind))),
-    well = all[0],
-    mine = all.find((x) => x?.id === e.id);
-  const url = (x) => {
-    if (!voices.has(x.id)) voices.set(x.id, URL.createObjectURL(x.blob));
-    return voices.get(x.id);
-  };
-  return { audio: voices.get(e.id) || (mine ? url(mine) : null), well: well && well.id !== e.id ? url(well) : null };
-}
-/**
- * The sounds of many new recordings at once (card.js): of each hive only the three worth keeping. ``got`` holds each new
- * entry's sound by its id.
- */
-async function keepSounds(h, got) {
-  const late = byTimeDesc(h).filter((e) => got.has(e.id)),
-    put = (kind, e) => e && shelf.put(h.id, kind, { id: e.id, t: e.t, parts: e.parts, blob: got.get(e.id) });
-  if (!late.length) return;
-  const newest = byTimeDesc(h)[0],
-    well = late.filter((e) => e.mark && e.score_raw != null);
-  if (well.length) await put('khoe', well[Math.floor(well.length / 2)]);
-  if (late[0] === newest) await put('moi', newest);
-  const g = bandOf(h),
-    day = late.filter((e) => !e.mark && e.parts && wall(e.t) > wall(newest.t) - 24 * 3600e3);
-  if (day.length)
-    await put(
-      'ro',
-      day.reduce((a, b) => (b.parts[g] > a.parts[g] ? b : a)),
-    );
-}
-/** While a whole card is heard: of the day's sounds only those ``keepSounds`` can still choose stay in memory, the newest and the loudest of every band. */
-function siftSounds(h, got) {
-  const day = byTimeDesc(h).filter((e) => !e.mark && got.has(e.id)),
-    told = day.filter((e) => e.parts),
-    stay = new Set([day[0]?.id]);
-  if (told.length)
-    told[0].parts.forEach((_, g) => stay.add(told.reduce((a, b) => (b.parts[g] > a.parts[g] ? b : a)).id));
-  for (const e of day) if (!stay.has(e.id)) got.delete(e.id);
-}
-/** The band of sound the hive's day rests on most; before there is a day, the one the report found to lead (300-600 Hz). */
-function bandOf(h) {
-  const w = monitorLocal(h.entries).why;
-  return w ? reason.top(w) : 2;
-}
-/** Put a new recording's sound on the shelf. The day's most telling one gives way after a day, or to one that says more in the same band. */
-async function keepSound(h, e, blob) {
-  const x = { id: e.id, t: e.t, parts: e.parts, blob };
-  shelf.put(h.id, 'moi', x);
-  if (e.mark) {
-    shelf.put(h.id, 'khoe', x);
-    return;
-  }
-  if (!e.parts) return;
-  const g = bandOf(h),
-    top = await shelf.get(h.id, 'ro');
-  if (!(
-    top &&
-    h.entries.some((q) => q.id === top.id) &&
-    top.parts[g] >= e.parts[g] &&
-    wall(e.t) - wall(top.t) < 24 * 3600e3
-  ))
-    shelf.put(h.id, 'ro', x);
-}
+// ---------------------------------------------------------------- what is drawn, and the sounds that are kept (chart.js, analysis.js, shelf.js)
+const tools = {
+    $,
+    $$,
+    D,
+    W,
+    B,
+    S,
+    WS,
+    server,
+    esc,
+    num,
+    pct,
+    KEY,
+    LAMP,
+    SHORT,
+    STATE_VI,
+    LIGHT,
+    dayMonth,
+    clock,
+    mmss,
+    wall,
+    oneFlag,
+    monitorLocal,
+    reason,
+    byTimeDesc,
+  },
+  { mount, drawChart, legend, meter } = chart.start(tools),
+  { analysisHTML, wireStrip, wireSound } = analysis.start({ ...tools, meter }),
+  { KEPT, shelf, voices, atStation, soundsOf, keepSounds, siftSounds, bandOf, keepSound } = kept.start(tools);
 
 // ---------------------------------------------------------------- window A: add a recording, read the day
 const bookEl = $('[data-book]'),
@@ -1156,7 +596,6 @@ function renderList(mon) {
 // the same recording by its name in the example yard, and the lamp of its whole day, which the keeper sees there
 const placeOf = new Map(D.yard.hives.map((y) => [y.id, `Tổ ${y.n}, ${D.yard.zones[y.zone].replace(/^Khu /, 'khu ')}`])),
   lampOf = new Map(D.yard.hives.map((y) => [y.id, y]));
-const LIGHT = { ok: 'Xanh', watch: 'Vàng', alarm: 'Đỏ', none: 'Chưa sáng' };
 const sampleCache = new Map([[D.first.id, D.first]]);
 /** The day's window goes to the same hive and the same hour as a sample recording. */
 function followSample(id) {
@@ -1572,48 +1011,6 @@ recBtn.addEventListener('click', async () => {
   recText.textContent = 'Dừng 0:00';
   say('');
 });
-
-/** The recording is not at fault: the engine or the server cannot be reached. The message is shown as it is. */
-class Down extends Error {
-  name = 'Down';
-}
-/** The server's answer for one recording. A file that only the browser can read goes there as WAV. */
-async function askServer(blob, name, sensors, hour, mark) {
-  let file = blob,
-    as = name;
-  if (!/\.(wav|flac|ogg|mp3)$/i.test(name)) {
-    const { samples, rate } = await decodeBlob(blob);
-    file = S.wavOf([samples], rate);
-    as = `${name}.wav`;
-  }
-  const fd = new FormData();
-  fd.append('file', file, as);
-  for (const [k, v] of Object.entries({ ...sensors, hour })) fd.append(k, String(v));
-  if (mark != null && Math.abs(mark) <= 20) fd.append('mark', String(mark));
-  let r;
-  try {
-    r = await fetch('api/analyze', { method: 'POST', body: fd });
-  } catch {
-    throw new Down('Mất kết nối tới máy phân tích. Kiểm tra rồi thử lại.');
-  }
-  const j = await r.json().catch(() => null);
-  if (!r.ok || !j || !j.verdict)
-    throw new AudioError(
-      typeof j?.detail === 'string' ? j.detail : 'Máy phân tích chưa trả lời được. Thử lại sau ít phút.',
-    );
-  return j;
-}
-/** The same answer, worked out in this browser. */
-async function askEngine(blob, sensors, mark, onStep) {
-  const { samples, rate } = await decodeBlob(blob);
-  try {
-    return await engineRun(samples, rate, { sensors, mark, keep: true }, onStep);
-  } catch (e) {
-    if (e instanceof AudioError) throw e;
-    own = null; // the model is fetched again at the next try
-    throw new Down('Chưa tải được bộ phân tích. Kiểm tra kết nối rồi thử lại.');
-  }
-}
 /**
  * One recording of a hive, heard and written down, though not yet put into its notebook: its entry, its picture, and the
  * sound to keep (as the model heard it; the server does not send that back, so the file itself).
@@ -1910,4 +1307,4 @@ W.start(shared);
     };
   near?.observe(box);
 }
-(await import(at(D.files.field))).start(shared);
+await (await import(at(D.files.field))).start(shared);
