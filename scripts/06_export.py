@@ -23,12 +23,12 @@ import numpy as np
 import pandas as pd
 
 import _bootstrap  # noqa: F401
-from beehive import __version__
 from beehive.config import REPORTS_DIR, SAMPLE_RATE, STATE_KEYS, TABLES_DIR, WINDOW_SECONDS
 from beehive.experiment import CONTRASTS, load_data, unit_features, unit_table
 from beehive.inference import BUNDLE_DIR, BUNDLE_VERSION, RULES
 from beehive.ml import MODEL_VI, fit_model, make_pipeline
 
+MODEL_VERSION = "2.0.0"  # raised when a newly trained model is released; the program has its own, beehive.__version__
 MIN_RECORDINGS_A_DAY = 8  # below this the daily mean loses most of what it gains (final_sampling.csv)
 MARK_RECORDINGS = 3  # the smallest mark that was measured to help (final_sweep.csv)
 
@@ -108,7 +108,7 @@ def main() -> None:
     label = " + ".join(names.get(m, m) for m in params if not m.startswith("_")) if model == "blend" else MODEL_VI.get(model, model)
     mark_gain = sweep[sweep["smooth_hours"] == final["smooth_hours"]].set_index("baseline_hours")["auroc"]
     public = {
-        "name": "Nghe Tổ", "version": __version__, "model": label, "family": family, "params": params,
+        "name": "Nghe Tổ", "version": MODEL_VERSION, "model": label, "family": family, "params": params,
         "n_features": int(X.shape[1]), "unit_seconds": 60, "window_seconds": WINDOW_SECONDS, "sample_rate": SAMPLE_RATE, "states": list(STATE_KEYS),
         "trained_on": {"dataset": "Smart Bee Colony Monitor (Kaggle, CC0)", "hives": int(rec["hive"].nunique()), "recordings": int(len(rec)),
                        "clips": int(len(table)), "hours": round(float(sbcm.sum()) * WINDOW_SECONDS / 3600, 1)},

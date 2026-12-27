@@ -17,7 +17,7 @@
 
 **Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu). **Người chấm** có [đường đi trong bảy phút](docs/xem_trong_7_phut.md) và [một tờ tóm tắt để in](docs/tom-tat-mot-trang.pdf).
 
-**Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.0.0
+**Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.1.0, mô hình 2.0.0
 
 [![Kiểm thử tự động](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml/badge.svg)](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml)
 

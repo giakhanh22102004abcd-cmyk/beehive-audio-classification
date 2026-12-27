@@ -13,7 +13,7 @@
 | **Check it** | [One command, 5 seconds](#check-it-yourself): every headline number is worked out again from the hourly scores. |
 | **Not for** | Declaring a hive healthy, naming a disease, or replacing an inspection. |
 
-**Đặng Gia Khánh** · Team lead · Course project DPL302, FPT University Da Nang · Version 2.0.0
+**Đặng Gia Khánh** · Team lead · Course project DPL302, FPT University Da Nang · Version 2.1.0, model 2.0.0
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/screenshots/trai-hom-nay.jpg">

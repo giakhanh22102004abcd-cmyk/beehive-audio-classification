@@ -585,3 +585,14 @@ def test_model_card_names_the_files_it_describes():
 def test_published_numbers_and_page_are_current(command, tmp_path):
     done = subprocess.run([sys.executable, "-I", "-S", str(ROOT / command[0]), *command[1:]], cwd=tmp_path, capture_output=True)
     assert done.returncode == 0, (done.stdout + done.stderr).decode("utf-8", "replace")[-1500:]
+
+
+def test_program_and_model_each_carry_one_version_everywhere():
+    """The program moves on while the model stays: both numbers stand in several files, and a new one must reach them all."""
+    program = re.search(r'^version = "([\d.]+)"', text("pyproject.toml"), re.M)[1]
+    model = json.loads(text("models/nghe_to/card.json"))["public"]["version"]
+    assert f'__version__ = "{program}"' in text("src/beehive/__init__.py") and f"\nversion: {program}\n" in text("CITATION.cff")
+    assert f"Phiên bản {program}, mô hình {model}" in text("README.md") and f"Version {program}, model {model}" in text("README.en.md")
+    assert f'MODEL_VERSION = "{model}"' in text("scripts/06_export.py") and f"# Thẻ mô hình: Nghe Tổ {model}" in text("models/nghe_to/README.md")
+    assert f"[{model}](models/nghe_to/README.md)" in text("NHAT_KY_CAI_TIEN.md") and f"phần mềm quanh nó: {program}" in text("NHAT_KY_CAI_TIEN.md")
+    assert f"cho mô hình {model}" in text("docs/quan_ly_van_hanh.md")

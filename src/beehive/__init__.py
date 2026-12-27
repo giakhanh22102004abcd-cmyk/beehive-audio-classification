@@ -5,4 +5,4 @@ introduced queen (``rejecting``), or whether no bees are heard at all (``nobee``
 Version 2 of a DPL302 course project (FPT University, Da Nang). See README.md.
 """
 
-__version__ = "2.0.0"
+__version__ = "2.1.0"  # of the program; the model carries its own, in models/nghe_to/card.json
