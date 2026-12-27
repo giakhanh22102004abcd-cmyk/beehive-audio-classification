@@ -30,7 +30,7 @@
 ✅ *Đúng khi:* Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
 ❌ *Hay sai:* Micro không bọc lưới, hay lưới lâu không cạo: ong trét keo bịt mất, đèn sai mà máy không tự biết ([câu 37 phần phản biện](phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)). Tháng sau đổi sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
 
-**Chỗ có ồn không?** Máy nổ, máy bơm, loa hay đường xe sát thùng làm đèn sai mà máy không tự biết ([câu 38 phần phản biện](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Trước khi đặt hẳn, ghi thử một phút lúc đang ồn rồi nghe lại.
+**Chỗ có ồn không?** Máy nổ, máy bơm, loa hay đường xe sát thùng làm đèn sai mà máy không tự biết ([câu 38 phần phản biện](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Trước khi đặt hẳn, ghi thử một phút lúc đang ồn rồi nghe lại. Trên trang, cuối mục **Đặt máy** có ba tiếng mẫu để so: *chỗ yên*, *quá gần*, *vừa đủ xa*. Nghe tiếng mẫu và bản ghi thử trên cùng một điện thoại, vì loa nhỏ nuốt bớt tiếng máy nổ; mất mạng vẫn nghe được.
 
 | Nghe lại thấy | Làm gì |
 | --- | --- |

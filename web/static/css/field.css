@@ -2059,6 +2059,45 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   color: #fff;
 }
 /* native bees: what the page can do for them, what it cannot yet, how to say so, what to look out for */
+.fd-loud {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 18px 44px;
+  margin-top: 26px;
+  padding: 24px 26px;
+}
+.fd-loud h3 {
+  margin-bottom: 8px;
+  font-size: 24px;
+  letter-spacing: -0.015em;
+}
+.fd-loud p + p {
+  margin-top: 10px;
+}
+.fd-loud > div p {
+  color: var(--u-text-2);
+}
+.fd-loud > div b {
+  color: var(--u-ink);
+}
+.fd-loud ul {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.fd-loud .fd-voice small {
+  display: block;
+  line-height: 1.45;
+}
+.fd-loud [aria-pressed="true"] svg:first-child,
+.fd-loud [aria-pressed="false"] svg + svg {
+  display: none;
+}
+.fd-loud > .note {
+  grid-column: 1 / -1;
+  margin: 0;
+}
 .fd-bees {
   display: grid;
   gap: 14px;
@@ -2967,6 +3006,10 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   }
   .fd-yard {
     min-height: clamp(420px, min(56vw, 60svh), 560px);
+  }
+  .fd-loud {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px 18px 22px;
   }
   .fd-steps {
     grid-template-columns: minmax(0, 1fr);

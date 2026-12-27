@@ -1011,6 +1011,14 @@ def test_a_yard_without_a_network_can_do_all_of_it(visitor, tmp_path):
     expect(page.locator("[data-visit]")).to_contain_text("Tổ 1, khu A")   # and the hive can be opened, movement by movement
     page.locator("[data-visit] h3 [data-step-go='2']").click()
     expect(page.locator(".fd-act__go .hv-btn--go")).to_be_visible()
+    if ENGINE != "webkit":   # whose build for Linux hangs at sound
+        near = page.locator("[data-loud] [data-near]")                    # a place is tried for noise beside the hive, so its three sounds came along
+        for k in (0, 1):
+            near.nth(k).click()
+            expect(near.nth(k)).to_have_attribute("aria-pressed", "true")
+        expect(near.nth(0)).to_have_attribute("aria-pressed", "false")
+        near.nth(1).click()
+        expect(page.locator("[data-loud] [aria-pressed='true']")).to_have_count(0)
     # the sounds of the example yard are not kept for the road. Safari's engine does not say which file is missing, and Firefox complains
     # of a picture that was still on its way at a reload; on Chrome every other file must be there
     page.faults[:] = [f for f in page.faults if "/samples/" not in f and (ENGINE == "chromium" or not re.search("service ?worker", f, re.I))]

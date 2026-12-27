@@ -44,6 +44,7 @@ One run. No setting is changed after it.
 
     python scripts/experiments/round34_noise_of_people.py          # the tables, from the scores kept in reports/tables
     python scripts/experiments/round34_noise_of_people.py score    # hear everything again; needs the audio
+    python scripts/experiments/round34_noise_of_people.py sounds   # the three sounds of the page, added after the run
 """
 
 from __future__ import annotations
@@ -181,6 +182,31 @@ def score() -> None:
         SCORES, index=False, float_format="%.4f", lineterminator="\n")
 
 
+def sounds() -> None:
+    """The three sounds that the page lets a keeper hold a test recording against: one healthy hive in a quiet place, with an engine 10 dB
+    softer than its bees, and with one as loud. The bees are equally loud in all three."""
+    import soundfile as sf
+
+    long, seam = 10 * RATE, RATE // 2
+    y, rate = sf.read(ROOT / "web" / "static" / "samples" / "s4-queenright0-1.ogg", dtype="float32")
+    assert rate == RATE
+    whole = [y[i : i + long + seam] for i in range(RATE, len(y) - long - seam, RATE)]
+    bees = min(whole, key=lambda x: abs(np.log(x.std() / y[RATE:].std())))           # the piece that is as loud as the whole minute
+    noise = inside("engine", long + seam, 0) * bees.std()
+    ramp = np.linspace(0, 1, seam)
+
+    def ring(x: np.ndarray) -> np.ndarray:   # the end runs into the beginning, so that it can be played over and over
+        return np.r_[x[:seam] * np.sqrt(ramp) + x[long:] * np.sqrt(1 - ramp), x[seam:long]]
+
+    out = {"yen": ring(bees), "xa": ring(bees + noise * 10 ** (-10 / 20)), "gan": ring(bees + noise)}
+    top = 0.89 / max(np.abs(v).max() for v in out.values())
+    folder = ROOT / "web" / "static" / "samples" / "cho"
+    folder.mkdir(exist_ok=True)
+    for name, v in out.items():
+        sf.write(folder / f"{name}.ogg", (v * top).astype(np.float32), RATE, format="OGG", subtype="VORBIS")
+        print(name, (folder / f"{name}.ogg").stat().st_size, "bytes", round(20 * np.log10(v.std() / out["yen"].std()), 2), "dB above the quiet place")
+
+
 # ---------------------------------------------------------------- what the scores say
 def tables() -> None:
     from beehive.evaluation import auroc
@@ -243,6 +269,9 @@ def tables() -> None:
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] == ["sounds"]:
+        sounds()
+        sys.exit()
     if sys.argv[1:] == ["score"]:
         score()
     tables()

@@ -48,8 +48,9 @@ RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", 
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
-# what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
-OFFLINE = (*VERSIONED, "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "fonts/*.woff2")
+# what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Of the sounds only the three
+# that a keeper holds a test recording against, for that is done beside the hive.
+OFFLINE = (*VERSIONED, "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "fonts/*.woff2", "samples/cho/*")
 
 
 def vn(x: float, digits: int = 2) -> str:
@@ -313,7 +314,8 @@ def misleads() -> dict:
         f'<tr{" data-ok" if s <= LIMIT else ""}><th scope="row">{t.what}</th><td><span class="wr__bar" style="--w:{100 * s / full:.1f}%"><i></i><span>{per100(s)}</span></span></td>'
         f'<td>{t.do} <a href="{question(t.question)}">câu {t.question}</a></td></tr>' for t, s in trials)
     wrong = "".join(f"<li><b>{t.keeper}</b><span>{t.do}</span></li>" for t, _ in reversed(trials) if t.keeper)
-    return {"MISLEADS": rows, "DOUBT": wrong, "MISLEADS_LIMIT": per100(LIMIT), "ENGINE_MARK": per100(dict((t.what, s) for t, s in trials)["Ghi tiếng lúc khỏe khi máy nổ đang chạy"]), "MISLEADS_AT": f"{100 * LIMIT / full:.2f}%"}
+    engine = {n: float(table("round34_verdict.csv", rule=f"{n} engine, six hours{how}")["found"]) for n, how in (("N1", ""), ("N2", ", 10 dB softer"))}
+    return {"ENGINE_NEAR": per100(engine["N1"]), "ENGINE_FAR": per100(engine["N2"]), "MISLEADS": rows, "DOUBT": wrong, "MISLEADS_LIMIT": per100(LIMIT), "ENGINE_MARK": per100(dict((t.what, s) for t, s in trials)["Ghi tiếng lúc khỏe khi máy nổ đang chạy"]), "MISLEADS_AT": f"{100 * LIMIT / full:.2f}%"}
 
 
 def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:

@@ -262,6 +262,19 @@
           <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Ghi dồn vào một buổi, hoặc mỗi giờ chỉ một phút: đèn hay đỏ nhầm hơn.</dd></div></dl>
         </li>
       </ol>
+      <div class="ui ui-panel fd-loud" id="cho-on" data-loud>
+        <div>
+          <h3>Chỗ này có ồn quá không?</h3>
+          <p>Lúc máy nổ, loa hay xe đang chạy, ghi thử một phút trong thùng. Nghe lại, rồi so với ba tiếng ở đây.</p>
+          <p>Nghe cả hai trên <b>cùng một điện thoại</b>: loa nhỏ nuốt bớt tiếng máy nổ, nghe riêng thì tưởng là êm.</p>
+        </div>
+        <ul>
+          <li class="fd-voice"><button type="button" aria-pressed="false" data-near="samples/cho/yen.ogg" aria-label="Nghe chỗ yên"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button><div><p><b>Chỗ yên</b></p><small>Chỉ có tiếng ong. Đèn dựa vào tiếng này.</small></div></li>
+          <li class="fd-voice"><button type="button" aria-pressed="false" data-near="samples/cho/gan.ogg" aria-label="Nghe quá gần"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button><div><p><b>Quá gần</b></p><small>Máy nổ to ngang tiếng ong. Chạy sáu giờ thì đèn sai ở @@ENGINE_NEAR@@ trong 100 giờ.</small></div></li>
+          <li class="fd-voice"><button type="button" aria-pressed="false" data-near="samples/cho/xa.ogg" aria-label="Nghe vừa đủ xa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z" fill="currentColor"/></svg></button><div><p><b>Vừa đủ xa</b></p><small>Vẫn máy nổ đó, dời ra xa gấp ba: còn @@ENGINE_FAR@@ trong 100 giờ, vừa trong mức cho phép. Loa và đường xe thì phải xa gấp mười.</small></div></li>
+        </ul>
+        <p class="note">Tiếng ong thật của một tổ khỏe, to bằng nhau ở cả ba; tiếng máy nổ do máy tính dựng. <a href="@@REPO@@/blob/main/docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không">Thử thế nào, xe và loa thì sao</a>. <span data-loud-msg role="status"></span></p>
+      </div>
       <p class="note">Máy trong hình là minh họa; <a href="@@REPO@@/blob/main/docs/may_ghi_tu_rap.md">máy ghi tự ráp</a> của nhóm mới có bản vẽ và chương trình, chưa ráp chiếc nào thật. Chỗ đặt ở khung cầu giữa thùng theo <a href="https://arxiv.org/abs/2105.10536">một nghiên cứu trên 26 tổ</a>; micro bọc lưới trong khung, máy để ngoài theo <a href="https://doi.org/10.3390/s25144424">một nghiên cứu năm 2025</a>. <a href="@@REPO@@/blob/main/docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi">Cần tìm máy nào, pin và thẻ dùng được bao lâu</a>. Máy khác kiểu kém chính xác tới đâu thì chưa đo.</p>
       <div class="fd-bees" id="ong-noi">
         <h3>Nuôi ong nội</h3>
