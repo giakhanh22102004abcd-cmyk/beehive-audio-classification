@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 40 câu khó
+# Hỏi và đáp phản biện: 41 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -7,7 +7,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 
 | Nhóm câu hỏi | Câu |
 | --- | --- |
-| Phép đo có đúng không | [1. AUROC là gì](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác) · [2. Rò rỉ dữ liệu](#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không) · [3. Cỡ mẫu](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì) · [4. Khoảng tin cậy](#4-khoảng-95-được-tính-thế-nào-có-lạc-quan-không) · [5. Lỗi trong dữ liệu gốc](#5-dữ-liệu-gốc-có-lỗi-gì-không) |
+| Phép đo có đúng không | [1. AUROC là gì](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác) · [2. Rò rỉ dữ liệu](#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không) · [3. Cỡ mẫu](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì) · [4. Khoảng tin cậy](#4-khoảng-95-được-tính-thế-nào-có-lạc-quan-không) · [5. Lỗi trong dữ liệu gốc](#5-dữ-liệu-gốc-có-lỗi-gì-không) · [41. Điểm có phải phần trăm](#41-điểm-của-máy-có-phải-là-phần-trăm-chắc-chắn-không) |
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) · [39. Trung bình hay trung vị](#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền) · [40. Lấy mốc lúc khác](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không) |
@@ -398,7 +398,7 @@ Chuyện đàn bỏ đi vì vậy không dựa vào bước này, mà dựa vào
 
 ### 22. Trang web và bản Python có cho cùng kết quả?
 
-**Có. Trên 40 bản ghi thử, hai bên cho cùng kết luận và cùng nhãn từng đoạn 5 giây; xác suất lệch nhau nhiều nhất 0,007.** Toàn bộ phần lệch đến từ một cột đặc trưng chỉ chứa nhiễu làm tròn (`spread:mfcc_mean_0`). Bỏ hẳn cột đó rồi học lại, điểm đổi tối đa 0,01, nằm trong mức nhiễu.
+**Có. Trên 40 bản ghi thử, hai bên cho cùng kết luận và cùng nhãn từng đoạn 5 giây; điểm lệch nhau nhiều nhất 0,007.** Toàn bộ phần lệch đến từ một cột đặc trưng chỉ chứa nhiễu làm tròn (`spread:mfcc_mean_0`). Bỏ hẳn cột đó rồi học lại, điểm đổi tối đa 0,01, nằm trong mức nhiễu.
 
 - **Trạm và máy chủ đọc đúng tệp mô hình của trang,** chỉ bằng numpy, không cần thư viện đã dùng lúc học. Trên 36 bản ghi, kết luận và nhãn từng đoạn giống hệt bản đầy đủ; điểm lệch nhiều nhất 0,015, cũng do cột nhiễu kia ([`test_light.py`](../tests/test_light.py)).
 - **Trang và trạm cũng đọc một thẻ nhớ giống nhau.** Cùng một thẻ 122 tệp, có tệp dài hai giờ và tệp ghi theo giờ quốc tế, hai bên ra cùng tổ, cùng giờ cho cả 114 bản ghi chung; điểm lệch nhiều nhất 0,01.
@@ -783,3 +783,21 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc yên (luật cho phép 10):
 - **Đo thế nào.** Dùng điểm đã công bố, không nghe hay học lại gì. Mốc là các bản liền nhau bất kỳ lúc tổ còn khỏe, trừ khỏi trung bình 24 giờ. Màu đèn so ở các giờ sau đó, giữa hai mốc không chung bản nào. Tổ S5 chỉ có hai giờ khỏe nên luôn giữ hai giờ ấy. Luật lên GitHub trước khi chạy: commit [`be839bc`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/be839bc), 15:43 ngày 27/12/2026.
 
 *Tự kiểm:* `python scripts/experiments/round36_other_healthy_hours.py` (chừng nửa phút) và `round37_firm_lamps.py`; bảng `round36_*.csv`, `round37_*.csv`.
+
+### 41. Điểm của máy có phải là phần trăm chắc chắn không?
+
+**Không, nên trang chỉ cho màu đèn, không ghi "chắc bao nhiêu phần trăm".** Nhóm có thử đổi điểm ngày sang phần trăm: học cách đổi ở ba tổ, đem chấm ở tổ thứ tư, lần lượt cả bốn tổ. Phần trăm ấy lệch với thực tế trung bình 13 điểm.
+
+| Máy nói tổ có chuyện | Số giờ | Thật sự có chuyện, trong 100 giờ |
+| --- | ---: | ---: |
+| Dưới 30% | 379 | 2 |
+| 30 đến 70% | 547 | 44 |
+| 70 đến 90% | 127 | 76 |
+| **Từ 90%** | **131** | **56** |
+
+- **Chỗ máy chắc nhất lại đúng ít hơn chỗ máy chắc vừa.** Ở hàng cuối có 57 giờ sai thì 56 giờ là của tổ S4, trong bốn ngày đầu sau khi đàn đã nhận chúa mới. Chuyện đã qua nhưng tiếng chưa kịp trở lại như cũ, nên đèn còn đỏ thêm mấy ngày.
+- **Điểm dùng được vào việc gì?** Xếp giờ nào lạ hơn giờ nào, rồi so với hai vạch. Đó cũng là điều duy nhất mà AUROC đo ([câu 1](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác)).
+- **Phần trăm còn đổi theo trại.** Ở đây 35 trong 100 giờ được chấm là có chuyện. Trại bình thường ít hơn nhiều, nên cùng một điểm ở đó còn ít chắc hơn nữa ([câu 19](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu)). Muốn biết đèn đỏ ở trại mình đúng mấy lần thì mở tổ, ghi điều đã thấy; sổ tự đếm.
+- **Chương trình có con số tên là `p_alarm`.** Mô hình cho ra số từ 0 đến 1 và mã nguồn gọi nó là xác suất theo thói quen của ngành. Đọc nó như một điểm, đừng đọc như phần trăm.
+
+*Tự kiểm:* bảng `final_calibration.csv`, dòng `ece` trong [`final.json`](../reports/final.json); phép đổi là hàm `nested_probability` trong [`05_analysis.py`](../scripts/05_analysis.py).

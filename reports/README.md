@@ -58,7 +58,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `tables/final_sweep.csv` | Mốc bao nhiêu giờ, gộp bao nhiêu giờ |
 | `tables/final_sampling.csv` | Mỗi ngày ghi mấy bản |
 | `tables/final_weather.csv` | Nhắc nhầm theo giờ, nhiệt độ, độ ẩm, gió |
-| `tables/final_confusion.csv`, `final_calibration.csv` | Ba trạng thái nhầm với nhau ra sao; xác suất có đáng tin không |
+| `tables/final_confusion.csv`, `final_calibration.csv` | Ba trạng thái nhầm với nhau ra sao; điểm đổi sang phần trăm thì đúng tới đâu ([câu 41](../docs/phan_bien.md#41-điểm-của-máy-có-phải-là-phần-trăm-chắc-chắn-không)) |
 
 **Lý do của đèn** (tạo bởi `10_why.py`)
 

@@ -101,7 +101,7 @@ Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên
 | Ai trả lời | Tên, phiên bản, mã băm của mô hình và bộ luật | Biết câu trả lời đến từ mô hình nào |
 | Nhận gì | Mã băm âm thanh, số byte, định dạng, độ dài, tần số mẫu | Xác nhận đúng tệp khi người dùng gửi lại |
 | Từng bước | Thời gian giải mã, nạp mô hình, phân tích | Biết chậm ở đâu |
-| Trả gì | Kết luận, xác suất, điểm thô, mốc, ngưỡng, lý do chưa chắc | Giải thích kết luận |
+| Trả gì | Kết luận, điểm 0 đến 1 của mô hình ([không phải phần trăm chắc chắn](phan_bien.md#41-điểm-của-máy-có-phải-là-phần-trăm-chắc-chắn-không)), điểm thô, mốc, ngưỡng, lý do chưa chắc | Giải thích kết luận |
 | Lỗi | Bước hỏng, loại lỗi, lời báo | Gỡ lỗi |
 
 Tệp nằm ở `data/traces/suy_luan-NGÀY.jsonl`, giữ 90 ngày, không vào Git. Đổi thư mục bằng `BEEHIVE_TRACE_DIR`, tắt bằng `BEEHIVE_TRACE=0`. Ghi truy vết hỏng thì chỉ đếm, không làm hỏng lần phân tích.
@@ -186,7 +186,7 @@ python -m pytest tests/test_in_browser.py
 
 **Thư viện có lỗ hổng đã biết** thì soi bằng `pip-audit -r requirements.txt --no-deps --disable-pip`. Ngày 27/12/2026, pillow, requests, python-multipart và pytest đã lên bản vá; 17 hình của báo cáo vẽ lại không lệch điểm ảnh nào. Riêng `pillow 13.0.0` còn một lỗi chưa ai vá, nằm ở phép chia của `ImageMath`, phần mà kho không dùng. `torch 2.5.1` và `lightgbm 4.6.0` giữ nguyên, vì mô hình phát hành tính và lưu bằng đúng hai bản đó. Lỗ hổng còn lại của chúng chỉ khai thác được khi mở tệp mô hình của kẻ xấu hoặc chạy mã lạ ngay trên máy, nên chỉ mở mô hình của chính kho. Máy chủ không nhận tệp mô hình nào, còn trang tĩnh không dùng thư viện Python.
 
-Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Đặt `BEEHIVE_DATA_DIR` để để dữ liệu ở ổ khác.
+Mỗi lần thử sau bản phát hành là một tệp trong [`scripts/experiments/`](../scripts/experiments), có luật và lệnh chạy ở đầu tệp. Muốn để dữ liệu ở ổ khác thì đặt `BEEHIVE_DATA_DIR`.
 
 `06_export.py` ghi đè mô hình đang phát hành. Chỉ chạy sau khi qua mục 7.
 

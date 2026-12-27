@@ -125,3 +125,27 @@ def test_strict_contrasts_do_not_reward_a_score_that_only_tells_the_season():
     # the first 12 hours of each hive are its mark and are never scored; the daily mean lags the change by design
     assert true["baseline"].sum() == 24 and ranking(true, "score_own", ci=False, contrast="loss")["n"] == 2 * (18 + 40)
     assert true.loc[true["status"] == 1, "score_smooth"].iloc[0] < true.loc[true["status"] == 1, "score_own"].iloc[0]
+
+
+def test_the_surest_hours_that_are_wrong_come_right_after_a_new_queen(monkeypatch):
+    """Question 41 of docs/phan_bien.md says whose hours they are; this works them out again from the published scores."""
+    import csv
+    from importlib import import_module
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "scripts"))
+    from beehive.experiment import add_scores
+
+    rec = add_scores(pd.read_csv(root / "reports" / "predictions" / "final_hive.csv", parse_dates=["time"]))
+    p, _ = import_module("05_analysis").nested_probability(rec, "score_smooth")
+    rec = rec.assign(p=p)[~rec["baseline"].to_numpy()]
+    table, _ = calibration_table(rec["y_alarm"].to_numpy(), rec["p"].to_numpy())
+    with (root / "reports" / "tables" / "final_calibration.csv").open(encoding="utf-8", newline="") as f:
+        assert [int(r["n"]) for r in csv.DictReader(f)] == table["n"].tolist()
+    wrong = rec[(rec["p"] >= 0.9) & (rec["y_alarm"] == 0)]
+    s4 = wrong[wrong["hive"] == "S4"]
+    accepted = rec.loc[(rec["hive"] == "S4") & (rec["status"] == 3), "time"].min()
+    assert (len(wrong), len(s4)) == (57, 56) and s4["time"].between(accepted, accepted + pd.Timedelta(days=4)).all()
+    told = (root / "docs" / "phan_bien.md").read_text(encoding="utf-8")
+    assert "Ở hàng cuối có 57 giờ sai thì 56 giờ là của tổ S4, trong bốn ngày đầu sau khi đàn đã nhận chúa mới." in told

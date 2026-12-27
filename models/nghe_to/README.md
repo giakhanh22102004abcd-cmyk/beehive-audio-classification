@@ -35,7 +35,7 @@
 
 1. Đưa âm thanh về 8 kHz, cắt thành đoạn 5 giây. Đoạn không có tiếng ong bị loại bởi một mô hình riêng (LightGBM, 322 đặc trưng).
 2. Mỗi phút thành 522 đặc trưng tả *độ dao động* của phổ âm. Mức trung bình của độ to và màu âm bị bỏ, vì chúng đi theo micro; chỉ giữ phần chúng dao động.
-3. Hồi quy logistic (C = 0,01) và rừng ngẫu nhiên (400 cây, lá 15) cho ba xác suất: có chúa, mất chúa, chúa mới chưa được nhận. Lấy trung bình hai mô hình.
+3. Hồi quy logistic (C = 0,01) và rừng ngẫu nhiên (400 cây, lá 15) cho ba con số cộng lại bằng 1: có chúa, mất chúa, chúa mới chưa được nhận. Đó là điểm, [không phải phần trăm chắc chắn](../../docs/phan_bien.md#41-điểm-của-máy-có-phải-là-phần-trăm-chắc-chắn-không). Lấy trung bình hai mô hình.
 4. Điểm thô là logit của "không phải có chúa". Trừ điểm trung bình của các bản ghi làm mốc.
 5. Lấy trung bình 24 giờ gần nhất, không tính bản ghi làm mốc, rồi so với hai vạch: 0,1201 là theo dõi, 0,2366 là báo động.
 

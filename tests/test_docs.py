@@ -213,6 +213,17 @@ def test_reason_of_a_lamp_is_told_as_measured():
     assert cells(alarms, "Trong 100 giờ đèn đỏ, số giờ đúng") == [str(of100["day"]), *(str(round(100 * rarer[k])) for k in ("0.20", "0.10", "0.05"))]
 
 
+def test_the_score_is_told_to_be_no_percentage():
+    """Question 41: what a score turned into a percentage on three hives is worth on the fourth."""
+    answer, table = text("docs/phan_bien.md").split("### 41. ")[1], [{k: float(v) for k, v in r.items()} for r in rows("final_calibration.csv")]
+    for row, low, high in (("Dưới 30%", 0, 0.3), ("30 đến 70%", 0.3, 0.7), ("70 đến 90%", 0.7, 0.9), ("**Từ 90%**", 0.9, 1)):
+        bins = [b for b in table if b["bin_low"] > low - 1e-6 and b["bin_high"] < high + 1e-6]
+        hours = sum(b["n"] for b in bins)
+        assert cells(answer, row) == [f"{hours:.0f}", f"{100 * sum(b['n'] * b['observed'] for b in bins) / hours:.0f}"], row
+    assert f"trung bình {100 * json.loads(text('reports/final.json'))['protocols']['hive']['ece']:.0f} điểm" in answer
+    assert f"Ở đây {100 * sum(b['n'] * b['observed'] for b in table) / sum(b['n'] for b in table):.0f} trong 100 giờ được chấm là có chuyện" in answer
+
+
 def test_fault_of_the_source_data_is_told_as_measured():
     answer, log = part("docs/phan_bien.md", "### 5. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 18")
     table = {(r["fitted_on"], r["scored_on"], r["split"]): vn(r["all"]) for r in rows("round18_repeated_minutes.csv")}
