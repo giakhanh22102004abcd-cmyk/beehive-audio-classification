@@ -11,7 +11,7 @@
 | **Mục tiêu** | Giúp người nuôi mở đúng tổ cần mở, thay vì mở lần lượt mọi tổ. |
 | **Điểm nhấn** | So một giờ có vấn đề với một giờ yên ổn của tổ chưa từng nghe, máy xếp đúng **81** trên 100 lần. Ở đợt thay chúa khác và trại khác, **chưa hơn đoán mò** (50). |
 | **Nghe ra gì** | Vấn đề về ong chúa: mất chúa, hoặc có chúa mới mà đàn chưa nhận. Bệnh ấu trùng và ve thì phải nhìn bằng mắt. |
-| **Dùng thử** | [Trang web](#dùng-thử) chạy trọn trong trình duyệt, không gửi âm thanh đi đâu; trên Windows bấm đúp là mở. |
+| **Dùng thử** | [Trang web](#dùng-thử) chạy trọn trong trình duyệt, không gửi âm thanh đi đâu: [chính trình duyệt chặn đường gửi](docs/phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại); trên Windows bấm đúp là mở. |
 | **Tự kiểm chứng** | [Một lệnh, 5 giây](#tự-kiểm-chứng): tính lại mọi con số chính từ điểm từng giờ. |
 | **Không dùng để** | Kết luận tổ khỏe, gọi tên bệnh, hoặc thay việc mở tổ. |
 

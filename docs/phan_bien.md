@@ -674,13 +674,14 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 | Tin nhắn chữ | Máy chủ của ntfy, Zalo hoặc Telegram | Ai biết tên kênh ntfy; những điện thoại đã nối với bot Zalo; người trong nhóm Telegram |
 | Mười giây tiếng kèm tin | Như trên | Như trên. Mặc định tắt |
 
+- **Trang tự khóa đường ra.** Lời "không gửi đi đâu" không chỉ là lời hứa: trong trang có một dòng dặn trình duyệt chặn đường gửi sang nơi khác (Content-Security-Policy), kể cả khi một thư viện bị cài mã xấu. Một [phép thử](../tests/test_in_browser.py) mở trang thật rồi tìm cách gửi tiếng ra ngoài bằng sáu đường và chèn thêm một đoạn mã lạ; tất cả bị chặn. Hai đường thì không dòng dặn nào chặn được: đưa cả trang sang địa chỉ khác, mà như vậy người xem thấy ngay, và gọi thẳng từ máy này sang máy kia. Mã của trang không dùng cả hai, cũng do phép thử đó kiểm.
 - **Vì sao mới có mã.** Tới sáng 27/12/2026, trang của trạm không khóa: ai cùng Wi-Fi cũng xem được sổ, nghe được bản ghi và ghi được một lần mở tổ. Tài liệu có nói, nhưng nói không thay được khóa.
 - **Mã làm việc thế nào.** Sáu số, mỗi điện thoại nhập một lần; sai mười lần trong mười phút thì thôi nhận máy mới. Dò hết một triệu mã theo nhịp đó mất gần hai năm. Nhãn dán thùng không mang mã, nên người đi ngang chụp nhãn cũng không vào được.
 - **Mã không làm được gì.** Trang chạy bằng `http`, không mã hóa. Ai nghe lén được mạng Wi-Fi thì đọc được cả mã lẫn sổ. Nó chặn người tò mò, không chặn người rành mạng.
 - **Người trong trại phải được báo trước** là có micro. Nghe xong thì xóa tệp cũng được: sổ vẫn giữ điểm của từng bản. Trạm không tự xóa, vì bản ghi quanh ngày mất chúa là thứ quý nhất để kiểm lại máy.
 - **Chưa ai ngoài nhóm soi phần này.** Nhóm tự thử những cách vào quen thuộc: giả làm máy trạm, trang web lạ trỏ tên miền về máy trạm, dò mã, đường dẫn bỏ quên.
 
-*Tự kiểm:* [`src/beehive/door.py`](../src/beehive/door.py); [tám phép thử](../tests/test_door.py), trong đó một phép đếm mọi đường dẫn của máy chủ và đòi mỗi đường phải nằm sau khóa, hoặc được kể tên kèm lý do.
+*Tự kiểm:* [`src/beehive/door.py`](../src/beehive/door.py); [mười phép thử](../tests/test_door.py), trong đó một phép đếm mọi đường dẫn của máy chủ và đòi mỗi đường phải nằm sau khóa, hoặc được kể tên kèm lý do.
 
 ### 36. Không có tin thì là trại yên, hay máy hỏng?
 

@@ -19,3 +19,5 @@
 *.npz binary
 *.bin binary
 *.wasm binary
+*.mp3 binary
+*.mp4 binary

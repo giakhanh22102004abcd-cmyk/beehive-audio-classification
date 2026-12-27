@@ -54,15 +54,36 @@ from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 MAX_BYTES = 200 * 1024 * 1024
 ALLOWED = (".wav", ".flac", ".ogg", ".mp3")
-mimetypes.add_type("application/manifest+json", ".webmanifest")
-mimetypes.add_type("model/gltf-binary", ".glb")
+KINDS = {".webmanifest": "application/manifest+json", ".glb": "model/gltf-binary", ".js": "text/javascript", ".css": "text/css", ".json": "application/json", ".wasm": "application/wasm",
+         ".svg": "image/svg+xml", ".webp": "image/webp", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2", ".ogg": "audio/ogg", ".mp3": "audio/mpeg", ".mp4": "video/mp4", ".vtt": "text/vtt"}
+for _end, _kind in KINDS.items():   # Windows keeps its own list, in which another program may have called .js plain text: no browser runs that
+    mimetypes.add_type(_kind, _end)
 MAX_ENTRIES = 5000  # a notebook of one hive: a recording every hour for half a year
 HERE = ("127.0.0.1", "::1", "localhost")
 TICKET, A_YEAR = "nghe-to", 365 * 24 * 3600  # the cookie of a phone that has given the yard's code
 
 
+class Careful:
+    """Every answer tells the browser: take a file only for what it is said to be, show this page in no other site's frame, and tell no other site where the reader came
+    from. What the page itself may do stands in the page (web/build_page.py, ``allowed``)."""
+
+    SAID = [(b"x-content-type-options", b"nosniff"), (b"content-security-policy", b"frame-ancestors 'none'"), (b"referrer-policy", b"same-origin")]
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        async def speak(message):
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": [*message.get("headers", []), *self.SAID]}
+            await send(message)
+
+        await self.app(scope, receive, speak if scope["type"] == "http" else send)
+
+
 def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
     app = FastAPI(title="Nghe Tổ", docs_url="/api/docs", redoc_url=None)
+    app.add_middleware(Careful)
     lock = threading.Lock()
     state: dict = {}
     tracer = tracer or Tracer()

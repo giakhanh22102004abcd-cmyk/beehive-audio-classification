@@ -7,6 +7,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
+| [28/12/2026](#28122026) | Lời hứa "tiếng ong không gửi đi đâu" nay do chính trình duyệt giữ |
 | [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Máy ghi tự ráp 307.000 đồng, tự gửi về trạm; một lệnh chạy trọn đường từ micro tới tin nhắn, chưa ráp chiếc nào thật. Riêng tiền công chưa đủ bù một máy mua sẵn. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ. Đàn bỏ đi hay chết thì trạm thôi nhắn nhầm là hết pin. Ong nội thì không thắp đèn nữa, vì thử thấy đèn sai |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
@@ -16,6 +17,15 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 | [09/12/2026](#09122026) | Tìm dữ liệu mới, thử 10 hướng, không hướng nào hơn |
 | [08/12/2026](#08122026) | Phát hành bản 2 và trang web |
 | [07/12/2026](#07122026) | Làm lại từ đầu sau khi thấy cách chấm cũ sai |
+
+## 28/12/2026
+
+> **Mục tiêu:** những điều trang hứa thì có thứ khác đứng ra giữ, không chỉ là lời nói.\
+> **Điểm nhấn:** trình duyệt chặn đường gửi tiếng ong ra ngoài. Không đổi mô hình.
+
+- **Trang tự khóa đường ra.** Trang vẫn nói không gửi âm thanh đi đâu, và đúng là không gửi. Nhưng một thư viện bị cài mã xấu, hay một lần sửa nhầm, là lời ấy sai mà không ai biết. Nay ngay đầu trang có một dòng dặn trình duyệt chỉ nói chuyện với chính nơi đã mở trang. Phép thử mở trang thật rồi thử gửi ra ngoài bằng sáu đường, cả sáu bị chặn. Hai đường mà không dòng dặn nào chặn được thì ghi rõ, và mã của trang không dùng tới ([câu 35](docs/phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)).
+- **Máy chủ của trạm cũng dặn thêm ba điều.** Tệp là gì thì trình duyệt chỉ được hiểu đúng như vậy, không trang nào khác được lồng trang này vào khung của mình, và không nơi nào khác biết người xem từ đâu tới.
+- **Một lỗi chờ sẵn trên Windows.** Windows có danh sách riêng về loại tệp, và chương trình khác có thể đã sửa nó: khi đó tệp `.js` bị gọi là văn bản thường, trình duyệt không chịu chạy, trang của trạm trắng trơn. Nay máy chủ tự gọi tên mười lăm loại tệp của trang, và phép thử đòi loại nào cũng có tên.
 
 ## 27/12/2026
 

@@ -142,3 +142,24 @@ def test_every_route_of_the_yard_stands_behind_the_door(yard):
     app = server.create_app(analyzer, ROOT / "web" / "static")
     routes = {r.path: [d.call.__name__ for d in r.dependant.dependencies] for r in app.routes if isinstance(r, APIRoute)}
     assert {path for path, needs in routes.items() if "guest" not in needs} == free and len(routes) > len(free)
+
+
+def test_every_answer_asks_the_browser_to_be_careful(yard):
+    """Whatever is asked for, and whoever asks: a file is taken only for what it is said to be, no other site may show the page in a frame of its own, none learns the address."""
+    said = {"x-content-type-options": "nosniff", "content-security-policy": "frame-ancestors 'none'", "referrer-policy": "same-origin"}
+    phone, own = yard(), yard("127.0.0.1", "http://127.0.0.1:8000")
+    for r in (phone.get("/"), phone.get("/nav.js"), phone.get("/khong-co"), phone.get("/api/health"), phone.get(PRIVATE[0]), own.get(PRIVATE[0])):
+        assert {k: r.headers.get(k) for k in said} == said, r.url
+
+
+def test_every_file_of_the_page_is_said_to_be_what_it_is(yard):
+    """A browser runs no script that is called plain text, and Windows may call it that (web/server.py, KINDS). So every kind of file the page has is named there."""
+    import server
+
+    static, phone = ROOT / "web" / "static", yard()
+    ends = {f.suffix for f in static.rglob("*") if f.is_file()} - {".txt", ".html", ".bin"}   # these three are right everywhere, or only read by the page's own code
+    assert ends <= set(server.KINDS), ends - set(server.KINDS)
+    for end in ends:
+        f = min((f for f in static.rglob(f"*{end}")), key=lambda f: f.stat().st_size)
+        r = phone.get("/" + f.relative_to(static).as_posix())
+        assert r.status_code == 200 and r.headers["content-type"].split(";")[0] == server.KINDS[end], f.name

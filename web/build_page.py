@@ -323,6 +323,17 @@ def misleads() -> dict:
     return {"ENGINE_NEAR": per100(engine["N1"]), "ENGINE_FAR": per100(engine["N2"]), "MISLEADS": rows, "DOUBT": wrong, "MISLEADS_LIMIT": per100(LIMIT), "ENGINE_MARK": per100(dict((t.what, s) for t, s in trials)["Ghi tiếng lúc khỏe khi máy nổ đang chạy"]), "MISLEADS_AT": f"{100 * LIMIT / full:.2f}%"}
 
 
+def allowed(page: str) -> str:
+    """What the browser may do for this page (Content-Security-Policy): everything comes from the page's own address, and nothing goes to another.
+    ``wasm-unsafe-eval`` lets the unpacker of the 3D model and the reader of OGG files start; ``blob:`` is what the page itself made: sounds, pictures of
+    the model. Bars in the page carry their length in a style of their own. The one script inside the page is named by its hash."""
+    inside = re.findall(r"<script>(.*?)</script>", page, re.S)
+    hashes = " ".join(f"'sha256-{base64.b64encode(hashlib.sha256(x.encode('utf-8')).digest()).decode()}'" for x in inside)
+    rules = {"default-src": "'self'", "script-src": f"'self' 'wasm-unsafe-eval' {hashes}", "style-src": "'self' 'unsafe-inline'", "img-src": "'self' data: blob:",
+             "media-src": "'self' blob:", "connect-src": "'self' blob:", "object-src": "'none'", "base-uri": "'none'", "form-action": "'none'"}
+    return "; ".join(f"{k} {v}" for k, v in rules.items())
+
+
 def goals(rows: list[tuple[str, str, str]]) -> tuple[str, str]:
     """The project's goals, each with what was measured and how far it got; then the count in words."""
     words = {"yes": "Đạt", "part": "Một phần", "no": "Chưa đạt"}
@@ -624,6 +635,7 @@ def main(check: bool = False) -> int:
         return 1
     for k, v in tokens.items():
         page = page.replace(f"@@{k}@@", v if k in RAW else html.escape(v, quote=False))
+    page = page.replace("@@ALLOWED@@", allowed(page))   # last, for it carries the hash of a script with tokens of its own
     left = sorted(set(re.findall(r"@@([A-Z0-9_]+)@@", page)))
     if left:
         print(f"unfilled tokens: {left}", file=sys.stderr)
