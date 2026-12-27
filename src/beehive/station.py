@@ -679,25 +679,27 @@ class Station:
         by = {k: [(key, here[key]["now"]) for key in them] for k, them in self.today().items()}
         last = {key: them[-1] for key, them in openings.read(self.yard).items()}
         names = lambda k: listed(place(key)[0] for key, _ in by[k])  # noqa: E731
-        lines = []
+        lines: list[str] = []
+
+        def group(title: str, hives: list[tuple[str, dict]], tell: Callable[[str, dict], str]) -> None:
+            lines.append(title)
+            lines.extend(f"- {keeper.named(*place(key))}: {tell(key, n)}" for key, n in hives[:LONGEST])
+            if len(hives) > LONGEST:
+                lines.append(f"Và {len(hives) - LONGEST} tổ nữa.")
+
+        def agreed(key: str, _: dict) -> str:
+            late = openings.due(last[key], self.now().date().isoformat())
+            return last[key]["ask"] + (f" Quá hẹn {late} ngày." if late else "")
+
         if by["due"]:
-            lines.append("TỚI HẸN XEM LẠI:")
-            for key, _ in by["due"][:LONGEST]:
-                late = openings.due(last[key], self.now().date().isoformat())
-                lines.append(f"- {keeper.named(*place(key))}: {last[key]['ask']}" + (f" Quá hẹn {late} ngày." if late else ""))
-            if len(by["due"]) > LONGEST:
-                lines.append(f"Và {len(by['due']) - LONGEST} tổ nữa.")
+            group("TỚI HẸN XEM LẠI:", by["due"], agreed)
         if by["alarm"]:
-            lines.append("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:")
-            lines += [f"- {keeper.named(*place(key))}: {n['why']}" for key, n in sorted(by["alarm"], key=lambda x: -x[1]["score"])[:LONGEST]]
-            if len(by["alarm"]) > LONGEST:
-                lines.append(f"Và {len(by['alarm']) - LONGEST} tổ nữa.")
+            group("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:", sorted(by["alarm"], key=lambda x: -x[1]["score"]), lambda _, n: n["why"])
             lines.append("Tìm ong chúa, trứng mới, mũ chúa.")
         if by["watch"]:
             lines.append(f"GHI ÂM THÊM 1–2 ngày: {listed((keeper.named(*place(key)) for key, _ in by['watch']), '; ')}.")
         if by["wait"]:
-            lines.append("ĐÃ MỞ, CHỜ NGÀY HẸN:")
-            lines += [f"- {keeper.named(*place(key))}: {keeper.FOUND[last[key]['found']]}, xem lại {date.fromisoformat(last[key]['again']):%d/%m}." for key, _ in by["wait"][:LONGEST]]
+            group("ĐÃ MỞ, CHỜ NGÀY HẸN:", by["wait"], lambda key, _: f"{keeper.FOUND[last[key]['found']]}, xem lại {date.fromisoformat(last[key]['again']):%d/%m}.")
         if by["none"]:
             lines.append(f"Chưa đủ bản ghi: {names('none')}.")
         if by["ok"]:

@@ -45,6 +45,7 @@ trai/
     ...
   so-tram.json                    sổ của trạm, tự tạo
   so-tram.du-phong.json           sổ của ngày hôm trước, tự tạo, phòng khi tệp trên bị hỏng
+  so-mo-to.json                   các lần mở tổ mà điện thoại ghi về, tự tạo
   so-ghi-<tên máy>.json           ghi chú của máy thu tiếng: micro nào không ghi được, vì sao
 ```
 
@@ -168,6 +169,21 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 | **5 tổ (khu A, khu B): tiếng hơi lạ** | Hơn ba tổ cùng có một chuyện trong một lượt thì gộp một tin, mỗi tổ một dòng |
 | **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do. Tổ đã mở, đang chờ ngày hẹn thì nằm mục riêng. Tổ nào ghi bằng tệp nén mạnh quá, micro nào hỏng, ổ đĩa còn dưới mười ngày thì có thêm một dòng |
 
+Tin mỗi sáng xếp sẵn theo việc phải làm. Tin dưới đây do trạm viết khi nghe bản ghi thật xếp thành một trại năm tổ; hai lần mở tổ thì đặt ra để thử:
+
+```text
+Trại hôm nay, 27/12: 2 tổ cần mở (khu B, khu A)
+TỚI HẸN XEM LẠI:
+- Tổ 4, khu B: Trên cầu đã đánh dấu có mũ chúa mới không?
+MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:
+- Tổ 1, khu A: 4 giờ nay đàn kêu khác nhiều so với lúc khỏe.
+Tìm ong chúa, trứng mới, mũ chúa.
+ĐÃ MỞ, CHỜ NGÀY HẸN:
+- Tổ 2, khu A: có mũ chúa, xem lại 22/01.
+Chưa cần mở: Tổ 3, Tổ 5.
+Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.
+```
+
 Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, để máy hỏng không trông giống tổ yên ổn:
 
 | Tin | Khi nào |
@@ -180,7 +196,7 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 | **Trạm không nghe được trại** | Ba lượt liền không đọc được thư mục: ổ rời ra, mất đường mạng, ổ đầy. Có lại thì nhắn tiếp một tin và tự nghe bù |
 | **Tổ 7, khu B: không thấy thư mục** | Thư mục của tổ không còn trong ba lượt liền |
 
-**Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Tin mỗi sáng thôi giục tổ đó; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù. Các lần mở nằm trong tệp `so-mo-to.json` ở thư mục của trại.
+**Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Tin mỗi sáng thôi giục tổ đó; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù.
 
 Còn một chuyện trạm không tự nhắn được: chính nó tắt. **Sáng nào quá 6 giờ mà không có tin của trại thì ra xem máy trạm.**
 
