@@ -695,12 +695,14 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 | Đồng hồ máy ghi chạy sai | Trạm: ngày giờ bị sai | Ngay bản ghi đầu tiên |
 | Ổ đĩa của trạm sắp đầy | Trạm | Trước ba ngày |
 | Thư mục của trại không đọc được | Trạm: không nghe được trại | Ba lượt, chừng 15 phút |
+| Chỉ một tổ không đọc được | Trạm: không mở được thư mục của tổ đó, các tổ khác vẫn nghe | Ba lượt, chừng 15 phút |
 | **Máy trạm mất điện, mất mạng, bị tắt** | **Điện thoại: trạm im từ mấy giờ** | **12 giờ; rơi vào ban đêm thì chờ tới 6 giờ 15 sáng** |
 | Trang mở sẵn mà trạm không trả lời | Dòng nhắc trên trang: đèn là của lúc mấy giờ | Một phút |
 
 - **Máy đã tắt thì báo bằng cách nào.** Mỗi giờ trạm gửi sẵn cho ntfy một tin hẹn 12 giờ sau mới phát, và tin sau thay tin trước. Trạm còn chạy thì tin ấy luôn bị hoãn. Trạm tắt thì không còn ai hoãn nó nữa. Cách này có từ máy xe lửa: người lái buông tay là tàu tự hãm.
 - **Vì sao 12 giờ.** Ngắn hơn thì mỗi lần cúp điện vài tiếng, hay một máy tính nhà tắt ban đêm, đều thành báo nhầm. Đèn cần cả ngày bản ghi mới đổi màu, nên biết muộn nửa ngày không làm lỡ việc.
 - **Chỗ còn hở.** Zalo và Telegram không cho hẹn tin, nên trại chỉ dùng hai đường đó thì phải dựa vào tin mỗi sáng: sáng nào không có là ra xem máy. Lúc đặt Zalo, trạm nói rõ điều này và mời đặt thêm ntfy. Điện thoại tắt tiếng hay chặn thông báo của ntfy thì không ai biết. Máy chủ ntfy.sh miễn phí và không hứa hẹn gì.
+- **Trạm qua bão lỗi có quên gì không.** Phép thử [`test_storm.py`](../tests/test_storm.py) cho một trại sáu tổ sống sáu ngày hai lần. Một lần mọi thứ chạy tốt. Lần kia ổ đĩa, mạng và điện hỏng ngẫu nhiên hơn hai trăm lần, ngay giữa lúc trạm đang làm việc. Bão tan, sổ của trạm, các lần mở tổ và tin cuối cùng về từng tổ phải giống hệt lần yên ổn. Lần chạy đầu tiên, 9 trong 12 cơn bão làm mất tin, có cả tin "ong chúa có vấn đề": trạm ghi là đã báo trước khi báo. Đã sửa ngày 28/12/2026; 100 cơn bão sau đó không mất tin nào.
 - **Máy tốt, tin thông, mà vẫn im thì chưa chắc tổ yên.** Trong trại dựng từ bản ghi thật, máy để sót sáu tổ có chuyện. Đèn xanh không thay được lịch mở định kỳ.
 
 *Tự kiểm:* `pytest tests/test_station.py -k "power or stopped or cut or keep or away"` cho cúp điện ở sáu giờ khác nhau trong ngày. Mỗi lần đẩy mã lên, GitHub còn thử với một máy chủ ntfy thật ([`tests/test_ntfy_that.py`](../tests/test_ntfy_that.py)).

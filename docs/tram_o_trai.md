@@ -228,6 +228,7 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 | **Ổ đĩa của trạm sắp đầy** | Chỉ còn chỗ cho dưới ba ngày ghi âm |
 | **Trạm không nghe được trại** | Ba lượt liền không đọc được thư mục: ổ rời ra, mất đường mạng, ổ đầy. Có lại thì nhắn tiếp một tin và tự nghe bù |
 | **Tổ 7, khu B: không thấy thư mục** | Thư mục của tổ không còn trong ba lượt liền |
+| **Tổ 1, khu A: không mở được thư mục** | Thư mục còn đó mà ba lượt liền không đọc được, như khi thẻ nhớ hỏng một chỗ. Các tổ khác vẫn được nghe. Mở lại được thì nhắn tiếp một tin |
 
 **Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Trạm thôi giục tổ đó, cả trong tin mỗi sáng lẫn khi đèn xanh rồi đỏ lại; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù.
 
@@ -292,7 +293,8 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 
 **Những gì trạm tự lo khi không có ai ở cạnh**
 
-- Mất thư mục chia sẻ, ổ đĩa rời ra, một tệp lạ: lượt đó bỏ dở, lượt sau làm lại. Trạm không tắt.
+- Mất thư mục chia sẻ, ổ đĩa rời ra, một tệp lạ: lượt đó bỏ dở, lượt sau làm lại, và không tin nào mất. Trạm không tắt.
+- Thư mục của một tổ không mở được: các tổ khác vẫn được nghe.
 - Cúp điện lúc đang ghi sổ: sổ cũ còn nguyên, vì sổ mới chỉ thay chỗ khi đã nằm trọn trên đĩa. Sổ hỏng vì đĩa thì trạm lấy sổ của ngày hôm trước và nghe lại phần còn thiếu.
 - Mạng trả lời lung tung, như trang đăng nhập của nhà nghỉ, hay một nơi nhận tin bị hỏng: tin được giữ lại, các nơi khác vẫn nhận, cửa sổ của trạm nói nơi nào chưa gửi được.
 - Lỡ chạy thêm một trạm trên cùng thư mục: trạm sau tự dừng và nói vì sao, nên không tin nào tới hai lần.

@@ -168,9 +168,11 @@ def clip(places: list[tuple[Path, float]], alike: bool = True) -> bytes | None:
 
 # ---------------------------------------------------------------- the notebook of the yard
 def book_in(path: Path) -> dict | None:
+    """The notebook in that file, None where there is none or it is spoiled. One that cannot be read now raises ``OSError``: with an older one in
+    its place the keeper would be told everything again, and the phones would show the lamps of yesterday."""
     try:
         book = json.loads(openings.text_of(path) or "")
-    except (OSError, ValueError):
+    except ValueError:
         return None
     return book if isinstance(book, dict) and isinstance(book.get("hives"), dict) else None
 
@@ -335,6 +337,10 @@ def listed(names: Iterable[str], between: str = ", ") -> str:
     return between.join(names[:LONGEST]) + (f" và {len(names) - LONGEST} tổ nữa" if len(names) > LONGEST else "")
 
 
+class Shut(Exception):
+    """The folder of one hive that cannot be opened: no reason to hear none of the others."""
+
+
 class Station:
     """``analyzer`` needs ``analyze(samples, rate, with_picture=False)`` and ``card``; ``send`` names the ways to reach a phone."""
 
@@ -382,7 +388,11 @@ class Station:
         out: dict[str, Path] = {}
         inside = lambda p: sorted(q for q in p.iterdir() if q.is_dir() and not q.name.startswith((".", "_")))  # noqa: E731
         for p in inside(self.yard):
-            below = inside(p)
+            try:
+                below = inside(p)
+            except OSError:   # what is known of it stays; ``look`` tells that it cannot be opened
+                out |= {key: self.yard / key for key in self.book["hives"] if key == p.name or key.startswith(f"{p.name}/")}
+                continue
             bare = MARK_FOLDER not in {q.name for q in below} and not any(q.suffix.lower() in SOUNDS for q in p.iterdir())
             zone = bare and (below or keeper.nice(p.name).startswith("Khu "))
             out |= {f"{p.name}/{q.name}": q for q in below} if zone else {p.name: p}
@@ -462,11 +472,15 @@ class Station:
         The healthy sound is what lies in ``khoe`` now: whoever changes the microphone takes the old files out and puts new
         ones in. An empty ``khoe`` changes nothing, so making room on the disk does not put the lamp out."""
         healthy = folder / MARK_FOLDER
-        here = {p.name for p in healthy.iterdir() if p.suffix.lower() in SOUNDS} if healthy.is_dir() else set()
+        try:
+            here = {p.name for p in healthy.iterdir() if p.suffix.lower() in SOUNDS} if healthy.is_dir() else set()
+            new = self.unheard(folder, hive["entries"])
+        except OSError as fault:
+            raise Shut(fault.strerror or str(fault)) from fault
         for e in hive["entries"]:
             if here and e["mark"] and e["file"] not in here:
                 e["mark"], self.heard = False, True
-        for n, (path, mark) in enumerate(self.unheard(folder, hive["entries"]), 1):
+        for n, (path, mark) in enumerate(new, 1):
             try:
                 heard = self.hear(path, mark)
             except OSError:   # gone again, or a disk that stutters: the next pass tries once more
@@ -496,13 +510,34 @@ class Station:
 
     # ------------------------------------------------------------ one pass
     def scan(self) -> list[dict]:
-        """Read what is new, light the lamps, tell the keeper. Returns the messages of this pass."""
+        """Read what is new, light the lamps, tell the keeper. Returns the messages of this pass. One that breaks off half way has told nobody
+        anything yet, so of all that it has written down it keeps only the recordings it has heard: the next one finds the same news again."""
         now, folders = self.now(), self.folders()
         self.settle(folders)
-        hives = self.book["hives"]
-        if hives and not folders:   # a disk that has come loose leaves an empty folder behind
+        if self.book["hives"] and not folders:   # a disk that has come loose leaves an empty folder behind
             raise FileNotFoundError(errno.ENOENT, "Thư mục của trại trống", str(self.yard))
+        before = self.state()
+        try:
+            messages = self.look(folders, now)
+        except BaseException:
+            self.back_to(json.loads(before))
+            raise
+        self.book["waiting"] = self.deliver(self.book["waiting"] + messages)
+        self.save()
+        return messages
+
+    def back_to(self, before: dict) -> None:
+        """Everything but the recordings as it was. A hive that is called told, and has not been told of, would never be."""
+        hives = self.book["hives"]
+        for key, h in hives.items():
+            hives[key] = {**before["hives"].get(key, {"told": "ok", "quiet": False}), "entries": h["entries"]}
+        self.book = {**before, "hives": hives}
+
+    def look(self, folders: dict[str, Path], now: datetime) -> list[dict]:
+        """Every hive heard and its lamp lit; the messages that follow from it."""
+        hives = self.book["hives"]
         news: list[tuple[str, str, dict]] = []   # hive, what kind of news, its state
+        shut: dict[str, Shut] = {}
         opened, day = openings.read(self.yard), now.date().isoformat()
         for key, folder in folders.items():
             hive, them = hives.setdefault(key, {"entries": [], "told": "ok", "quiet": False}), opened.get(key, [])
@@ -511,7 +546,14 @@ class Station:
             hive.setdefault("marked", self.healthy(as_counted(hive["entries"])).get("from", ""))   # a notebook from before this was told
             if (since := openings.renewed(them)[0]) and hive.get("renewed", "") != since:   # another colony or place, another healthy sound: nothing has been told of it yet
                 hive["renewed"], hive["told"] = since, "ok"
-            self.listen(hive, folder)
+            try:
+                self.listen(hive, folder)
+                if hive.pop("shut", 0) >= STANDS:
+                    news.append((key, "open", {"how": "Bản ghi trong lúc đó, tệp nào còn thì đã được nghe bù."}))
+            except Shut as fault:
+                shut[key], hive["shut"] = fault, hive.get("shut", 0) + 1
+                if hive["shut"] == STANDS:
+                    news.append((key, "shut", {"how": f"Máy trạm không mở được thư mục của tổ này ({fault}), nên không nghe được bản ghi mới. Xem lại ổ đĩa hay thẻ nhớ. Các tổ khác vẫn được nghe."}))
             entries = [e for e in as_counted(hive["entries"]) if e["t"] >= since]   # what was heard before belongs to another colony, or another place
             whole = self.healthy(entries)
             if whole and whole["from"] != hive["marked"]:
@@ -534,12 +576,16 @@ class Station:
                 news.append((key, "blind", state))
             hive["blind"] = state["blind"]
             colour, was, last = state["steady"], hive["told"], openings.agreed(them)
-            if openings.waits(last, "hush" if state["hush"] else state["lamp"], day):
-                colour = None   # queen cells that need four weeks of peace, a new queen not accepted yet: the lamp is red as it must be, and nobody is sent there before the day agreed
+            # queen cells that need four weeks of peace, a new queen not accepted yet: the lamp is red as it must be, and nobody is sent there before the day
+            # agreed. From that day on the morning's list asks for the hive, so the phone does not ring for it at midnight
+            if openings.waits(last, "hush" if state["hush"] else state["lamp"], day if self.morning is None else ""):
+                hive["told"], colour = (colour or was) if self.morning is not None else was, None
             if colour and not silent and colour != was:
                 if RANK[colour] > RANK[was] or colour == "ok" or was == "hush":   # from red to amber says nothing new: the hive is still to be watched
                     news.append((key, colour, state))
                 hive["told"] = colour
+        if shut and len(shut) == len(folders):   # the disk, or the way to it
+            raise next(iter(shut.values())).__cause__ or OSError(errno.EIO, "Không mở được thư mục nào")
         for key in [k for k in hives if k not in folders]:   # sold, thrown away, or on a disk that is not there
             hives[key]["away"] = hives[key].get("away", 0) + 1
             if hives[key]["away"] == STANDS:
@@ -552,8 +598,6 @@ class Station:
             red = [*today["hush"], *today["due"], *today["alarm"]]
             title = f"Trại hôm nay, {now:%d/%m}: " + (told_together(red).replace("tổ", "tổ cần mở", 1) if red else "chưa tổ nào phải mở")
             messages.append(self.yard_message(title, self.letter(), self.worst(), now))
-        self.book["waiting"] = self.deliver(self.book["waiting"] + messages)
-        self.save()
         return messages
 
     def turn(self) -> list[dict]:
@@ -648,7 +692,7 @@ class Station:
 
     def messages(self, news: list[tuple[str, str, dict]], now: datetime) -> list[dict]:
         """One message for every hive with news; one for all of them where more than ``TOGETHER`` have the same."""
-        titles = {"silent": "không có bản ghi", "blind": "không nghe rõ ong", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "micro": "cần xem lại micro", "mark": "đã có tiếng lúc khỏe"}
+        titles = {"silent": "không có bản ghi", "blind": "không nghe rõ ong", "clock": "ngày giờ của máy ghi bị sai", "gone": "không thấy thư mục", "shut": "không mở được thư mục", "open": "đã mở lại được thư mục", "micro": "cần xem lại micro", "mark": "đã có tiếng lúc khỏe"}
         out = []
         for kind in dict.fromkeys(k for _, k, _ in news):
             these = [(key, state) for key, k, state in news if k == kind]

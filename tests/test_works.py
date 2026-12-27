@@ -97,7 +97,7 @@ def test_a_new_queen_is_given_her_week(tmp_path):
     s.now = lambda: NOW + timedelta(days=6, hours=2)
     hourly(tmp_path, "Khu A/Tổ 4", NOW + timedelta(days=6, hours=-12), [0.9] * 14)
     s.scan()
-    assert [m["title"] for m in sent[1:]] == ["Tổ 4, khu A: ong chúa có vấn đề", "Trại hôm nay, 16/07: 1 tổ cần mở (khu A)"]
+    assert [m["title"] for m in sent[1:]] == ["Trại hôm nay, 16/07: 1 tổ cần mở (khu A)"]   # the list asks for it; the phone does not ring once more, least of all at midnight
     assert "TỚI HẸN XEM LẠI:\n- Tổ 4, khu A: Chúa mới đã đẻ chưa? Tìm trứng mới." in sent[-1]["text"]
 
 

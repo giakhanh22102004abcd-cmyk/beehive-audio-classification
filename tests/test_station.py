@@ -900,6 +900,29 @@ def test_a_lamp_that_comes_and_goes_calls_nobody_before_the_day(yard):
     assert [m["title"] for m in sent if "Tổ 4" in m["title"]] == ["Tổ 4: ong chúa có vấn đề"]
 
 
+def test_one_folder_that_cannot_be_opened_silences_no_other_hive(yard, monkeypatch):
+    """A card with one bad sector: the others are heard, and after three passes the keeper is told which one is not; when all fail it is the disk."""
+    sent: list = []
+    s, bad = station(yard, sent), {"Tổ 1"}
+    real = os.scandir
+
+    def scandir(path):
+        if Path(path).name in bad:
+            raise OSError(errno.EIO, "Input/output error")
+        return real(path)
+
+    monkeypatch.setattr("beehive.station.os.scandir", scandir)
+    for _ in range(STANDS + 2):
+        s.turn()
+    assert s.stuck == 0 and [m["title"] for m in sent] == ["Tổ 4: ong chúa có vấn đề", "Tổ 1: không mở được thư mục"] and "Các tổ khác vẫn được nghe" in sent[1]["text"]
+    bad.clear()
+    s.turn()
+    assert [m["title"] for m in sent[2:]] == ["Tổ 1: đã mở lại được thư mục"] and s.book["hives"]["Tổ 1"]["now"]["lamp"] == "ok"
+    bad |= {"Tổ 1", "Tổ 4"}
+    s.turn()
+    assert s.stuck == 1 and "shut" not in s.book["hives"]["Tổ 1"]
+
+
 # ---------------------------------------------------------------- a file that another program holds, as Windows allows it
 @pytest.fixture
 def held(monkeypatch):

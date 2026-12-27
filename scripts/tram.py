@@ -89,7 +89,14 @@ def main() -> int:
     except ValueError as wrong:
         print(wrong, file=sys.stderr)
         return 1
-    station = Station(a.trai, light.analyzer(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang, native=a.ong_noi)
+    ear = light.analyzer()
+    while True:
+        try:
+            station = Station(a.trai, ear, {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang, native=a.ong_noi)
+            break
+        except OSError as fault:   # held by another program, or a share that is slow to come up: never begun without its notebook
+            print(f"Chưa đọc được sổ của trạm ({fault}). Nửa phút nữa thử lại.", flush=True)
+            time.sleep(30)
     print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
     if a.web:
         station.page = web(a.trai, a.web, not a.khong_khoa, a.doi_ma)
