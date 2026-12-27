@@ -178,19 +178,25 @@ def test_two_red_lamps_that_were_wrong_put_the_healthy_sound_in_doubt(visitor, t
     page = visitor((1366, 768))
     lamps = open_notebook(page, tmp_path)
     red = next(k.split("/")[1] for k, v in lamps.items() if v["lamp"] == "alarm")
-    write = """async ([name, found, day]) => {
+    write = """async ([name, found, days]) => {
       const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)), book = await B.load();
       const h = book.hives.find((x) => x.name === name);
       const well = Math.max(...h.entries.filter((e) => e.mark).map((e) => Date.parse(`${e.t}Z`)));
-      h.checks = found.map((f, i) => ({ t: new Date(well + (day + i) * 864e5).toISOString().slice(0, 16), found: f, st: 'alarm', score: 0.4 }));
+      h.checks = found.map((f, i) => ({ t: new Date(well + days[i] * 864e5).toISOString().slice(0, 16), found: f, st: 'alarm', score: 0.4 }));
       await B.store(book);
     }"""
-    for found, day, asked in ((["queen", "none"], 1, 0), (["queen", "queen"], -9, 0), (["queen", "queen"], 1, 1)):   # days after the healthy sound; before it: that sound is gone
-        page.evaluate(write, [red, found, day])
+    for found, days, asked, waits in (   # days after the healthy sound; before it: that sound is gone
+        (["queen", "none"], [1, 2], 0, 0),
+        (["queen", "queen"], [-9, -8], 0, 0),
+        (["none", "queen", "queen"], [1, 12, 16], 0, 1),   # a new queen has just been taken: the lamp follows some days later, and the old sound stays
+        (["none", "queen", "queen"], [1, 12, 21], 1, 0),   # but not nine days later
+        (["queen", "queen"], [1, 2], 1, 0),
+    ):
+        page.evaluate(write, [red, found, days])
         page.reload()
         page.locator("#hv-hive").select_option(label=red)
         expect(page.locator("[data-lampday]")).to_contain_text(red)
-        assert page.locator("[data-one-twice]").count() == asked, (found, day)
+        assert (page.locator("[data-one-twice]").count(), page.locator("[data-one-healing]").count()) == (asked, waits), (found, days)
     page.locator("[data-one-twice] [data-one-micro='ask']").click()
     yes = page.locator("[data-one-micro='yes']")
     expect(yes).to_be_in_viewport()                                     # the question stands before the eyes, not folded away

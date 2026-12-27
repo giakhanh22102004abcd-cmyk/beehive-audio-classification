@@ -644,7 +644,10 @@ export function start(app) {
         c = h.checks || [],
         score = kept(c),
         reds = c.filter((x) => x.st === 'alarm' && wall(x.t) > since).slice(-2),
-        twice = reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
+        // eggs again after queen trouble: the sound comes back later than the queen, at one hive the lamp was lit until the fifth day (question 28)
+        eggs = c.slice(c.map(lostQueen).lastIndexOf(true) + 1).find((x) => x.found === 'queen'),
+        healing = c.some(lostQueen) && reds.at(-1)?.found === 'queen' && wall(reds.at(-1).t) - wall(eggs.t) <= 7 * DAY,
+        twice = !healing && reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
         unfolded = (shown === h.id && $('.fd-one__recs', rest)?.open) || !!sure; // painting again must not fold what the keeper has opened, nor hide a question
       shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
@@ -680,8 +683,10 @@ export function start(app) {
                 )
                 .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}${
                 twice
-                  ? `<p class="hv-hint" data-one-twice><b>Hai lần đỏ gần nhất, mở ra tổ đều khỏe.</b> Xem lưới micro có bị keo bịt không, chỗ đặt có ồn không. Rồi nhớ lại lúc ghi tiếng khỏe: có mưa to, có máy nổ hay loa chạy gần, hay chưa đủ ${R.mark_hours} bản? Có thì ${fromStation ? 'xóa các tệp trong thư mục “khoe” của tổ rồi ghi lại' : '<button type="button" class="fd-link" data-one-micro="ask">ghi lại tiếng khỏe</button>'}. Không thì giữ nguyên.</p>`
-                  : ''
+                  ? `<p class="hv-hint" data-one-twice><b>Hai lần đỏ gần nhất, mở ra tổ đều khỏe.</b> Đàn mới nhận chúa trong tuần thì cứ chờ. Không phải thì xem lưới micro có bị keo bịt không, chỗ đặt có ồn không. Rồi nhớ lại lúc ghi tiếng khỏe: có mưa to, có máy nổ hay loa chạy gần, hay chưa đủ ${R.mark_hours} bản? Có thì ${fromStation ? 'xóa các tệp trong thư mục “khoe” của tổ rồi ghi lại' : '<button type="button" class="fd-link" data-one-micro="ask">ghi lại tiếng khỏe</button>'}. Không thì giữ nguyên.</p>`
+                  : healing
+                    ? '<p class="hv-hint" data-one-healing><b>Vừa có chúa mới, đèn còn đỏ thêm vài ngày là thường.</b> Tiếng về lại như cũ chậm hơn đàn: ở một tổ thật, đèn còn sáng tới ngày thứ năm sau khi đàn nhận chúa. Đã thấy trứng thì cứ chờ, đừng ghi lại tiếng khỏe.</p>'
+                    : ''
               }</div>`
             : ''
         }
