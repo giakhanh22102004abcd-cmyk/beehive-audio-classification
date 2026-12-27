@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 56 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 57 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 56 lần thử trả lời mười một câu hỏi
+## Đọc nhanh: 57 lần thử trả lời mười hai câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -21,6 +21,7 @@
 | Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
 | Ghi âm thế nào cho đèn chắc? | 14, 43, 44, 45, 46, 48, 49 | Đủ 24 bản mỗi ngày, mỗi bản năm phút; tệp không nén, hoặc nén từ 128 kbit/s và giữ nguyên một loại. Ghi ngắn hơn thì đèn tùy cả giây bắt đầu. Sau mưa to, gió lớn thì chờ đủ 24 giờ khô ráo. Máy tự chỉnh âm lượng thì thử bằng máy tính, không hại |
 | Đàn bỏ đi hay chết thì có biết không? | 54 | Báo bằng độ to của tiếng ong, không bằng mô hình. Chưa lần nào báo nhầm trên bảy đàn còn ong, 76 ngày ghi âm; chưa đo được bắt trúng bao nhiêu |
+| Ong trét keo bịt micro thì đèn còn đúng không? | 57 | Không: lưới còn một trong hai mươi lỗ thì đèn đổi màu ở 47 trong 100 giờ. Dấu hiệu đem thử chỉ bắt được một trong ba mức bịt, nên phải cạo lưới mỗi lần mở tổ |
 | Một máy ghi chia cho nhiều tổ được không? | 56 | Tới bốn tổ: rẻ gần ba lần, nhưng mất chúa trung bình 83 giờ mới biết thay vì 27, và 29 trong 100 lần không có tin |
 | Ong nội thì dùng được không? | 55 | Đèn thì không: kéo tiếng lên cao như ong nội, đèn đổi màu ở 27 trong 100 giờ. Trang và trạm thôi thắp đèn cho ong nội |
 
@@ -98,6 +99,7 @@
 | 54 | Tổ im hẳn (vòng 30): đàn bỏ đi hay chết thì máy vẫn ghi, có nhận ra được bằng độ to của dải tiếng ong (150–600 Hz) so với lúc chính tổ đó khỏe không; vạch 10 dB, tức một phần mười công suất, đặt trước theo lý lẽ. Bảy đàn còn đông ong: chỉ đo được nhắc nhầm. Luật lên GitHub trước khi có con số nào | 0 lần báo nhầm trong 2.538 bản ghi, 76 ngày; lúc yên nhất nhỏ hơn lúc khỏe 6,0 dB. Ba bản liền đã đủ | Độ to không nói gì về ong chúa (lần 32) nhưng nói được chuyện còn ong hay không. Trước đó trạm báo sai lý do vì bỏ bản ghi mà không kể | Theo luật ghi trước: vào sản phẩm, kèm lời nói rõ là chưa đo được bắt trúng bao nhiêu. Không đổi mô hình; quy tắc 53 |
 | 55 | Tiếng cao như ong nội (vòng 31): ong nội đập cánh 306 lần một giây, ong ngoại 235, nên phát nhanh phút đầu của mọi bản ghi SBCM 1,15 và 1,30 lần, cả lúc khỏe; luật đẩy lên GitHub trước | Ở 1,30 lần đèn đổi màu 27,2% số giờ (luật cho phép 10%); AUROC 0,671 thành 0,728, nhưng từng tổ nhảy từ 0,97 xuống 0,36 và từ 0,56 lên 0,98 | Mô hình bám vào chỗ tiếng rì nằm trên thang tần số, nên đổi giống ong là đổi nguồn tiếng. Lần chạy đầu bị bỏ vì đọc nhầm kho âm thanh gần như trống | Không đạt. Trang và trạm thôi thắp đèn cho ong nội, giữ sổ, lịch mở và lời báo im tiếng. Mô hình giữ nguyên; quy tắc 54, 55 |
 | 56 | Một máy ghi đi vòng nhiều tổ (vòng 32), mỗi tổ một ngày: chỉ giữ điểm từng giờ của những ngày máy có mặt, cho qua đúng luật của trạm, thử mọi giờ bắt đầu; luật đẩy lên GitHub trước. Lần không có tin tính là 168 giờ | Một hộp cho 1, 2, 3, 4 tổ: trung bình 27, 46, 68, 83 giờ mới biết (luật cho phép 84); 0, 6, 20, 29% số lần không có tin; nhắc nhầm mỗi tổ mỗi tháng 5,6 xuống 1,6 lần | Chia máy thì rẻ, nhưng phải trả bằng thời gian biết và bằng công dời hộp: chia hai tổ là dở nhất | Đạt tới bốn tổ. Trang và câu 30 nêu giá kèm độ chậm và số lần không có tin; không đổi mô hình; quy tắc 56 |
+| 57 | Ong trét keo bịt lưới micro (vòng 33): lưới còn 97, 10, 1 trong 1.950 lỗ thành bộ lọc bỏ tiếng cao trên 1,9 kHz, 600 Hz, 190 Hz, cộng nhiễu của micro; tiếng lúc khỏe lấy khi lưới còn mới. Thử luôn một dấu hiệu: tiếng cao nhỏ đi 10 dB so với tiếng rì. Luật đẩy lên GitHub trước | Đèn đổi màu 47%, 64%, 37% số giờ (luật cho phép 10%). Dấu hiệu chưa báo nhầm lần nào trên bảy đàn, nhưng chỉ bắt được 3%, 97%, 11% số giờ (luật đòi 80% ở mọi mức) | Mô hình so tổ với tiếng lúc khỏe của chính nó, nên micro đổi thì cũng như tổ đổi. Bịt ít mà đã sai nhiều, trước khi tai người nghe ra | Theo luật: không đưa dấu hiệu vào sản phẩm; hướng dẫn, trang và tờ treo ở lán thêm việc cạo lưới vào động tác cuối. Mô hình giữ nguyên; quy tắc 57 |
 
 ## Đính chính ngày 25/12/2026
 
@@ -219,5 +221,6 @@ Dữ liệu cho các vòng 3 đến 14 tải bằng `python scripts/download_kag
 | 54. Vòng 30 | `round30_silent_hive.py`, thêm `hear` để đo lại từ tệp âm thanh | `round30_*.csv` |
 | 55. Vòng 31 | `round31_higher_hum.py`, thêm `score` để nghe lại từ tệp âm thanh | `round31_*.csv` |
 | 56. Vòng 32 | `round32_shared_recorder.py` | `round32_*.csv` |
+| 57. Vòng 33 | `round33_sealed_microphone.py`, thêm `score` để nghe lại từ tệp âm thanh | `round33_*.csv` |
 
 Bài học rút ra từ các lần thua: [bộ quy tắc](chung_cat/quy_tac.md). Chi tiết từng vòng từ vòng 7: [nhật ký chi tiết](chung_cat/nhat_ky_chung_cat.md).

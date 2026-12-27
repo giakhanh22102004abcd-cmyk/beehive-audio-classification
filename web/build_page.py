@@ -523,6 +523,8 @@ def main(check: bool = False) -> int:
         "FARM_SCORED": thousands(farm["scored"]),
         "CLEAN_HIVE": per100(float(table("round18_repeated_minutes.csv", split="hive", fitted_on="every minute", scored_on="without the repeats")["all"])),
         "FALSE": per100(float(table("round20_minutes_per_hour.csv", minutes="as published, the repeated minute too")["lit_in_calm"])),
+        "SEAL": per100(float(table("round33_sealed_microphone.csv", version="one hole in twenty")["other_colour"])),
+        "SEAL_LEFT": table("round33_sealed_microphone.csv", version="one hole in twenty")["holes"], "SEAL_ALL": thousands(int(table("round33_sealed_microphone.csv", version="open mesh")["holes"])),
         "RAIN": per100(float(table("round22_verdict.csv", rule="R1 rain")["found"])),
         "WIND": per100(float(table("round22_verdict.csv", rule="R1 wind")["found"])),
         "BLIND_HIVE": per100(float(table("round29_number_chosen_blind.csv", test="hive")["auroc"])),

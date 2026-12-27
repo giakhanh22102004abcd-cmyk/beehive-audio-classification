@@ -344,6 +344,23 @@ def test_rain_and_wind_are_told_as_measured():
     assert f"ở chừng {dry} trong 100 giờ" in part("docs/huong_dan_nguoi_nuoi.md", "## 2. ") and "24 giờ khô ráo" in part("docs/huong_dan_nguoi_nuoi.md", "## 3. ")
 
 
+def test_a_sealed_microphone_is_told_as_measured():
+    """Question 37, the log, the README and the page quote round 33; and scraping the mesh stands where the keeper reads it at every opening."""
+    pct = lambda x: f"{int(float(x) * 100 + 0.5)}"  # noqa: E731
+    by = {r["holes"]: r for r in rows("round33_sealed_microphone.csv") if r["version"] != "as recorded"}
+    answer, log = text("docs/phan_bien.md").split("### 37. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 33 ")[1].split("\n## Vòng 32 ")[0]
+    for holes, name in (("97", "97, một phần hai mươi"), ("10", "10"), ("1", "1")):
+        r = by[holes]
+        assert f"| {name} |" in answer and f"| **{pct(r['other_colour'])}%** | {pct(r['calm_lit'])} giờ | {float(r['auroc']):.2f} |".replace("0.", "0,") in answer, holes
+        assert f"| **{pct(r['other_colour'])}%** | {float(r['auroc']):.3f} | {pct(r['calm_lit'])}% | {pct(r['trouble_lit'])}% | {pct(r['carries_sign'])}% |".replace("0.", "0,") in log, holes
+        assert r["misleads"] == "True"
+    assert f"(97% số giờ); lúc còn 97 lỗ được {pct(by['97']['carries_sign'])}%, lúc còn một lỗ được {pct(by['1']['carries_sign'])}%" in answer and pct(by["10"]["carries_sign"]) == "97"
+    assert not any(int(r["calls"]) for r in rows("round33_false_calls.csv") if r["in_a_row"] == "3") and rows("round33_verdict.csv")[0]["verdict"].startswith("K4")
+    told = f"{pct(by['97']['other_colour'])} trong 100 giờ"
+    assert all(told in x for x in (answer, log, text("README.md"), text("web/static/index.html"), text("NHAT_KY_CAI_TIEN.md")))
+    assert "Cạo sạch keo trên lưới micro" in text("web/static/acts.js") and "Cạo sạch keo trên lưới micro" in text("docs/huong_dan_nguoi_nuoi.md")
+
+
 def test_known_rain_is_told_as_measured():
     """Round 24: three of its four rules held, so nothing went into the product, and nobody says otherwise."""
     answer, log = part("docs/phan_bien.md", "### 27. "), part("reports/chung_cat/nhat_ky_chung_cat.md", "## Vòng 24")

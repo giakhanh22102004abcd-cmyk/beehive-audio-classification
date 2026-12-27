@@ -1,0 +1,6 @@
+version,holes,edge_hz,scored_hours,other_colour,gone_dark,auroc,calm_lit,trouble_lit,carries_sign,clear_dB,misleads
+as recorded,0,0.0000,1123,0.0383,0.0000,0.6999,0.2328,0.5293,0.0000,-0.2008,False
+open mesh,1950,0.0000,1123,0.0000,0.0000,0.7006,0.2454,0.5341,0.0000,0.0000,False
+one hole in twenty,97,1881.2303,1123,0.4702,0.0000,0.6030,0.5708,0.6780,0.0338,-5.8217,True
+one in two hundred,10,604.0266,1123,0.6385,0.0000,0.4922,0.8233,0.5463,0.9733,-15.5343,True
+one hole,1,191.0100,1123,0.3713,0.0000,0.6975,0.3913,0.6951,0.1149,-6.0390,True

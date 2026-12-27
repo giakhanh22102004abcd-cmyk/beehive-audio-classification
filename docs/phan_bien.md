@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 36 câu khó
+# Hỏi và đáp phản biện: 37 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) · [37. Ong trét keo](#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không) |
 
 ## Phép đo có đúng không
 
@@ -690,3 +690,22 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 - **Máy tốt, tin thông, mà vẫn im thì chưa chắc tổ yên.** Trong trại dựng từ bản ghi thật, máy để sót sáu tổ có chuyện. Đèn xanh không thay được lịch mở định kỳ.
 
 *Tự kiểm:* `pytest tests/test_station.py -k "power or stopped or cut or keep or away"` cho cúp điện ở sáu giờ khác nhau trong ngày. Mỗi lần đẩy mã lên, GitHub còn thử với một máy chủ ntfy thật ([`tests/test_ntfy_that.py`](../tests/test_ntfy_that.py)).
+
+### 37. Ong trét keo bịt micro thì đèn có còn đúng không?
+
+**Không, và máy chưa tự nhận ra được. Lưới bọc micro bịt tới khi còn một trong hai mươi lỗ thì đèn đã đổi màu ở 47 trong 100 giờ.** Vì vậy cạo lưới là một phần của mỗi lần mở tổ, không phải việc khi nào rảnh thì làm.
+
+| Lỗ lưới còn hở | Tiếng cao hơn mức này khó lọt vào | Đèn đổi màu | Trong 100 giờ yên ổn, đèn vàng hoặc đỏ | AUROC |
+| ---: | ---: | ---: | ---: | ---: |
+| Cả 1.950 lỗ | – | – | 25 giờ | 0,70 |
+| 97, một phần hai mươi | 1.900 Hz | **47%** | 57 giờ | 0,60 |
+| 10 | 600 Hz | **64%** | 82 giờ | 0,49 |
+| 1 | 190 Hz | **37%** | 39 giờ | 0,70 |
+
+- **Đo thế nào.** Khung bọc micro là một căn phòng nhỏ, mỗi lỗ lưới còn hở là một cái cổ chai: bớt lỗ thì tiếng cao khó vào, tiếng trầm vẫn vào. Tính bằng kích thước khung trong [hướng dẫn](huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi), cộng nhiễu theo thông số của micro, rồi cho bản ghi thật của bốn tổ đi qua. Tiếng lúc khỏe thì lấy khi lưới còn mới, như ngoài đời ([vòng 33](../reports/chung_cat/nhat_ky_chung_cat.md#vòng-33-lần-57-27122026-ong-trét-keo-bịt-micro-thì-đèn-sai-từ-lúc-nào), luật viết trước).
+- **Đã thử cho máy tự nhận ra, chưa được.** Dấu hiệu đem thử: tiếng cao nhỏ đi 10 dB so với tiếng rì, ba bản ghi liền. Trên bảy đàn ở hai nước nó chưa báo nhầm lần nào. Nhưng nó chỉ bắt được lúc còn 10 lỗ (97% số giờ); lúc còn 97 lỗ được 3%, lúc còn một lỗ được 11%. Luật đòi bắt được cả ba mức, nên nhóm không đưa vào trang.
+- **Cái làm đèn sai là sự thay đổi, không hẳn là tấm lưới.** Nếu tiếng lúc khỏe cũng thu qua đúng tấm lưới còn 97 lỗ thì đèn chỉ đổi màu ở 14 trong 100 giờ. Phần này xem thêm sau khi có kết quả, không dùng để quyết định gì.
+- **Làm gì.** Lưới hai mặt, càng rộng càng lâu bịt. Mỗi lần mở tổ thì cạo: việc này nằm trong [động tác thứ tám](huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác). Một nghiên cứu năm 2025 để micro trong vỏ lưới như vậy [ghi được 29 ngày](https://doi.org/10.3390/s25144424), nên mỗi tháng một lượt là vừa. Đèn đỏ mà mở ra tổ vẫn khỏe thì xem lưới trước.
+- **Chưa biết.** Chưa ai ghi lại một tấm lưới bị ong bịt thật. Lớp keo mỏng còn rung theo tiếng như mặt trống, nên ngoài đời có thể nhẹ hơn. Micro trần bị trét ngay ở miệng là chuyện khác, chưa thử.
+
+*Tự kiểm:* `python scripts/experiments/round33_sealed_microphone.py`; bảng `round33_*.csv`.

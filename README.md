@@ -186,6 +186,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 - **Cần ghi đều.** Một phút lẻ chỉ đạt AUROC 0,64; từ 24 xuống 4 bản ghi mỗi ngày, AUROC giảm từ 0,81 xuống 0,66; mỗi giờ ghi một phút thay vì năm thì đỏ nhầm 18 thay vì 13 trong 100 giờ yên ổn ([câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)).
 - **Một phần là may rủi.** Máy ghi bắt đầu sớm hay muộn vài giây cũng đủ đổi màu đèn: 18 trong 100 giờ nếu mỗi giờ ghi một phút, ước tính còn 10 nếu ghi năm phút. Chín phần mười số giờ ấy trang đã ghi "Chưa chắc lắm" ([câu 26](docs/phan_bien.md#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không)).
 - **Mưa to, gió lớn làm đèn sai.** Nhóm phủ tiếng mưa, tiếng gió do máy tính dựng lên bản ghi thật: sáu giờ mưa to ngang tiếng ong làm 53 trong 100 giờ đổi màu đèn, gió thì 16. Chờ đủ 24 giờ khô ráo rồi hãy tin đèn; mưa nhiều ngày liền thì mở theo lịch. Chưa có bản ghi mưa thật nào để thử ([câu 27](docs/phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)).
+- **Ong trét keo bịt micro thì đèn sai, và máy chưa tự biết.** Dựng bằng máy tính một tấm lưới bịt dần: còn một trong hai mươi lỗ thì đèn đổi màu ở 47 trong 100 giờ. Vì vậy cạo lưới nằm trong động tác cuối của mỗi lần mở tổ ([câu 37](docs/phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)).
 - **Chưa thử ngoài trại.** Chưa có người nuôi thật nào dùng, [máy ghi tự ráp](docs/may_ghi_tu_rap.md) mới chạy trong máy giả lập, chưa có cán bộ thú y xem lại phần nhìn bệnh. Máy ghi tự chỉnh âm lượng mới thử bằng máy tính, và không hại ([câu 29](docs/phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Đồ nghề để thử đã có, kèm luật chấm viết trước: [thử máy ở một trại thật](docs/thu_o_trai.md).
 
 ## Năng lực thể hiện qua dự án
@@ -197,8 +198,8 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [36 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 56 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [37 câu phản biện](docs/phan_bien.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 57 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -213,10 +214,10 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
-| 36 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 37 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 56 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 57 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

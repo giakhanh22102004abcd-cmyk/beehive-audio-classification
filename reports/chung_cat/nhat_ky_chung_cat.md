@@ -1,11 +1,39 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 26 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ.
+> **Điểm nhấn:** 27 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 33 (lần 57), 27/12/2026: ong trét keo bịt micro thì đèn sai từ lúc nào
+
+> **Mục tiêu:** biết tấm lưới bọc micro bị bịt tới đâu thì đèn hết tin được, và máy có tự nhận ra không.\
+> **Điểm nhấn:** **đèn sai ở cả ba mức bịt**, kể cả khi còn một trong hai mươi lỗ (**47 trong 100 giờ** đổi màu, luật cho phép 10). Dấu hiệu đem thử chỉ bắt được một mức, nên không vào sản phẩm; việc cạo lưới vào động tác cuối của mỗi lần mở tổ.
+
+Tệp: `scripts/experiments/round33_sealed_microphone.py`, luật ở đầu tệp, lên GitHub trong commit [`d8e67df`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/d8e67df) lúc 13:43, trước khi chạy. Bảng: `round33_sealed_microphone.csv`, `round33_false_calls.csv`, `round33_clearness.csv`, `round33_sealed_microphone_scores.csv`, `round33_verdict.csv`.
+
+**Vì sao có vòng này.** Ong trét keo và sáp lên mọi vật lạ. Hướng dẫn đã bảo bọc lưới và cạo sạch, nhưng chưa ai hỏi trong lúc lưới bịt dần thì đèn nói gì.
+
+**Cách đo.** Khung bọc micro rộng 10 × 10 cm, dày 2 cm, hai mặt lưới mắt 3,2 mm, tổng cộng 1.950 lỗ. Phòng nhỏ có lỗ thì cho tiếng trầm vào và chặn tiếng cao, bắt đầu từ một tần số tính được theo số lỗ còn hở. Cho phút đầu của 1.222 bản ghi SBCM đi qua ba mức bịt, cộng nhiễu theo thông số micro INMP441 vào mọi mức, kể cả lưới mới. Tiếng lúc khỏe luôn lấy qua lưới mới. Công thức phát hành học trên ba tổ kia, đọc như sản phẩm đọc.
+
+| Lưới còn hở | Chặn từ | Đèn đổi màu | AUROC | Yên ổn mà sáng đèn | Có vấn đề mà sáng đèn | Dấu hiệu bắt được |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.950 lỗ | – | – | 0,701 | 25% | 53% | 0% |
+| 97 lỗ | 1,9 kHz | **47%** | 0,603 | 57% | 68% | 3% |
+| 10 lỗ | 600 Hz | **64%** | 0,492 | 82% | 55% | 97% |
+| 1 lỗ | 190 Hz | **37%** | 0,698 | 39% | 70% | 11% |
+
+Phút giữ nguyên, không cộng nhiễu, cho AUROC 0,700, đúng bằng vòng 25, nên lần chạy được tính (K6). Riêng nhiễu của micro làm 4% số giờ đổi màu.
+
+**Dấu hiệu.** Tiếng cao (1,5–4 kHz) so với dải tiếng rì (150–600 Hz), trừ mức lúc khỏe; nhỏ hơn 10 dB ở N bản liền thì gọi là *đục*. Trên bốn tổ California và ba tổ Montréal, lưới mới, chưa lần nào bị gọi nhầm dù chỉ đòi ba bản liền (bản thấp nhất: nhỏ hơn 10,3 dB, đứng một mình). Nhưng khi lưới còn 97 lỗ, tiếng cao mới giảm 5,8 dB; còn một lỗ thì tiếng rì cũng bị chặn và nhiễu của micro lấp mất phần cao, nên chênh lệch lại chỉ còn 6,0 dB.
+
+**Quyết định theo luật.** K1: cả ba mức đều làm đèn sai. K3 đòi dấu hiệu bắt được ít nhất 80% số giờ ở mọi mức làm đèn sai; chỉ một mức đạt. Vậy theo K4: hướng dẫn nói thẳng là đèn sai mà máy không tự biết, và cạo lưới mỗi lần mở tổ. Mô hình và hai vạch giữ nguyên. Thêm quy tắc 57.
+
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Nếu tiếng lúc khỏe cũng lấy qua đúng tấm lưới đã bịt thì đèn đổi màu ở 14%, 20%, 27% số giờ, AUROC 0,67, 0,62, 0,63. Phần lớn cái sai là do micro *đổi* sau khi đã lấy tiếng lúc khỏe.
+
+**Chưa biết.** Chưa có bản ghi nào qua một tấm lưới bị ong bịt thật. Keo mỏng rung theo tiếng như mặt trống và cho một phần tiếng lọt qua, nên ngoài đời có thể nhẹ hơn. Micro trần bị trét ngay ở miệng thì chưa thử.
 
 ## Vòng 32 (lần 56), 27/12/2026: một máy ghi đi vòng nhiều tổ thì mấy ngày mới biết
 

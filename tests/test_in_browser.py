@@ -976,10 +976,13 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         third.faults[:] = [f for f in third.faults if "401" not in f]
         expect(third.locator(".fd-mine [data-cut]")).to_be_hidden()
         before = [(p, list(p.faults)) for p in (page, other, third)]
+        for p in (page, other):
+            p.goto("about:blank")
         app.should_exit = True                                                # the station stops: a page left open says that its lamps are of then
         thread.join(10)
         third.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
         expect(third.locator(".fd-mine [data-cut]")).to_contain_text(re.compile(r"Chưa nối được với trạm từ \d\d:\d\d\. Đèn trên trang là của lúc đó\."), timeout=15_000)
+        third.goto("about:blank")                                             # what it could not fetch any more is no fault of the page
         for p, faults in before:
             p.faults[:] = faults
     finally:

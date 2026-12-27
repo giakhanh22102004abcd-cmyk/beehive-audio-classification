@@ -144,8 +144,9 @@ export const MOVES = [
   {
     id: 'back',
     name: 'Trả lại như cũ',
-    act: 'Hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.',
+    act: 'Cạo sạch keo trên lưới micro, rồi hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.',
     how: [
+      'Keo bịt lưới làm đèn sai mà máy không tự biết, nên lần nào mở tổ cũng cạo.',
       'Đẩy các cầu sát lại, thổi một hơi khói nhẹ cho ong rút xuống, rồi đậy nắp.',
       'Ghi điều đã thấy trước khi rời tổ. Rửa dao bằng nước soda giặt nóng rồi mới sang tổ khác.',
     ],
@@ -178,7 +179,7 @@ export const FINDINGS = {
         steps: [
           'Đậy tổ lại như cũ, để yên.',
           'Lưu điều vừa thấy vào sổ, để máy đếm một lần báo nhầm.',
-          'Đèn hay báo nhầm ở tổ này thì xem lại chỗ đặt micro. Đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.',
+          'Đèn hay báo nhầm ở tổ này thì xem lưới micro có bị keo bịt không, rồi xem lại chỗ đặt. Đừng thay tiếng lúc khỏe: thay thì máy bỏ sót nhiều hơn.',
         ],
         again: {
           days: 3,

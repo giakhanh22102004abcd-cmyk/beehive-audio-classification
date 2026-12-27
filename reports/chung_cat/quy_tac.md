@@ -1,7 +1,7 @@
 # Bộ quy tắc: những việc không được làm
 
 > **Mục tiêu:** mỗi sai lầm chỉ mắc một lần.\
-> **Điểm nhấn:** 56 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
+> **Điểm nhấn:** 57 quy tắc, quy tắc nào cũng đến từ một lần làm sai hoặc một lần thử đã có số.
 
 Đọc trước khi đổi bất cứ thứ gì trong khâu huấn luyện. "Lần N" là dòng N trong [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng); "vòng N" có chi tiết trong [nhật ký từng vòng](nhat_ky_chung_cat.md).
 
@@ -108,6 +108,7 @@
 - **54. Giống vật nào máy chưa nghe thì không thắp đèn cho giống đó.** Lần 55: kéo tiếng ong ngoại lên cao như ong nội thì đèn đổi màu ở 27 trong 100 giờ, trong khi trang vẫn thắp đèn cho mọi tổ và chỉ nhắc "ong nội chưa đo" ở một dòng chữ nhỏ. Điều kiện để dùng được phải nằm trong cách sản phẩm chạy, không nằm trong chú thích.
 - **55. Xem số của bản giữ nguyên trước, rồi mới xem số của bản đem thử.** Lần 55, lần chạy đầu: bản giữ nguyên chỉ được 0,59 trong khi vòng 25 cùng phút đó được 0,70. Hóa ra chương trình đang đọc một tệp âm thanh gần như trống. Bản đối chứng không ra lại được con số đã biết thì mọi con số bên cạnh đều bỏ.
 - **56. Tính tiền một cách làm thì tính cả bước chân của người đi làm.** Lần 56: chia một hộp máy cho hai tổ thì tiền mạch giảm gần nửa, nhưng cách một ngày lại phải ra dời hộp, nên công đỡ được mất gần hết. Khi so hai cách, để cạnh nhau cả ba thứ: tiền, công, và cái bị lỡ. Cách rẻ mà lặng lẽ bỏ lỡ 29 trong 100 lần thì phải nói con số 29 ngay cạnh giá.
+- **57. Thứ làm đèn sai mà máy không tự biết thì phải thành một bước trong việc thường làm.** Lần 57: lưới micro bị keo bịt còn một trong hai mươi lỗ thì đèn đổi màu ở 47 trong 100 giờ, và dấu hiệu đem thử không bắt được. Trước đó lời dặn cạo lưới chỉ nằm trong bảng xử lý sự cố, tức là chỉ được đọc khi đã có chuyện. Với mỗi điều kiện như vậy, hỏi: người nuôi sẽ làm việc này lúc nào, và lúc đó có gì nhắc không?
 
 **Đọc lại các quy tắc 26, 27 và 32.** Lý do của quy tắc 26, 27 và 32 dựa một phần vào chênh lệch trên Bulić, mà vòng 12 cho thấy nằm trong nhiễu của bộ đó. Các quyết định vẫn giữ, vì vòng 8 và vòng 10 cũng đã hỏng điều kiện lấy mẫu lại trên SBCM (83,7% và 82%, cần 90%), nhưng câu "hỏng ở trại ngoài" trong ba quy tắc đó chỉ còn là quan sát, không phải bằng chứng. Riêng quy tắc 27 đổi vế sau: mọi lần đổi mô hình vẫn phải qua một trại ngoài, nhưng Bulić chỉ dùng được làm phép thử khói (không sụp xuống dưới 0,5); trại ngoài dùng để phân xử phải có cùng tổ ở hai trạng thái qua nhiều ngày (quy tắc 30), như UrBAN.
 
