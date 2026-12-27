@@ -401,6 +401,7 @@ Chuyện đàn bỏ đi vì vậy không dựa vào bước này, mà dựa vào
 **Có. Trên 40 bản ghi thử, hai bên cho cùng kết luận và cùng nhãn từng đoạn 5 giây; điểm lệch nhau nhiều nhất 0,007.** Toàn bộ phần lệch đến từ một cột đặc trưng chỉ chứa nhiễu làm tròn (`spread:mfcc_mean_0`). Bỏ hẳn cột đó rồi học lại, điểm đổi tối đa 0,01, nằm trong mức nhiễu.
 
 - **Trạm và máy chủ đọc đúng tệp mô hình của trang,** chỉ bằng numpy, không cần thư viện đã dùng lúc học. Trên 36 bản ghi, kết luận và nhãn từng đoạn giống hệt bản đầy đủ; điểm lệch nhiều nhất 0,015, cũng do cột nhiễu kia ([`test_light.py`](../tests/test_light.py)).
+- **Cùng một cuốn sổ thì trang và trạm sáng cùng một đèn.** Thử 960 tổ dựng ngẫu nhiên, đủ kiểu thiếu tiếng khỏe, đứt quãng, sai giờ, im tiếng: cùng kết luận, cùng điểm, cùng số bản được tính ở cả 960 ([`test_in_browser.py`](../tests/test_in_browser.py)).
 - **Trang và trạm cũng đọc một thẻ nhớ giống nhau.** Cùng một thẻ 122 tệp, có tệp dài hai giờ và tệp ghi theo giờ quốc tế, hai bên ra cùng tổ, cùng giờ cho cả 114 bản ghi chung; điểm lệch nhiều nhất 0,01.
 - **Đưa chính bản ghi mẫu của trang vào lại thì số khác, vì hai lẽ.** Trang chấm bản mẫu bằng bản mô hình *chưa từng nghe tổ đó*, còn tệp của bạn thì bằng bản phát hành, đã học cả bốn tổ. Và tệp mẫu là bản OGG nén cho nhẹ: cùng một mô hình, điểm lệch 0,09 (trung vị của 29 bản), nhiều nhất 0,45 ([câu 25](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không)).
 

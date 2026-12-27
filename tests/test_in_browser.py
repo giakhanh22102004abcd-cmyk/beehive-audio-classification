@@ -536,6 +536,24 @@ def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
         assert all(lamp["why"].split(" so với")[0] in r for r in mine)   # and why, in the station's own words
 
 
+def test_page_and_station_judge_odd_yards_alike(visitor):
+    """960 hives of every shape: the page and the station give each the same verdict, the same score, the same counts and the same doubt."""
+    pytest.importorskip("numpy")
+    from beehive.inference import monitor
+
+    page = visitor((1366, 768))
+    for seed in range(12):
+        hives = odd_yard(seed)["hives"]
+        seen = page.evaluate("""async (hives) => {
+          const D = JSON.parse(document.querySelector('#hv-data').textContent), { monitor } = await import(new URL(D.files.engine, document.baseURI));
+          return Object.fromEntries(Object.entries(hives).map(([key, h]) => { const v = monitor(h.entries, D.rules); return [key, [v.status, v.recordings, v.mark_recordings, v.confident, v.series.length, v.score]]; }));
+        }""", hives)
+        for key, h in hives.items():
+            v = monitor(h["entries"], RULES)
+            assert seen[key][:5] == [v["status"], v["recordings"], v["mark_recordings"], v["confident"], len(v["series"])], (seed, key)
+            assert seen[key][5] == (v["score"] if v["score"] is None else pytest.approx(v["score"], abs=1.01e-4)), (seed, key)
+
+
 @pytest.mark.parametrize("lamp_then, days, says", [("alarm", 27, "chờ ngày hẹn"), ("ok", 27, "cần mở ra xem"), ("alarm", 0, "tới hẹn xem lại")],
                          ids=["đã mở, chưa tới ngày", "đèn đỏ sau lần mở", "tới ngày"])
 def test_a_hive_that_waits_for_its_day_is_not_called_every_morning(visitor, tmp_path, lamp_then, days, says):
