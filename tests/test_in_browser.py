@@ -11,6 +11,7 @@ of Safari, which every iPhone browser uses, and ``TRINH_DUYET=firefox`` in Firef
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -757,6 +758,13 @@ def pages(page, path: Path) -> int:
     return len(re.findall(rb"/Type\s*/Page[^s]", path.read_bytes()))
 
 
+def keeps_up(page, name: str) -> bool:
+    """Does the ready-made file in docs/ carry the words that the page prints now? Its title ends in their mark (web/scene/stills.py)."""
+    words = page.evaluate("document.querySelector('.fd-paper').textContent.replace(/\\s+/g, ' ').trim()")
+    title = re.search(rb"/Title\s*<([0-9A-Fa-f]+)>", (ROOT / "docs" / name).read_bytes())
+    return bool(title) and bytes.fromhex(title[1].decode()).decode("utf-16").endswith(hashlib.sha256(words.encode()).hexdigest()[:8])
+
+
 # an iPhone before iOS 18.4: no Ogg, a volume that only its own buttons change, and no color-mix() on the oldest
 OLD_IPHONE = """{
   const media = HTMLMediaElement.prototype, ask = media.canPlayType, play = media.play;
@@ -845,6 +853,7 @@ def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(vi
     sheet = page.locator(".fd-paper").text_content()
     for word in ("Đỏ", "Vàng", "Xanh", "Xám", "24 giờ khô ráo", "8. Trả lại như cũ", "Ong chết nhiều trước cửa", "gọi cán bộ thú y", "Thùng trống", "tổ gần như im tiếng"):
         assert word in sheet, word
+    assert keeps_up(page, "to-treo-o-trai.pdf"), "run python3 web/scene/stills.py sheet"
     assert pages(page, tmp_path / "to-treo.pdf") == 1
     page.locator("[data-print='labels']:visible").click()   # 127.0.0.1 means another machine on every phone: a code would lead nowhere
     page.wait_for_function("window.printed === 2")
@@ -863,6 +872,7 @@ def test_the_sheet_for_the_day_of_mounting_is_one_page_with_the_keepers_own_hive
     for word in ("Trời khô ráo", "Đã tắt máy nổ", "thấy ong chúa và trứng mới", "ong đã yên lại", "giờ trên máy đúng", "đủ 12 bản, mỗi giờ một bản", "Lẫn dù một giờ mưa to", "máy nổ dời xa gấp ba"):
         assert word in sheet, word
     assert page.locator(".fd-mount__ask li").count() == 5 and page.locator(".fd-paper tbody tr").count() == 12
+    assert keeps_up(page, "to-ngay-dat-may.pdf"), "run python3 web/scene/stills.py sheet"
     assert pages(page, tmp_path / "dat-may.pdf") == 1
     open_notebook(page, tmp_path)
     page.locator("[data-print='mount']").click()

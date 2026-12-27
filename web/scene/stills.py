@@ -6,6 +6,7 @@
     python web/scene/stills.py lights     where the two lights are in "poster", for .fd-hero__still in field.css
 """
 
+import hashlib
 import io
 import json
 import subprocess
@@ -130,7 +131,8 @@ def lights(browser, port: int) -> None:
 
 
 def sheet(browser, port: int, which: str = "sheet", name: str = "to-treo-o-trai.pdf") -> None:
-    """The page's own sheets (web/static/paper.js), for a keeper who has no page open yet."""
+    """The page's own sheets (web/static/paper.js), for a keeper who has no page open yet. The title ends in a mark of the words on the
+    sheet, so that a test can tell a file that has fallen behind the page (tests/test_in_browser.py)."""
     context = browser.new_context(locale="vi-VN", reduced_motion="reduce")
     context.add_init_script("window.print = () => { window.printed = true; }")
     page = context.new_page()
@@ -141,6 +143,9 @@ def sheet(browser, port: int, which: str = "sheet", name: str = "to-treo-o-trai.
     page.evaluate("""() => Promise.all([...document.querySelectorAll('.fd-paper img')].map((i) => {
       const c = document.createElement('canvas'); c.width = 400; c.height = Math.round(400 * i.naturalHeight / i.naturalWidth);
       const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); i.src = c.toDataURL('image/jpeg', 0.86); return i.decode(); }))""")  # 450 dots an inch are enough
+    words = page.evaluate("document.querySelector('.fd-paper').textContent.replace(/\\s+/g, ' ').trim()")
+    heading = page.evaluate("document.querySelector('.fd-paper h1').textContent")
+    page.evaluate("(title) => { document.title = title; }", f"Nghe Tổ · {heading} · {hashlib.sha256(words.encode()).hexdigest()[:8]}")
     target = HERE.parents[1] / "docs" / name
     page.pdf(path=target, prefer_css_page_size=True)
     context.close()
