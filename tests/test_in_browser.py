@@ -529,7 +529,8 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     """After an inspection the page keeps the first healthy sound (docs/phan_bien.md, question 28); only another microphone starts again."""
     page = visitor((390, 844))
     open_notebook(page, tmp_path)
-    page.locator("[data-today-rows] [data-visit-go]").first.click()
+    hive = page.locator("[data-today-rows] [data-visit-go]").first.get_attribute("data-visit-go")
+    page.locator(f"[data-today-rows] [data-visit-go='{hive}']").click()
     page.locator("[data-visit] h3 [data-step-go='4']").click()
     page.locator("[data-find='queen']:visible").click()
     page.locator("[data-find-save]").click()
@@ -538,7 +539,7 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     page.reload()
     page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
     page.click("[data-farm='own']")
-    page.locator("[data-today-rows] [data-open-book]").first.click()
+    page.locator(f"[data-today-rows] [data-wait] [data-open-book='{hive}']").click()   # it stands lower now, among those that wait for their day
     own = page.locator("[data-lampday]")
     expect(own).to_contain_text("thấy chúa hoặc trứng mới")
     expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("12 bản")
