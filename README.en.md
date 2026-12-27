@@ -162,7 +162,7 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 | --- | --- |
 | 40 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
-| 60 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
+| 61 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |
 | Which question each table and figure answers | [Index of the reports](reports/README.md) |
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |

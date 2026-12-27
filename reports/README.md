@@ -120,6 +120,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round34_*.csv` | Vòng 34, máy nổ, xe chạy, người nói và loa cạnh thùng: đèn đổi màu bao nhiêu khi ồn 1 tới 24 giờ, mỗi tối, suốt ngày đêm, hay chỉ lúc ghi tiếng khỏe. `round34_noise_of_people_scores.csv`: điểm từng bản ghi ở từng mức |
 | `round35_*.csv` | Vòng 35, một tới sáu giờ ồn lẫn vào tiếng lúc khỏe, mốc lấy trung bình hay trung vị: đèn đổi màu bao nhiêu. `round35_by_hive.csv`: từng tổ, riêng ba tổ có đủ mười hai giờ mốc, và khi bỏ bớt giờ mà không có tiếng ồn |
 | `round36_*.csv` | Vòng 36, mốc lấy vào lúc khác hay ngắn hơn: AUROC của mọi cách chọn 3, 6, 12, 24 bản khỏe liền nhau, và bao nhiêu giờ hai mốc của cùng một tổ cho đèn khác màu. `round36_by_hive.csv`: từng tổ, kèm điểm giờ khỏe lên xuống bao nhiêu |
+| `round37_*.csv` | Vòng 37, đèn nào chắc: bao nhiêu giờ được gọi là chắc, mốc khác đổi màu bao nhiêu trong số đó, từng tổ và gộp lại. `round37_right.csv`: với mốc đã công bố, mỗi màu đèn chắc hay không chắc thì bao nhiêu giờ thật sự có vấn đề |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào

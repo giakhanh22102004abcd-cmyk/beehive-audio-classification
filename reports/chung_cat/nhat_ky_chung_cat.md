@@ -1,11 +1,33 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 30 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn; vòng 36 hỏi lấy mốc lúc khác thì 0,81 còn bao nhiêu.
+> **Điểm nhấn:** 31 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn; vòng 36 hỏi lấy mốc lúc khác thì 0,81 còn bao nhiêu; vòng 37 hỏi có nói được đèn nào chắc không.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 37 (lần 61), 27/12/2026: có nói được đèn nào chắc, đèn nào không
+
+> **Mục tiêu:** trong bảy tổ đỏ, chỉ ra tổ nào ghi tiếng khỏe lúc khác thì vẫn đỏ, để mở trước.\
+> **Điểm nhấn:** **không nói được.** Trong những giờ được gọi là chắc, mốc khác vẫn đổi màu **15 trong 100** (luật cho phép 10), và đèn đỏ *chắc* còn đúng ít hơn đèn đỏ còn lại. Không đưa vào sản phẩm.
+
+Tệp: `scripts/experiments/round37_firm_lamps.py`, luật ở đầu tệp, lên GitHub trong commit [`bee1117`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/bee1117) lúc 16:10, trước khi có con số nào. Bảng: `round37_firm_lamps.csv`, `round37_right.csv`, `round37_verdict.csv`.
+
+**Vì sao có vòng này.** Vòng 36 cho biết hai mốc của cùng một tổ cãi nhau ở 36 trong 100 giờ. Nếu biết trước giờ nào hay cãi nhau thì trang nói thẳng cho người nuôi được.
+
+**Cách đo.** Sổ giữ điểm của mười hai bản khỏe, nên tính được sai số chuẩn của mốc. Một đèn gọi là *chắc* khi điểm ngày cách mọi vạch có thể làm nó đổi màu hơn hai lần sai số ấy. Con số hai lần định trước, không chỉnh lại. Tổ, cặp mốc và giờ chấm giống vòng 36.
+
+| | Được gọi là chắc | Mốc khác đổi màu, trong số giờ chắc | trong số giờ còn lại |
+| --- | ---: | ---: | ---: |
+| S1 | 30,8% | 24,9% | 56,3% |
+| S3 | 31,4% | 39,2% | 60,4% |
+| S4 | 33,6% | 0,0% | 28,7% |
+| Cả ba tổ | 32,1% | **15,4%** | 45,1% |
+
+**Quyết định theo luật.** U1 không đạt: 15,4%, luật cho phép 10%. U2 đạt: 32,1%, luật đòi 30%. U3 không đạt: với mốc đã công bố, đèn đỏ chắc đúng 4 trong 11 giờ, đèn đỏ còn lại đúng 64,4% của 188 giờ. Vậy không đổi gì trong sản phẩm. U4: mọi giờ gộp lại vẫn là 35,5% của vòng 36, nên lần chạy được tính. Thêm quy tắc 61.
+
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Đèn *xanh chắc* thì khác: trong 235 giờ chỉ 4 giờ có vấn đề (1,7%), còn 469 giờ xanh không chắc có 23,2%. Nếu đúng vậy ở tổ mới thì đây là thứ đáng giá: biết tổ nào chưa cần mở. Nhưng nhìn thấy sau khi chạy, trên bốn tổ đã xem quá nhiều lần, nên chỉ ghi lại để viết thành luật cho lần có tổ mới.
 
 ## Vòng 36 (lần 60), 27/12/2026: lấy tiếng khỏe vào lúc khác thì 0,81 còn bao nhiêu
 

@@ -661,6 +661,23 @@ def test_the_published_number_is_told_with_its_other_healthy_hours():
         assert "mỗi giờ một bản" in text(path) and not re.search(r"[Gg]hi ít nhất (3|\$\{R\.mark_min_recordings\}|\{r\['mark_min_recordings'\]\}) bản", text(path)), path
 
 
+def test_no_lamp_is_called_firm_and_the_failed_trial_says_why():
+    """Round 37 lost by its own rule: its numbers stand in question 40 and in the log, and no page promises a firm lamp."""
+    r = {(x["hive"], x["lamps"]): x for x in rows("round37_firm_lamps.csv")}
+    right = {(x["colour"], x["firm"]): x for x in rows("round37_right.csv")}
+    holds = {x["rule"][:2]: x["holds"] for x in rows("round37_verdict.csv")}
+    answer, log = text("docs/phan_bien.md").split("### 40. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 37 ")[1].split("\n## Vòng 36 ")[0]
+    per = lambda x: f"{100 * float(x):.1f}%".replace(".", ",")  # noqa: E731
+    for name, hive in (("S1", "S1"), ("S3", "S3"), ("S4", "S4"), ("Cả ba tổ", "all three")):
+        line = re.search(rf"^\| {name} \| (.+) \|$", log, re.M)[1].replace("*", "").split(" | ")
+        assert line == [per(r[hive, "firm"]["share"]), per(r[hive, "firm"]["other_colour"]), per(r[hive, "not firm"]["other_colour"])], name
+    assert holds == {"U1": "False", "U2": "True", "U3": "False"}
+    red, rest = right["2", "True"], right["2", "False"]
+    assert f"{round(float(red['in_trouble']) * int(red['hours']))} trong {red['hours']} giờ, so với {100 * float(rest['in_trouble']):.0f} trong 100 giờ" in answer
+    assert f"đổi màu {100 * float(r['all three', 'firm']['other_colour']):.0f} trong 100 giờ" in answer
+    assert per(right["0", "True"]["in_trouble"]) in log and per(right["0", "False"]["in_trouble"]) in log
+
+
 def test_program_and_model_each_carry_one_version_everywhere():
     """The program moves on while the model stays: both numbers stand in several files, and a new one must reach them all."""
     program = re.search(r'^version = "([\d.]+)"', text("pyproject.toml"), re.M)[1]

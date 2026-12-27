@@ -1,0 +1,25 @@
+hive,lamps,hours,share,other_colour
+S1,all,414,1.0000,0.4662
+S1,firm,414,0.3084,0.2494
+S1,not firm,414,0.6916,0.5629
+S1,firm red,414,0.0243,0.4729
+S1,firm green,414,0.2841,0.2303
+S1,firm yellow,414,0.0000,
+S3,all,123,1.0000,0.5372
+S3,firm,123,0.3143,0.3924
+S3,not firm,123,0.6857,0.6036
+S3,firm red,123,0.0531,0.5918
+S3,firm green,123,0.2612,0.3519
+S3,firm yellow,123,0.0000,
+S4,all,415,1.0000,0.1907
+S4,firm,415,0.3364,0.0000
+S4,not firm,415,0.6636,0.2874
+S4,firm red,415,0.0270,0.0000
+S4,firm green,415,0.3094,0.0000
+S4,firm yellow,415,0.0000,
+all three,all,952,1.0000,0.3553
+all three,firm,952,0.3213,0.1537
+all three,not firm,952,0.6787,0.4508
+all three,firm red,952,0.0292,0.3104
+all three,firm green,952,0.2922,0.1380
+all three,firm yellow,952,0.0000,
