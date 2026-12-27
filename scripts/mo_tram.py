@@ -29,6 +29,7 @@ import _bootstrap  # noqa: F401
 ROOT = Path(__file__).resolve().parents[1]
 WINDOWS = sys.platform == "win32"
 NEEDS = ("numpy", "soundfile", "fastapi", "uvicorn", "python_multipart")   # what requirements-tram.txt brings
+NEWEST = (3, 15)   # the last Python for which all of them come ready made; mo-tram.cmd takes no later one
 LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"   # none that is taken for another when typed from a screen into a phone
 
 
@@ -66,7 +67,10 @@ def libraries() -> bool:
         return False
     print("\n  Đang tải thư viện cho trạm, 71 MB. Chỉ một lần này.", flush=True)
     if subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", str(needed)]).returncode:
-        print("\n  Chưa tải được. Xem lại mạng rồi chạy lại.", file=sys.stderr)
+        if sys.version_info[:2] > NEWEST:
+            print("\n  Bản Python này mới quá, thư viện chưa có. Cài Python 3.13, xóa thư mục .venv-tram, rồi chạy lại.", file=sys.stderr)
+        else:
+            print("\n  Chưa tải được. Xem lại mạng rồi chạy lại.", file=sys.stderr)
         return False
     importlib.invalidate_caches()
     return True

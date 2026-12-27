@@ -26,7 +26,7 @@ Cập nhật 27/12/2026, cho mô hình 2.0.0.
 | | Trang tĩnh | Có máy chủ |
 | --- | --- | --- |
 | Lệnh | Windows: bấm đúp `mo-trang.cmd`. Máy khác: `python -m http.server 8000 --bind 127.0.0.1 --directory web/static` | `python web/server.py` |
-| Cần cài | Windows: không cần gì. Máy khác: Python 3.8 trở lên | Python 3.11 trở lên và `requirements-tram.txt` (71 MB) |
+| Cần cài | Windows: không cần gì. Máy khác: Python 3.8 trở lên | Python từ 3.11 đến 3.15 và `requirements-tram.txt` (71 MB) |
 | Âm thanh đi đâu | Ở lại trong trình duyệt | Tới máy chủ trên cùng máy, không được lưu |
 | Mã truy vết | Không | Có, mỗi lần phân tích một mã |
 | API cho chương trình khác | Không | Có |

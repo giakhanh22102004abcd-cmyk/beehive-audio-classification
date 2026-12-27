@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -174,6 +175,26 @@ def test_a_double_click_sets_the_station_up_on_windows(phone, tmp_path):
         assert mo_tram.already(port) == "station" and awake()
     finally:
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(station.pid)], capture_output=True)
+
+
+def test_every_python_that_the_double_click_takes_has_its_libraries(monkeypatch, capsys):
+    """mo-tram.cmd, its last resort, mo_tram.NEWEST and requirements-tram.txt agree on the versions, and a later one is told what to do."""
+    from packaging.requirements import Requirement
+
+    cmd = (ROOT / "mo-tram.cmd").read_text(encoding="ascii")
+    named = {tuple(map(int, v.split("."))) for v in re.search(r"in \(([\d. ]+)\) do", cmd)[1].split()}
+    low, high = (tuple(map(int, v.split(", "))) for v in re.search(r"not \((3, \d+)\) <= sys\.version_info\[:2\] <= \((3, \d+)\)", cmd).groups())
+    assert named == {(3, n) for n in range(low[1], high[1] + 1)} and high == mo_tram.NEWEST and f"tu 3.{low[1]} den 3.{high[1]}" in cmd
+    needed = [Requirement(x) for x in (ROOT / "requirements-tram.txt").read_text(encoding="utf-8").splitlines() if x and not x.startswith("#")]
+    for major, minor in named:
+        here = [r.name.replace("-", "_") for r in needed if not r.marker or r.marker.evaluate({"python_version": f"{major}.{minor}"})]
+        assert sorted(here) == sorted(mo_tram.NEEDS), minor
+    monkeypatch.setattr(mo_tram.importlib.util, "find_spec", lambda name: None)
+    monkeypatch.setattr(sys, "prefix", "/of-its-own")
+    monkeypatch.setattr(mo_tram.subprocess, "run", lambda *a, **k: subprocess.CompletedProcess(a, 1))
+    for version, word in (((3, 16, 0), "Cài Python 3.13"), ((3, 13, 1), "Xem lại mạng")):
+        monkeypatch.setattr(sys, "version_info", version)
+        assert not mo_tram.libraries() and word in capsys.readouterr().err
 
 
 def test_the_double_click_is_written_for_windows():

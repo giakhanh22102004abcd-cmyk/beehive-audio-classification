@@ -4,7 +4,9 @@
 #     python scripts/tram.py D:/trai --web 8000
 #
 # Mô hình và câu trả lời giống hệt bản đầy đủ (tests/test_light.py). Muốn học lại hay vẽ lại hình thì cài requirements.txt.
-numpy==2.3.5
+# Python 3.11 đến 3.15. Bản numpy đi cùng mô hình ra đời trước Python 3.15 nên từ 3.15 dùng bản mới hơn; câu trả lời không đổi.
+numpy==2.3.5; python_version < "3.15"
+numpy==2.5.5; python_version >= "3.15"
 soundfile==0.13.1
 fastapi==0.138.0
 uvicorn==0.47.0
