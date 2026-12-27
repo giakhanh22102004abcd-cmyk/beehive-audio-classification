@@ -90,3 +90,37 @@ def test_two_phones_of_one_yard_count_an_opening_once(tmp_path):
         (tmp_path / f"{name}.json").write_text(json.dumps({"hives": {"Khu A/Tổ 1": {"checks": checks}}}), encoding="utf-8")
     rows = F.once([r for name in "abc" for r in F.openings(tmp_path / f"{name}.json")])
     assert [(r["hive"], r["t"].month) for r in rows] == [("a.json: Khu A/Tổ 1", 1), ("a.json: Khu A/Tổ 1", 3), ("c.json: Khu A/Tổ 1", 1)]
+
+
+RULES = json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8"))["rules"]
+
+
+def restless(found: str = "queen", **more) -> dict:
+    """A hive in order whose hum swings from one half day to the next: any twelve recordings are off by as much as the yellow line, any twenty-four are not."""
+    t0 = datetime(2027, 1, 10, 8)
+    score = lambda h: 0.2 if h >= 48 else 0.3 * (h // 12 % 2)  # noqa: E731
+    return {"entries": [{"t": (t0 + timedelta(hours=h)).isoformat(timespec="minutes"), "mark": h < 12, "score_raw": score(h)} for h in range(120)],
+            "checks": [{"t": (t0 + timedelta(hours=47, minutes=30)).isoformat(timespec="minutes"), "st": "ok", "found": found, "score": 0.1}], **more}
+
+
+def test_two_healthy_sounds_are_held_against_each_other():
+    """Marks of 0, 0.3, 0 and 0.3: four of the six pairs disagree about a day at 0.2, and the two whole days agree."""
+    share, hours = F.two_sounds(restless(), RULES, 12)
+    assert hours == 72 and 0.55 < share <= 4 / 6 and F.two_sounds(restless(), RULES, 24) == (0.0, 72)
+    assert F.two_sounds(restless("none"), RULES, 12) is None                    # nobody knows how long it was in order
+    assert F.two_sounds(restless(bee="noi"), RULES, 12) is None and F.two_sounds({**restless(), "checks": []}, RULES, 12) is None
+    ten = {"hives": {f"Khu A/Tổ {k}": restless() for k in range(F.HIVES)}}
+    r = F.longer([ten], RULES)
+    assert r["enough"] and r["better"] and len(r["hives"]) == F.HIVES and r["gain"] > 50
+    few = F.longer([{"hives": dict(list(ten["hives"].items())[1:])}], RULES)
+    assert not few["enough"] and not few["better"]                               # however large the gain
+
+
+def test_the_second_question_is_answered_by_the_rule_of_the_guide(tmp_path):
+    assert f"Cần ít nhất {F.HIVES} tổ" in GUIDE and f"bớt được ít nhất {F.FEWER} giờ trong 100" in GUIDE
+    book = {"app": "Nghe Tổ", "form": 1, "hives": {"Khu A/Tổ 1": restless(), "Khu A/Tổ 2": restless("cells")}}
+    said = told(tmp_path, book, "--moc")
+    assert "CHƯA KẾT LUẬN. Mới có 1 tổ tính được, cần 10." in said and re.search(r"Khu A/Tổ 1 +\d+ +0 +72", said) and "Tổ 2" not in said
+    assert "Đèn đỏ, mở ra" not in said                                           # nothing of the first question gets out
+    book["hives"] = {f"Khu A/Tổ {k}": restless() for k in range(F.HIVES)}
+    assert "NÊN ĐỔI ở mô hình kế tiếp" in told(tmp_path, book, "--moc")

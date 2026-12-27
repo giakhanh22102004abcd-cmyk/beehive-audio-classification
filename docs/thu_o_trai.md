@@ -62,7 +62,27 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 
 `--tu` là ngày bắt đầu đã chốt. Chưa đủ số thì lệnh chỉ nói còn thiếu bao nhiêu. Đủ rồi thì nó in ba dòng: đèn đỏ đúng bao nhiêu, đèn xanh sót bao nhiêu (kèm khoảng 95%), và phép kiểm. Nhiều trại thì đưa nhiều tệp cùng lúc. Hai điện thoại dùng chung một trạm thì hai sổ ghi giống nhau: đưa cả hai, mỗi lần mở vẫn chỉ tính một lần.
 
-## 5. Những chỗ dễ tự lừa mình
+## 5. Câu hỏi thứ hai: tiếng khỏe ghi bao lâu thì vững
+
+> **Mục tiêu:** trả lời được câu mà bốn tổ California không trả lời nổi, từ chính cuốn sổ đã có, không thêm việc cho ai.\
+> **Điểm nhấn:** luật viết sẵn ở đây, trước khi có tổ mới nào.
+
+Hai lần ghi tiếng khỏe của cùng một tổ cho đèn khác màu ở 36 trong 100 giờ ([câu 40](phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)). Ghi dài gấp đôi có vững hơn không thì hai tổ đủ dữ liệu trả lời ngược nhau.
+
+| Điều | Luật |
+| --- | --- |
+| Quãng khỏe | Từ lúc ghi tiếng khỏe tới lần mở đầu tiên, khi lần ấy thấy chúa hoặc trứng mới |
+| So | Trong quãng đó lấy các mốc liền nhau, không chung bản nào. Đếm các giờ về sau mà hai mốc cho hai màu |
+| Mười hai hay hai mươi bốn bản | Mỗi tổ tính cả hai cách. Cần ít nhất 10 tổ |
+| Đổi khi | Ở tổ đứng giữa, hai mươi bốn bản bớt được ít nhất 5 giờ trong 100. Ít hơn thì giữ mười hai |
+
+```bash
+python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --moc
+```
+
+Lệnh này không cho biết đèn đúng hay sai, nên xem lúc nào cũng được, không lộ kết quả của câu hỏi chính.
+
+## 6. Những chỗ dễ tự lừa mình
 
 > **Mục tiêu:** thấy trước cái bẫy.\
 > **Điểm nhấn:** bẫy lớn nhất là chỉ mở những tổ mà máy đã chỉ.
@@ -80,7 +100,7 @@ python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 | Trộn ong nội với ong ngoại | Khai *Giống ong* ở từng tổ. Tổ ong nội không có đèn, nên lệnh chấm tự bỏ ra |
 | Bắt chúa ra cho đủ số | Đó là thí nghiệm khác: chấm riêng, nói rõ là chúa bị bắt |
 
-## 6. Thử xong thì sao
+## 7. Thử xong thì sao
 
 > **Mục tiêu:** kết quả dùng được, dù thắng hay thua.\
 > **Điểm nhấn:** thua cũng đăng.

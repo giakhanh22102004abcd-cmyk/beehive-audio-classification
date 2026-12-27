@@ -2,9 +2,11 @@
 
     python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
     python scripts/field_report.py --can-mo-bao-nhieu
+    python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --moc
 
 The first reads the notebook a yard saved from the page ("Sao lưu sổ"); several files are several yards. The second says how
-many hives have to be opened before anything can be said. Python's standard library alone.
+many hives have to be opened before anything can be said. The third asks a second question of the same notebooks, whether a longer
+healthy sound holds the lamps steadier, and says nothing about whether they were right. Python's standard library alone.
 
 The rule (docs/thu_o_trai.md; it was in the repository before the first yard was opened for it):
 
@@ -16,6 +18,9 @@ The rule (docs/thu_o_trai.md; it was in the repository before the first yard was
   how many are still missing and nothing about how they turned out.
 * The lamps are of use at that yard when hives under red had trouble with the queen more often than hives under green:
   Fisher's exact test, one side, p <= ``ALPHA``.
+* The second question: two healthy sounds of one hive, none of their recordings in both, taken while the hive is known to be in
+  order; how many of the later hours do they light in different colours? Twenty-four recordings are better than twelve when, over
+  at least ``HIVES`` hives, the median hive has at least ``FEWER`` fewer such hours in a hundred.
 """
 
 from __future__ import annotations
@@ -34,6 +39,7 @@ APART = 28  # days between two openings of one hive that both count
 WANTED = 40  # openings of each kind, unless --can-moi-nhom says otherwise: see the table of --can-mo-bao-nhieu
 TROUBLE = {"none": "không thấy chúa, không trứng", "cells": "có mũ chúa", "laying": "một lỗ mấy trứng"}
 CALM = {"queen": "thấy chúa hoặc trứng mới"}
+HIVES, FEWER = 10, 5
 RATES = (0.20, 0.10, 0.05)  # how many hives in a yard have trouble with the queen when they are opened
 
 
@@ -169,6 +175,54 @@ def grade(kept: dict[str, list[dict]], wanted: int = WANTED) -> dict | None:
     return {"red": a, "green": b, "n": wanted, "p": p, "useful": p <= ALPHA}
 
 
+# ---------------------------------------------------------------- the second question: how long a healthy sound
+def two_sounds(hive: dict, rules: dict, k: int) -> tuple[float, int] | None:
+    """Two healthy sounds of ``k`` recordings each: in what share of the later hours they light different colours, averaged over every two of
+    them, and how many hours there were. A hive is in order from its healthy sound to the first opening that saw the queen or fresh eggs."""
+    heard = sorted((datetime.fromisoformat(e["t"]), e["score_raw"]) for e in hive.get("entries") or [] if e.get("score_raw") is not None)
+    begin = min((datetime.fromisoformat(e["t"]) for e in hive.get("entries") or [] if e.get("mark")), default=None)
+    first = min((c for c in hive.get("checks") or [] if begin and datetime.fromisoformat(c["t"]) > begin), key=lambda c: c["t"], default=None)
+    if begin is None or first is None or first.get("found") not in CALM or hive.get("bee") == "noi":
+        return None
+    end = datetime.fromisoformat(first["t"])
+    run = [z for t, z in heard if begin <= t <= end]
+    marks = [sum(run[i : i + k]) / k for i in range(0, len(run) - k + 1, k)]
+    days = []
+    for t in (t for t, _ in heard if t > end):
+        day = [z for s, z in heard if t - timedelta(hours=rules["monitor_hours"]) < s <= t]
+        if len(day) >= rules["monitor_min_recordings"]:
+            days.append(sum(day) / len(day))
+    if len(marks) < 2 or not days:
+        return None
+    lamps_ = [[(d - own >= rules["monitor_watch"]) + (d - own >= rules["monitor_threshold"]) for d in days] for own in marks]
+    pairs = [sum(x != y for x, y in zip(a, b)) / len(days) for i, a in enumerate(lamps_) for b in lamps_[i + 1 :]]
+    return sum(pairs) / len(pairs), len(days)
+
+
+def longer(books: list[dict], rules: dict) -> dict:
+    """What twelve and twenty-four recordings give at every hive where both can be tried, and whether twenty-four are better by the rule."""
+    found = {(b, key): (two_sounds(h, rules, 12), two_sounds(h, rules, 24)) for b, book in enumerate(books) for key, h in book["hives"].items()}
+    both = {key: (a, b) for (_, key), (a, b) in found.items() if a and b}
+    gain = sorted(100 * (a[0] - b[0]) for a, b in both.values())
+    middle = (gain[(len(gain) - 1) // 2] + gain[len(gain) // 2]) / 2 if gain else 0.0
+    return {"hives": both, "gain": middle, "enough": len(both) >= HIVES, "better": len(both) >= HIVES and middle >= FEWER}
+
+
+def tell_longer(books: list[dict]) -> None:
+    rules = json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8"))["rules"]
+    r = longer(books, rules)
+    print("Hai lần ghi tiếng khỏe của cùng một tổ cho đèn khác màu ở bao nhiêu trong 100 giờ (câu 40, docs/phan_bien.md)")
+    print(f"{'Tổ':<24}{'Mỗi lần 12 bản':>16}{'Mỗi lần 24 bản':>16}{'Số giờ chấm':>13}")
+    for key, (a, b) in r["hives"].items():
+        print(f"{key:<24}{vn(100 * a[0]):>16}{vn(100 * b[0]):>16}{a[1]:>13}")
+    if not r["enough"]:
+        print(f"\nCHƯA KẾT LUẬN. Mới có {len(r['hives'])} tổ tính được, cần {HIVES}. Tổ tính được là tổ đã mở ra thấy chúa hoặc trứng mới"
+              "\nsau lúc ghi tiếng khỏe ít nhất hai ngày, rồi còn ghi tiếp.")
+        return
+    print(f"\nTổ ở giữa: hai mươi bốn bản bớt được {vn(r['gain'], 1)} giờ trong 100. Luật đòi ít nhất {FEWER}.")
+    print("NÊN ĐỔI ở mô hình kế tiếp: lấy mốc hai mươi bốn bản." if r["better"] else "GIỮ mốc mười hai bản.")
+
+
 # ---------------------------------------------------------------- said
 def vn(x: float, digits: int = 0) -> str:
     return f"{x:.{digits}f}".replace(".", ",")
@@ -195,12 +249,16 @@ def main() -> int:
     ap.add_argument("--tu", metavar="NGÀY", type=datetime.fromisoformat, help="ngày bắt đầu thử, ví dụ 2027-01-10; lần mở trước ngày này không tính")
     ap.add_argument("--can-moi-nhom", metavar="SỐ", type=int, default=WANTED, help=f"số lần mở mỗi nhóm, định trước khi bắt đầu (mặc định {WANTED})")
     ap.add_argument("--can-mo-bao-nhieu", action="store_true", help="in bảng số lần mở cần có")
+    ap.add_argument("--moc", action="store_true", help="câu hỏi thứ hai: tiếng khỏe dài gấp đôi có làm đèn vững hơn không")
     a = ap.parse_args()
     if a.can_mo_bao_nhieu:
         tell_plan()
         return 0
     if not a.so:
         ap.error("cần ít nhất một tệp sổ trại, hoặc --can-mo-bao-nhieu")
+    if a.moc:
+        tell_longer([json.loads(p.read_text(encoding="utf-8-sig")) for p in a.so if openings(p) is not None])
+        return 0
     every = [r for p in a.so for r in openings(p)]
     rows = once(every)
     kept, out = groups(rows, a.tu)
