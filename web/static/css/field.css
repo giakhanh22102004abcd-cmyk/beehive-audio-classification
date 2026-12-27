@@ -1050,6 +1050,27 @@ html[data-sun="on"] .fd-play {
   padding: 0 22px 18px;
   color: var(--u-text-2);
 }
+/* the code that brings the station's page to a phone */
+.fd-door {
+  display: flex;
+  gap: 18px;
+  align-items: center;
+  padding: 0 22px 20px;
+  color: var(--u-text-2);
+}
+.fd-door[hidden] {
+  display: none;
+}
+.fd-door svg {
+  flex: none;
+  width: 148px;
+  height: 148px;
+  border-radius: 8px;
+}
+.fd-door b {
+  color: var(--u-ink);
+  overflow-wrap: anywhere;
+}
 /* a memory card, a new yard: the panel stands where the list was, and the yard beside it stays in sight */
 .fd-card a {
   text-decoration: underline;
@@ -1060,7 +1081,7 @@ html[data-sun="on"] .fd-play {
   flex-wrap: wrap;
   gap: 8px;
 }
-.fd-today[data-carding] :is(.fd-rows, .fd-rest, .fd-board__foot, .fd-board__msg) {
+.fd-today[data-carding] :is(.fd-rows, .fd-rest, .fd-board__foot, .fd-board__msg, .fd-door) {
   display: none;
 }
 .fd-card {

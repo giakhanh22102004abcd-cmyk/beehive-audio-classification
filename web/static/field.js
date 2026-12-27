@@ -1357,6 +1357,18 @@ export function start(app) {
     $('[data-today-send]').addEventListener('click', async () => {
       msg.textContent = await share(letter());
     });
+    // on the station's own computer: a code that opens this very page on a phone of the same Wi-Fi
+    $('[data-door-go]').addEventListener('click', async (ev) => {
+      const go = ev.currentTarget,
+        door = $('[data-door]');
+      if (door.hidden) {
+        const { drawn } = await import(at(D.files.qr));
+        door.innerHTML = `${drawn(`${app.door}/`, 'Mã mở trang này trên điện thoại')}<p><b>Điện thoại cùng Wi-Fi: quét mã này.</b> Hoặc gõ <b>${esc(app.door)}</b> vào trình duyệt. Không mở được thì trong Tường lửa của Windows, cho phép Python.</p>`;
+      }
+      door.hidden = !door.hidden;
+      go.setAttribute('aria-expanded', !door.hidden);
+      if (!door.hidden) door.scrollIntoView({ block: 'nearest' });
+    });
     box.addEventListener('click', async (ev) => {
       const what = ev.target.closest('[data-print]')?.dataset.print;
       if (!what) return;
@@ -1707,6 +1719,7 @@ export function start(app) {
       least: R.monitor_min_recordings,
       day: R.monitor_hours,
       picture: (id) => `${base}move-${id}.webp${tag}`,
+      door: app.door,
     });
   };
 
@@ -1822,7 +1835,11 @@ export function start(app) {
       try {
         const r = await fetch('api/yard', have ? { headers: { 'If-None-Match': have } } : {});
         if (!r.ok) return;
-        app.fromStation((await r.json()).hives);
+        const got = await r.json();
+        // a phone has come through that door already; the station's own computer knows itself by another name
+        app.door = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? got.door || '' : '';
+        $('[data-door-go]').hidden = !app.door;
+        app.fromStation(got.hives);
         have = r.headers.get('ETag') || '';
       } catch {
         /* the station is asleep: the last hives stand */

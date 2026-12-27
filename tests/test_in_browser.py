@@ -724,6 +724,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
     Station(tmp_path, test_station.Reasoning(), {"phone": sent.append}, now=lambda: NOW, morning=None, page=f"http://127.0.0.1:{port}").scan()
     assert [m["title"] for m in sent] == ["Tổ 2, khu B: ong chúa có vấn đề"]
     monkeypatch.setenv("NGHE_TO_TRAI", str(tmp_path))
+    monkeypatch.setenv("NGHE_TO_DIA_CHI", "http://192.168.1.23:8000")   # as scripts/tram.py learns it from the yard's network
     model = SimpleNamespace(card=json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8")))   # nothing is heard here, only read
     inner, served = server.create_app(lambda: model, STATIC, Tracer(tmp_path / "vet")), []
 
@@ -754,6 +755,14 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         assert sounds and set(sounds) <= {200, 206}, served
         page.click("[data-farm='own']")
         assert "Tổ 1" not in page.locator("[data-today-rows]").inner_text()
+        page.locator("[data-door-go]").click()   # on the station's own computer: the way in for the phones, as a code and on the labels
+        door = page.locator("[data-door]")
+        expect(door).to_contain_text("http://192.168.1.23:8000")
+        assert door.locator("svg path").count() == 2 and door.locator("svg").bounding_box()["width"] > 120
+        page.evaluate(PRINTED)
+        page.locator("[data-print='labels']:visible").click()
+        page.wait_for_function("window.printed === 1")
+        assert page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => c.dataset.to)") == [f"http://192.168.1.23:8000/?to={k}#mo-to" for k in ("khua/to1", "khub/to2")]
     finally:
         app.should_exit = True
         thread.join(10)

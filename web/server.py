@@ -191,7 +191,8 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         headers = {"ETag": stamp, "Cache-Control": "no-cache", "Vary": "Accept-Encoding"} if stamp else {}
         if stamp and stamp == request.headers.get("if-none-match", "").removeprefix("W/"):
             return Response(status_code=304, headers=headers)
-        body = json.dumps({"hives": for_page(Path(folder)) if folder else []}, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        found = {"hives": for_page(Path(folder)) if folder else [], "door": os.environ.get("NGHE_TO_DIA_CHI", "")}   # door: where the phones of this Wi-Fi find the page
+        body = json.dumps(found, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(body) > 10_000 and "gzip" in request.headers.get("accept-encoding", ""):
             body, headers = gzip.compress(body, 5), {**headers, "Content-Encoding": "gzip"}
         return Response(body, media_type="application/json", headers=headers)

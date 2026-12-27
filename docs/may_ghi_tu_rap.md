@@ -97,7 +97,7 @@ nhat-ky.txt                       mỗi giờ một dòng: ghi được gì, ti�
 | --- | --- |
 | `wifi = Tên mạng` | Wi-Fi của trại, loại 2,4 GHz |
 | `matkhau = …` | Mật khẩu Wi-Fi. Nằm trên thẻ dưới dạng chữ thường, nên dùng một mạng riêng cho máy móc nếu có |
-| `tram = 192.168.1.20:8000` | Địa chỉ [trạm](tram_o_trai.md#3-đưa-tiếng-từ-tổ-về-trạm) in ra khi chạy với `--web` |
+| `tram = 192.168.1.20:8000` | Địa chỉ [trạm](tram_o_trai.md#3-đưa-tiếng-từ-tổ-về-trạm) in ra khi chạy với `--web`. Nhớ [giữ địa chỉ này đứng yên](tram_o_trai.md#4-chạy-trạm) |
 | `khoa = …` | Khóa đã đặt cho trạm |
 
 Mỗi giờ, ghi xong thì máy bật Wi-Fi, lấy giờ của trạm, gửi những bản trạm chưa có rồi tắt Wi-Fi. Rớt mạng cả tuần thì những bản còn thiếu được gửi bù dần. Có trạm thì mạch đồng hồ DS3231 không bắt buộc nữa, nhưng thiếu nó mà mất điện đúng lúc rớt mạng thì máy phải chờ có mạng mới biết giờ để ghi.

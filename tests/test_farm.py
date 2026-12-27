@@ -222,8 +222,9 @@ def test_the_server_plays_the_very_piece_that_was_heard(tmp_path, monkeypatch):
     assert ask("/api/yard/Khu A/To 1/khac.wav?giay=0").status_code == 404
 
     # the notebook itself: asked for every minute by every phone of the yard, sent only when there is a newer one
+    monkeypatch.setenv("NGHE_TO_DIA_CHI", "http://192.168.1.23:8000")
     first = ask("/api/yard")
-    assert first.json()["hives"] == for_page(yard) and first.headers["etag"]
+    assert first.json() == {"hives": for_page(yard), "door": "http://192.168.1.23:8000"} and first.headers["etag"]
     again = ask("/api/yard", headers={"If-None-Match": first.headers["etag"]})
     assert (again.status_code, again.content) == (304, b"")
     sf.write(yard / "Khu A" / "To 1" / "20261226_003000.wav", np.zeros(200, np.int16), rate, subtype="PCM_16")

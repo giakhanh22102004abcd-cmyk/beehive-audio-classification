@@ -24,7 +24,7 @@ async function put(kind, inside) {
   print();
 }
 
-export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, picture }) {
+export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, picture, door }) {
   /** The list of the day: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
   const list = (rows, round) => {
     const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100),
@@ -48,17 +48,17 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, drawn, acts, pic
 
   /** The address that opens one hive on any phone holding the yard's notebook: by its zone and name, not by a number of this machine. */
   const linkTo = (h) => {
-    const page = new URL('./', location.href),
+    const page = new URL('./', own() ? `${door}/` : location.href),
       key = [h.zone, h.name].filter(Boolean).map(keyOf).join('/');
     return `${page.origin}${page.pathname}?to=${key || encodeURIComponent(h.id)}#mo-to`;
   };
-  /** This machine's own name for itself leads another phone nowhere. */
+  /** This machine's own name for itself leads another phone nowhere; ``door`` is the name a station gives to the phones of its Wi-Fi. */
   const own = () =>
     !/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[)|\.localhost$/.test(location.hostname);
 
   /** Two labels in a row, four rows on a sheet: the number to be read from ten steps away, the code to open that hive's notebook. */
   async function labels(hives) {
-    const plain = own();
+    const plain = own() && !door;
     await put(
       'labels',
       hives

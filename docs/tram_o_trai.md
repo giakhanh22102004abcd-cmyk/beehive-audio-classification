@@ -137,7 +137,9 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 
 **Muốn nghe luôn trên điện thoại** thì đặt thêm `NGHE_TO_GUI_TIENG=1`. Sau tin chữ của một tổ sẽ có một đoạn mười giây: năm giây lúc tổ khỏe, rồi năm giây ở chỗ làm đèn đổi màu. Hai bên được chỉnh to bằng nhau, để tai chỉ còn so kiểu kêu. Đoạn tiếng tới sau và không đổ chuông thêm; không gửi được thì tin chữ vẫn tới. Mặc định trạm **không** gửi tiếng, vì tiếng phải đi qua máy chủ của ntfy hay Telegram, mà micro trong thùng có khi nghe cả người nói bên cạnh. Trên ntfy.sh, đoạn tiếng [chỉ giữ ba giờ](https://docs.ntfy.sh/publish/).
 
-Có `--web` thì trạm in ra địa chỉ của trang cho điện thoại cùng Wi-Fi. Mở trang bằng đúng địa chỉ đó, bấm **Trại của tôi** rồi **In nhãn dán thùng**: quét mã trên nhãn bằng điện thoại nào trong trại cũng mở đúng tổ.
+**Mở trang trên điện thoại.** Có `--web` (hoặc chạy bằng `mo-tram.cmd`) thì trên máy chạy trạm, ở **Trại của tôi**, bấm **Mở trên điện thoại**: quét mã hiện ra bằng điện thoại cùng Wi-Fi là vào được. **In nhãn dán thùng** cũng ở đó: quét mã trên nhãn bằng điện thoại nào trong trại cũng mở đúng tổ.
+
+**Giữ địa chỉ của máy trạm đứng yên.** Địa chỉ này do bộ phát Wi-Fi cấp, có thể đổi khi máy hay bộ phát khởi động lại; đổi rồi thì nhãn đã in và máy ghi gửi qua Wi-Fi đều tìm không ra trạm. Trước khi in nhãn, vào trang cài đặt của bộ phát, chọn máy trạm rồi giữ cố định địa chỉ cho nó (mục này thường tên là *DHCP reservation*, *Address reservation* hoặc *Gán IP tĩnh*).
 
 Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Đặt bằng `mo-tram.cmd` thì tên kênh nằm trong một tệp riêng của tài khoản Windows đó, ngoài kho mã và ngoài thư mục của trại. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
 

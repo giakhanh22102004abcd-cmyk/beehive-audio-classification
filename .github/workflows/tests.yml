@@ -96,8 +96,9 @@ jobs:
           TRINH_DUYET: ${{ matrix.engine }}
         shell: bash
         run: |
-          ${{ matrix.screen }} python -m pytest --noconftest -q -rf --maxfail=12 tests/test_in_browser.py | tee ket-qua.txt \
-            || { grep -E '^(FAILED|ERROR)' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
+          # a browser that never answers is stopped after seven minutes, and the line it stood at is written down
+          ${{ matrix.screen }} python -m pytest --noconftest -q -rf --maxfail=12 -o faulthandler_timeout=420 -o faulthandler_exit_on_timeout=true tests/test_in_browser.py 2>&1 | tee ket-qua.txt \
+            || { grep -E '^(FAILED|ERROR)|test_in_browser.py", line' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
 
   windows:
     name: Bấm đúp mở trang và đặt trạm trên Windows

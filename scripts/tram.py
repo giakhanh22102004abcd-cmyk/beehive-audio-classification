@@ -40,6 +40,7 @@ def web(yard: Path, port: int) -> str:
         try:
             s.connect(("192.0.2.1", 9))   # nothing is sent: this only asks which address the yard's network gave us
             address = s.getsockname()[0]
+            os.environ["NGHE_TO_DIA_CHI"] = f"http://{address}:{port}"   # the page shows it as a code for the phones of the yard
         except OSError:
             address = "127.0.0.1"
     print(f"Trang của trại: http://{address}:{port}  (ai cùng mạng Wi-Fi đều mở được)", flush=True)

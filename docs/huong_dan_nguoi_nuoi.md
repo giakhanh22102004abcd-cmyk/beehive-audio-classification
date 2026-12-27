@@ -126,7 +126,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 *Sổ trong ảnh do máy tính dựng ra để thử sức trang, đèn không phải của tổ thật.*
 
-**Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ, và phải in lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được, như địa chỉ của [trạm](tram_o_trai.md). Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
+**Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ. In ngay trên máy chạy [trạm](tram_o_trai.md#4-chạy-trạm), hoặc lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được. Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
 
 **Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại**.
 
