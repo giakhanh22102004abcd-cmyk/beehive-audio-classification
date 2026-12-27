@@ -2021,18 +2021,18 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 /* right when, often wrong: the same two lines under a movement and under a step of placing the recorder */
 .fd-check {
-  display: grid;
-  gap: 1px;
   overflow: hidden;
   border-radius: 12px;
-  background: var(--line);
+  background: var(--panel-2);
   font-size: 16px;
   line-height: 1.45;
 }
 .fd-check > div {
   position: relative;
   padding: 10px 14px 11px 46px;
-  background: var(--panel-2);
+}
+.fd-check > div + div {
+  border-top: 1px solid var(--line);
 }
 .fd-check dt {
   font-size: 15px;
