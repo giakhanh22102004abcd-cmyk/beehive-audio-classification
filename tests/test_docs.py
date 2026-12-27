@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = sorted(p for p in ROOT.rglob("*.md") if not {".git", "node_modules", "notion", "data"} & set(p.relative_to(ROOT).parts))
+PAGES = sorted([p for p in ROOT.rglob("*.md") if not {".git", "node_modules", "notion", "data"} & set(p.relative_to(ROOT).parts)] + [ROOT / "data" / "README.md"])
 names = [str(p.relative_to(ROOT)) for p in PAGES]
 FENCE = re.compile(r"^```.*?^```[ \t]*$", re.M | re.S)
 
@@ -591,6 +591,18 @@ def test_the_detailed_log_counts_its_rounds():
     log = text("reports/chung_cat/nhat_ky_chung_cat.md")
     numbers = [int(n) for n in re.findall(r"^## Vòng (\d+) ", log, re.M)]
     assert numbers == sorted(numbers, reverse=True) == list(range(numbers[0], 6, -1)) and f"**Điểm nhấn:** {len(numbers)} vòng" in log
+
+
+def test_every_folder_says_what_is_in_it():
+    """Whoever opens a folder on GitHub reads there what it holds: its page names every file, and no file that is gone."""
+    for folder, files in {"scripts": "*.py", "src": "beehive/*.py", "tests": "*.py", "docs": "*.*", "web": "*.py", "may_ghi": "*.*"}.items():
+        page = text(f"{folder}/README.md")
+        there = {f.name for f in (ROOT / folder).glob(files)} - {"README.md", "__init__.py"}
+        missing = sorted(n for n in there if n not in page)
+        assert not missing, (folder, missing)
+        named = set(re.findall(r"`([\w-]+\.(?:py|txt|ps1))`", page))
+        gone = sorted(n for n in named if not list((ROOT / folder).rglob(n)))
+        assert not gone, (folder, gone)
 
 
 def test_every_table_and_figure_is_indexed():

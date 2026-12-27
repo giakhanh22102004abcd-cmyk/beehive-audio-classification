@@ -228,6 +228,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |
 | Thùng ong 3D được dựng ra sao | [Mô hình 3D](web/scene/README.md) |
+| Trong từng thư mục có gì | [docs](docs/README.md) · [scripts](scripts/README.md) · [src](src/README.md) · [web](web/README.md) · [may_ghi](may_ghi/README.md) · [data](data/README.md) · [tests](tests/README.md) |
 
 ## Nguồn dữ liệu và giấy phép
 
