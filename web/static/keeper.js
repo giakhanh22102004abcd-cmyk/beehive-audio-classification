@@ -352,6 +352,12 @@ export function start(app) {
     const left = Math.round((new Date(`${c.again}T00:00`) - new Date(new Date().toDateString())) / DAY);
     return left <= 0 ? { ask: c.ask, late: -left } : null;
   };
+  /** Opened for this very lamp, and a day agreed for the next look: until then nobody is sent there again. A lamp that has turned worse since that
+   *  opening is news, and calls. After a new queen, a move or another such work only silence does. The same rule: ``waits`` in src/beehive/openings.py. */
+  const waits = (last, s) =>
+    !!last?.again &&
+    ((s.hush && last.st !== 'hush') || !dueOf(last)) &&
+    (app.B.isWork(last) ? !s.hush : lit(s) && RANK[last.st] <= RANK[needOf(s)]);
   // ---- the regular opening, which a green lamp does not replace: the page counts the days, so that nobody has to
   const EVERY = [7, 10, 14, 21, 30, 45, 60],
     SAVED = 'nghe-to:lich';
@@ -405,6 +411,7 @@ export function start(app) {
     reader,
     BOOK,
     dueOf,
+    waits,
     EVERY,
     everyOf,
     idleOf,

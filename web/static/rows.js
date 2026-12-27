@@ -2,7 +2,7 @@
 
 export function start(app, K) {
   const { D, R } = app,
-    { RANK, FACT, trouble, DO, first, reasonOf, needOf, lit, stateOf, dueOf, everyOf, idleOf, today } = K;
+    { RANK, FACT, trouble, DO, first, reasonOf, needOf, lit, stateOf, dueOf, waits, everyOf, idleOf, today } = K;
   /** The example yard: every sample recording is one hive, with the lamp its real hive showed at that hour. */
   function sampleRows() {
     return D.yard.hives.map((y) => {
@@ -71,9 +71,7 @@ export function start(app, K) {
         ver: `${h.entries.length}:${h.entries.at(-1)?.id}:${needOf(s)}`, // changes when a recording comes in or the lamp turns: the opened hive is then told anew
         checked: last,
         due,
-        // opened for this very lamp, and a day agreed for the next look: until then nobody is sent there again. A lamp
-        // that has turned worse since that opening is news, and calls. After a new queen, a move or another such work only silence does.
-        wait: !due && !!last?.again && (app.B.isWork(last) ? !s.hush : lit(s) && RANK[last.st] <= RANK[needOf(s)]),
+        wait: waits(last, s),
         idle,
         turn: !due && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
         lot: h.lot === today(),

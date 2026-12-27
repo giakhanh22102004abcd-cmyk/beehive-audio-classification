@@ -956,6 +956,21 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     expect(own).to_contain_text("Lấy tiếng lúc khỏe")
 
 
+def test_the_phone_calls_nobody_before_the_day_agreed(visitor, tmp_path):
+    """A new recording of a red hive: the phone says so once. Not while the hive, opened for that very lamp, waits for its day; from that day on again."""
+    page = visitor((390, 844))
+    open_notebook(page, tmp_path)
+    red = page.locator("[data-today-rows] .fd-row[data-st='alarm']").first.get_attribute("data-id")
+    told = page.evaluate("""async (id) => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
+      const h = (await B.load()).hives.find((x) => x.id === id), day = (n) => B.localTime(Date.now() + n * 864e5);
+      return [null, 27, 0].map((left) => {
+        const x = { ...h, told: 'ok', checks: left == null ? [] : [{ t: day(-1), found: 'cells', st: 'alarm', way: 0, again: day(left).slice(0, 10), ask: 'Tìm trứng mới.' }] };
+        document.dispatchEvent(new CustomEvent('nghe-to:entry', { detail: { hive: x } }));
+        return x.told;
+      }); }""", red)
+    assert told == ["alarm", "ok", "alarm"]
+
+
 def test_the_page_counts_the_days_to_the_regular_opening(visitor, tmp_path):
     """A green lamp does not replace it, so the page says whose turn has come, by the keeper's own schedule, and takes them along in the round."""
     page = visitor((1366, 768))

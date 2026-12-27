@@ -782,7 +782,7 @@ export function start(app) {
         app.settle(app.hives(), true);
         app.own();
         done(
-          `Đã mở sổ: ${told.hives ? `thêm ${told.hives} tổ` : 'không có tổ mới'}${told.met ? `, gộp vào ${told.met} tổ đã có` : ''}; thêm ${dots(told.entries)} bản ghi và ${told.checks} lần mở tổ.`,
+          `Đã mở sổ: ${told.hives ? `thêm ${told.hives} tổ` : 'không có tổ mới'}${told.met ? `, gộp vào ${told.met} tổ đã có` : ''}; thêm ${dots(told.entries)} bản ghi${told.checks ? ` và ${told.checks} lần mở tổ` : ''}.`,
         );
       } catch (e) {
         done(e.message);

@@ -66,7 +66,7 @@ function calendar(event, name) {
 
 export function start(app, K) {
   const { R, $, at } = app,
-    { touch, iosTab, DO, needOf, stateOf, inZone } = K;
+    { touch, iosTab, DO, needOf, stateOf, waits, inZone } = K;
   async function share(text) {
     if (navigator.share && touch) {
       try {
@@ -183,6 +183,7 @@ export function start(app, K) {
         worse = { ok: 0, none: 0, watch: 1, alarm: 2, hush: 3 },
         need = needOf(s),
         before = worse[h.told] || 0;
+      if (waits(app.B.agreed(h.checks), s)) return; // the list says "waits for its day", and so must the phone
       if (need in worse && need !== 'none' && worse[need] !== before) {
         const was = h.told;
         h.told = need;
