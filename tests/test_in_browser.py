@@ -21,7 +21,6 @@ from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from types import SimpleNamespace
 
 import pytest
 
@@ -846,7 +845,8 @@ def test_a_whole_memory_card_goes_in_at_once(visitor, tmp_path):
 
 
 def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, monkeypatch):
-    """From the recorder's folder to the phone: the station hears two hives and writes about one; the link in its message opens that one."""
+    """From the recorder's folder to the phone: the station hears two hives and writes about one; the link in its message opens that one.
+    A phone that comes over the Wi-Fi is asked for the yard's code, once."""
     for needed in ("fastapi", "uvicorn", "soundfile"):
         if not MUST:
             pytest.importorskip(needed)
@@ -858,6 +858,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
     sys.path[:0] = [str(ROOT), str(ROOT / "web")]
     import server
     from beehive import openings
+    from beehive.door import keys
     from beehive.station import Station
     from beehive.trace import Tracer
     from tests import test_station
@@ -873,8 +874,10 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
     assert [m["title"] for m in sent] == ["Tổ 2, khu B: ong chúa có vấn đề"]
     monkeypatch.setenv("NGHE_TO_TRAI", str(tmp_path))
     monkeypatch.setenv("NGHE_TO_DIA_CHI", "http://192.168.1.23:8000")   # as scripts/tram.py learns it from the yard's network
-    model = SimpleNamespace(card=json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8")))   # nothing is heard here, only read
-    inner, served = server.create_app(lambda: model, STATIC, Tracer(tmp_path / "vet")), []
+    code, ticket = keys(tmp_path).values()
+    monkeypatch.setenv("NGHE_TO_MA", code)
+    monkeypatch.setenv("NGHE_TO_THE", ticket)
+    inner, served = server.create_app(static_dir=STATIC, tracer=Tracer(tmp_path / "vet")), []
 
     async def watched(scope, receive, send):   # what the station gave out, seen at the station: not every browser reports the sounds it asks for
         async def note(message):
@@ -883,7 +886,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
             await send(message)
         await inner(scope, receive, note if scope["type"] == "http" else send)
 
-    app = uvicorn.Server(uvicorn.Config(watched, port=port, log_level="error"))
+    app = uvicorn.Server(uvicorn.Config(watched, host="0.0.0.0", port=port, log_level="error"))
     thread = threading.Thread(target=app.run, daemon=True)
     thread.start()
     while not app.started:
@@ -905,7 +908,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         assert "Tổ 1" not in page.locator("[data-today-rows]").inner_text()
         page.locator("[data-door-go]").click()   # on the station's own computer: the way in for the phones, as a code and on the labels
         door = page.locator("[data-door]")
-        expect(door).to_contain_text("http://192.168.1.23:8000")
+        expect(door).to_contain_text(f"Hoặc gõ http://192.168.1.23:8000 vào trình duyệt, rồi nhập mã {code[:3]} {code[3:]}")
         assert door.locator("svg path").count() == 2 and door.locator("svg").bounding_box()["width"] > 120
         page.evaluate(PRINTED)
         page.locator("[data-print='labels']:visible").click()
@@ -920,9 +923,30 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         page.wait_for_function("async () => (await (await fetch('api/yard')).json()).hives.some((h) => h.checks?.length)")
         [seen] = openings.read(tmp_path)["Khu B/To 2"]
         assert (seen["found"], seen["st"], seen["again"]) == ("cells", "alarm", f"{NOW + timedelta(days=28):%Y-%m-%d}")
-        other = visitor((390, 844), start=start)
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as s:
+            s.connect(("192.0.2.1", 9))       # nothing is sent: which address has this computer on its network?
+            wifi = f"http://{s.getsockname()[0]}:{port}/"
+        other = visitor((390, 844), start=wifi, at="?to=khub/to2#mo-to")    # the label on the box, read by a phone that was never here
+        lock = other.locator("[data-lock]")
+        expect(lock).to_contain_text("Trạm này có khóa")
+        expect(other.locator(".fd-mine")).to_be_hidden()
+        other.fill("[data-lock-ma]", f"{(int(code) + 1) % 10**6:06d}")
+        lock.locator("button").click()
+        expect(lock).to_contain_text("Sai mã")
+        other.fill("[data-lock-ma]", f"{code[:3]} {code[3:]}")
+        other.keyboard.press("Enter")
+        expect(lock).to_be_hidden()
         expect(other.locator(".fd-mine b")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
         expect(other.locator("[data-today-rows] [data-wait]")).to_contain_text("có mũ chúa")
+        other.reload()
+        other.wait_for_function("async () => (await fetch('api/yard')).ok")
+        expect(lock).to_be_hidden()                                          # not asked again
+        other.faults[:] = [f for f in other.faults if "401" not in f and "403" not in f]
+        third = visitor((390, 844), start=wifi, at=f"?ma={code}")             # the square on the station's screen carries the code
+        expect(third.locator(".fd-mine b")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
+        expect(third.locator("[data-lock]")).to_be_hidden()
+        assert third.url == wifi and code not in third.evaluate("document.cookie")   # and leaves it behind
+        third.faults[:] = [f for f in third.faults if "401" not in f]
     finally:
         app.should_exit = True
         thread.join(10)

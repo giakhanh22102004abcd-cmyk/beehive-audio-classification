@@ -72,6 +72,14 @@
   <section class="fd-mine" data-part="keeper" aria-label="Trại của bạn hôm nay">
     <div class="wrap fd-mine__in"><i class="fd-lamp" aria-hidden="true"></i><p><b></b><span></span></p><a class="btn btn--go" href="#mo-truoc">Mở tổ nào trước</a></div>
   </section>
+  <!-- The page of a yard's station asks a new phone for the yard's code, once (web/server.py). -->
+  <form class="fd-lock" data-lock aria-labelledby="fd-lock-h" hidden>
+    <div class="wrap fd-lock__in">
+      <div><h2 id="fd-lock-h">Trạm này có khóa</h2><label for="fd-lock-ma">Nhập sáu số đang hiện ở màn hình máy trạm. Điện thoại này chỉ phải nhập một lần.</label></div>
+      <div class="fd-lock__do"><input class="hv-in" id="fd-lock-ma" type="text" inputmode="numeric" autocomplete="off" maxlength="9" placeholder="000 000" data-lock-ma><button type="submit" class="btn btn--go">Vào trại</button></div>
+      <p class="fd-lock__say" data-lock-say role="status"></p>
+    </div>
+  </form>
   <section class="fd-hero" id="noi-dung" data-part="keeper" aria-labelledby="hero-h" data-hero>
     <div class="fd-hero__scene" data-hive3d data-lamp="@@HERO_ST@@" tabindex="0" role="group" aria-label="Mô hình 3D của một thùng ong mười cầu, xoay được. Micro nằm giữa khung cầu ở giữa thùng; hộp có đèn, pin và thẻ nhớ nằm ngoài vách thùng.">
       <div class="fd-hero__still"><img src="hive/poster.webp@@HIVE_V@@" srcset="hive/poster-s.webp@@HIVE_V@@ 760w, hive/poster.webp@@HIVE_V@@ 1500w" sizes="(max-width: 1023px) 62vw, 56vw" width="1500" height="1500" alt="Thùng ong mở nắp: khung cầu ở giữa được nhấc lên, micro nằm giữa bánh tổ, hộp đèn, pin và thẻ nhớ gắn ngoài vách thùng" fetchpriority="high"><i></i><i></i></div>

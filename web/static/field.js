@@ -1443,7 +1443,8 @@ export function start(app) {
         door = $('[data-door]');
       if (door.hidden) {
         const { drawn } = await import(at(D.files.qr));
-        door.innerHTML = `${drawn(`${app.door}/`, 'Mã mở trang này trên điện thoại')}<p><b>Điện thoại cùng Wi-Fi: quét mã này.</b> Hoặc gõ <b>${esc(app.door)}</b> vào trình duyệt. Không mở được thì trong Tường lửa của Windows, cho phép Python.</p>`;
+        const ma = app.doorCode;
+        door.innerHTML = `${drawn(`${app.door}/${ma ? `?ma=${ma}` : ''}`, 'Mã mở trang này trên điện thoại')}<p><b>Điện thoại cùng Wi-Fi: quét mã này là vào.</b> Hoặc gõ <b>${esc(app.door)}</b> vào trình duyệt${ma ? `, rồi nhập mã <b>${ma.slice(0, 3)} ${ma.slice(3)}</b>. Mỗi điện thoại chỉ nhập một lần` : ''}. Không mở được thì trong Tường lửa của Windows, cho phép Python.</p>`;
       }
       door.hidden = !door.hidden;
       go.setAttribute('aria-expanded', !door.hidden);
@@ -1948,7 +1949,7 @@ export function start(app) {
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify(c),
             });
-            if (r.status < 500) there.add(mark(h.id, c)); // written down, or refused for good
+            if (r.status < 500 && r.status !== 401) there.add(mark(h.id, c)); // written down, or refused for good
           }
       } catch {
         /* out of reach: with the next minute */
@@ -1956,15 +1957,58 @@ export function start(app) {
       giving = false;
     };
     app.tellStation = give;
+    // ---- a yard with a code asks every new phone for it, once
+    const lock = $('[data-lock]'),
+      code = $('[data-lock-ma]'),
+      say = $('[data-lock-say]');
+    let tried = false; // the code that came with the address, from the square on the station's own screen
+    const enter = async (ma) => {
+      try {
+        const r = await fetch('api/vao', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ma }),
+        });
+        if (r.ok) {
+          lock.hidden = true;
+          say.textContent = code.value = '';
+          await pull();
+          return;
+        }
+        say.textContent = (await r.json()).detail || 'Chưa vào được.';
+      } catch {
+        say.textContent = 'Không tới được máy trạm. Xem điện thoại có đang ở Wi-Fi của trại không.';
+      }
+      lock.hidden = false;
+      code.select();
+    };
+    const shut = () => {
+      const here = new URL(location.href),
+        ma = here.searchParams.get('ma');
+      if (ma && !tried) {
+        tried = true;
+        here.searchParams.delete('ma');
+        history.replaceState(history.state, '', here); // not to be sent on with the address
+        return enter(ma);
+      }
+      lock.hidden = false;
+    };
+    lock.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      if (code.value.trim()) enter(code.value);
+      else code.focus();
+    });
     const pull = async () => {
       try {
         const r = await fetch('api/yard', have ? { headers: { 'If-None-Match': have } } : {});
+        if (r.status === 401) return await shut();
         if (r.status === 304) give();
         if (!r.ok) return;
         const got = await r.json();
         for (const s of got.hives) for (const c of s.checks || []) there.add(mark(s.id, c));
         // a phone has come through that door already; the station's own computer knows itself by another name
         app.door = /^(localhost|127\.|\[::1\])/.test(location.hostname) ? got.door || '' : '';
+        app.doorCode = got.ma || ''; // told only on the station's own computer
         $('[data-door-go]').hidden = !app.door;
         app.fromStation(got.hives);
         have = r.headers.get('ETag') || '';

@@ -85,6 +85,7 @@ Tệp hỏng hoặc sai định dạng cho một câu báo lỗi bằng tiếng 
 | `GET /api/yard` | | Đèn mới nhất của mọi tổ mà [trạm](tram_o_trai.md) đang nghe: khu, lý do, chỗ nên nghe |
 | `GET /api/yard/<khu>/<tổ>/<tệp>` | Có thể kèm `?giay=` để lấy năm phút của tệp dài | Một bản ghi của trạm để nghe trên trang; chỉ trả tệp có trong sổ của trạm |
 | `PUT /api/mo/<khu>/<tổ>` | JSON một lần mở tổ: giờ, thấy gì, đèn lúc đó, ngày hẹn | `{"moi": true}`, hoặc `false` nếu đã có. Chỉ nhận cho tổ trạm đang nghe |
+| `POST /api/vao` | JSON `{"ma": "482913"}` | Đúng mã thì điện thoại giữ một thẻ (cookie) và không bị hỏi nữa. Trạm có khóa thì mọi đường dẫn ở bảng này, trừ `/api/health`, đòi thẻ đó; máy đang chạy trạm thì không ([ai xem được](phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)) |
 
 Khi máy chủ đang chạy, `/api/docs` cho thử từng lời gọi ngay trên trang.
 

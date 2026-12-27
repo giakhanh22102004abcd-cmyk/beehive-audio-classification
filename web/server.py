@@ -17,7 +17,8 @@ is marked with ``data-server="on"`` and sends recordings to this server, which k
 every analysis. With ``NGHE_TO_TRAI`` set to the folder of a yard's station (scripts/tram.py), the
 page also shows the hives that the station hears (``/api/yard``) and plays their recordings. With
 ``NGHE_TO_KHOA`` set as well, recorders on the yard's Wi-Fi that know this key may send their
-recordings (``PUT /api/ghi/...``, may_ghi/main.py).
+recordings (``PUT /api/ghi/...``, may_ghi/main.py). With ``NGHE_TO_MA`` and ``NGHE_TO_THE`` set, phones
+have to give the yard's code once before they see the yard or have anything analysed (src/beehive/door.py).
 """
 
 from __future__ import annotations
@@ -38,12 +39,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 import soundfile  # noqa: E402
-from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
+from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from starlette.requests import ClientDisconnect  # noqa: E402
 
 from beehive import light, openings  # noqa: E402
+from beehive.door import Door, TooMany  # noqa: E402
 from beehive.inference import SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
 from beehive.micro import MicroError, mailbox  # noqa: E402
 from beehive.station import for_page, heard_there, piece_of, sound_of, stamp_of  # noqa: E402
@@ -55,6 +57,8 @@ ALLOWED = (".wav", ".flac", ".ogg", ".mp3")
 mimetypes.add_type("application/manifest+json", ".webmanifest")
 mimetypes.add_type("model/gltf-binary", ".glb")
 MAX_ENTRIES = 5000  # a notebook of one hive: a recording every hour for half a year
+HERE = ("127.0.0.1", "::1", "localhost")
+TICKET, A_YEAR = "nghe-to", 365 * 24 * 3600  # the cookie of a phone that has given the yard's code
 
 
 def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
@@ -62,6 +66,41 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
     lock = threading.Lock()
     state: dict = {}
     tracer = tracer or Tracer()
+    code, ticket = os.environ.get("NGHE_TO_MA", ""), os.environ.get("NGHE_TO_THE", "")
+    lock_ = Door(code, ticket) if code and ticket else None
+
+    def at_home(request: Request) -> bool:
+        """The computer that runs the station, asked for by its own name: a page of another website cannot pretend to be that."""
+        return request.client is not None and request.client.host in HERE and request.url.hostname in HERE
+
+    def guest(request: Request) -> None:
+        """Let in: everybody where the yard has no code, else its own computer, and phones that have given the code."""
+        if lock_ and not lock_.knows(request.cookies.get(TICKET, "")) and not at_home(request):
+            raise HTTPException(401, "Trạm này có khóa. Nhập mã sáu số ở màn hình máy trạm.", headers={"X-Khoa": "ma"})
+
+    inside = [Depends(guest)]
+
+    @app.post("/api/vao")
+    async def come_in(request: Request):
+        """The yard's code from a new phone. Only JSON is taken, which a page of another website cannot send here."""
+        if lock_ is None:
+            return {"vao": True}
+        if not request.headers.get("content-type", "").startswith("application/json") or int(request.headers.get("content-length") or 0) > 200:
+            raise HTTPException(415, "Chỉ nhận JSON.")
+        try:
+            given = str(json.loads(await request.body())["ma"])
+        except (ValueError, KeyError, TypeError):
+            raise HTTPException(400, "Không đọc được mã.") from None
+        try:
+            right = lock_.let_in(given)
+        except TooMany as many:
+            raise HTTPException(429, f"Đã có nhiều lần nhập sai. Chờ {-(-many.wait // 60)} phút rồi thử lại.", headers={"Retry-After": str(many.wait)}) from None
+        if not right:
+            print(f"Trang của trại: {request.client.host if request.client else 'một máy lạ'} nhập sai mã.", flush=True)
+            raise HTTPException(403, "Sai mã. Xem lại sáu số ở màn hình máy trạm.")
+        answer = JSONResponse({"vao": True})
+        answer.set_cookie(TICKET, ticket, max_age=A_YEAR, httponly=True, samesite="lax")
+        return answer
 
     def analyzer() -> HiveAnalyzer:
         with lock:
@@ -75,12 +114,12 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         span.set(model=state.get("model"))
         return tracer.finish(span)
 
-    @app.get("/api/stats")
+    @app.get("/api/stats", dependencies=inside)
     def stats(days: int = 7):
         """Numbers to watch over the last days: requests, failures by stage, speed, answers given."""
         return {**summary(tracer.read(max(1, min(days, 90)))), "trace_write_errors": tracer.write_errors, "tracing": tracer.enabled}
 
-    @app.get("/api/trace/{trace_id}")
+    @app.get("/api/trace/{trace_id}", dependencies=inside)
     def trace(trace_id: str):
         found = tracer.find(trace_id)
         if found is None:
@@ -91,11 +130,11 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
     def health():
         return {"ok": True}
 
-    @app.get("/api/model")
+    @app.get("/api/model", dependencies=inside)
     def model():
         return analyzer().card.get("public", {})
 
-    @app.post("/api/analyze")
+    @app.post("/api/analyze", dependencies=inside)
     async def analyze(
         file: UploadFile = File(...),
         hive_temp: str | None = Form(None),
@@ -165,7 +204,7 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         result["trace_id"] = traced(span, stage)
         return JSONResponse(result, headers={"X-Trace-Id": result["trace_id"]})
 
-    @app.post("/api/monitor")
+    @app.post("/api/monitor", dependencies=inside)
     def monitor_hive(entries: list[dict] = Body(..., embed=True)):
         if len(entries) > MAX_ENTRIES:
             raise HTTPException(413, f"Sổ tổ dài hơn {MAX_ENTRIES} bản ghi.")
@@ -182,7 +221,7 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         out["trace_id"] = traced(span, "monitor")
         return out
 
-    @app.get("/api/yard")
+    @app.get("/api/yard", dependencies=inside)
     def yard(request: Request):
         """The hives heard by the station of this yard (scripts/tram.py), for the page to show; empty without one. A page
         asks every minute and mostly has the newest notebook already: then it is told so (304) and sent nothing."""
@@ -191,13 +230,14 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         headers = {"ETag": stamp, "Cache-Control": "no-cache", "Vary": "Accept-Encoding"} if stamp else {}
         if stamp and stamp == request.headers.get("if-none-match", "").removeprefix("W/"):
             return Response(status_code=304, headers=headers)
-        found = {"hives": for_page(Path(folder)) if folder else [], "door": os.environ.get("NGHE_TO_DIA_CHI", "")}   # door: where the phones of this Wi-Fi find the page
+        found = {"hives": for_page(Path(folder)) if folder else [], "door": os.environ.get("NGHE_TO_DIA_CHI", ""),   # door: where the phones of this Wi-Fi find the page
+                 **({"ma": code} if lock_ and at_home(request) else {})}
         body = json.dumps(found, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
         if len(body) > 10_000 and "gzip" in request.headers.get("accept-encoding", ""):
             body, headers = gzip.compress(body, 5), {**headers, "Content-Encoding": "gzip"}
         return Response(body, media_type="application/json", headers=headers)
 
-    @app.get("/api/yard/{hive:path}/{file}")
+    @app.get("/api/yard/{hive:path}/{file}", dependencies=inside)
     def yard_sound(hive: str, file: str, giay: int | None = None):
         """One recording of the station, to listen to; only files written in its notebook are served. A hive in a zone is 'Khu A/To 1'.
         ``giay``: only the five minutes that begin at that second, of a file that runs for hours."""
@@ -215,7 +255,7 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         soundfile.write(out, y, rate, format="WAV", subtype="PCM_16")
         return Response(out.getvalue(), media_type="audio/wav")
 
-    @app.put("/api/mo/{hive:path}")
+    @app.put("/api/mo/{hive:path}", dependencies=inside)
     async def opened(hive: str, request: Request):
         """What a keeper found in a hive, told by the page he wrote it on: the other phones of the yard and the station's morning
         message know it from then on. Only JSON is taken, which a page of another website cannot send here."""

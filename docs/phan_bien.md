@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 34 câu khó
+# Hỏi và đáp phản biện: 35 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) |
 
 ## Phép đo có đúng không
 
@@ -638,3 +638,22 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 - **Muốn có đèn cho ong nội thì cần gì.** Bản ghi của ít nhất năm lần mất chúa có ghi ngày, ở những đàn khác nhau, cùng vài tổ khỏe để so ([cách làm](thu_o_trai.md)). Tìm trên PubMed ngày 27/12/2026 thì không thấy nghiên cứu nào ghi tiếng ong nội kèm tình trạng chúa.
 
 *Tự kiểm:* [`round31_higher_hum.csv`](../reports/tables/round31_higher_hum.csv), [`round31_verdict.csv`](../reports/tables/round31_verdict.csv); luật ở đầu [`round31_higher_hum.py`](../scripts/experiments/round31_higher_hum.py), lên GitHub trước khi có con số nào.
+
+### 35. Ai xem được sổ và nghe được tiếng của trại?
+
+**Chỉ dùng trang thì không ai ngoài bạn: tiếng được nghe ngay trong máy, không gửi đi đâu. Có trạm thì những điện thoại cùng Wi-Fi đã nhập đúng mã sáu số.** Hỏi câu này là đúng, vì micro trong thùng nghe được cả người nói bên cạnh.
+
+| Dùng gì | Tiếng nằm ở đâu | Ai tới được |
+| --- | --- | --- |
+| Trang, không có trạm | Trong trình duyệt của máy đó | Người cầm máy |
+| Trạm ở trại | Thư mục của trại trên máy trạm | Ai mở được thư mục đó; điện thoại cùng Wi-Fi đã nhập mã |
+| Tin nhắn chữ | Máy chủ của ntfy hoặc Telegram | Ai biết tên kênh ntfy; người trong nhóm Telegram |
+| Mười giây tiếng kèm tin | Như trên | Như trên. Mặc định tắt |
+
+- **Vì sao mới có mã.** Tới sáng 27/12/2026, trang của trạm không khóa: ai cùng Wi-Fi cũng xem được sổ, nghe được bản ghi và ghi được một lần mở tổ. Tài liệu có nói, nhưng nói không thay được khóa.
+- **Mã làm việc thế nào.** Sáu số, mỗi điện thoại nhập một lần; sai mười lần trong mười phút thì thôi nhận máy mới. Dò hết một triệu mã theo nhịp đó mất gần hai năm. Nhãn dán thùng không mang mã, nên người đi ngang chụp nhãn cũng không vào được.
+- **Mã không làm được gì.** Trang chạy bằng `http`, không mã hóa. Ai nghe lén được mạng Wi-Fi thì đọc được cả mã lẫn sổ. Nó chặn người tò mò, không chặn người rành mạng.
+- **Người trong trại phải được báo trước** là có micro. Nghe xong thì xóa tệp cũng được: sổ vẫn giữ điểm của từng bản. Trạm không tự xóa, vì bản ghi quanh ngày mất chúa là thứ quý nhất để kiểm lại máy.
+- **Chưa ai ngoài nhóm soi phần này.** Nhóm tự thử những cách vào quen thuộc: giả làm máy trạm, trang web lạ trỏ tên miền về máy trạm, dò mã, đường dẫn bỏ quên.
+
+*Tự kiểm:* [`src/beehive/door.py`](../src/beehive/door.py); [tám phép thử](../tests/test_door.py), trong đó một phép đếm mọi đường dẫn của máy chủ và đòi mỗi đường phải nằm sau khóa, hoặc được kể tên kèm lý do.

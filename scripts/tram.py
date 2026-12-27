@@ -8,6 +8,9 @@ Nơi nhận tin đặt trong biến môi trường: NGHE_TO_NTFY, hoặc NGHE_TO
 hoặc NGHE_TO_WEBHOOK. Không đặt gì thì tin chỉ hiện trên màn hình. Đặt thêm NGHE_TO_GUI_TIENG=1 thì sau tin chữ có mười giây
 tiếng để nghe thử: lúc khỏe rồi lúc máy báo. Đặt thêm NGHE_TO_KHOA thì máy ghi tự ráp nào nói đúng khóa ấy được gửi tiếng về
 qua Wi-Fi (cần --web). Cách lắp từng bước: docs/tram_o_trai.md.
+
+Trang mở bằng --web có khóa: mỗi điện thoại nhập mã sáu số một lần, mã hiện ở màn hình này. --doi-ma đặt mã mới, mọi điện thoại
+phải nhập lại.
 """
 
 from __future__ import annotations
@@ -21,18 +24,23 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
-from beehive import light
+from beehive import door, light
 from beehive.awake import stay_awake
 from beehive.station import Station, screen, senders
 
 
-def web(yard: Path, port: int) -> str:
-    """Open the page for the phones on this Wi-Fi; returns its address, which the messages then carry."""
+def web(yard: Path, port: int, locked: bool = True, fresh: bool = False) -> str:
+    """Open the page for the phones on this Wi-Fi; returns its address, which the messages then carry. ``locked``: a phone gives the yard's
+    code once; ``fresh``: a new code."""
     import socket
 
     import uvicorn
 
     os.environ["NGHE_TO_TRAI"] = str(yard)
+    code = ""
+    if locked:
+        kept = door.keys(yard, fresh)
+        code, os.environ["NGHE_TO_MA"], os.environ["NGHE_TO_THE"] = door.spaced(kept["ma"]), kept["ma"], kept["the"]
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "web"))
     from server import create_app
 
@@ -44,7 +52,7 @@ def web(yard: Path, port: int) -> str:
             os.environ["NGHE_TO_DIA_CHI"] = f"http://{address}:{port}"   # the page shows it as a code for the phones of the yard
         except OSError:
             address = "127.0.0.1"
-    print(f"Trang của trại: http://{address}:{port}  (ai cùng mạng Wi-Fi đều mở được)", flush=True)
+    print(f"Trang của trại: http://{address}:{port}  " + (f"Mã vào: {code} (mỗi điện thoại nhập một lần)" if code else "(không khóa: ai cùng mạng Wi-Fi đều xem được sổ và nghe được tiếng)"), flush=True)
     return f"http://{address}:{port}"
 
 
@@ -55,6 +63,9 @@ def main() -> int:
     ap.add_argument("--phut", type=float, default=5, help="số phút giữa hai lần xem (mặc định 5)")
     ap.add_argument("--gio-sang", type=int, default=6, help="giờ gửi danh sách cả trại mỗi sáng (mặc định 6; -1 là không gửi)")
     ap.add_argument("--web", type=int, metavar="CỔNG", help="mở trang Nghe Tổ ở cổng này")
+    lock = ap.add_mutually_exclusive_group()
+    lock.add_argument("--doi-ma", action="store_true", help="đặt mã mới cho trang; mọi điện thoại phải nhập lại")
+    lock.add_argument("--khong-khoa", action="store_true", help="mở trang không cần mã: ai cùng mạng Wi-Fi đều xem được sổ và nghe được tiếng")
     ap.add_argument("--ong-noi", action="store_true", help="cả trại nuôi ong nội: không thắp đèn, chỉ báo khi tổ im tiếng (trại nuôi hai giống thì đặt chữ “ong nội” vào tên khu)")
     a = ap.parse_args()
     if not a.trai.is_dir():
@@ -64,7 +75,7 @@ def main() -> int:
     station = Station(a.trai, light.analyzer(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang, native=a.ong_noi)
     print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
     if a.web:
-        station.page = web(a.trai, a.web)
+        station.page = web(a.trai, a.web, not a.khong_khoa, a.doi_ma)
         if os.environ.get("NGHE_TO_KHOA"):
             print(f"Nhận tiếng của máy ghi qua Wi-Fi. Dòng cần có trong may-ghi.txt:  tram = {station.page.removeprefix('http://')}", flush=True)
     if a.mot_lan:

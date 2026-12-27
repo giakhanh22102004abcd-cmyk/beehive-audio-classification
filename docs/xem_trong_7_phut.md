@@ -41,7 +41,7 @@
 - **Đã 0,81 sao lại còn 0,59?** Mỗi đợt có hai tổ bị bắt chúa cùng ngày. Giấu một tổ thì tổ kia vẫn nằm trong phần học; giấu cả hai thì còn 0,59. Nhóm công bố cả hai số ([câu 2](phan_bien.md#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không)).
 - **Một con số đơn giản có thay được cả mô hình không?** Ở tổ lạ thì không: 0,67 so với 0,81. Ở máy ghi lạ thì ngang nhau, cùng 0,69 ([câu 7](phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 
-Còn 30 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](phan_bien.md).
+Còn 31 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](phan_bien.md).
 
 ## Còn thời gian thì xem thêm
 

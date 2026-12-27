@@ -46,6 +46,7 @@ trai/
   so-tram.json                    sổ của trạm, tự tạo
   so-tram.du-phong.json           sổ của ngày hôm trước, tự tạo, phòng khi tệp trên bị hỏng
   so-mo-to.json                   các lần mở tổ mà điện thoại ghi về, tự tạo
+  so-khoa.json                    mã vào trang, tự tạo; xóa đi thì trạm đặt mã mới
   so-ghi-<tên máy>.json           ghi chú của máy thu tiếng: micro nào không ghi được, vì sao
 ```
 
@@ -128,7 +129,7 @@ python scripts/tram.py D:/trai --web 8000
 export NGHE_TO_NTFY=https://ntfy.sh/trai-ong-7f3kq2
 python scripts/tram.py D:/trai --mot-lan      # xem một lần rồi thôi
 python scripts/tram.py D:/trai                # cứ 5 phút xem một lần
-python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện thoại cùng Wi-Fi
+python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện thoại cùng Wi-Fi, có mã vào
 ```
 
 | Muốn gửi tới | Đặt biến | Ghi chú |
@@ -139,7 +140,13 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 
 **Muốn nghe luôn trên điện thoại** thì đặt thêm `NGHE_TO_GUI_TIENG=1`. Sau tin chữ của một tổ sẽ có một đoạn mười giây: năm giây lúc tổ khỏe, rồi năm giây ở chỗ làm đèn đổi màu. Hai bên được chỉnh to bằng nhau, để tai chỉ còn so kiểu kêu. Đoạn tiếng tới sau và không đổ chuông thêm; không gửi được thì tin chữ vẫn tới. Mặc định trạm **không** gửi tiếng, vì tiếng phải đi qua máy chủ của ntfy hay Telegram, mà micro trong thùng có khi nghe cả người nói bên cạnh. Trên ntfy.sh, đoạn tiếng [chỉ giữ ba giờ](https://docs.ntfy.sh/publish/).
 
-**Mở trang trên điện thoại.** Có `--web` (hoặc chạy bằng `mo-tram.cmd`) thì trên máy chạy trạm, ở **Trại của tôi**, bấm **Mở trên điện thoại**: quét mã hiện ra bằng điện thoại cùng Wi-Fi là vào được. **In nhãn dán thùng** cũng ở đó: quét mã trên nhãn bằng điện thoại nào trong trại cũng mở đúng tổ.
+**Mở trang trên điện thoại.** Có `--web` (hoặc chạy bằng `mo-tram.cmd`) thì trên máy chạy trạm, ở **Trại của tôi**, bấm **Mở trên điện thoại**: quét mã hiện ra bằng điện thoại cùng Wi-Fi là vào được. **In nhãn dán thùng** cũng ở đó: quét mã trên nhãn bằng điện thoại nào của trại cũng mở đúng tổ.
+
+**Trạm có khóa: mã sáu số, mỗi điện thoại nhập một lần.** Lần đầu chạy, trạm tự đặt mã, hiện nó ở cửa sổ của trạm và ở mục *Mở trên điện thoại*. Quét ô vuông ở mục đó thì khỏi phải gõ. Điện thoại nào mở trang theo cách khác, kể cả quét nhãn dán thùng, thì trang hỏi mã một lần rồi nhớ luôn. Máy đang chạy trạm thì không bị hỏi.
+
+- **Muốn đổi mã,** khi mất điện thoại hay có người nghỉ việc: chạy `python scripts/tram.py D:/trai --web 8000 --doi-ma`, hoặc xóa tệp `so-khoa.json` trong thư mục của trại rồi chạy lại trạm. Mọi điện thoại phải nhập lại.
+- **Nhập sai mười lần trong mười phút** thì trạm thôi nhận máy mới cho tới hết mười phút. Máy đã vào vẫn dùng bình thường.
+- Không muốn khóa thì thêm `--khong-khoa`. Khi đó ai cùng mạng Wi-Fi đều xem được sổ và nghe được bản ghi.
 
 **Giữ địa chỉ của máy trạm đứng yên.** Địa chỉ này do bộ phát Wi-Fi cấp, có thể đổi khi máy hay bộ phát khởi động lại; đổi rồi thì nhãn đã in và máy ghi gửi qua Wi-Fi đều tìm không ra trạm. Trước khi in nhãn, vào trang cài đặt của bộ phát, chọn máy trạm rồi giữ cố định địa chỉ cho nó (mục này thường tên là *DHCP reservation*, *Address reservation* hoặc *Gán IP tĩnh*).
 
@@ -266,5 +273,5 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 - Độ đúng của đèn là độ đúng của mô hình: 81 trên 100 lần so ở tổ chưa từng nghe, 56 ở một trại lạ. Xem [câu hỏi phản biện](phan_bien.md).
 - **Mưa to, gió lớn làm đèn sai, kể cả một ngày sau khi tạnh.** Trong phép thử, sáu giờ mưa to ngang tiếng ong đổi đèn ở 53 trong 100 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Trạm không tự biết trời mưa. Nhiều tổ đổi đèn cùng một lúc thì tin nhắn có nhắc chờ đủ 24 giờ khô ráo. Mùa mưa dầm thì mở tổ theo lịch định kỳ, đừng dựa vào đèn.
 - **Đàn bỏ đi thì chưa chắc trạm báo được.** Trên bảy đàn còn đông ong, 76 ngày ghi âm, lời nhắc "tổ gần như im tiếng" chưa lần nào nhầm. Còn bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống. Chỗ đặt ồn, hay máy ghi tự chỉnh âm lượng, thì dấu hiệu này dễ mất ([câu 33](phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
-- Trang mở bằng `--web` không có mật khẩu: ai cùng mạng Wi-Fi đều xem được sổ và nghe được bản ghi của các tổ. Đừng mở cổng này ra Internet.
+- **Khóa của trang chặn người tò mò, không chặn người rành mạng.** Trang chạy bằng `http`, nên ai nghe lén được mạng Wi-Fi thì đọc được cả mã lẫn sổ. Giữ mật khẩu Wi-Fi của trại, và đừng mở cổng này ra Internet ([câu 35](phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)).
 - Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin và đoạn tiếng gửi tới một máy chủ giả đứng thay ntfy và Telegram, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py), [máy ghi tự ráp](../tests/test_may_ghi.py)).
