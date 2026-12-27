@@ -20,6 +20,7 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
+from beehive.awake import stay_awake
 from beehive.micro import Micro, MicroError, Recorder, call, microphones, next_hour, read_pairs, said
 
 TRY_SECONDS = 60
@@ -95,6 +96,8 @@ def main() -> int:
         return 1
 
     print("Mỗi giờ ghi năm phút. Bản đầu tiên bắt đầu ngay bây giờ; bấm Ctrl+C để dừng.", flush=True)
+    if stay_awake():
+        print("Chương trình giữ cho máy không tự ngủ. Máy xách tay thì cắm điện và đừng gập lại.", flush=True)
     try:
         while True:
             for key, (path, fault) in recorder.hour().items():

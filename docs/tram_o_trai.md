@@ -88,7 +88,7 @@ Bên trái dấu bằng là thư mục của tổ, bên phải là micro. `--kho
 - **Gọi micro bằng cổng USB, hoặc bằng tên, đừng bằng số.** Khởi động lại máy thì số có thể đổi chỗ; cổng thì không. Hai tổ được gán cùng một micro thì chương trình không ghi tổ nào cả và nói rõ.
 - **Dây ngắn.** Cáp USB dài tối đa 5 m, nên một máy chỉ lo được vài thùng ở gần. Trại rộng thì mỗi cụm thùng một máy, cùng cất vào một thư mục chia sẻ.
 - **Giờ phải đúng.** Phần lớn máy Raspberry Pi không giữ giờ khi mất điện, bật lên mà không có mạng là sai giờ. Chương trình báo khi đồng hồ chạy lùi so với bản ghi trước.
-- **Máy tính xách tay thì tắt chế độ ngủ.** Máy ngủ là không ghi.
+- **Máy tính xách tay thì cắm điện và đừng gập lại.** Máy ngủ là không ghi. Trên Windows, chương trình ghi và trạm tự giữ cho máy không ngủ lúc không ai dùng; máy khác thì tắt chế độ ngủ trong phần cài đặt nguồn.
 - **Chỗ chứa.** Mỗi tổ 230 MB một ngày. Trại 40 tổ mỗi ngày chừng 9 GB, ổ 500 GB chứa được gần hai tháng. Trạm tự tính còn chỗ cho mấy ngày và nhắn trước khi đầy. Trạm không tự xóa bản ghi nào: bản ghi quanh ngày mất chúa là thứ nhóm cần nhất.
 - **Micro hỏng thì điện thoại biết.** Sau mỗi giờ, chương trình ghi lại micro nào không có tiếng, tiếng quá nhỏ hay bị vỡ. Hỏng hai lần liền là trạm nhắn.
 - **Bo micro tự chỉnh âm lượng cũng được,** như loại MAX9814: thử bằng máy tính thì đèn ra màu khác ở 9 trong 100 giờ, trong mức cho phép ([câu 29 phần phản biện](phan_bien.md#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không)). Chưa thử bằng bo thật.
@@ -206,7 +206,7 @@ Con số ba bản ghi được chọn vì dễ giải thích, không phải vì 
 > **Mục tiêu:** mất điện, có điện lại là trạm tự nghe tiếp; để cả năm không ai phải đụng tới.\
 > **Điểm nhấn:** một lượt chỉ tốn công cho phần mới. Sổ của 40 tổ ghi suốt một năm vẫn xem xong trong 8 giây.
 
-**Windows:** bấm đúp `mo-tram.cmd`, trả lời *c* ở câu thứ ba. Từ đó mỗi lần có người đăng nhập vào máy là trạm tự chạy trong một cửa sổ thu nhỏ. Thôi không muốn nữa thì chạy lại với `--hoi-lai` và trả lời *k*. Nhớ tắt chế độ ngủ của máy.
+**Windows:** bấm đúp `mo-tram.cmd`, trả lời *c* ở câu thứ ba. Từ đó mỗi lần có người đăng nhập vào máy là trạm tự chạy trong một cửa sổ thu nhỏ. Thôi không muốn nữa thì chạy lại với `--hoi-lai` và trả lời *k*. Trạm giữ cho máy không tự ngủ; máy xách tay thì cắm điện và đừng gập lại.
 
 **Linux:** lưu đoạn sau thành `/etc/systemd/system/nghe-to.service`, sửa tên người dùng, ba đường dẫn và tên kênh, rồi chạy `sudo systemctl enable --now nghe-to`. Xem trạm đang nói gì: `journalctl -u nghe-to -f`.
 

@@ -13,6 +13,7 @@ import socket
 import subprocess
 import sys
 import threading
+import time
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -157,6 +158,22 @@ def test_a_double_click_sets_the_station_up_on_windows(phone, tmp_path):
     assert starts.read_text(encoding="utf-8").splitlines()[-1] == f'start "Nghe To" /min "{ROOT / "mo-tram.cmd"}" --khong-hoi'
     again = subprocess.run([*click, "--khong-hoi", "--mot-lan", "--cong", str(free())], stdin=subprocess.DEVNULL, capture_output=True, env=env, timeout=120)
     assert again.returncode == 0 and "Trạm nghe" in again.stdout.decode("utf-8", "replace"), again.stdout.decode("utf-8", "replace")
+
+    # left to itself, as after a morning's start: the page answers, and Windows notes that this program keeps the computer awake
+    def awake():
+        said = subprocess.run(["powercfg", "/requests"], capture_output=True, text=True).stdout
+        return "python" in said.split("SYSTEM:")[1].split("AWAYMODE:")[0].lower()
+
+    assert not awake()
+    port = free()
+    station = subprocess.Popen([*click, "--khong-hoi", "--cong", str(port)], stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env)
+    try:
+        until = time.time() + 90
+        while time.time() < until and not (mo_tram.already(port) == "station" and awake()):
+            time.sleep(1)
+        assert mo_tram.already(port) == "station" and awake()
+    finally:
+        subprocess.run(["taskkill", "/T", "/F", "/PID", str(station.pid)], capture_output=True)
 
 
 def test_the_double_click_is_written_for_windows():

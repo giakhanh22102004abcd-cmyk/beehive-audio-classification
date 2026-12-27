@@ -139,7 +139,7 @@ def by_itself(on: bool) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         lines = "@echo off", "chcp 65001 >nul", f'start "Nghe To" /min "{ROOT / "mo-tram.cmd"}" --khong-hoi', ""
         path.write_bytes("\r\n".join(lines).encode("utf-8"))
-        print("     Xong. Máy ngủ thì trạm không nghe được: tắt chế độ ngủ trong phần Nguồn của Windows.")
+        print("     Xong. Máy xách tay thì cắm điện và đừng gập lại: máy ngủ là trạm không nghe được.")
     else:
         path.unlink(missing_ok=True)
 

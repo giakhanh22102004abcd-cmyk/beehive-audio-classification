@@ -22,6 +22,7 @@ from pathlib import Path
 import _bootstrap  # noqa: F401
 
 from beehive import light
+from beehive.awake import stay_awake
 from beehive.station import Station, screen, senders
 
 
@@ -69,6 +70,8 @@ def main() -> int:
         station.scan()
         print(station.letter())
         return 0
+    if stay_awake():
+        print("Trạm giữ cho máy không tự ngủ. Máy xách tay thì cắm điện và đừng gập lại.", flush=True)
     try:
         while True:
             station.turn()   # a share that is away, a full disk, a file that nobody foresaw: told, and tried again
