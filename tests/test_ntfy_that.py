@@ -13,7 +13,7 @@ from uuid import uuid4
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
-from beehive.station import ntfy  # noqa: E402
+from beehive.ways import ntfy  # noqa: E402
 
 SERVER = os.environ.get("NTFY_THAT", "")
 

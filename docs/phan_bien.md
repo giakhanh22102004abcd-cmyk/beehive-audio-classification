@@ -659,7 +659,7 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 | --- | --- | --- |
 | Trang, không có trạm | Trong trình duyệt của máy đó | Người cầm máy |
 | Trạm ở trại | Thư mục của trại trên máy trạm | Ai mở được thư mục đó; điện thoại cùng Wi-Fi đã nhập mã |
-| Tin nhắn chữ | Máy chủ của ntfy hoặc Telegram | Ai biết tên kênh ntfy; người trong nhóm Telegram |
+| Tin nhắn chữ | Máy chủ của ntfy, Zalo hoặc Telegram | Ai biết tên kênh ntfy; những điện thoại đã nối với bot Zalo; người trong nhóm Telegram |
 | Mười giây tiếng kèm tin | Như trên | Như trên. Mặc định tắt |
 
 - **Vì sao mới có mã.** Tới sáng 27/12/2026, trang của trạm không khóa: ai cùng Wi-Fi cũng xem được sổ, nghe được bản ghi và ghi được một lần mở tổ. Tài liệu có nói, nhưng nói không thay được khóa.
@@ -687,7 +687,7 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 
 - **Máy đã tắt thì báo bằng cách nào.** Mỗi giờ trạm gửi sẵn cho ntfy một tin hẹn 12 giờ sau mới phát, và tin sau thay tin trước. Trạm còn chạy thì tin ấy luôn bị hoãn. Trạm tắt thì không còn ai hoãn nó nữa. Cách này có từ máy xe lửa: người lái buông tay là tàu tự hãm.
 - **Vì sao 12 giờ.** Ngắn hơn thì mỗi lần cúp điện vài tiếng, hay một máy tính nhà tắt ban đêm, đều thành báo nhầm. Đèn cần cả ngày bản ghi mới đổi màu, nên biết muộn nửa ngày không làm lỡ việc.
-- **Chỗ còn hở.** Telegram không cho hẹn tin, nên trại dùng Telegram chỉ dựa được vào tin mỗi sáng: sáng nào không có là ra xem máy. Điện thoại tắt tiếng hay chặn thông báo của ntfy thì không ai biết. Máy chủ ntfy.sh miễn phí và không hứa hẹn gì.
+- **Chỗ còn hở.** Zalo và Telegram không cho hẹn tin, nên trại chỉ dùng hai đường đó thì phải dựa vào tin mỗi sáng: sáng nào không có là ra xem máy. Lúc đặt Zalo, trạm nói rõ điều này và mời đặt thêm ntfy. Điện thoại tắt tiếng hay chặn thông báo của ntfy thì không ai biết. Máy chủ ntfy.sh miễn phí và không hứa hẹn gì.
 - **Máy tốt, tin thông, mà vẫn im thì chưa chắc tổ yên.** Trong trại dựng từ bản ghi thật, máy để sót sáu tổ có chuyện. Đèn xanh không thay được lịch mở định kỳ.
 
 *Tự kiểm:* `pytest tests/test_station.py -k "power or stopped or cut or keep or away"` cho cúp điện ở sáu giờ khác nhau trong ngày. Mỗi lần đẩy mã lên, GitHub còn thử với một máy chủ ntfy thật ([`tests/test_ntfy_that.py`](../tests/test_ntfy_that.py)).

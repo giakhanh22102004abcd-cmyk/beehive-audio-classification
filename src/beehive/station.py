@@ -35,7 +35,6 @@ next pass begins as if nothing had happened. A pass costs what is new in it, not
 
 from __future__ import annotations
 
-import base64
 import errno
 import io
 import json
@@ -45,14 +44,12 @@ import re
 import shutil
 import traceback
 import urllib.error
-import urllib.request
-from collections.abc import Callable, Iterable, Mapping
+from collections.abc import Callable, Iterable
 from contextlib import suppress
 from datetime import date, datetime, time, timedelta, timezone
 from functools import lru_cache, partial
 from pathlib import Path
 from urllib.parse import quote
-from uuid import uuid4
 from zlib import crc32
 
 import numpy as np
@@ -79,6 +76,7 @@ STANDS = 3          # passes in a row that must fail, or without a hive's folder
 MISSED = 2          # recordings in a row that a microphone must miss before the keeper is told
 RECORDER_LATE = 3   # hours without a word from a recorder that writes every hour: it has stopped
 ROOM, ROOM_SOON = 3, 10   # days of recording that the disk still holds: told at once, told in the morning
+NEVER = (400, 410, 413, 422, 423)   # refusals that no second try will change: a message that is wrong or too long; in Zalo's own numbers a phone that is gone or has blocked the bot, and a word it does not let through
 SILENT, SIGN = 12, 1      # hours without a sign from the station after which the phone tells of it by itself; hours between two signs
 MORNING, EVENING = (6, 15), 21   # that word may wait for the morning: nobody mends a station at night
 AHEAD = 24          # hours: a recording from further in the future than this comes from a clock that is wrong
@@ -164,85 +162,6 @@ def clip(places: list[tuple[Path, float]], alike: bool = True) -> bytes | None:
     except Exception:  # libsndfile raises several types; the words have gone out already
         return None
     return out.getvalue()
-
-
-# ---------------------------------------------------------------- ways to reach a phone
-def _ask(url: str, body: bytes, head: dict[str, str], method: str = "POST") -> None:
-    with urllib.request.urlopen(urllib.request.Request(url, body, head, method=method), timeout=15) as answer:
-        answer.read()
-
-
-def _post(url: str, body: dict) -> None:
-    _ask(url, json.dumps(body, ensure_ascii=False).encode("utf-8"), {"Content-Type": "application/json; charset=utf-8"})
-
-
-class Way:
-    """One way to reach a phone: ``way(message)`` sends the words; ``hear(message, mp3)`` the sound after them, where it can and may.
-    ``leave(name, message, minutes)``, where the service can do it, leaves a message there that is delivered in so many minutes unless
-    another of the same name has taken its place by then; without a message the one that waits is thrown away."""
-
-    def __init__(self, tell: Callable[[dict], None], hear: Callable[[dict, bytes], None] | None = None, leave: Callable[..., None] | None = None):
-        self.tell, self.hear, self.leave = tell, hear, leave
-
-    def __call__(self, message: dict) -> None:
-        self.tell(message)
-
-
-def heading(m: dict) -> str:
-    return f"{m['title'].split(':')[0]}: nghe thử, lúc khỏe rồi lúc máy báo"
-
-
-def ntfy(address: str, sound: bool = False) -> Way:
-    """``address`` is https://server/topic. Whoever knows the topic reads the messages, so its name must be hard to guess."""
-    server, topic = address.rstrip("/").rsplit("/", 1)
-    tell = lambda m: _post(server, {"topic": topic, "title": m["title"], "message": m["text"], "priority": 5 if m["lamp"] == "alarm" else 3,
-                                    **({"click": m["link"]} if m.get("link") else {})})
-    line = lambda text: f"=?UTF-8?B?{base64.b64encode(text.encode('utf-8')).decode('ascii')}?="   # how a head carries Vietnamese
-    hear = lambda m, mp3: _ask(f"{server}/{topic}", mp3, {"Filename": "nghe-thu.mp3", "Title": line(heading(m)), "Priority": "2"}, "PUT")   # 2: without another ring
-
-    def leave(name: str, m: dict | None = None, minutes: int = 0) -> None:   # ntfy 2.16, January 2026: https://docs.ntfy.sh/publish/#scheduled-delivery
-        if m is None:
-            return _ask(f"{server}/{topic}/{name}", b"", {}, "DELETE")
-        _ask(f"{server}/{topic}/{name}", m["text"].encode("utf-8"), {"Title": line(m["title"]), "Priority": "4", "In": f"{minutes}m", **({"Click": m["link"]} if m.get("link") else {})})
-
-    return Way(tell, hear if sound else None, leave)
-
-
-def telegram(token: str, chat: str, sound: bool = False, server: str = "https://api.telegram.org") -> Way:
-    bot = f"{server}/bot{token}"
-
-    def hear(m: dict, mp3: bytes) -> None:
-        edge = uuid4().hex
-        fields = {"chat_id": chat, "title": heading(m), "performer": "Nghe Tổ", "disable_notification": "true"}
-        body = "".join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields.items())
-        body += f'--{edge}\r\nContent-Disposition: form-data; name="audio"; filename="nghe-thu.mp3"\r\nContent-Type: audio/mpeg\r\n\r\n'
-        _ask(f"{bot}/sendAudio", body.encode("utf-8") + mp3 + f"\r\n--{edge}--\r\n".encode("ascii"), {"Content-Type": f"multipart/form-data; boundary={edge}"})
-
-    return Way(lambda m: _post(f"{bot}/sendMessage", {"chat_id": chat, "text": "\n".join(filter(None, (m["title"], m["text"], m.get("link"))))}), hear if sound else None)
-
-
-def webhook(url: str) -> Way:
-    """Any other service (a home hub, a company's Zalo account): it gets title, text, hive, zone, lamp, time and link as JSON."""
-    return Way(lambda m: _post(url, m))
-
-
-def screen(message: dict) -> None:
-    print(f"[{message['time']}] {message['title']}\n    " + message["text"].replace("\n", "\n    "), flush=True)
-
-
-def senders(env: Mapping[str, str] | None = None) -> dict[str, Callable[[dict], None]]:
-    """The ways set in the environment, so that no key is ever written on a command line or in the notebook. No sound leaves the
-    yard unless ``NGHE_TO_GUI_TIENG=1`` says so: a microphone in a hive may also have heard the people beside it."""
-    env = os.environ if env is None else env
-    ways: dict[str, Callable[[dict], None]] = {}
-    sound = env.get("NGHE_TO_GUI_TIENG") == "1"
-    if env.get("NGHE_TO_NTFY"):
-        ways["ntfy"] = ntfy(env["NGHE_TO_NTFY"], sound)
-    if env.get("NGHE_TO_TELEGRAM_TOKEN") and env.get("NGHE_TO_TELEGRAM_CHAT"):
-        ways["telegram"] = telegram(env["NGHE_TO_TELEGRAM_TOKEN"], env["NGHE_TO_TELEGRAM_CHAT"], sound)
-    if env.get("NGHE_TO_WEBHOOK"):
-        ways["webhook"] = webhook(env["NGHE_TO_WEBHOOK"])
-    return ways
 
 
 # ---------------------------------------------------------------- the notebook of the yard
@@ -416,6 +335,7 @@ class Station:
         self.heard = False               # a recording since the notebook was last written?
         self.stuck = 0                   # passes in a row that have failed
         self.mute: set[str] = set()      # ways that cannot keep a message for later
+        self.refused: dict[str, int] = {}   # ways that refuse the station's messages, and with what number: told once
         self.signed: datetime | None = None   # when the station last left word of itself
         self.name = f"tram-{crc32(f'{platform.node()}|{self.yard.resolve()}'.encode()):08x}"   # of that word: two yards may share a channel
 
@@ -845,10 +765,14 @@ class Station:
                 try:
                     self.send[name](plain)
                     told.append(name)
+                    self.refused.pop(name, None)
                 except urllib.error.HTTPError as answer:
-                    if answer.code in (400, 413):   # this very message is refused, and would be for ever
-                        print(f"{name} không nhận tin “{plain['title']}” (HTTP {answer.code}).", flush=True)
+                    if answer.code in NEVER:   # this very message is refused, and would be for ever
+                        print(f"{name} không nhận tin “{plain['title']}” ({answer.code}: {answer.reason}).", flush=True)
                         continue
+                    if self.refused.get(name) != answer.code:   # a key that has run out is not a network that is away: somebody has to mend it
+                        self.refused[name] = answer.code
+                        print(f"{name} đang từ chối trạm ({answer.code}: {answer.reason}). Tin được giữ lại, lượt sau gửi tiếp.", flush=True)
                     down.add(name)
                     missed.append(name)
                 except (OSError, ValueError):   # no network, a wrong address, a service that is down

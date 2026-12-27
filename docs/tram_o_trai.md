@@ -24,7 +24,7 @@ flowchart LR
 | Micro hoặc máy ghi ở mỗi tổ | Mỗi giờ ghi 5 phút; lưu WAV hoặc FLAC, không có thì MP3 từ 128 kbps; tên tệp có ngày giờ | Ví dụ `20261226_060000.wav`. Tên không có ngày giờ thì trạm lấy giờ của tệp. AudioMoth: *Sample rate* 16 kHz, *Sleep duration* 3300, *Recording duration* 300. Micro trong tổ, máy ngoài vách: [hướng dẫn, mục 1](huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) |
 | Đường đưa tiếng về | Ba cách ở [mục 3](#3-đưa-tiếng-từ-tổ-về-trạm) | Trạm chỉ cần thấy tệp nằm đúng thư mục |
 | Một máy tính cho trạm | Python từ 3.11 đến 3.15 và [`requirements-tram.txt`](../requirements-tram.txt): 71 MB thư viện, không cần card đồ họa | Đo trên một nhân của máy Linux: nghe một bản năm phút hết 0,6 giây, dùng nhiều nhất 204 MB bộ nhớ. GitHub chạy lại trạm trên chip ARM64, cùng họ với chip của Raspberry Pi, ở mỗi lần đẩy lên. Chưa chạy trên Raspberry Pi thật |
-| Điện thoại | Ứng dụng ntfy hoặc Telegram | Cả hai đều miễn phí |
+| Điện thoại | Zalo đang có sẵn, hoặc ứng dụng ntfy, Telegram | Đều miễn phí. Khi chính máy trạm tắt thì chỉ ntfy báo được ([mục 4](#4-chạy-trạm)) |
 
 ## 2. Xếp thư mục
 
@@ -117,7 +117,27 @@ python scripts/tram.py D:/trai --web 8000
 > **Mục tiêu:** có tin đầu tiên trên điện thoại trong mười phút.\
 > **Điểm nhấn:** thử một lần với `--mot-lan` trước, thấy đúng rồi mới để chạy liên tục.
 
-**Trên Windows, bấm đúp `mo-tram.cmd`.** Lần đầu trạm tự tải thư viện rồi hỏi ba câu: thư mục của trại ở đâu, điện thoại nào nhận tin, có tự chạy mỗi khi bật máy không. Nó tạo sẵn thư mục cho từng tổ, đặt cho bạn một tên kênh khó đoán, gửi tin thử tới khi điện thoại nhận được. Từ lần sau bấm đúp là trạm nghe luôn. Máy chưa có Python thì nó chỉ chỗ cài. Muốn đổi câu trả lời thì mở cửa sổ lệnh ở thư mục này, gõ `mo-tram.cmd --hoi-lai`. Máy khác Windows: `pip install -r requirements-tram.txt` rồi `python scripts/mo_tram.py`, cũng ba câu ấy.
+**Trên Windows, bấm đúp `mo-tram.cmd`.** Lần đầu trạm tự tải thư viện rồi hỏi ba câu: thư mục của trại ở đâu, điện thoại nào nhận tin, có tự chạy mỗi khi bật máy không. Nó tạo sẵn thư mục cho từng tổ, nối với điện thoại qua ntfy hoặc Zalo, gửi tin thử tới khi điện thoại hiện lên. Từ lần sau bấm đúp là trạm nghe luôn. Máy chưa có Python thì nó chỉ chỗ cài. Muốn đổi câu trả lời thì mở cửa sổ lệnh ở thư mục này, gõ `mo-tram.cmd --hoi-lai`. Máy khác Windows: `pip install -r requirements-tram.txt` rồi `python scripts/mo_tram.py`, cũng ba câu ấy.
+
+**Nhận tin bằng ntfy hay Zalo?** Muốn chắc nhất thì đặt cả hai, chương trình có hỏi.
+
+| | ntfy | Zalo |
+| --- | --- | --- |
+| Phải cài gì | Một ứng dụng | Không, dùng Zalo đang có |
+| Phải làm gì | Gõ tên kênh mà trạm đặt cho | Tự tạo một bot, chừng năm phút |
+| Máy trạm mất điện, mất mạng | Điện thoại vẫn có tin, sau 12 giờ | **Không báo được** |
+| Đã thử tới đâu | Máy chủ ntfy thật, chạy trên máy tính. Chưa thử trên điện thoại | Máy chủ giả, trả lời đúng theo [tài liệu của Zalo](https://bot.zapps.me/docs/). Chưa gửi qua Zalo thật, vì nhóm chưa có bot |
+
+**Đặt Zalo, bốn bước**
+
+1. Trên máy trạm, mở chat.zalo.me rồi đăng nhập Zalo của bạn, để lát nữa chép mã khỏi phải gõ tay.
+2. Trên điện thoại, mở Zalo, tìm **Zalo Bot Manager**, vào menu của khung chat, bấm **Tạo bot**. Tên phải bắt đầu bằng chữ *Bot*, ví dụ *Bot Trại Ong*. Zalo nhắn lại cho bạn mã của bot (*Bot Token*).
+3. Bấm đúp `mo-tram.cmd`, tới câu nhận tin thì gõ **2** rồi dán mã. Trạm đã đặt từ trước thì chạy `mo-tram.cmd --hoi-lai`.
+4. Từ mỗi điện thoại sẽ nhận tin, nhắn cho bot một chữ, ví dụ *alo*. Trạm gửi lại tin thử; điện thoại hiện lên là xong.
+
+- **Bước 4 không bỏ được:** Zalo chỉ cho bot nhắn cho người đã nhắn cho nó.
+- **Gói miễn phí** cho mỗi bot 50 người và 3.000 tin một tháng (đọc trên trang của Zalo ngày 27/12/2026). Bốn tổ đã thử, tổ nào cũng có chuyện, hết 25 tin trong 64 ngày. Theo nhịp đó trại 40 tổ gửi chừng 500 tin một tháng tới mỗi điện thoại, nên đủ cho sáu máy.
+- **Ai có mã của bot** thì gửi tin được thay bot. Lỡ lộ thì chặn bot cũ trên mỗi điện thoại, tạo bot khác rồi làm lại từ bước 2.
 
 **Muốn tự đặt từng thứ,** hay dùng Telegram:
 
@@ -135,10 +155,11 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 | Muốn gửi tới | Đặt biến | Ghi chú |
 | --- | --- | --- |
 | ntfy | `NGHE_TO_NTFY` | Địa chỉ đầy đủ của kênh. Có thể tự dựng máy chủ ntfy |
+| Zalo | `NGHE_TO_ZALO_TOKEN`, `NGHE_TO_ZALO_CHAT` | Nhiều điện thoại thì cách nhau bằng dấu phẩy. Để `mo-tram.cmd` tìm số của từng máy thì nhanh hơn |
 | Telegram | `NGHE_TO_TELEGRAM_TOKEN`, `NGHE_TO_TELEGRAM_CHAT` | Tạo bot bằng BotFather |
 | Nơi khác | `NGHE_TO_WEBHOOK` | Nhận một gói JSON: tiêu đề, nội dung, tổ, khu, màu đèn, giờ, đường dẫn mở tổ. Tin chung của cả trại thì phần tổ để trống |
 
-**Muốn nghe luôn trên điện thoại** thì đặt thêm `NGHE_TO_GUI_TIENG=1`. Sau tin chữ của một tổ sẽ có một đoạn mười giây: năm giây lúc tổ khỏe, rồi năm giây ở chỗ làm đèn đổi màu. Hai bên được chỉnh to bằng nhau, để tai chỉ còn so kiểu kêu. Đoạn tiếng tới sau và không đổ chuông thêm; không gửi được thì tin chữ vẫn tới. Mặc định trạm **không** gửi tiếng, vì tiếng phải đi qua máy chủ của ntfy hay Telegram, mà micro trong thùng có khi nghe cả người nói bên cạnh. Trên ntfy.sh, đoạn tiếng [chỉ giữ ba giờ](https://docs.ntfy.sh/publish/).
+**Muốn nghe luôn trên điện thoại** thì đặt thêm `NGHE_TO_GUI_TIENG=1`. Sau tin chữ của một tổ sẽ có một đoạn mười giây: năm giây lúc tổ khỏe, rồi năm giây ở chỗ làm đèn đổi màu. Hai bên được chỉnh to bằng nhau, để tai chỉ còn so kiểu kêu. Đoạn tiếng tới sau và không đổ chuông thêm; không gửi được thì tin chữ vẫn tới. Mặc định trạm **không** gửi tiếng, vì tiếng phải đi qua máy chủ của ntfy, Zalo hay Telegram, mà micro trong thùng có khi nghe cả người nói bên cạnh. Trên ntfy.sh, đoạn tiếng [chỉ giữ ba giờ](https://docs.ntfy.sh/publish/).
 
 **Mở trang trên điện thoại.** Có `--web` (hoặc chạy bằng `mo-tram.cmd`) thì trên máy chạy trạm, ở **Trại của tôi**, bấm **Mở trên điện thoại**: quét mã hiện ra bằng điện thoại cùng Wi-Fi là vào được. **In nhãn dán thùng** cũng ở đó: quét mã trên nhãn bằng điện thoại nào của trại cũng mở đúng tổ.
 
@@ -150,7 +171,7 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 
 **Giữ địa chỉ của máy trạm đứng yên.** Địa chỉ này do bộ phát Wi-Fi cấp, có thể đổi khi máy hay bộ phát khởi động lại; đổi rồi thì nhãn đã in và máy ghi gửi qua Wi-Fi đều tìm không ra trạm. Trước khi in nhãn, vào trang cài đặt của bộ phát, chọn máy trạm rồi giữ cố định địa chỉ cho nó (mục này thường tên là *DHCP reservation*, *Address reservation* hoặc *Gán IP tĩnh*).
 
-Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Đặt bằng `mo-tram.cmd` thì tên kênh nằm trong một tệp riêng của tài khoản Windows đó, ngoài kho mã và ngoài thư mục của trại. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
+Khóa, tên kênh và mã của bot chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Đặt bằng `mo-tram.cmd` thì chúng nằm trong một tệp riêng của tài khoản Windows đó, ngoài kho mã và ngoài thư mục của trại.
 
 ## 5. Trạm nhắn gì, khi nào
 
@@ -215,7 +236,7 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 - Trạm chạy lại thì nhắn **Trạm đã chạy lại** và tự nghe bù.
 - Bấm Ctrl+C để tắt trạm có chủ ý thì tin hẹn được rút lại. Đóng cửa sổ bằng dấu ✕ hay tắt máy thì không, vì trạm không kịp rút.
 
-Telegram và webhook không giữ được tin hẹn giờ, máy chủ ntfy tự dựng thì phải từ bản 2.16 (tháng 1/2026). Trại nhận tin bằng đường đó thì nhớ một điều: ngày nào lúc 6 giờ sáng cũng có tin của trại, **sáng nào không có là ra xem máy trạm.** Trang đang mở trên điện thoại mà không nối được với trạm thì tự ghi rõ đèn là của lúc mấy giờ.
+Zalo, Telegram và webhook không giữ được tin hẹn giờ, máy chủ ntfy tự dựng thì phải từ bản 2.16 (tháng 1/2026). Trại nhận tin bằng đường đó thì nhớ một điều: ngày nào lúc 6 giờ sáng cũng có tin của trại, **sáng nào không có là ra xem máy trạm.** Trang đang mở trên điện thoại mà không nối được với trạm thì tự ghi rõ đèn là của lúc mấy giờ.
 
 Về đàn ong, trạm chỉ nhắn hai chuyện: ong chúa, và tổ gần như im tiếng. Nó chưa nghe ra bệnh ấu trùng hay ve, nên không có tin nào nói tổ bị bệnh.
 
@@ -281,4 +302,4 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 - **Mưa to, gió lớn làm đèn sai, kể cả một ngày sau khi tạnh.** Trong phép thử, sáu giờ mưa to ngang tiếng ong đổi đèn ở 53 trong 100 giờ ([câu 27](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Trạm không tự biết trời mưa. Nhiều tổ đổi đèn cùng một lúc thì tin nhắn có nhắc chờ đủ 24 giờ khô ráo. Mùa mưa dầm thì mở tổ theo lịch định kỳ, đừng dựa vào đèn.
 - **Đàn bỏ đi thì chưa chắc trạm báo được.** Trên bảy đàn còn đông ong, 76 ngày ghi âm, lời nhắc "tổ gần như im tiếng" chưa lần nào nhầm. Còn bắt trúng được bao nhiêu thì chưa đo, vì chưa có bản ghi nào của một thùng đã trống. Chỗ đặt ồn, hay máy ghi tự chỉnh âm lượng, thì dấu hiệu này dễ mất ([câu 33](phan_bien.md#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không)).
 - **Khóa của trang chặn người tò mò, không chặn người rành mạng.** Trang chạy bằng `http`, nên ai nghe lén được mạng Wi-Fi thì đọc được cả mã lẫn sổ. Giữ mật khẩu Wi-Fi của trại, và đừng mở cổng này ra Internet ([câu 35](phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)).
-- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin và đoạn tiếng gửi tới một máy chủ giả đứng thay ntfy và Telegram, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [micro](../tests/test_micro.py), [máy ghi tự ráp](../tests/test_may_ghi.py)).
+- Trạm và phần ghi từ micro chưa chạy dài ngày ở một trại thật. Con số 8 giây đo trên máy hai nhân với sổ dựng sẵn 350.400 bản ghi, chưa tính lúc mô hình nghe bản mới (mỗi bản chừng một phần tư giây). Phần đã thử: tệp âm thanh thật của ba tổ ở hai khu đi qua mô hình thật, bấm tin rồi mở đúng tổ trên trang cỡ điện thoại, tin và đoạn tiếng gửi tới một máy chủ giả đứng thay ntfy, Zalo và Telegram, và bộ kiểm thử cho từng luật ở trên ([trạm](../tests/test_station.py), [Zalo](../tests/test_zalo.py), [micro](../tests/test_micro.py), [máy ghi tự ráp](../tests/test_may_ghi.py)).

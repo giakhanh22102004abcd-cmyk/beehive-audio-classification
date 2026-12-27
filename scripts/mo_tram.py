@@ -23,6 +23,7 @@ import time
 import urllib.request
 import webbrowser
 from pathlib import Path
+from urllib.error import HTTPError
 
 import _bootstrap  # noqa: F401
 
@@ -108,14 +109,81 @@ def the_yard(before: str) -> Path:
     return yard
 
 
+TEST = {"title": "Nghe Tổ: tin thử", "text": "Trạm đã nối với điện thoại này. Tổ nào cần mở, tin sẽ tới đây.", "lamp": "ok"}
+
+
+def the_way(before: dict) -> dict:
+    """Where the messages go: an ntfy channel, the phones that have written to the keeper's own Zalo bot, or nowhere yet."""
+    print("""
+  2/3. Nhận tin trên điện thoại bằng gì? Cả hai đều miễn phí.
+       1. ntfy: cài thêm một ứng dụng. Trạm mất điện, mất mạng thì điện thoại cũng có tin.
+       2. Zalo: không phải cài gì, nhưng phải tự tạo một bot, chừng năm phút. Trạm mất điện thì Zalo không báo được.
+       0. Chưa cần tin.""")
+    choice = ask("     Gõ 1, 2 hoặc 0", "2" if before.get("zalo") and not before.get("kenh") else "1")
+    if choice == "0":
+        return {"kenh": "", "zalo": {}}
+    if choice != "2":
+        if before.get("zalo"):
+            print(f"       Zalo đã đặt trước đây vẫn giữ: {', '.join(before['zalo']['may'].values())}.")
+        return {"kenh": the_phone(before.get("kenh", "")), "zalo": before.get("zalo") or {}}
+    zalo = the_zalo(before.get("zalo") or {})
+    if zalo and not yes("     Trạm mất điện thì Zalo không báo được, ntfy thì có. Nhận tin ở cả ntfy?", bool(before.get("kenh"))):
+        return {"kenh": "", "zalo": zalo}
+    return {"kenh": the_phone(before.get("kenh", "")), "zalo": zalo}
+
+
+def the_zalo(before: dict) -> dict:
+    """The key of the keeper's own bot and the phones that take its messages; empty when nothing came of it. A bot may only write to
+    somebody who has written to it, so each phone sends it a word first."""
+    from beehive.ways import ask_zalo, zalo, zalo_writer
+
+    print("""
+       - Trên máy tính này, mở chat.zalo.me rồi đăng nhập Zalo của bạn, để lát nữa chép mã khỏi phải gõ tay.
+       - Trên điện thoại, mở Zalo, tìm Zalo Bot Manager, vào menu của khung chat, bấm Tạo bot.
+       - Đặt tên, phải bắt đầu bằng chữ Bot, ví dụ: Bot Trại Ong. Zalo nhắn lại cho bạn mã của bot (Bot Token).
+       Ai có mã này gửi tin được thay bot, nên đừng đưa cho ai.""")
+    while True:
+        token = ask("     Dán mã của bot vào đây. Không dùng Zalo nữa thì gõ 0" + (". Giữ mã cũ thì bấm Enter" if before else "")) or before.get("ma", "")
+        if token == "0" or not token:
+            return {}
+        try:
+            ask_zalo(token, "getMe", {})
+            break
+        except HTTPError as fault:
+            print(f"     Zalo không nhận mã này ({fault.code}: {fault.reason}). Chép lại cho đủ cả dòng, cả phần trước dấu hai chấm.")
+        except (OSError, ValueError) as fault:
+            print(f"     Chưa tới được Zalo: {fault}. Xem lại mạng của máy này rồi dán lại mã.")
+    phones: dict[str, str] = {}
+    for _ in range(20):
+        print("\n     Bây giờ, trên điện thoại sẽ nhận tin, mở khung chat với bot đó, nhắn cho nó một chữ, ví dụ: alo. Đang chờ...", flush=True)
+        who, why = None, "Hai phút rồi chưa thấy tin nào."
+        try:
+            who = next((w for _ in range(4) if (w := zalo_writer(token))), None)
+        except (OSError, ValueError) as fault:
+            why = f"Chưa hỏi được Zalo: {fault}."
+        if who:
+            chat, name = who
+            try:
+                zalo(token, chat)(TEST)
+            except (OSError, ValueError) as fault:
+                print(f"     Thấy {name} rồi, nhưng chưa gửi được tin thử: {fault}.")
+            else:
+                if yes(f"     Đã gửi tin thử cho {name}. Điện thoại hiện chưa?"):
+                    phones[chat] = name
+        else:
+            print(f"     {why}")
+        if not yes("     Thêm một điện thoại nữa?" if phones else "     Thử lại?", not phones):
+            break
+    return {"ma": token, "may": phones} if phones else {}
+
+
 def the_phone(before: str) -> str:
     """The address the messages go to; empty for none. A test message goes out until the keeper has seen it."""
-    from beehive.station import ntfy
+    from beehive.ways import ntfy
 
     address = before or f"https://ntfy.sh/trai-ong-{''.join(secrets.choice(LETTERS) for _ in range(10))}"
     server, name = address.rsplit("/", 1)
     print(f"""
-  2/3. Nhận tin trên điện thoại, miễn phí:
        - Trên điện thoại, cài ứng dụng ntfy (App Store hoặc Google Play).
        - Mở ntfy, bấm dấu cộng, gõ đúng tên kênh:
 
@@ -126,7 +194,7 @@ def the_phone(before: str) -> str:
        Ai biết tên này đều đọc được tin, nên đừng đưa cho người ngoài trại.""")
     while ask("     Xong thì bấm Enter để gửi một tin thử. Chưa muốn nhận tin thì gõ 0") != "0":
         try:
-            ntfy(address)({"title": "Nghe Tổ: tin thử", "text": "Trạm đã nối với điện thoại này. Tổ nào cần mở, tin sẽ tới đây.", "lamp": "ok"})
+            ntfy(address)(TEST)
         except OSError as fault:
             print(f"     Chưa gửi được: {fault}. Xem lại mạng của máy này.")
             continue
@@ -187,7 +255,7 @@ def main() -> int:
         return 1
     if not settings or a.hoi_lai:
         print("\n  Đặt trạm Nghe Tổ: ba câu hỏi, vài phút. Không chắc câu nào thì bấm Enter, sau này đổi lại được.")
-        settings = {**settings, "trai": str(the_yard(settings.get("trai", ""))), "kenh": the_phone(settings.get("kenh", ""))}
+        settings = {**settings, "trai": str(the_yard(settings.get("trai", ""))), **the_way(settings)}
         if WINDOWS:
             by_itself(yes("3/3. Mỗi lần bật máy thì trạm tự chạy?"))
             print("     Windows hỏi có cho Python dùng mạng không thì bấm Cho phép: nhờ vậy điện thoại cùng Wi-Fi mở được trang.")
@@ -206,6 +274,9 @@ def main() -> int:
         return 1
     if settings.get("kenh"):
         os.environ.setdefault("NGHE_TO_NTFY", settings["kenh"])
+    if settings.get("zalo"):
+        os.environ.setdefault("NGHE_TO_ZALO_TOKEN", settings["zalo"]["ma"])
+        os.environ.setdefault("NGHE_TO_ZALO_CHAT", ",".join(settings["zalo"]["may"]))
     if not a.khong_hoi and not a.mot_lan:
         threading.Thread(target=show, args=(a.cong,), daemon=True).start()
     import tram

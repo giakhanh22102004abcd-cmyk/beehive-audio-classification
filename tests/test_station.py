@@ -22,7 +22,8 @@ import soundfile as sf
 
 from beehive import keeper, openings
 from beehive.inference import monitor
-from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, ntfy, recorded_at, senders, sound_of, stamp_of, telegram, written
+from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, recorded_at, sound_of, stamp_of, written
+from beehive.ways import ntfy, senders, telegram
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 7, 10, 9, 30)

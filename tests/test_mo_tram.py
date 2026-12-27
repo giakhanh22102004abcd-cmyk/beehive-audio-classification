@@ -51,8 +51,9 @@ def phone(monkeypatch, tmp_path):
     threading.Thread(target=server.serve_forever, daemon=True).start()
     for name, value in {"NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1", "NGHE_TO_CAI_DAT": str(tmp_path / "cai-dat"), "APPDATA": str(tmp_path / "AppData")}.items():
         monkeypatch.setenv(name, value)
-    for name in ("NGHE_TO_NTFY", "NGHE_TO_TRAI", "NGHE_TO_KHOA", "NGHE_TO_TELEGRAM_TOKEN", "NGHE_TO_WEBHOOK"):
-        monkeypatch.delenv(name, raising=False)
+    for name in ("NGHE_TO_NTFY", "NGHE_TO_TRAI", "NGHE_TO_KHOA", "NGHE_TO_TELEGRAM_TOKEN", "NGHE_TO_ZALO_TOKEN", "NGHE_TO_WEBHOOK"):
+        monkeypatch.setenv(name, "")   # so that what the setup puts there is gone again after the test
+        monkeypatch.delenv(name)
     (tmp_path / "cai-dat").mkdir()
     (tmp_path / "cai-dat" / "tram.json").write_text(json.dumps({"kenh": server.address}), encoding="utf-8")   # else the answer would be a new channel at ntfy.sh
     yield server
@@ -92,7 +93,7 @@ def test_three_answers_and_the_phone_hears_of_the_hive_in_trouble(phone, tmp_pat
     pytest.importorskip("uvicorn")
     pytest.importorskip("soundfile")
     yard, door = tmp_path / "trại ong", str(free())
-    answers = (f'"{yard}"', "3", "", "k", "", "c", *(("c",) if WINDOWS else ()))   # the phone shows the second test message
+    answers = (f'"{yard}"', "3", "1", "", "k", "", "c", *(("c",) if WINDOWS else ()))   # the phone shows the second test message
     assert run(monkeypatch, "--hoi-lai", "--mot-lan", "--cong", door, answers=answers) == 0
     said = capsys.readouterr().out
     assert "trai-ong-thu" in said and "tên kênh gõ đúng từng chữ chưa" in said
@@ -100,7 +101,7 @@ def test_three_answers_and_the_phone_hears_of_the_hive_in_trouble(phone, tmp_pat
     assert all(m["title"].startswith("Trại hôm nay") for m in phone.got[2:])   # the list of the morning, once it is six o'clock
     assert sorted(p.relative_to(yard).as_posix() for p in yard.rglob("khoe")) == ["To 1/khoe", "To 2/khoe", "To 3/khoe"]
     settings = tmp_path / "cai-dat" / "tram.json"
-    assert json.loads(settings.read_text(encoding="utf-8")) == {"kenh": phone.address, "trai": str(yard)}
+    assert json.loads(settings.read_text(encoding="utf-8")) == {"kenh": phone.address, "zalo": {}, "trai": str(yard)}
     assert WINDOWS or settings.stat().st_mode & 0o077 == 0            # the channel's name is for this account only
     assert (tmp_path / "AppData").exists() == WINDOWS
 
@@ -150,7 +151,7 @@ def test_the_libraries_never_go_into_the_computers_own_python(monkeypatch, capsy
 def test_a_double_click_sets_the_station_up_on_windows(phone, tmp_path):
     yard, env = tmp_path / "trại ong", {**os.environ, "PIP_NO_INPUT": "1"}
     click = ["cmd", "/c", str(ROOT / "mo-tram.cmd")]
-    done = subprocess.run([*click, "--hoi-lai", "--mot-lan", "--cong", str(free())], input=f"{yard}\n2\n\nc\nc\n".encode(), capture_output=True, env=env, timeout=600)
+    done = subprocess.run([*click, "--hoi-lai", "--mot-lan", "--cong", str(free())], input=f"{yard}\n2\n1\n\nc\nc\n".encode(), capture_output=True, env=env, timeout=600)
     out = done.stdout.decode("utf-8", "replace") + done.stderr.decode("utf-8", "replace")
     assert done.returncode == 0, out
     assert phone.got[0]["title"] == "Nghe Tổ: tin thử" and "Đã nhớ" in out, out

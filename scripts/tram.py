@@ -4,8 +4,8 @@
     python scripts/tram.py D:/trai --mot-lan       xem một lần rồi thôi
     python scripts/tram.py D:/trai --web 8000      mở thêm trang Nghe Tổ cho điện thoại cùng mạng Wi-Fi
 
-Nơi nhận tin đặt trong biến môi trường: NGHE_TO_NTFY, hoặc NGHE_TO_TELEGRAM_TOKEN và NGHE_TO_TELEGRAM_CHAT,
-hoặc NGHE_TO_WEBHOOK. Không đặt gì thì tin chỉ hiện trên màn hình. Đặt thêm NGHE_TO_GUI_TIENG=1 thì sau tin chữ có mười giây
+Nơi nhận tin đặt trong biến môi trường: NGHE_TO_NTFY, hoặc NGHE_TO_ZALO_TOKEN và NGHE_TO_ZALO_CHAT, hoặc
+NGHE_TO_TELEGRAM_TOKEN và NGHE_TO_TELEGRAM_CHAT, hoặc NGHE_TO_WEBHOOK. Không đặt gì thì tin chỉ hiện trên màn hình. Đặt thêm NGHE_TO_GUI_TIENG=1 thì sau tin chữ có mười giây
 tiếng để nghe thử: lúc khỏe rồi lúc máy báo. Đặt thêm NGHE_TO_KHOA thì máy ghi tự ráp nào nói đúng khóa ấy được gửi tiếng về
 qua Wi-Fi (cần --web). Cách lắp từng bước: docs/tram_o_trai.md.
 
@@ -26,7 +26,8 @@ import _bootstrap  # noqa: F401
 
 from beehive import door, light
 from beehive.awake import stay_awake
-from beehive.station import Station, screen, senders
+from beehive.station import Station
+from beehive.ways import screen, senders
 
 
 def web(yard: Path, port: int, locked: bool = True, fresh: bool = False) -> str:
