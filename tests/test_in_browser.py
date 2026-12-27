@@ -706,6 +706,24 @@ def test_a_keeper_with_hives_of_his_own_meets_his_day_first(visitor, tmp_path, s
     expect(page.locator("[data-today-rows] > li", has_text="Mở ra xem").first).to_be_in_viewport()
 
 
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_the_film_comes_when_asked_and_stops_when_closed(visitor, size):
+    """Megabytes are fetched only after the press; the film then lies over the page, whole on the screen, and is left by its button, by Escape or by a tap beside it."""
+    page, asked = visitor(size), []
+    page.on("request", lambda r: "/film/" in r.url and asked.append(r.url.rsplit("/", 1)[1]))
+    page.wait_for_timeout(400)
+    assert not asked and not page.evaluate("document.querySelector('[data-film] video').poster")
+    for leave in (lambda: page.click("[data-film] button"), lambda: page.keyboard.press("Escape"), lambda: page.mouse.click(4, 4)):
+        page.click("[data-film-open]")
+        page.wait_for_function("document.querySelector('[data-film]').open")
+        box = page.evaluate("(() => { const r = document.querySelector('[data-film]').getBoundingClientRect(); return [r.left, r.top, innerWidth - r.right, innerHeight - r.bottom, r.width / innerWidth]; })()")
+        assert min(box[:4]) >= 0 and box[4] > 0.7, box
+        leave()
+        page.wait_for_function("!document.querySelector('[data-film]').open && document.querySelector('[data-film] video').paused")
+    page.wait_for_function("(() => { const v = document.querySelector('[data-film] video'); return v.src.startsWith('blob:') || (v.seekable.length && v.seekable.end(0) > 90); })()")   # this server sends no parts of a file, and yet one can skip
+    assert "gioi-thieu.jpg" in asked and "gioi-thieu.mp4" in asked, asked
+
+
 def test_the_seven_minutes_can_be_walked(visitor):
     """docs/xem_trong_7_phut.md on the page itself: every button that it names can be pressed, one after the other."""
     steps = [line.split(" | ")[1] for line in (ROOT / "docs" / "xem_trong_7_phut.md").read_text(encoding="utf-8").split("\n") if re.match(r"\| \d \| ", line)]

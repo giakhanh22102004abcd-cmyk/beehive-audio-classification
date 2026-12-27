@@ -97,7 +97,7 @@
           <li data-st="watch"><i class="fd-lamp"></i><b>Vàng</b><span>ghi âm thêm 1–2 ngày</span></li>
           <li data-st="alarm"><i class="fd-lamp"></i><b>Đỏ</b><span>mở ra xem ong chúa</span></li>
         </ul>
-        <div class="btns"><a class="btn btn--go" href="#hom-nay">Xem trại hôm nay</a><a class="btn" href="#dat-may">Cách đặt máy</a></div>
+        <div class="btns"><a class="btn btn--go" href="#hom-nay">Xem trại hôm nay</a><a class="btn" href="#dat-may">Cách đặt máy</a><button type="button" class="btn btn--film" data-film-open><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.4v11.2L13.4 8z"/></svg>Phim 95 giây</button></div>
       </div>
       <div class="fd-play ui ui-panel" data-play>
         <div class="fd-play__now">
@@ -706,6 +706,10 @@
     </div>
   </section>
 </main>
+<dialog class="film" data-film aria-label="Phim giới thiệu Nghe Tổ, 95 giây, có tiếng ong thật">
+  <video controls playsinline preload="none" width="1280" height="720" data-poster="film/gioi-thieu.jpg"><source src="film/gioi-thieu.mp4" type="video/mp4"><track kind="captions" srclang="vi" label="Chữ trong phim" src="film/gioi-thieu.vtt"></video>
+  <form method="dialog"><button class="btn">Đóng phim</button></form>
+</dialog>
 
 <footer class="foot">
   <div class="wrap foot__in">

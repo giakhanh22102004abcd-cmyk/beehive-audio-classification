@@ -120,6 +120,34 @@ const mark = new IntersectionObserver(
 );
 for (const s of document.querySelectorAll('main > section')) mark.observe(s);
 
+// the film opens over the page, and is fetched only then
+const film = document.querySelector('[data-film]');
+if (film?.showModal) {
+  const video = film.querySelector('video');
+  document.querySelector('[data-film-open]').addEventListener('click', () => {
+    video.poster = video.dataset.poster;
+    film.showModal();
+    video.play().catch(() => {}); // a browser that wants a second tap shows its own button
+  });
+  // where the server cannot send a part of a file nobody could skip through the film, and Safari would not even begin: then it is played from memory
+  const whole = async () => {
+    const from = film.querySelector('source').src,
+      { seekable, currentTime: at, paused } = video;
+    if (video.src || (seekable.length && seekable.end(0) > 1)) return;
+    try {
+      video.src = URL.createObjectURL(await (await fetch(from)).blob());
+      video.currentTime = at;
+      if (film.open && !(paused && at)) await video.play();
+    } catch {
+      // no line, or a browser that cannot read the film: its own button stays
+    }
+  };
+  video.addEventListener('loadedmetadata', whole);
+  film.querySelector('source').addEventListener('error', whole);
+  film.addEventListener('close', () => video.pause());
+  film.addEventListener('click', (ev) => ev.target === film && film.close()); // beside the picture
+} else document.querySelector('[data-film-open]')?.remove();
+
 // paper is white: the light ground while printing, whatever the screen shows
 let ground;
 addEventListener('beforeprint', () => {

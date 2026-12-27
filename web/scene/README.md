@@ -37,6 +37,18 @@ Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giốn
 
 Ảnh `poster` chụp lúc đèn tắt; trang tự vẽ đèn theo màu của giờ đang xem, nên máy không có 3D vẫn thấy đèn đổi màu. Đổi mô hình hay góc nhìn thì chạy `python web/scene/stills.py lights` để lấy lại chỗ của đèn, ghi vào `.fd-hero__still` trong `web/static/css/field.css`.
 
+## Phim giới thiệu
+
+> **Mục tiêu:** kể cả dự án trong 95 giây bằng chính các hình 3D và số đo của trang.\
+> **Điểm nhấn:** mọi con số trong phim đọc thẳng từ báo cáo. Báo cáo đổi mà phim chưa quay lại thì bộ kiểm báo lỗi.
+
+```bash
+python web/scene/film/film.py look open 12     # xem trước một hình, ở giây 12 của cảnh mở tổ
+python web/scene/film/film.py                  # quay cả phim, chừng một giờ trên máy hai nhân; cần ffmpeg
+```
+
+Chín cảnh, mỗi cảnh một tệp trong `work/film/`: sửa cảnh nào thì chỉ quay lại cảnh đó (`film.py scene open`), rồi ghép. `film.py` giữ lời và số, `film.js` dựng cảnh, `film.html` là nền chữ. Tiếng trong phim là hai bản ghi thật của tổ S4. Phim nằm ở `web/static/film/`; trang chỉ tải khi có người bấm xem.
+
 ## Cái gì là thật, cái gì là minh họa
 
 > **Mục tiêu:** không ai hiểu nhầm hình vẽ thành số đo.\

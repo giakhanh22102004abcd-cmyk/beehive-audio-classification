@@ -466,6 +466,37 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
   }
 }
 
+/* ---- the film, over the page */
+.film {
+  width: min(94vw, 1180px, 150vh);
+  max-width: none;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 18px;
+  background: #0b0a09;
+  color: #fff;
+}
+.film::backdrop {
+  background: rgb(0 0 0 / 84%);
+}
+.film video {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+}
+.film form {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 12px;
+}
+.film .btn {
+  background: rgb(255 255 255 / 12%);
+  color: #fff;
+}
+
 /* ---- buttons */
 .btns {
   display: flex;
@@ -492,6 +523,14 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
   background: var(--action);
   box-shadow: none;
   color: var(--action-ink);
+}
+.btn--film {
+  gap: 9px;
+}
+.btn--film svg {
+  width: 13px;
+  height: 13px;
+  fill: currentcolor;
 }
 @media (hover: hover) and (pointer: fine) {
   .btn:hover {

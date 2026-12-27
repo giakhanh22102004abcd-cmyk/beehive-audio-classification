@@ -18,7 +18,7 @@ self.addEventListener('activate', (e) => {
 });
 self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin || e.request.headers.has('range') || e.request.destination === 'audio') return;
+  if (e.request.method !== 'GET' || url.origin !== location.origin || e.request.headers.has('range') || ['audio', 'video'].includes(e.request.destination)) return;
   const kept = (how) => caches.match(e.request.mode === 'navigate' ? './' : e.request, { cacheName: NAME, ...how });
   if (e.request.mode === 'navigate') {   // the newest page when the line answers within four seconds, the kept one when it does not
     e.respondWith((async () => {

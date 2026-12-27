@@ -12,7 +12,7 @@ $url = "http://127.0.0.1:$Port/"
 $types = @{
   '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.txt' = 'text/plain; charset=utf-8'
   '.json' = 'application/json'; '.webmanifest' = 'application/manifest+json'; '.svg' = 'image/svg+xml'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'
-  '.webp' = 'image/webp'; '.woff2' = 'font/woff2'; '.ogg' = 'audio/ogg'; '.mp3' = 'audio/mpeg'; '.glb' = 'model/gltf-binary'; '.wasm' = 'application/wasm'
+  '.webp' = 'image/webp'; '.woff2' = 'font/woff2'; '.ogg' = 'audio/ogg'; '.mp3' = 'audio/mpeg'; '.mp4' = 'video/mp4'; '.vtt' = 'text/vtt; charset=utf-8'; '.glb' = 'model/gltf-binary'; '.wasm' = 'application/wasm'
 }
 
 function Find([string]$asked) {

@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>Nghe Tổ, phim giới thiệu</title>
+    <!-- One scene of the film at one moment: film.py opens it with ?scene=…, sets the clock and takes the picture. -->
+    <link rel="stylesheet" href="css/base.css" />
+    <style>
+      :root {
+        --soft: #cfc8be;
+        --dim: #9d968c;
+        --ok: #2fd98b;
+        --watch: #ffb020;
+        --alarm: #ff4a2b;
+        --brown: #c9a78c;
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      body {
+        overflow: hidden;
+        width: 1920px;
+        height: 1080px;
+        background: #11100f;
+        color: #fbf9f5;
+        font:
+          400 34px/1.4 'Epilogue',
+          sans-serif;
+      }
+      #scene,
+      #flat,
+      #shade,
+      #veil {
+        position: absolute;
+        inset: 0;
+      }
+      #scene > canvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #shade {
+        background: linear-gradient(0deg, rgb(10 9 8 / 86%) 0, rgb(10 9 8 / 55%) 24%, transparent 48%);
+      }
+      .left #shade {
+        background: linear-gradient(90deg, rgb(10 9 8 / 95%) 0, rgb(10 9 8 / 82%) 38%, transparent 62%);
+      }
+      #veil {
+        background: #11100f;
+      }
+      #say {
+        position: absolute;
+        bottom: 84px;
+        left: 96px;
+        max-width: 1500px;
+        font-size: 66px;
+        font-weight: 600;
+        line-height: 1.17;
+        letter-spacing: -0.022em;
+        text-wrap: balance;
+        text-shadow: 0 2px 26px rgb(0 0 0 / 60%);
+      }
+      #say small {
+        display: block;
+        margin-top: 18px;
+        color: var(--soft);
+        font-size: 34px;
+        font-weight: 400;
+        line-height: 1.35;
+        letter-spacing: -0.005em;
+      }
+      #say b {
+        color: var(--brown);
+        font-weight: 600;
+      }
+      .left #say {
+        top: 0;
+        bottom: 0;
+        display: grid;
+        align-content: center;
+        max-width: 800px;
+      }
+      .mono {
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* the two sounds */
+      .strip {
+        position: absolute;
+        left: 96px;
+        width: 1728px;
+        height: 300px;
+      }
+      .strip p {
+        display: flex;
+        gap: 22px;
+        align-items: baseline;
+        height: 56px;
+        font-size: 38px;
+        font-weight: 600;
+      }
+      .strip p span {
+        color: var(--dim);
+        font-size: 27px;
+        font-weight: 400;
+      }
+      .strip div {
+        position: relative;
+        overflow: hidden;
+        height: 240px;
+        border-radius: 14px;
+        background: #1c1a18;
+      }
+      .strip canvas {
+        width: 100%;
+        height: 100%;
+      }
+      .strip i {
+        position: absolute;
+        inset: 0;
+        background: #11100f;
+        opacity: 0.74;
+      }
+      .strip u {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: #fff;
+      }
+      .strip b {
+        position: absolute;
+        border: 4px solid #7fd8ff;
+        border-radius: 10px;
+        box-shadow: 0 0 34px rgb(127 216 255 / 45%);
+      }
+
+      /* the day's line */
+      #line {
+        position: absolute;
+        top: 96px;
+        left: 96px;
+        width: 1200px;
+        height: 620px;
+      }
+
+      /* the phone */
+      .phone {
+        position: absolute;
+        top: 84px;
+        right: 190px;
+        width: 560px;
+        height: 912px;
+        padding: 18px;
+        border-radius: 84px;
+        background: linear-gradient(150deg, #4a4540, #1d1b19 40%, #3a3530);
+        box-shadow:
+          0 60px 120px -40px #000,
+          inset 0 0 0 2px rgb(255 255 255 / 14%);
+      }
+      .phone__in {
+        position: relative;
+        overflow: hidden;
+        height: 100%;
+        padding: 96px 20px 0;
+        border-radius: 68px;
+        text-align: center;
+      }
+      .phone__in img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .phone__in > :not(img) {
+        position: relative;
+      }
+      .phone__in::after {
+        content: '';
+        position: absolute;
+        top: 20px;
+        left: 50%;
+        width: 150px;
+        height: 42px;
+        margin-left: -75px;
+        border-radius: 21px;
+        background: #000;
+      }
+      .phone h2 {
+        font-size: 112px;
+        font-weight: 500;
+        line-height: 1;
+        letter-spacing: -0.03em;
+        text-shadow: 0 2px 24px rgb(12 34 54 / 60%);
+      }
+      .phone h2 + p {
+        margin: 6px 0 34px;
+        font-size: 28px;
+        text-shadow: 0 2px 20px rgb(12 34 54 / 70%);
+      }
+      .card {
+        display: grid;
+        grid-template-columns: 46px 1fr;
+        gap: 18px;
+        padding: 24px 24px 28px;
+        border-radius: 34px;
+        background: rgb(26 25 23 / 90%);
+        text-align: left;
+      }
+      .card p {
+        font-size: 28px;
+        line-height: 1.36;
+      }
+      .card p:first-child {
+        margin-bottom: 8px;
+        font-size: 31px;
+        font-weight: 600;
+        line-height: 1.24;
+      }
+      .card em {
+        color: var(--dim);
+        font-style: normal;
+      }
+      .lamp {
+        display: grid;
+        place-items: center;
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: var(--c, var(--alarm));
+        box-shadow: 0 0 32px -2px var(--c, var(--alarm));
+        color: #1a0d08;
+        font:
+          700 30px/1 'Epilogue',
+          sans-serif;
+      }
+      ol.four {
+        display: grid;
+        gap: 22px;
+        margin-top: 44px;
+        padding: 0;
+        counter-reset: point;
+        list-style: none;
+        font-size: 42px;
+        font-weight: 400;
+        line-height: 1.25;
+        letter-spacing: -0.01em;
+      }
+      ol.four li {
+        display: grid;
+        grid-template-columns: 58px 1fr;
+        align-items: baseline;
+        counter-increment: point;
+      }
+      ol.four li::before {
+        content: counter(point);
+        color: var(--brown);
+        font-weight: 600;
+      }
+
+      /* the sheet of what to do, as the page shows it */
+      .sheet {
+        position: absolute;
+        top: 0;
+        right: 170px;
+        bottom: 0;
+        overflow: hidden;
+        width: 760px;
+        -webkit-mask-image: linear-gradient(transparent 0, #000 9%, #000 88%, transparent);
+        mask-image: linear-gradient(transparent 0, #000 9%, #000 88%, transparent);
+      }
+      .sheet img {
+        display: block;
+        width: 100%;
+      }
+
+      /* so many in a hundred */
+      .hundreds {
+        position: absolute;
+        top: 104px;
+        left: 96px;
+        display: flex;
+        gap: 150px;
+      }
+      .hundreds > div {
+        width: 700px;
+      }
+      .rule {
+        position: absolute;
+        top: 640px;
+        left: 96px;
+        color: var(--dim);
+        font-size: 28px;
+      }
+      .hundreds h2 {
+        margin-bottom: 4px;
+        font-size: 40px;
+        font-weight: 600;
+      }
+      .hundreds h2 + p {
+        margin-bottom: 26px;
+        color: var(--dim);
+        font-size: 28px;
+      }
+      .hundreds__row {
+        display: flex;
+        gap: 48px;
+        align-items: center;
+      }
+      .hundreds__row strong {
+        width: 260px;
+        font-size: 200px;
+        font-weight: 500;
+        line-height: 0.9;
+        letter-spacing: -0.05em;
+      }
+      .dots {
+        display: grid;
+        grid-template-columns: repeat(10, 28px);
+        gap: 10px;
+      }
+      .dots i {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #2b2825;
+      }
+      .dots i[data-on] {
+        background: var(--c, var(--ok));
+      }
+
+      /* the last picture */
+      .end {
+        position: absolute;
+        inset: 0 0 0 96px;
+        display: grid;
+        align-content: center;
+        width: 1060px;
+      }
+      .end h1 {
+        font-size: 150px;
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: -0.045em;
+      }
+      .end h1 + p {
+        margin: 26px 0 52px;
+        font-size: 46px;
+        font-weight: 600;
+        line-height: 1.25;
+        letter-spacing: -0.015em;
+      }
+      .end p {
+        color: var(--soft);
+        font-size: 31px;
+        line-height: 1.5;
+      }
+      .end p.mono {
+        color: #fff;
+        font-size: 29px;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="scene"></div>
+    <div id="shade"></div>
+    <div id="flat"></div>
+    <div id="say"></div>
+    <div id="veil"></div>
+    <script type="module" src="film.js"></script>
+  </body>
+</html>
