@@ -277,7 +277,7 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
     return {"lamp": lamp, "do": words[0], "how": words[1], "steady": steady, "score": v["score"], "recordings": v["recordings"], "last": last,
             "why": keeper.reason(v["score"], keeper.lit_for(v["series"], least), r["monitor_threshold"]) if lit else "",
             "hear": f"Nghe thử: tệp {places[-1]['file']}, giây {places[-1]['from']} đến {places[-1]['from'] + WINDOW_SECONDS:g}." if places else "", "places": places, "band": sentence(v["why"]) if lit and v.get("why") else "",
-            "thin": f"Đèn còn chao: tiếng lúc khỏe mới có {v['mark_recordings']} trong {r.get('mark_hours', 12)} bản." if lit and v["mark_recordings"] * 2 < r.get("mark_hours", 12) else "",
+            "thin": f"Đèn chưa chắc lắm: tiếng lúc khỏe mới có {v['mark_recordings']} trong {r.get('mark_hours', 12)} bản." if lit and v["mark_recordings"] * 2 < r.get("mark_hours", 12) else "",
             "hush": False, "blind": blind, **({"native": True} if words is keeper.WORDS["native"] else {})}
 
 
@@ -473,7 +473,7 @@ class Station:
             return {}
         a, b = (datetime.fromisoformat(well[k]["t"]) for k in (0, -1))
         whole = self.rules.get("mark_hours", 12)
-        more = f" Mới {len(well)} trong {whole} bản nên đèn còn chao: tổ còn khỏe thì ghi thêm cho đủ." if len(well) * 2 < whole else ""
+        more = f" Mới {len(well)} trong {whole} bản nên đèn chưa chắc: tổ còn khỏe thì ghi thêm cho đủ." if len(well) * 2 < whole else ""
         return {"from": well[0]["t"], "to": b, "how": f"{len(well)} bản, từ {a:%H:%M}{'' if a.date() == b.date() else f' ngày {a:%d/%m}'} đến {b:%H:%M ngày %d/%m}.{more}",
                 "then": f"Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần, dù chỉ một giờ, thì xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng: tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
 

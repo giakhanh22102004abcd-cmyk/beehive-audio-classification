@@ -115,12 +115,12 @@ def test_a_red_message_says_the_four_things_and_where_to_listen(yard):
     assert do == "Làm gì: mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa." and maybe == keeper.MAYBE
     assert where == f"Nghe thử: tệp {loud:%Y%m%d_%H%M%S}.wav, giây 10 đến 15."
     assert "Hz" not in sent[0]["text"]
-    assert thin == "Đèn còn chao: tiếng lúc khỏe mới có 3 trong 12 bản."    # round 36; with six it says no more of it
+    assert thin == "Đèn chưa chắc lắm: tiếng lúc khỏe mới có 3 trong 12 bản."    # round 36; with six it says no more of it
     for k in range(3, 6):
         record(yard / "Tổ 4" / "khoe" / f"{NOW - timedelta(days=9, hours=k):%Y%m%d_%H%M%S}.wav", 0.2)
     again: list = []
     Station(yard, Reasoning(), {"test": again.append}, now=lambda: NOW, morning=None).scan()
-    assert not s.book["hives"]["Tổ 1"]["now"].get("thin") and all("còn chao" not in m["text"] for m in again)
+    assert not s.book["hives"]["Tổ 1"]["now"].get("thin") and all("chưa chắc" not in m["text"] for m in again)
     now = s.book["hives"]["Tổ 4"]["now"]
     assert now["band"] == "Vì sao: tiếng ở dải 300–600 Hz (cao vừa, cỡ giọng hát nữ) khác lúc khỏe nhiều nhất."
     assert s.book["hives"]["Tổ 1"]["now"]["why"] == ""   # a green lamp has nothing to explain
@@ -201,7 +201,7 @@ def test_a_fresh_healthy_sound_is_asked_about_once(tmp_path):
     record(tmp_path / "Khu A" / "To 1" / f"{NOW - timedelta(hours=2):%Y%m%d_%H%M%S}.wav", 0.2)
     (told,) = s.scan()
     assert (told["title"], told["lamp"]) == ("Tổ 1, khu A: đã có tiếng lúc khỏe", "none")
-    assert told["text"].startswith("5 bản, từ 13:30 đến 17:30 ngày 09/07. Mới 5 trong 12 bản nên đèn còn chao: tổ còn khỏe thì ghi thêm cho đủ. ") and "máy nổ" in told["text"] and "“khoe”" in told["text"]
+    assert told["text"].startswith("5 bản, từ 13:30 đến 17:30 ngày 09/07. Mới 5 trong 12 bản nên đèn chưa chắc: tổ còn khỏe thì ghi thêm cho đủ. ") and "máy nổ" in told["text"] and "“khoe”" in told["text"]
     assert s.scan() == station(tmp_path, []).scan() == []                  # once, and not again after a power cut
     book = json.loads((tmp_path / BOOK).read_text(encoding="utf-8"))
     del book["hives"]["Khu A/To 1"]["marked"]                              # a notebook from before the station asked
@@ -211,7 +211,7 @@ def test_a_fresh_healthy_sound_is_asked_about_once(tmp_path):
     shutil.rmtree(tmp_path / "Khu A" / "To 1" / "khoe")                    # it was noisy: recorded again, and asked about again
     healthy("Khu A/To 1", 12, later)
     (again,) = station(tmp_path, [], later).scan()
-    assert again["text"].startswith("12 bản, từ 22:30 ngày 10/07 đến 09:30 ngày 11/07. ") and "còn chao" not in again["text"]
+    assert again["text"].startswith("12 bản, từ 22:30 ngày 10/07 đến 09:30 ngày 11/07. ") and "chưa chắc" not in again["text"]
     for k in (2, 3, 4, 5):
         healthy(f"Khu A/To {k}", 12, later)
     (all_,) = station(tmp_path, [], later).scan()                          # a whole zone at once is one message, with the question once

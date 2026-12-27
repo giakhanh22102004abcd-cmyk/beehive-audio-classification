@@ -577,7 +577,8 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
 .note + .note {
   margin-top: 10px;
 }
-.note a {
+.note a,
+.rules > li > p a {
   color: var(--ink);
   text-decoration: underline;
   text-underline-offset: 3px;

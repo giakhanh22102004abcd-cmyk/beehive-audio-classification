@@ -766,8 +766,8 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc yên (luật cho phép 10):
 | **12, đang dùng** | **0,76** | **0,64–0,84** | **36** |
 
 - **Vậy 0,81 có phải là may không?** Có phần may. Con số đã công bố dùng mười hai giờ đầu của mỗi tổ, đúng như người nuôi sẽ làm. Thử cả 66.330 cách lấy mười hai giờ khỏe liền nhau thì 79 trong 100 cách cho điểm thấp hơn. Nó vẫn nằm trong khoảng thường gặp, ở nửa trên.
-- **Người nuôi làm gì với điều này?** Ghi đủ mười hai bản, mỗi giờ một bản. Trước đây trang, trạm và hướng dẫn cho bắt đầu từ ba bản. Luật viết trước nói: nếu ba bản sai nhiều hơn mười hai bản từ 5 giờ trở lên thì phải đổi lời; đo được 12. Nay dưới sáu bản thì trang và tin của trạm nói thẳng là đèn còn chao.
-- **Vì sao chao như vậy?** Điểm của từng giờ khỏe đã lên xuống 0,3 đến 0,5, trong khi vạch vàng chỉ cách mốc 0,12. Ở tổ S3, ban ngày cao hơn ban đêm 0,35, nên mốc ban ngày và mốc ban đêm là hai mốc khác nhau.
+- **Người nuôi làm gì với điều này?** Ghi đủ mười hai bản, mỗi giờ một bản. Trước đây trang, trạm và hướng dẫn cho bắt đầu từ ba bản. Luật viết trước nói: nếu ba bản sai nhiều hơn mười hai bản từ 5 giờ trở lên thì phải đổi lời; đo được 12. Nay dưới sáu bản thì trang và tin của trạm nói thẳng là đèn chưa chắc.
+- **Vì sao khác nhau nhiều như vậy?** Điểm của từng giờ khỏe đã lên xuống 0,3 đến 0,5, trong khi vạch vàng chỉ cách mốc 0,12. Ở tổ S3, ban ngày cao hơn ban đêm 0,35, nên mốc ban ngày và mốc ban đêm là hai mốc khác nhau.
 - **Sao không lấy mốc cả ngày đêm?** Hai tổ có đủ giờ để thử thì trả lời ngược nhau: với hai mươi bốn bản, S3 chỉ còn khác màu 7 trong 100 giờ, S1 vẫn 58. AUROC cũng không cao hơn (ở giữa 0,75). Chừng ấy không đủ để chọn, nên câu này để dành cho tổ mới.
 - **Đo thế nào.** Dùng điểm đã công bố, không nghe hay học lại gì. Mốc là các bản liền nhau bất kỳ lúc tổ còn khỏe, trừ khỏi trung bình 24 giờ. Màu đèn so ở các giờ sau đó, giữa hai mốc không chung bản nào. Tổ S5 chỉ có hai giờ khỏe nên luôn giữ hai giờ ấy. Luật lên GitHub trước khi chạy: commit [`be839bc`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/be839bc), 15:43 ngày 27/12/2026.
 

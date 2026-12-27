@@ -27,7 +27,7 @@ Tệp: `scripts/experiments/round36_other_healthy_hours.py`, luật ở đầu t
 | 12 | 0,811 | 0,764 | 0,644–0,835 | 35,5% |
 | 24 (màu đèn: chỉ S1 và S3) | 0,747 | 0,752 | 0,694–0,824 | 46,1% |
 
-**Quyết định theo luật.** T1: 0,811 nằm trong khoảng 90% và con số giữa không dưới 0,75, nên luật không buộc phải đưa vào phần giới hạn; nhóm vẫn đưa vào, vì con số 36 trong 100 giờ là điều người nuôi phải biết. Từ nay 0,81 kể kèm con số giữa và khoảng của nó. T2: ba bản hơn mười hai bản 12,3 điểm (vạch 5), nên trang, trạm và hướng dẫn đòi đủ mười hai bản, dưới sáu bản thì nói thẳng là đèn còn chao. T3: không đổi mô hình, hai vạch hay mười hai giờ. T4: mười hai giờ đầu cho lại 0,8109, nên lần chạy được tính. Thêm quy tắc 60.
+**Quyết định theo luật.** T1: 0,811 nằm trong khoảng 90% và con số giữa không dưới 0,75, nên luật không buộc phải đưa vào phần giới hạn; nhóm vẫn đưa vào, vì con số 36 trong 100 giờ là điều người nuôi phải biết. Từ nay 0,81 kể kèm con số giữa và khoảng của nó. T2: ba bản hơn mười hai bản 12,3 điểm (vạch 5), nên trang, trạm và hướng dẫn đòi đủ mười hai bản, dưới sáu bản thì nói thẳng là đèn chưa chắc. T3: không đổi mô hình, hai vạch hay mười hai giờ. T4: mười hai giờ đầu cho lại 0,8109, nên lần chạy được tính. Thêm quy tắc 60.
 
 **Nhìn thêm sau khi có kết quả, không quyết định gì.** Điểm của từng giờ khỏe lên xuống 0,29 (S1), 0,32 (S3), 0,47 (S4), trong khi vạch vàng chỉ cách mốc 0,12. Ở S3, ban ngày cao hơn ban đêm 0,35; hai tổ kia thì không. Với hai mươi bốn bản, S3 chỉ còn khác màu 7,3% số giờ, S1 vẫn 57,6%. Muốn biết mốc cả ngày đêm có hơn không thì phải có tổ mới.
 
@@ -59,7 +59,7 @@ Tệp: `scripts/experiments/round35_few_noisy_hours.py`, luật ở đầu tệp
 
 **Luật viết sót một điều.** Luật nói mười hai giờ đầu của mỗi tổ, mà S5 chỉ có hai giờ trước khi mất chúa. Vì vậy ở hai giờ, mốc của S5 ồn trọn vẹn; từ ba giờ trở lên, S5 chỉ góp giờ chấm mà không góp giờ sai, nên các cột bên phải thấp hơn thật một chút. Lần chạy giữ nguyên. Tính riêng ba tổ có đủ mười hai giờ (`round35_by_hive.csv`): một giờ ồn làm sai 4,8% tới 13,9% số giờ, kết luận không đổi.
 
-**Nhìn thêm sau khi có kết quả, không quyết định gì.** Bỏ bớt một trong mười hai giờ mốc, không có tiếng ồn nào, cũng làm 9,3% số giờ đổi màu; bỏ sáu giờ thì 17,8%. Cái mốc mười hai giờ tự nó đã chao. Đây là điều đầu tiên phải xem lại khi có dữ liệu của tổ mới.
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Bỏ bớt một trong mười hai giờ mốc, không có tiếng ồn nào, cũng làm 9,3% số giờ đổi màu; bỏ sáu giờ thì 17,8%. Cái mốc mười hai giờ tự nó đã lung lay. Đây là điều đầu tiên phải xem lại khi có dữ liệu của tổ mới.
 
 ## Vòng 34 (lần 58), 27/12/2026: máy nổ, đường xe, loa cạnh trại thì đèn có còn đúng
 

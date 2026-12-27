@@ -72,7 +72,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 1. Chọn ngày khô ráo, lặng gió. **Tắt máy nổ, máy bơm, loa ở gần.** Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
 2. Đậy nắp, chờ ong yên lại.
-3. Ghi mỗi giờ một bản, **đủ 12 bản**. Có 3 bản là máy đã so được, nhưng đèn còn chao: khoan tin.
+3. Ghi mỗi giờ một bản, **đủ 12 bản**. Có 3 bản là máy đã so được, nhưng đèn chưa chắc: khoan tin.
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 12 bản.\
