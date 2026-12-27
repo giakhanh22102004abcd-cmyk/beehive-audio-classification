@@ -763,11 +763,14 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
 def test_a_yard_without_a_network_can_do_all_of_it(visitor, tmp_path):
     """Opened once at home; in the yard, with no signal, the page opens, hears a whole card and lights the lamp."""
     card = memory_card(tmp_path)
-    page = visitor((390, 844), workers="allow")
+    home = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(STATIC)))   # its own, for it is taken away below
+    threading.Thread(target=home.serve_forever, daemon=True).start()
+    page = visitor((390, 844), workers="allow", start=f"http://127.0.0.1:{home.server_port}/")
     page.evaluate("async () => { await navigator.serviceWorker.ready; }")
     page.reload()
     page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=60_000)
-    page.context.set_offline(True)
+    home.shutdown()
+    home.server_close()
     page.reload()
     page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
     page.click("[data-farm='own']")
@@ -778,7 +781,6 @@ def test_a_yard_without_a_network_can_do_all_of_it(visitor, tmp_path):
     page.locator("[data-visit] h3 [data-step-go='2']").click()
     expect(page.locator(".fd-act__go .hv-btn--go")).to_be_visible()
     page.faults[:] = [f for f in page.faults if "/samples/" not in f]   # the sounds of the example yard are not kept for the road
-    page.context.set_offline(False)
 
 
 def test_the_hive_stands_there_in_three_dimensions(visitor):
