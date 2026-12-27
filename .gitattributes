@@ -18,3 +18,4 @@
 *.glb binary
 *.npz binary
 *.bin binary
+*.wasm binary

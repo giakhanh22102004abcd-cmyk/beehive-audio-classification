@@ -17,6 +17,12 @@ const FACT = {
 const trouble = (status) => status === 1 || status === 2;
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const touch = matchMedia('(pointer: coarse)').matches;
+/** A tab on an iPhone or iPad: no notices there, and Safari may clear the notebook. Opened from the home screen, neither holds. */
+const iosTab =
+  (/iP(hone|ad|od)/.test(navigator.userAgent) ||
+    (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1)) &&
+  !navigator.standalone &&
+  !matchMedia('(display-mode: standalone)').matches;
 const thin =
   !!navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
 
@@ -172,6 +178,7 @@ export function start(app) {
         });
       };
     track.dataset.names = !meet('t') ? 'whole' : !meet('s') ? 'short' : 'rows';
+    track.parentElement.toggleAttribute('data-rows', track.dataset.names === 'rows'); // the line makes room for the second row
   }
   /** Why the lamp of a sample hive is not green at a moment, in the keeper's words; '' when it is. */
   function reasonAt(d, r) {
@@ -391,46 +398,32 @@ export function start(app) {
     run.addEventListener('click', () => go(!playing));
 
     // the hive's own sound for the same moment
+    const player = app.S.voice();
     const voice = {
       on: false,
-      el: null,
       fact: null,
-      tune(f) {
+      async tune(f) {
         const key = { 0: 'queenright0', 1: 'queenless1', 2: 'rejecting2', 3: 'queenright3' }[f ?? 0];
         if (key === this.fact) return;
         this.fact = key;
         const s = D.samples.find((x) => x.hive === d.demo.id && x.id.includes(key));
         if (!s) return;
-        const next = new Audio(at(s.file));
-        next.loop = true;
-        next.volume = 0;
-        const prev = this.el;
-        this.el = next;
-        next
-          .play()
-          .then(() => {
-            let v = 0;
-            const f2 = setInterval(() => {
-              v = Math.min(1, v + 0.08);
-              next.volume = v * 0.9;
-              if (prev) prev.volume = Math.max(0, (1 - v) * 0.9);
-              if (v >= 1) {
-                clearInterval(f2);
-                prev?.pause();
-              }
-            }, 40);
+        try {
+          if (await player.to(at(s.file)))
             note.textContent = `Đang phát tiếng thật của tổ ${d.demo.id}, ghi lúc ${stamp(s.time)}: ${FACT[f ?? 0]}.`;
-          })
-          .catch(() => {
-            this.stop();
-            note.textContent = 'Trình duyệt chưa cho phát tiếng. Bấm “Nghe tiếng tổ” lần nữa.';
-          });
+        } catch (e) {
+          if (!this.on || this.fact !== key) return; // stopped, or already at the next sound
+          this.stop();
+          note.textContent =
+            e.name === 'NotAllowedError'
+              ? 'Trình duyệt chưa cho phát tiếng. Bấm “Nghe tiếng tổ” lần nữa.'
+              : 'Chưa phát được tiếng này. Kiểm tra kết nối rồi bấm lại.';
+        }
       },
       stop() {
         this.on = false;
         this.fact = null;
-        this.el?.pause();
-        this.el = null;
+        player.stop();
         sound.setAttribute('aria-pressed', 'false');
         sound.textContent = 'Nghe tiếng tổ';
         note.textContent = noteText;
@@ -442,6 +435,7 @@ export function start(app) {
         return;
       }
       voice.on = true;
+      player.wake();
       sound.setAttribute('aria-pressed', 'true');
       sound.textContent = 'Tắt tiếng';
       show(at_);
@@ -659,8 +653,9 @@ export function start(app) {
       range.hidden = true;
       if (lamps.length > 1)
         draw(lamps[0].ms, lamps.at(-1).ms + HOUR, (t) => {
-          const x = lamps.findLast((y) => y.ms <= t);
-          return x && t - x.ms < 6 * HOUR ? x.state : 'none';
+          let i = lamps.length - 1;
+          while (i >= 0 && lamps[i].ms > t) i--;
+          return i >= 0 && t - lamps[i].ms < 6 * HOUR ? lamps[i].state : 'none';
         });
       html(log, '');
       html(
@@ -1108,6 +1103,9 @@ export function start(app) {
         ? `Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.${drawn.length < rows.length ? ` Hình vẽ ${drawn.length} tổ, đủ mọi tổ đỏ và vàng; ${rows.length - drawn.length} tổ khác xem ở danh sách.` : ''}`
         : keyText;
       for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
+      const ios = $('[data-ios]', box);
+      ios.hidden = !own || !iosTab;
+      ios.lastElementChild.hidden = !rows.length;
       foot.hidden = !rows.length;
       sum.textContent = dayOfYard(rows);
       tellMine();
@@ -1618,8 +1616,7 @@ export function start(app) {
       shareMsg = $('[data-share-msg]'),
       time = $('[data-cal-time]');
     if (!on) return;
-    const can = 'Notification' in window,
-      ios = /iP(hone|ad|od)/.test(navigator.userAgent) && !matchMedia('(display-mode: standalone)').matches;
+    const can = 'Notification' in window;
     const paint = () => {
       const p = can ? Notification.permission : 'none';
       on.hidden = p === 'granted' || p === 'none';
@@ -1630,7 +1627,7 @@ export function start(app) {
           : p === 'denied'
             ? 'Trình duyệt đang chặn thông báo của trang này. Mở phần cài đặt của trang và cho phép lại.'
             : p === 'none'
-              ? ios
+              ? iosTab
                 ? 'Trên iPhone: bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở Nghe Tổ từ màn hình chính để bật thông báo.'
                 : 'Trình duyệt này không có thông báo. Hãy dùng cách gửi tin nhắn hay lịch ở dưới.'
               : '';

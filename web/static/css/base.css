@@ -69,10 +69,30 @@
   --accent-ink: #111;
   --action: #a08672;
   --action-ink: #111;
-  --line: color-mix(in oklab, var(--ink) 11%, transparent);
-  --line-strong: color-mix(in oklab, var(--ink) 20%, transparent);
-  --soft: color-mix(in oklab, var(--ink) 84%, var(--bg));
-  --fill: color-mix(in oklab, var(--ink) 8%, var(--bg));
+
+  /* the same colours as numbers, for a share of one: rgb(var(--ink-n) / 11%). An iPhone 7 stops at iOS 15, which has no color-mix() */
+  --bg-n: 17 17 17;
+  --surface-n: 28 28 28;
+  --ink-n: 242 242 242;
+  --accent-n: 160 134 114;
+  --st-ok-n: 60 203 140;
+  --st-watch-n: 255 180 43;
+  --st-alarm-n: 255 80 56;
+  --st-none-n: 160 160 160;
+
+  --line: rgb(var(--ink-n) / 11%);
+  --line-strong: rgb(var(--ink-n) / 20%);
+  --soft: #c9c9c9;
+  --fill: #1f1f1f;
+  --fill-ink-1: #3e3e3e;
+  --fill-ink-2: #535353;
+  --fill-ink-3: #6e6e6e;
+  --accent-hover: #aa9281;
+  --action-hover: #957d6a;
+  --panel-1: #222;
+  --panel-2: #282828;
+  --panel-3: #303030;
+  --panel-text-2: #c2c2c2;
 
   --st-ok: #3ccb8c;
   --st-watch: #ffb42b;
@@ -120,6 +140,27 @@ html[data-sun="on"] {
   --action: #111;
   --action-ink: #fff;
 
+  --bg-n: 255 255 255;
+  --surface-n: 255 255 255;
+  --ink-n: 11 11 11;
+  --accent-n: 122 92 69;
+  --st-ok-n: 19 114 75;
+  --st-watch-n: 163 95 0;
+  --st-alarm-n: 194 42 16;
+  --st-none-n: 107 107 107;
+
+  --soft: #2a2a2a;
+  --fill: #e8e8e8;
+  --fill-ink-1: #bcbcbc;
+  --fill-ink-2: #a2a2a2;
+  --fill-ink-3: #838383;
+  --accent-hover: #6b513e;
+  --action-hover: #1e1e1e;
+  --panel-1: #f5f5f5;
+  --panel-2: #ebebeb;
+  --panel-3: #e0e0e0;
+  --panel-text-2: #333;
+
   --st-ok: #13724b;
   --st-watch: #a35f00;
   --st-alarm: #c22a10;
@@ -139,15 +180,19 @@ html[data-sun="on"] {
 
 [data-st="ok"] {
   --st: var(--st-ok);
+  --st-n: var(--st-ok-n);
 }
 [data-st="watch"] {
   --st: var(--st-watch);
+  --st-n: var(--st-watch-n);
 }
 [data-st="alarm"] {
   --st: var(--st-alarm);
+  --st-n: var(--st-alarm-n);
 }
 [data-st="none"] {
   --st: var(--st-none);
+  --st-n: var(--st-none-n);
 }
 
 /* ---- ground rules */
@@ -221,7 +266,7 @@ select {
   outline-offset: 2px;
 }
 ::selection {
-  background: color-mix(in oklab, var(--accent) 34%, transparent);
+  background: rgb(var(--accent-n) / 34%);
 }
 .wrap {
   width: min(100% - 2 * var(--gut), 1280px);
@@ -256,7 +301,7 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
   inset: 0 0 auto;
   height: var(--nav);
   border-bottom: 1px solid var(--line);
-  background: color-mix(in oklab, var(--bg) 94%, transparent);
+  background: rgb(var(--bg-n) / 94%);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
 }
@@ -453,7 +498,7 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
     background: var(--fill);
   }
   .btn--go:hover {
-    background: color-mix(in oklab, var(--action) 93%, var(--bg));
+    background: var(--action-hover);
   }
 }
 
@@ -545,12 +590,12 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
   --u-muted: var(--muted);
   --u-accent: var(--accent);
   --u-accent-ink: var(--accent-ink);
-  --u-line: color-mix(in oklab, var(--u-ink) 9%, transparent);
-  --u-line-2: color-mix(in oklab, var(--u-ink) 15%, transparent);
-  --u-fill: color-mix(in oklab, var(--u-ink) 3.5%, var(--u-bg));
-  --u-fill-2: color-mix(in oklab, var(--u-ink) 7%, var(--u-bg));
-  --u-fill-3: color-mix(in oklab, var(--u-ink) 11%, var(--u-bg));
-  --u-text-2: color-mix(in oklab, var(--u-ink) 80%, var(--u-bg));
+  --u-line: rgb(var(--ink-n) / 9%);
+  --u-line-2: rgb(var(--ink-n) / 15%);
+  --u-fill: var(--panel-1);
+  --u-fill-2: var(--panel-2);
+  --u-fill-3: var(--panel-3);
+  --u-text-2: var(--panel-text-2);
 
   color: var(--u-ink);
   font-size: 15px;

@@ -5,7 +5,8 @@
     python -m pytest tests/test_in_browser.py
 
 Without Playwright they are skipped. GitHub runs them at every push with ``TRANG_THAT=1`` (.github/workflows/tests.yml): there
-a missing tool is a failure, so nobody takes a skipped test for a good page.
+a missing tool is a failure, so nobody takes a skipped test for a good page. ``TRINH_DUYET=webkit`` opens the page in the engine
+of Safari, which every iPhone browser uses, and ``TRINH_DUYET=firefox`` in Firefox; GitHub runs those two as well.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ from types import SimpleNamespace
 import pytest
 
 MUST = os.environ.get("TRANG_THAT") == "1"
+ENGINE = os.environ.get("TRINH_DUYET", "chromium")   # or webkit, firefox
 try:
     from playwright.sync_api import expect, sync_playwright
 except ImportError:
@@ -66,27 +68,29 @@ def address():
 
 
 @pytest.fixture(scope="session")
-def chromium():
+def engine():
+    own = {"chromium": {"args": ["--host-resolver-rules=MAP trai.test 127.0.0.1", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"]}}.get(ENGINE, {})
     with sync_playwright() as p:
         try:
-            browser = p.chromium.launch(args=["--host-resolver-rules=MAP trai.test 127.0.0.1", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"])
+            browser = getattr(p, ENGINE).launch(**own)
         except Exception as fault:
             if MUST or "playwright install" not in str(fault):
                 raise
-            pytest.skip("no browser yet: python -m playwright install chromium")
+            pytest.skip(f"no browser yet: python -m playwright install {ENGINE}")
         yield browser
         browser.close()
 
 
 @pytest.fixture
-def visitor(chromium, address):
+def visitor(engine, address):
     """Opens the page at a size. Whatever a test does, at its end the page has logged no error, missed no file and called no other site."""
     pages, contexts = [], []
 
     def come(size=(390, 844), at="", card=False, workers="block", start=address, extra=""):
         small = size[0] < 900 or size[1] < 500
-        c = chromium.new_context(viewport={"width": size[0], "height": size[1]}, is_mobile=small, has_touch=small, locale="vi-VN",
-                                 timezone_id="Asia/Ho_Chi_Minh", reduced_motion="reduce", service_workers=workers)
+        phone = {} if ENGINE == "firefox" else {"is_mobile": small}   # Firefox has no phone to imitate, only its size and its touch
+        c = engine.new_context(viewport={"width": size[0], "height": size[1]}, has_touch=small, locale="vi-VN",
+                               timezone_id="Asia/Ho_Chi_Minh", reduced_motion="reduce", service_workers=workers, **phone)
         contexts.append(c)
         if card:
             c.add_init_script(CARD)
@@ -561,6 +565,47 @@ def pages(page, path: Path) -> int:
     return len(re.findall(rb"/Type\s*/Page[^s]", path.read_bytes()))
 
 
+# an iPhone before iOS 18.4: no Ogg, a volume that only its own buttons change, and no color-mix() on the oldest
+OLD_IPHONE = """{
+  const media = HTMLMediaElement.prototype, ask = media.canPlayType, play = media.play;
+  media.canPlayType = function (t) { return /ogg/.test(t) ? '' : ask.call(this, t); };
+  media.play = function () { return /[.]og[ga]([?]|$)/.test(this.src) ? Promise.reject(new DOMException('no such sound here', 'NotSupportedError')) : play.call(this); };
+  Object.defineProperty(media, 'volume', { get: () => 1, set() {} });
+  Object.defineProperty(navigator, 'userAgent', { get: () => 'Mozilla/5.0 (iPhone; CPU iPhone OS 15_8 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1' });
+  window.asked = 0;
+  const box = { persist: async () => { window.asked++; return true; }, persisted: async () => false };
+  Object.defineProperty(navigator, 'storage', { get: () => box });
+}"""
+
+
+def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(visitor, tmp_path):
+    """No .ogg file plays there: the page reads it itself and plays a WAV. And Safari clears what a tab keeps, so the page says so beside the notebook."""
+    page = visitor(extra=OLD_IPHONE)
+    page.locator("[data-play-sound]").click()
+    note, first = page.locator(".fd-play__note"), "Đang phát tiếng thật của tổ"
+    expect(note).to_contain_text(first)
+    said = note.inner_text()
+    page.locator("[data-play-range]").evaluate("(e) => { e.value = e.min; e.dispatchEvent(new Event('input', { bubbles: true })); }")
+    expect(note).not_to_have_text(said)                                # another moment of the hive, another sound, without another tap
+    expect(note).to_contain_text(first)
+    page.locator("[data-play-sound]").click()
+    page.goto(f"{page.address}#soi")
+    page.reload()
+    page.click("[data-recs] [data-view-btn='list']")
+    page.locator(".hv-row[data-sample]").first.click()
+    player = page.locator("[data-open] .hv-audio")
+    expect(player).to_have_attribute("src", re.compile("^blob:"))
+    assert player.evaluate("async (a) => { await a.play(); const long = a.duration; a.pause(); return long; }") == pytest.approx(60, abs=0.1)
+    page.goto(f"{page.address}#hom-nay")
+    page.reload()
+    warning = page.locator("[data-ios]")
+    expect(warning).to_be_hidden()
+    open_notebook(page, tmp_path)
+    expect(warning).to_contain_text("Thêm vào MH chính")
+    expect(warning).to_contain_text("Sao lưu sổ")
+    assert page.evaluate("window.asked") == 1                          # and the browser is asked, once, to keep it
+
+
 def test_a_label_on_the_box_opens_that_very_hive(visitor, tmp_path, address):
     """A code printed for the box, read by a phone that holds the notebook, opens that hive; another phone is told what to do."""
     yard = address.replace("127.0.0.1", "trai.test")   # an address other phones could reach, as the station's is
@@ -581,6 +626,7 @@ def test_a_label_on_the_box_opens_that_very_hive(visitor, tmp_path, address):
     expect(page.locator("[data-visit-miss]")).to_contain_text("chưa có sổ của tổ vừa quét", timeout=20_000)
 
 
+@pytest.mark.skipif(ENGINE != "chromium", reason="only Chromium can print to a file, which is how the pages are counted")
 def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(visitor, tmp_path):
     page = visitor((390, 844))
     open_notebook(page, tmp_path)

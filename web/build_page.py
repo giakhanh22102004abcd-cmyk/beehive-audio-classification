@@ -44,7 +44,7 @@ LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm
 # tokens that are markup, not text
 RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "DAY_LINE", "DATA", "TECH_IDS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
-SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
+SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 VERSIONED = (*STYLES.values(), *SCRIPTS.values())  # asked for with ?v=, so a new page never runs old code
 # what a phone keeps for the yard without a network: the page, the engine and its model, the hive, the letters. Not the sound samples.
 OFFLINE = (*VERSIONED, "favicon.svg", "manifest.webmanifest", "icons/*.png", "hive/*", "img/*", "fonts/*.woff2")

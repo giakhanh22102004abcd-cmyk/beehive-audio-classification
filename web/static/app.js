@@ -14,6 +14,8 @@ const { AudioError, SAMPLE_RATE, analyze, monitor, npMean, parseWav, readModel, 
   await import(at(D.files.engine));
 const W = await import(at(D.files.reason));
 const B = await import(at(D.files.book));
+const S = await import(at(D.files.sound));
+S.reads(at(D.files.vorbis));
 const { go, call } = await import(at(D.files.nav));
 const WS = Math.round(D.first.analysis.window_seconds || 5); // seconds in one window of a recording
 const root = document.documentElement;
@@ -180,7 +182,7 @@ const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
 async function decodeBlob(blob) {
   const buffer = await blob.arrayBuffer();
   if (!buffer.byteLength) throw new AudioError('Tệp rỗng.');
-  const wav = parseWav(buffer);
+  const wav = parseWav(buffer) || (await S.readOgg(buffer).catch(() => null));
   if (wav) return wav;
   const own = sniffRate(buffer),
     rate = own >= 8000 && own <= 96000 ? own : 48000;
@@ -249,10 +251,19 @@ function save(h = null) {
       changed.clear();
       const kept = await B.store(book, ids);
       tabs?.postMessage('written');
+      stay();
       return kept;
     });
   }
   return writing;
+}
+/** Once the notebook holds a hive, the browser is asked not to clear it when the phone runs full. */
+let stays = false;
+async function stay() {
+  const s = navigator.storage;
+  if (stays || !book.hives.length || !s?.persist || 'mozInnerScreenX' in window) return; // Firefox would put a question of its own over the page
+  stays = true;
+  if (!(await s.persisted().catch(() => true))) await s.persist().catch(() => false);
 }
 /** Another window of this browser wrote into the notebook: this one goes on from there. */
 if (tabs)
@@ -470,7 +481,7 @@ function drawChart(el, { t, panels, events = [], tip, label, breakAt = Infinity,
           pen = true;
         });
         g += `<path class="hv-ln hv-se--${s.cls}" d="${d}"/>`;
-        const end = s.end ? s.values.findLastIndex((v) => v != null) : -1;
+        const end = s.end ? s.values.map((v) => v != null).lastIndexOf(true) : -1;
         if (end >= 0)
           g += `<circle class="hv-one hv-se--${s.cls}" cx="${f(sx(t[end]))}" cy="${f(sy(s.values[end]))}" r="4"/>`;
         if (t.length === 1 && s.values[0] != null)
@@ -633,6 +644,12 @@ function wireSound(host) {
   const audio = $('.hv-audio', host),
     hear = $('[data-hear]', host);
   if (!audio) return;
+  S.playable(audio.src).then(
+    (src) => {
+      if (src !== audio.src) audio.src = src;
+    },
+    () => {}, // no line: the player itself says it has nothing to play
+  );
   let piece = null;
   const calm = () => {
     piece = null;
@@ -670,13 +687,15 @@ function wireSound(host) {
       audio.play().catch(calm);
     };
   $$('[data-ab]', host).forEach((b) => {
-    b.onclick = () => {
+    b.onclick = async () => {
       if (b.getAttribute('aria-pressed') === 'true') return;
+      $$('[data-ab]', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+      const src = await S.playable(b.dataset.ab).catch(() => b.dataset.ab);
+      if (b.getAttribute('aria-pressed') !== 'true') return; // the other one was pressed meanwhile
       const t = audio.currentTime,
         on = !audio.paused,
         keep = piece;
-      $$('[data-ab]', host).forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      audio.src = b.dataset.ab;
+      audio.src = src;
       audio.addEventListener(
         'loadedmetadata',
         () => {
@@ -724,7 +743,7 @@ const shelf = (() => {
   const small = async (blob) => {
     if (blob.size < 6e6) return blob;
     const { y, rate } = await W.decode(await blob.arrayBuffer());
-    return wavOf([y], Math.round(rate));
+    return S.wavOf([y], Math.round(rate));
   };
   return {
     put: async (h, kind, x) => {
@@ -1449,33 +1468,6 @@ fileIn.addEventListener('change', async () => {
 
 // the microphone: mono, untouched by the browser's noise filters, kept as 16-bit WAV
 let rec = null;
-/** A WAV file of 16 bits from pieces of sound: numbers from -1 to 1, or already 16-bit ones. */
-function wavOf(chunks, rate) {
-  const n = chunks.reduce((a, c) => a + c.length, 0);
-  const buf = new DataView(new ArrayBuffer(44 + n * 2));
-  const text = (o, s) => {
-    for (let i = 0; i < s.length; i++) buf.setUint8(o + i, s.charCodeAt(i));
-  };
-  text(0, 'RIFF');
-  buf.setUint32(4, 36 + n * 2, true);
-  text(8, 'WAVEfmt ');
-  buf.setUint32(16, 16, true);
-  buf.setUint16(20, 1, true);
-  buf.setUint16(22, 1, true);
-  buf.setUint32(24, rate, true);
-  buf.setUint32(28, rate * 2, true);
-  buf.setUint16(32, 2, true);
-  buf.setUint16(34, 16, true);
-  text(36, 'data');
-  buf.setUint32(40, n * 2, true);
-  let o = 44;
-  for (const c of chunks)
-    for (let i = 0; i < c.length; i++, o += 2) {
-      const s = c instanceof Int16Array ? c[i] / 0x7fff : Math.max(-1, Math.min(1, c[i]));
-      buf.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true);
-    }
-  return new Blob([buf], { type: 'audio/wav' });
-}
 function stopRecord() {
   if (!rec) return;
   const { stream, ctx, proc, src, chunks, timer } = rec;
@@ -1496,7 +1488,7 @@ function stopRecord() {
   const d = new Date();
   picked = {
     size: 0,
-    blob: wavOf(chunks, rate),
+    blob: S.wavOf(chunks, rate),
     name: `thu-am-${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}-${pad2(d.getHours())}${pad2(d.getMinutes())}.wav`,
   };
   fileName.textContent = `${picked.name} · ${mmss(seconds)}`;
@@ -1553,7 +1545,7 @@ async function askServer(blob, name, sensors, hour, mark) {
     as = name;
   if (!/\.(wav|flac|ogg|mp3)$/i.test(name)) {
     const { samples, rate } = await decodeBlob(blob);
-    file = wavOf([samples], rate);
+    file = S.wavOf([samples], rate);
     as = `${name}.wav`;
   }
   const fd = new FormData();
@@ -1597,7 +1589,7 @@ async function hear(h, blob, { t, mark, file, size, sensors = {} }, onStep) {
   return {
     entry: toEntry(j, { t, mark, file, size }),
     paint: () => (j.picture?.rgba ? imageOf(j.picture) : j.picture),
-    sound: j.sound ? wavOf([j.sound], SAMPLE_RATE) : blob,
+    sound: j.sound ? S.wavOf([j.sound], SAMPLE_RATE) : blob,
   };
 }
 
@@ -1799,6 +1791,7 @@ const shared = {
   D,
   R,
   B,
+  S,
   $,
   $$,
   go,

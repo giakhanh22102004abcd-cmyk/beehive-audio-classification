@@ -12,8 +12,8 @@
   border-radius: 50%;
   background: var(--st);
   box-shadow:
-    0 0 0 0.22em color-mix(in oklab, var(--st) 22%, transparent),
-    0 0 1.4em color-mix(in oklab, var(--st) 55%, transparent);
+    0 0 0 0.22em rgb(var(--st-n) / 22%),
+    0 0 1.4em rgb(var(--st-n) / 55%);
   color: #111;
   font: 700 0.92em/1 var(--font-text);
 }
@@ -144,7 +144,7 @@ html[data-sun="on"] .fd-hero {
   z-index: 1;
   inset: 0;
   background:
-    linear-gradient(90deg, var(--bg) 0 40%, color-mix(in oklab, var(--bg) 80%, transparent) 48%, transparent 63%),
+    linear-gradient(90deg, var(--bg) 0 40%, rgb(var(--bg-n) / 80%) 48%, transparent 63%),
     linear-gradient(0deg, var(--bg) 0, transparent 22%), linear-gradient(180deg, var(--bg) 0, transparent 12%),
     linear-gradient(270deg, var(--bg) 0, transparent 9%);
   opacity: 0;
@@ -404,7 +404,7 @@ html[data-sun="on"] .fd-hero {
   align-items: center;
   padding: 14px 18px;
   border-radius: 16px;
-  background: color-mix(in oklab, var(--surface) 90%, transparent);
+  background: rgb(var(--surface-n) / 90%);
   -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
 }
@@ -489,10 +489,10 @@ html[data-sun="on"] .fd-play {
   top: -36px;
   background: linear-gradient(var(--u-ink) 0 13px, transparent 13px 32px, var(--u-ink) 32px);
 }
-.fd-play__line:has(> [data-names="rows"]) {
+.fd-play__line[data-rows] {
   padding-top: 36px;
 }
-.fd-play__line:has(> [data-names="rows"]) input {
+.fd-play__line[data-rows] input {
   top: 29px;
 }
 .fd-track:is([data-names="short"], [data-names="rows"]) b::before {
@@ -566,7 +566,7 @@ html[data-sun="on"] .fd-play {
   align-items: center;
 }
 .fd-views .hv-btn {
-  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  background: rgb(var(--surface-n) / 80%);
 }
 /* no 3D here, or not yet on a metered line: there is one picture, so no other views to choose */
 .fd-play[data-flat] .fd-views {
@@ -948,7 +948,7 @@ html[data-sun="on"] .fd-play {
   border-top: 1px solid var(--u-line);
 }
 .fd-row[data-st="alarm"] {
-  background: color-mix(in oklab, var(--st-alarm) 13%, transparent);
+  background: rgb(var(--st-alarm-n) / 13%);
 }
 .fd-row > .fd-lamp {
   margin: 0 3px;
@@ -1578,6 +1578,13 @@ html[data-sun="on"] .fd-walk__n {
   top: 19px;
 }
 /* a narrow picture shows the numbers alone; the names stand beside them in the list, and under the pointer */
+@supports not (container-type: inline-size) {
+  @media (max-width: 779px) {
+    .fd-pin:not([data-pin="recorder"], .fd-pin--move, :hover, :focus-visible) span {
+      display: none;
+    }
+  }
+}
 @container (max-width: 779px) {
   .fd-pin:not([data-pin="recorder"], .fd-pin--move, :hover, :focus-visible) span {
     display: none;
@@ -1729,7 +1736,7 @@ html[data-sun="on"] .fd-walk__n {
   min-width: 2px;
   height: calc(var(--v) * 100%);
   border-radius: 2px;
-  background: color-mix(in oklab, var(--u-ink) 42%, transparent);
+  background: rgb(var(--ink-n) / 42%);
 }
 .fd-voice__bars i[data-hot] {
   background: #ff5a3c;
@@ -1888,7 +1895,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-check > div {
   position: relative;
   padding: 10px 14px 11px 46px;
-  background: color-mix(in oklab, var(--ink) 8%, var(--surface));
+  background: var(--panel-2);
 }
 .fd-check dt {
   font-size: 15px;
@@ -2478,7 +2485,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-dial {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0 16px;
+  gap: 6px 16px;
   align-items: baseline;
   font-size: 16.5px;
 }
@@ -2540,11 +2547,8 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   background: var(--u-ink);
 }
 .fd-bar u {
-  background: repeating-linear-gradient(
-    115deg,
-    color-mix(in oklab, var(--u-accent) 90%, #fff) 0 5px,
-    color-mix(in oklab, var(--u-accent) 55%, #1c1c1c) 5px 10px
-  );
+  background:
+    repeating-linear-gradient(115deg, rgb(255 255 255 / 10%) 0 5px, rgb(28 28 28 / 45%) 5px 10px), var(--u-accent);
 }
 .fd-bar--with i {
   background: var(--u-accent);
@@ -2686,7 +2690,6 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
     order: 2;
     inset: auto;
     height: min(98vw, 600px);
-    container-type: size;
   }
   /* what the lamp says and the two buttons in one row, the nine days under them in full width */
   .fd-play {
@@ -2730,7 +2733,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-hero__still {
     top: 50%;
     right: 50%;
-    width: min(100cqw, 100cqh);
+    width: min(98vw, 600px);
     height: auto;
     max-width: none;
     -webkit-mask-image: linear-gradient(0deg, transparent 0, #000 14%);

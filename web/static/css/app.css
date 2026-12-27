@@ -62,7 +62,7 @@
     background: var(--u-fill-2);
   }
   .ui .hv-btn--go:hover:not(:disabled) {
-    background: color-mix(in oklab, var(--u-accent) 88%, var(--u-ink));
+    background: var(--accent-hover);
   }
 }
 .hv-hint {
@@ -507,7 +507,7 @@
   background: var(--u-fill-2);
 }
 .hv-msg[data-kind="warn"] {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--st-watch) 60%, transparent);
+  box-shadow: inset 0 0 0 1px rgb(var(--st-watch-n) / 60%);
 }
 .hv-engine {
   color: var(--u-muted);
@@ -623,6 +623,20 @@
   gap: 14px 28px;
   align-content: start;
   padding: 18px 20px 22px;
+}
+@supports not (container-type: inline-size) {
+  /* iOS 15: on a phone the pane is as wide as the page less its two edges */
+  @media (max-width: 407px) {
+    .hv-entry {
+      grid-template-columns: auto auto minmax(0, 1fr);
+      padding: 0 14px 11px;
+    }
+    .ui .hv-entry .hv-row {
+      grid-column: 1 / -1;
+      padding-inline: 0;
+      padding-bottom: 3px;
+    }
+  }
 }
 @container pane (min-width: 640px) {
   .hv-open {
@@ -1003,10 +1017,10 @@
   font-style: normal;
 }
 .chain__pic--line .red {
-  fill: color-mix(in oklab, var(--st-alarm) 34%, transparent);
+  fill: rgb(var(--st-alarm-n) / 34%);
 }
 .chain__pic--line .amber {
-  fill: color-mix(in oklab, var(--st-watch) 30%, transparent);
+  fill: rgb(var(--st-watch-n) / 30%);
 }
 .chain__pic--line .day {
   fill: none;
@@ -1163,7 +1177,7 @@ html[data-sun="on"] .chain__say dt[data-done]::before {
 }
 .hv-dotplot li[data-rule] > i::after {
   background: var(--accent);
-  box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 32%, transparent);
+  box-shadow: 0 0 0 3px rgb(var(--accent-n) / 32%);
 }
 .plot__axis {
   color: var(--muted);
@@ -1309,7 +1323,7 @@ html[data-sun="on"] .chain__say dt[data-done]::before {
   height: 6px;
   margin-top: -3px;
   border-radius: 3px;
-  background: color-mix(in oklab, var(--ink) 34%, var(--bg));
+  background: var(--fill-ink-2);
 }
 .hv-range b {
   position: absolute;
@@ -1465,7 +1479,7 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
 .fd-why__band {
   position: absolute;
   inset: 50% 0 25%;
-  border-block: 1.5px dashed color-mix(in srgb, var(--cool) 85%, transparent);
+  border-block: 1.5px dashed rgb(127 220 255 / 85%);
   pointer-events: none;
 }
 .fd-why__band b {
@@ -1521,7 +1535,7 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
   border-radius: 7px;
   box-shadow:
     0 0 0 2px rgb(17 16 15 / 55%),
-    0 0 26px color-mix(in srgb, var(--cool) 60%, transparent);
+    0 0 26px rgb(127 220 255 / 60%);
 }
 .fd-why__hot span {
   position: absolute;
@@ -1691,14 +1705,14 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
   inset: 1px auto 1px 38%;
   width: calc(var(--v) * 62%);
   border-radius: 0 3px 3px 0;
-  background: color-mix(in oklab, var(--u-ink) 58%, transparent);
+  background: rgb(var(--ink-n) / 58%);
   transition: width 0.35s ease;
 }
 .fd-parts i[data-down]::before {
   inset: 1px 62% 1px auto;
   width: calc(var(--v) * 38%);
   border-radius: 3px 0 0 3px;
-  background: color-mix(in oklab, var(--u-ink) 30%, transparent);
+  background: rgb(var(--ink-n) / 30%);
 }
 .fd-parts b {
   font: 500 14px/1.4 var(--font-mono);
@@ -1818,14 +1832,10 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
 .fd-ladder i {
   height: 14px;
   border-radius: 4px;
-  background: linear-gradient(
-    90deg,
-    var(--bar, color-mix(in oklab, var(--ink) 46%, var(--bg))) calc(var(--v) * 100%),
-    color-mix(in oklab, var(--ink) 9%, var(--bg)) 0
-  );
+  background: linear-gradient(90deg, var(--bar, var(--fill-ink-3)) calc(var(--v) * 100%), var(--fill) 0);
 }
 .fd-ladder li:first-child {
-  --bar: color-mix(in oklab, var(--ink) 24%, var(--bg));
+  --bar: var(--fill-ink-1);
 }
 .fd-ladder li[data-top] {
   --bar: var(--accent);

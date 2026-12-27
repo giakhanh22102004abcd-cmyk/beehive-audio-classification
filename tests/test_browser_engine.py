@@ -66,6 +66,43 @@ def run(tmp_path_factory):
     return go
 
 
+OGG = """
+import fs from 'node:fs';
+globalThis.document = { createElement: () => ({ canPlayType: () => '' }) };   // a browser that plays no Ogg
+globalThis.fetch = async (f) => new Response(fs.readFileSync(f));
+const S = await import('./sound.mjs');
+S.reads(process.argv[2]);
+const bytes = (f) => { const b = fs.readFileSync(f); return b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength); };
+const out = [];
+for (const f of process.argv.slice(3)) {
+  const a = await S.readOgg(bytes(f));
+  if (a) fs.writeFileSync(`${f}.f32`, Buffer.from(a.samples.buffer));
+  out.push(a && [a.rate, a.samples.length]);
+}
+console.log(JSON.stringify(out));
+"""
+
+
+def test_the_pages_own_reader_of_ogg_reads_what_libvorbis_reads(tmp_path):
+    """An iPhone before iOS 18.4 plays no Ogg Vorbis: there web/static/vorbis.wasm reads the file. Sample by sample it must say the same."""
+    shutil.copy(STATIC / "sound.js", tmp_path / "sound.mjs")
+    (tmp_path / "ogg.mjs").write_text(OGG, encoding="utf-8")
+    names = ["s1-queenless1-1.ogg", "s4-rejecting2-1.ogg"]
+    for n in names:
+        shutil.copy(STATIC / "samples" / n, tmp_path / n)
+    t = np.arange(44_100 * 7) / 44_100                                     # two channels, another rate
+    sf.write(tmp_path / "hai-kenh.ogg", np.stack([0.3 * np.sin(2 * np.pi * 440 * t), 0.2 * np.sin(2 * np.pi * 225 * t) + 0.02 * np.random.default_rng(1).normal(size=len(t))], 1), 44_100, format="OGG", subtype="VORBIS")
+    (tmp_path / "cut.ogg").write_bytes((tmp_path / names[0]).read_bytes()[:2000])   # a file that ends before any sound
+    (tmp_path / "other.ogg").write_bytes(b"RIFF" + bytes(500))
+    done = subprocess.run([NODE, "ogg.mjs", str(STATIC / "vorbis.wasm"), *names, "hai-kenh.ogg", "cut.ogg", "other.ogg"], cwd=tmp_path, capture_output=True, text=True, encoding="utf-8")
+    assert done.returncode == 0, done.stderr
+    got = json.loads(done.stdout)
+    assert got == [[8000, 480_000], [8000, 480_000], [44_100, 44_100 * 7], None, None]
+    for n in (*names, "hai-kenh.ogg"):
+        y = sf.read(tmp_path / n, dtype="float32", always_2d=True)[0].mean(axis=1)
+        assert np.abs(np.fromfile(tmp_path / f"{n}.f32", "<f4") - y).max() < 1e-6
+
+
 def raw(folder: Path, name: str, y: np.ndarray) -> str:
     np.asarray(y, "<f4").tofile(folder / name)
     return name
