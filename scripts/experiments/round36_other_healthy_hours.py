@@ -24,6 +24,9 @@ RULES, FIXED BEFORE ANY OF THIS WAS WORKED OUT (2026-12-27).
   T4 The first twelve hours must give the published AUROC again (0.811, within 0.002), else the run counts for nothing (rule 55).
 One run. No setting is changed after it.
 
+LOOKED AT AFTERWARDS, deciding nothing (round36_by_hive.csv): the same hive by hive, how much the score of one healthy hour goes up and down, and how
+far healthy hours of the day (6 to 18 h) and of the night stand apart.
+
     python scripts/experiments/round36_other_healthy_hours.py
 """
 
@@ -61,7 +64,7 @@ def main() -> None:
     hives = {}
     for name, g in rec.groupby("hive"):
         alarm = g["y_alarm"].to_numpy().astype(bool)
-        hives[name] = {"y": alarm, "z": g["score_raw"].to_numpy(), "day": g["day_mean"].to_numpy(), "healthy": int(np.argmax(alarm))}
+        hives[name] = {"y": alarm, "z": g["score_raw"].to_numpy(), "day": g["day_mean"].to_numpy(), "healthy": int(np.argmax(alarm)), "light": g["time"].dt.hour.between(6, 17).to_numpy()}
     print({name: h["healthy"] for name, h in hives.items()})
 
     def marks(h: dict, k: int) -> list[tuple[int, int]]:
@@ -81,18 +84,21 @@ def main() -> None:
     print(f"the first twelve hours: AUROC {first:.4f}, published {PUBLISHED}")
     assert abs(first - PUBLISHED) <= 0.002, "nothing here counts"
 
-    rows = []
+    rows, each = [], []
     for k in LENGTHS:
         found = np.array([one(dict(zip(hives, chosen))) for chosen in itertools.product(*(marks(h, k) for h in hives.values()))])
         begin = one({name: marks(h, k)[0] for name, h in hives.items()})
         apart, hours, pairs = 0.0, 0, 0
-        for h in hives.values():
+        for name, h in hives.items():
             if h["healthy"] < 2 * k:
                 continue
             after = h["day"][h["healthy"] :]
             lamp = np.array([(after[:, None] - h["z"][a:b].mean() >= lines).sum(1) for a, b in marks(h, k)])
             two = [(i, j) for i in range(len(lamp)) for j in range(i + k, len(lamp))]
-            apart += np.mean([(lamp[i] != lamp[j]).mean() for i, j in two]) * len(after)
+            here = np.mean([(lamp[i] != lamp[j]).mean() for i, j in two])
+            apart += here * len(after)
+            z, light = h["z"][: h["healthy"]], h["light"][: h["healthy"]]
+            each.append({"recordings": k, "hive": name, "healthy": h["healthy"], "pairs": len(two), "other_colour": here, "one_hour_sd": z.std(ddof=1), "day_minus_night": z[light].mean() - z[~light].mean()})
             hours, pairs = hours + len(after), pairs + len(two)
         low, middle, high = np.quantile(found, [0.05, 0.5, 0.95])
         rows.append({"recordings": k, "choices": len(found), "auroc_first": begin, "auroc_low": low, "auroc_median": middle, "auroc_high": high, "below_the_first": np.mean(found < begin),
@@ -100,6 +106,8 @@ def main() -> None:
     r = pd.DataFrame(rows).set_index("recordings")
     r.to_csv(TABLES / "round36_other_healthy_hours.csv", float_format="%.4f", lineterminator="\n")
     print(r.round(3).to_string())
+    pd.DataFrame(each).to_csv(TABLES / "round36_by_hive.csv", index=False, float_format="%.4f", lineterminator="\n")
+    print(pd.DataFrame(each).round(3).to_string(index=False))
 
     twelve = r.loc[12]
     said = bool(first > twelve["auroc_high"] or twelve["auroc_median"] < 0.75)

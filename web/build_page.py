@@ -515,6 +515,7 @@ def main(check: bool = False) -> int:
     ])
     healthy = [json.loads((DATA / "samples" / f"{next(s['id'] for s in samples if s['hive'] == h['id'])}.json").read_text(encoding="utf-8"))["analysis"]["mark"]["value"] for h in hives]
     mark_hours = round(rules["mark_hours"])
+    other_marks = table("round36_other_healthy_hours.csv", recordings=str(mark_hours))
     mark_label = {k: "Không có mốc" if k == "none" else f"Mốc {k[:-1]} giờ" for k in measured["mark"]}
 
     tokens = {
@@ -584,6 +585,7 @@ def main(check: bool = False) -> int:
         "APP_JS": version(STATIC / SCRIPTS["app"]),
         "HIVE_V": hive_tag(),
         "MARK_HOURS": str(mark_hours),
+        **{name: f"{100 * float(other_marks[column]):.0f}" for name, column in (("MARK_FIRST", "auroc_first"), ("MARK_OTHER", "auroc_median"), ("MARK_LOWEST", "auroc_low"), ("MARK_APART", "other_colour"))},
         **yard_words(rows, rules),
         **quiz_words(rows, samples),
         "TWO_TONGUES": two_tongues(rules, hives),

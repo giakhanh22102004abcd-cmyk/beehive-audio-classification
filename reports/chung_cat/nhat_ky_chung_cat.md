@@ -1,11 +1,35 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 29 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn.
+> **Điểm nhấn:** 30 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn; vòng 36 hỏi lấy mốc lúc khác thì 0,81 còn bao nhiêu.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 36 (lần 60), 27/12/2026: lấy tiếng khỏe vào lúc khác thì 0,81 còn bao nhiêu
+
+> **Mục tiêu:** biết con số đã công bố và màu đèn dựa bao nhiêu vào đúng mười hai giờ đầu, và ba bản tiếng khỏe đã đủ tin chưa.\
+> **Điểm nhấn:** **đây là chỗ yếu nhất của cả cách làm.** Lấy mười hai giờ khỏe khác thì AUROC ở giữa là **0,76** thay vì 0,81; hai mốc của cùng một tổ cho đèn khác màu ở **36 trong 100 giờ**, với ba bản thì 48.
+
+Tệp: `scripts/experiments/round36_other_healthy_hours.py`, luật ở đầu tệp, lên GitHub trong commit [`be839bc`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/be839bc) lúc 15:43, trước khi có con số nào. Bảng: `round36_other_healthy_hours.csv`, `round36_by_hive.csv`, `round36_verdict.csv`.
+
+**Vì sao có vòng này.** Vòng 35 thấy bớt một giờ mốc sạch cũng đổi màu đèn ở 9 trong 100 giờ. Vậy 0,81 có phải nhờ mười hai giờ đầu tình cờ đẹp không? Và trang, trạm, hướng dẫn cho bắt đầu từ ba bản mà chưa ai đo.
+
+**Đếm trước (quy tắc 59).** Bản ghi khỏe trước khi bắt chúa: S1 78, S3 66, S4 29, S5 2. S5 không có gì để chọn, luôn giữ hai bản ấy.
+
+**Cách đo.** Điểm đã công bố của các mô hình chưa nghe tổ đem chấm. Mốc là K bản khỏe liền nhau bất kỳ, trừ khỏi trung bình 24 giờ; các bản làm mốc không được chấm. AUROC tính trên mọi cách chọn cho S1, S3, S4 cùng lúc (66.330 cách với mười hai bản). Màu đèn so giữa hai mốc không chung bản nào, trên các giờ sau quãng khỏe.
+
+| Số bản làm mốc | Lấy từ giờ đầu | Ở giữa | 90% số cách | Hai mốc, đèn khác màu |
+| --- | ---: | ---: | ---: | ---: |
+| 3 | 0,838 | 0,721 | 0,552–0,841 | 47,8% |
+| 6 | 0,774 | 0,755 | 0,599–0,838 | 39,6% |
+| 12 | 0,811 | 0,764 | 0,644–0,835 | 35,5% |
+| 24 (màu đèn: chỉ S1 và S3) | 0,747 | 0,752 | 0,694–0,824 | 46,1% |
+
+**Quyết định theo luật.** T1: 0,811 nằm trong khoảng 90% và con số giữa không dưới 0,75, nên luật không buộc phải đưa vào phần giới hạn; nhóm vẫn đưa vào, vì con số 36 trong 100 giờ là điều người nuôi phải biết. Từ nay 0,81 kể kèm con số giữa và khoảng của nó. T2: ba bản hơn mười hai bản 12,3 điểm (vạch 5), nên trang, trạm và hướng dẫn đòi đủ mười hai bản, dưới sáu bản thì nói thẳng là đèn còn chao. T3: không đổi mô hình, hai vạch hay mười hai giờ. T4: mười hai giờ đầu cho lại 0,8109, nên lần chạy được tính. Thêm quy tắc 60.
+
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Điểm của từng giờ khỏe lên xuống 0,29 (S1), 0,32 (S3), 0,47 (S4), trong khi vạch vàng chỉ cách mốc 0,12. Ở S3, ban ngày cao hơn ban đêm 0,35; hai tổ kia thì không. Với hai mươi bốn bản, S3 chỉ còn khác màu 7,3% số giờ, S1 vẫn 57,6%. Muốn biết mốc cả ngày đêm có hơn không thì phải có tổ mới.
 
 ## Vòng 35 (lần 59), 27/12/2026: tiếng lúc khỏe chịu được mấy giờ ồn
 

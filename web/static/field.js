@@ -662,7 +662,7 @@ export function start(app) {
       html(log, '');
       html(
         rest,
-        `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ cuối</dt><dd>${lately}<span> bản, cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, cần ${R.mark_min_recordings}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
+        `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ cuối</dt><dd>${lately}<span> bản, cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, ${marks < R.mark_hours ? `cần đủ ${R.mark_hours}` : 'đủ rồi'}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
         ${age > TRIED ? `<p class="hv-hint">Tiếng lúc khỏe đã ${age} ngày. Nhóm mới thử tới ${TRIED} ngày; lâu hơn thì chưa ai biết đèn còn đúng tới đâu, nên vẫn mở tổ theo lịch.</p>` : ''}
         <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button></div>
         ${c.at(-1)?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(c.at(-1).again)}:</b> ${esc(c.at(-1).ask)}</p>` : ''}
@@ -771,7 +771,7 @@ export function start(app) {
         mon,
         words: [
           'Ghi tiếng lúc khỏe',
-          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi ít nhất ${R.mark_min_recordings} bản và đánh dấu “Tổ đang khỏe”.`,
+          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi mỗi giờ một bản, đủ ${R.mark_hours} bản, rồi đánh dấu “Tổ đang khỏe”.`,
         ],
       };
     if (hush && old <= 1.5) {
@@ -830,10 +830,10 @@ export function start(app) {
     const state = KEY[mon.status],
       doubt = pressed
         ? `tệp ghi bị nén mạnh quá. ${app.B.KEEP_WHOLE}`
-        : mon.confident
-          ? ''
-          : mon.mark_recordings < R.mark_min_recordings
-            ? `tiếng lúc khỏe mới có ${mon.mark_recordings} bản.`
+        : mon.mark_recordings * 2 < R.mark_hours // round 36: two healthy sounds of three recordings disagree in 48 of 100 hours, of twelve in 36
+          ? `tiếng lúc khỏe mới có ${mon.mark_recordings} trong ${R.mark_hours} bản.`
+          : mon.confident
+            ? ''
             : 'mới lệch vừa tới mức báo.';
     return {
       state,

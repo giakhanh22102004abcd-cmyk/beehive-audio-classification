@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 39 câu khó
+# Hỏi và đáp phản biện: 40 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -10,7 +10,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Phép đo có đúng không | [1. AUROC là gì](#1-auroc-081-nghĩa-là-gì-sao-không-báo-độ-chính-xác) · [2. Rò rỉ dữ liệu](#2-dữ-liệu-kiểm-tra-có-bị-lộ-vào-phần-học-không) · [3. Cỡ mẫu](#3-chỉ-có-bốn-tổ-thì-kết-luận-được-gì) · [4. Khoảng tin cậy](#4-khoảng-95-được-tính-thế-nào-có-lạc-quan-không) · [5. Lỗi trong dữ liệu gốc](#5-dữ-liệu-gốc-có-lỗi-gì-không) |
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
-| Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) · [39. Trung bình hay trung vị](#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền) |
+| Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) · [39. Trung bình hay trung vị](#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền) · [40. Lấy mốc lúc khác](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không) |
 | Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) · [37. Ong trét keo](#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không) · [38. Máy nổ, đường xe, loa](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không) |
 
 ## Phép đo có đúng không
@@ -331,7 +331,7 @@ Một lần nhóm bỏ một câu trong luật của chính mình. Vòng 27 vi�
 
 ### 18. Hình cho thấy mốc 3 giờ tốt hơn 12 giờ, sao không đổi?
 
-**Vì đổi theo hình là chọn theo may rủi.** Mốc 3 giờ đạt 0,83, mốc 12 giờ đạt 0,81, chênh dưới 0,03. Với bốn tổ, thử đủ nhiều cách thì thế nào cũng có một cách trông tốt hơn. Mốc 12 giờ được định từ đầu để phủ gần trọn một nửa ngày đêm.
+**Vì đổi theo hình là chọn theo may rủi.** Mốc 3 giờ đạt 0,83, mốc 12 giờ đạt 0,81, chênh dưới 0,03. Với bốn tổ, thử đủ nhiều cách thì thế nào cũng có một cách trông tốt hơn. Mốc 12 giờ được định từ đầu để phủ gần trọn một nửa ngày đêm. Lấy ba giờ khỏe *khác* ba giờ đầu thì ở giữa chỉ còn 0,72: 0,83 là một lần may ([câu 40](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)).
 
 ![Có mốc hơn hẳn không có mốc; mốc dài hơn không tốt hơn](../reports/figures/mark_sweep.png)
 
@@ -748,9 +748,27 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc yên (luật cho phép 10):
 *Trong 100 giờ, số giờ đèn ra màu khác lúc tiếng khỏe sạch; luật cho phép 10. Khoảng là từ thứ nhẹ nhất tới thứ nặng nhất trong năm thứ: gió lớn, đường xe, người nói và loa, máy nổ, mưa to.*
 
 - **Vậy lỡ ồn một giờ thì sao?** Ghi lại. Ba trong năm thứ tiếng vượt mức cho phép dù chỉ lẫn vào một giờ. Ở trạm thì xóa đúng bản ấy trong thư mục `khoe`; trên trang thì bấm *Ghi lại tiếng khỏe*.
-- **Cái mốc là chỗ yếu nhất của cách làm này.** Không có tiếng ồn nào, chỉ bỏ bớt một trong mười hai giờ mốc, đèn cũng đã đổi màu ở 9 trong 100 giờ. Tức là một phần tin nhầm đến từ việc mười hai giờ nào tình cờ được lấy làm mốc.
+- **Cái mốc là chỗ yếu nhất của cách làm này.** Không có tiếng ồn nào, chỉ bỏ bớt một trong mười hai giờ mốc, đèn cũng đã đổi màu ở 9 trong 100 giờ. Tức là một phần tin nhầm đến từ việc mười hai giờ nào tình cờ được lấy làm mốc; đo đủ mọi cách lấy thì ra [câu 40](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không).
 - **Sao không đi tìm cách lấy mốc tốt hơn ngay?** Bốn tổ này đã xem quá nhiều lần để còn chọn được gì ([câu 16](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất)). Cách lấy mốc nằm trong con số 0,81 đã công bố, nên nó chỉ đổi cùng mô hình kế tiếp, khi có tổ mới để chấm.
 - **Đo thế nào.** Đọc lại điểm đã lưu của các vòng trước, không nghe thêm gì. Giờ ồn nằm liền nhau, thử đủ mọi chỗ trong mười hai giờ rồi lấy trung bình. Mỗi giờ nghe một phút nên bản sạch là 0,70, không phải 0,81 ([câu 24](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)). Luật lên GitHub trước khi chạy: commit [`ac4ffe8`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/ac4ffe8), 15:32 ngày 27/12/2026.
 - **Một chỗ luật viết sót.** Luật nói "mười hai giờ đầu của mỗi tổ", mà tổ S5 mất chúa sau hai giờ. Tính riêng ba tổ có đủ mười hai giờ thì một giờ ồn làm sai 5 đến 14 trong 100 giờ: kết luận không đổi.
 
 *Tự kiểm:* `python scripts/experiments/round35_few_noisy_hours.py` (không cần âm thanh, vài giây); bảng `round35_*.csv`.
+
+### 40. Ghi tiếng khỏe vào hôm khác thì đèn có còn như vậy không?
+
+**Không hẳn: hai lần ghi tiếng khỏe của cùng một tổ, mỗi lần đủ mười hai bản, cho đèn khác màu ở 36 trong 100 giờ.** Đây là giới hạn phải nhớ mỗi khi nhìn đèn. Đèn cho biết nên mở tổ nào trước; tổ có chuyện hay không thì phải mở ra nhìn.
+
+| Số bản ghi tiếng khỏe | AUROC ở giữa | 90% số cách chọn | Hai lần ghi, đèn khác màu trong 100 giờ |
+| ---: | ---: | ---: | ---: |
+| 3 | 0,72 | 0,55–0,84 | 48 |
+| 6 | 0,75 | 0,60–0,84 | 40 |
+| **12, đang dùng** | **0,76** | **0,64–0,84** | **36** |
+
+- **Vậy 0,81 có phải là may không?** Có phần may. Con số đã công bố dùng mười hai giờ đầu của mỗi tổ, đúng như người nuôi sẽ làm. Thử cả 66.330 cách lấy mười hai giờ khỏe liền nhau thì 79 trong 100 cách cho điểm thấp hơn. Nó vẫn nằm trong khoảng thường gặp, ở nửa trên.
+- **Người nuôi làm gì với điều này?** Ghi đủ mười hai bản, mỗi giờ một bản. Trước đây trang, trạm và hướng dẫn cho bắt đầu từ ba bản. Luật viết trước nói: nếu ba bản sai nhiều hơn mười hai bản từ 5 giờ trở lên thì phải đổi lời; đo được 12. Nay dưới sáu bản thì trang và tin của trạm nói thẳng là đèn còn chao.
+- **Vì sao chao như vậy?** Điểm của từng giờ khỏe đã lên xuống 0,3 đến 0,5, trong khi vạch vàng chỉ cách mốc 0,12. Ở tổ S3, ban ngày cao hơn ban đêm 0,35, nên mốc ban ngày và mốc ban đêm là hai mốc khác nhau.
+- **Sao không lấy mốc cả ngày đêm?** Hai tổ có đủ giờ để thử thì trả lời ngược nhau: với hai mươi bốn bản, S3 chỉ còn khác màu 7 trong 100 giờ, S1 vẫn 58. AUROC cũng không cao hơn (ở giữa 0,75). Chừng ấy không đủ để chọn, nên câu này để dành cho tổ mới.
+- **Đo thế nào.** Dùng điểm đã công bố, không nghe hay học lại gì. Mốc là các bản liền nhau bất kỳ lúc tổ còn khỏe, trừ khỏi trung bình 24 giờ. Màu đèn so ở các giờ sau đó, giữa hai mốc không chung bản nào. Tổ S5 chỉ có hai giờ khỏe nên luôn giữ hai giờ ấy. Luật lên GitHub trước khi chạy: commit [`be839bc`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/be839bc), 15:43 ngày 27/12/2026.
+
+*Tự kiểm:* `python scripts/experiments/round36_other_healthy_hours.py` (chừng nửa phút); bảng `round36_*.csv`.

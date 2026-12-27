@@ -693,6 +693,25 @@ def test_a_healthy_sound_older_than_any_tried_is_told(visitor, tmp_path, older):
     assert "Nhóm mới thử" not in words(page, "[data-today-rows]")      # it is no reason to doubt every lamp of the yard, day after day
 
 
+def test_a_healthy_sound_of_a_few_recordings_is_called_shaky(visitor, tmp_path):
+    """Round 36: two healthy sounds of three recordings disagree in 48 of 100 hours, of twelve in 36. Twelve are asked for, and below six the lamp is doubted."""
+    page = visitor((1366, 768))
+    open_notebook(page, tmp_path)
+    page.evaluate("""async () => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)), book = await B.load();
+      for (const h of book.hives) { let k = 0; h.entries = h.entries.filter((e) => !e.mark || k++ < (h.name === 'Tổ 1' ? 3 : 6)); }
+      await B.store(book);
+    }""")
+    page.reload()
+    seen = {}
+    for name in ("Tổ 1", "Tổ 2"):
+        page.locator("#hv-hive").select_option(label=name)
+        expect(page.locator("[data-lampday]")).to_contain_text(name)
+        seen[name] = words(page, "[data-lampday]") + words(page, ".fd-one")
+    assert "3 bản, cần đủ 12" in seen["Tổ 1"] and "Chưa chắc lắm: tiếng lúc khỏe mới có 3 trong 12 bản." in seen["Tổ 1"]
+    assert "6 bản, cần đủ 12" in seen["Tổ 2"] and "tiếng lúc khỏe mới có" not in seen["Tổ 2"]
+
+
 PRINTED = "() => { window.printed = 0; window.print = () => { window.printed++; }; }"   # the browser's own print window would wait for a hand
 
 

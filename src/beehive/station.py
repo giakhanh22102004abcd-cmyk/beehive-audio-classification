@@ -251,7 +251,7 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
     colours = [LAMP[s["level"]] if s["recordings"] >= least else "none" for s in v["series"]]
     lamp = colours[-1] if colours else "none"
     if v["status"] == "need_mark":
-        words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi ít nhất {r['mark_min_recordings']} bản vào thư mục “{MARK_FOLDER}”.")
+        words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi vào thư mục “{MARK_FOLDER}”, mỗi giờ một bản, đủ {r.get('mark_hours', 12)} bản.")
     elif last is not None and now - last > quiet:
         lamp, words = "none", ("không có bản ghi", f"Bản cuối lúc {last:%d/%m %H:%M}. Xem lại máy ghi, pin và thẻ nhớ.")
     elif last is not None and (soft := hushed(readable)):
@@ -277,6 +277,7 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
     return {"lamp": lamp, "do": words[0], "how": words[1], "steady": steady, "score": v["score"], "recordings": v["recordings"], "last": last,
             "why": keeper.reason(v["score"], keeper.lit_for(v["series"], least), r["monitor_threshold"]) if lit else "",
             "hear": f"Nghe thử: tệp {places[-1]['file']}, giây {places[-1]['from']} đến {places[-1]['from'] + WINDOW_SECONDS:g}." if places else "", "places": places, "band": sentence(v["why"]) if lit and v.get("why") else "",
+            "thin": f"Đèn còn chao: tiếng lúc khỏe mới có {v['mark_recordings']} trong {r.get('mark_hours', 12)} bản." if lit and v["mark_recordings"] * 2 < r.get("mark_hours", 12) else "",
             "hush": False, "blind": blind, **({"native": True} if words is keeper.WORDS["native"] else {})}
 
 
@@ -305,7 +306,7 @@ def said(colour: str, state: dict) -> tuple[str, str]:
     if colour == "ok":
         return "đèn đã xanh lại", keeper.WORDS["ok"][1]
     what, do = keeper.WORDS[colour]
-    lines = [state["why"] and f"Vì sao: {state['why']}", f"Làm gì: {do[0].lower()}{do[1:]}", state["hear"], keeper.MAYBE if colour == "alarm" else ""]
+    lines = [state["why"] and f"Vì sao: {state['why']}", f"Làm gì: {do[0].lower()}{do[1:]}", state["hear"], state.get("thin"), keeper.MAYBE if colour == "alarm" else ""]
     return what, "\n".join(filter(None, lines))
 
 
@@ -471,7 +472,9 @@ class Station:
         if len(well) < self.rules["mark_min_recordings"] or (len(well) < self.rules.get("mark_hours", 12) and not any(e["t"] > well[-1]["t"] for e in hive["entries"])):
             return {}
         a, b = (datetime.fromisoformat(well[k]["t"]) for k in (0, -1))
-        return {"from": well[0]["t"], "to": b, "how": f"{len(well)} bản, từ {a:%H:%M}{'' if a.date() == b.date() else f' ngày {a:%d/%m}'} đến {b:%H:%M ngày %d/%m}.",
+        whole = self.rules.get("mark_hours", 12)
+        more = f" Mới {len(well)} trong {whole} bản nên đèn còn chao: tổ còn khỏe thì ghi thêm cho đủ." if len(well) * 2 < whole else ""
+        return {"from": well[0]["t"], "to": b, "how": f"{len(well)} bản, từ {a:%H:%M}{'' if a.date() == b.date() else f' ngày {a:%d/%m}'} đến {b:%H:%M ngày %d/%m}.{more}",
                 "then": f"Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần, dù chỉ một giờ, thì xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng: tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
 
     # ------------------------------------------------------------ one pass

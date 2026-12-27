@@ -1,0 +1,4 @@
+rule,found
+T1 the README must say it among its limits,0.0000
+"T2 three recordings against twelve, more hours of another colour",0.1225
+"T2 ask for twelve, call three a beginning",1.0000

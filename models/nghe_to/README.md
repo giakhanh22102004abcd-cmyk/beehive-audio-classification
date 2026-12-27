@@ -73,6 +73,8 @@ Hai vạch được đặt sao cho 80% và 90% số giờ yên ổn trên tổ l
 | Đợt thay chúa chưa nghe | 0,59 | 0,45–0,73 | 0,58 | 0,60 |
 | Trại chưa nghe (UrBAN, Montréal) | 0,56 | 0,45–0,73 | | |
 
+**0,81 tùy vào lúc lấy mốc.** Con số ấy dùng mười hai giờ đầu của mỗi tổ. Lấy mười hai giờ khỏe khác thì ở giữa là 0,76, chín phần mười số cách nằm giữa 0,64 và 0,84. Hai mốc của cùng một tổ cho đèn khác màu ở 36 trong 100 giờ ([câu 40 phần phản biện](../../docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)).
+
 **So với mốc đơn giản nhất.** Một con số duy nhất, chọn trong 24 con số mà không nhìn tổ đem chấm, được 0,67 ở tổ lạ, 0,69 ở máy ghi lạ và 0,66 ở đợt lạ. Vậy 522 đặc trưng chỉ có ích rõ ở tổ lạ ([câu 7 phần phản biện](../../docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 
 Tính cả khâu chọn mô hình giữa 24 cấu hình, con số trên tổ lạ là 0,77. Bỏ các đoạn bị lỗi lúc chấm thì là 0,78. Tính lại bảng này: `python scripts/check_report.py`; học lại ba dòng đầu: `python scripts/check_training.py`.
@@ -117,7 +119,7 @@ day = monitor(notebook, model.card["rules"])
 print(day["title"], day["score"], day["close_call"])
 ```
 
-Ví dụ này in `Cần theo dõi` kèm ba lý do chưa chắc, vì chỉ có hai bản ghi làm mốc và hai bản ghi trong ngày. Dùng thật cần ít nhất 3 bản ghi mốc và 8 bản ghi mỗi ngày.
+Ví dụ này in `Cần theo dõi` kèm ba lý do chưa chắc, vì chỉ có hai bản ghi làm mốc và hai bản ghi trong ngày. Dùng thật cần đủ 12 bản ghi mốc và ít nhất 8 bản ghi mỗi ngày.
 
 ## Các tệp
 

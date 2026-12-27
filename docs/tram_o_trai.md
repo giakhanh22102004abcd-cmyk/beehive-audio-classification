@@ -35,7 +35,7 @@ flowchart LR
 trai/
   Khu A/                          mỗi khu một thư mục
     To 1/                         trong đó mỗi tổ một thư mục
-      khoe/                       ngày khô ráo, tắt máy nổ và loa ở gần, mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (ít nhất 3 bản, tốt nhất 12 giờ)
+      khoe/                       ngày khô ráo, tắt máy nổ và loa ở gần, mở tổ thấy chúa và trứng mới, chờ ong yên lại rồi ghi (mỗi giờ một bản, đủ 12 bản)
         20261216_090000.wav
       20261226_060000.wav         mọi bản ghi sau đó
     To 2/
@@ -192,7 +192,7 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 
 | Tin | Khi nào |
 | --- | --- |
-| **Tổ 1, khu A: đã có tiếng lúc khỏe** | Vừa đủ tiếng để so, mỗi tổ một lần. Tin hỏi lại: lúc ấy có mưa to, máy nổ hay loa chạy gần không. Có, dù chỉ một giờ, thì xóa bản ấy rồi ghi lại, vì mọi ngày sau đều so với tiếng này |
+| **Tổ 1, khu A: đã có tiếng lúc khỏe** | Vừa đủ tiếng để so, mỗi tổ một lần. Tin hỏi lại: lúc ấy có mưa to, máy nổ hay loa chạy gần không. Có, dù chỉ một giờ, thì xóa bản ấy rồi ghi lại, vì mọi ngày sau đều so với tiếng này. Chưa tới sáu bản thì tin này và mọi tin đèn vàng, đèn đỏ đều nhắc là **đèn còn chao**, tới khi ghi đủ |
 | **Tổ 3, khu B: tổ gần như im tiếng** | Máy vẫn ghi đều mà ba bản liền, tiếng ong chưa bằng một phần mười lúc khỏe: đàn có thể đã bỏ đi hoặc chết, micro có thể bị rơi, bị bít |
 | **Tổ 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
 | **Tổ 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |

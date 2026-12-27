@@ -35,7 +35,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 | 🟡 Amber | It sounds somewhat different | Record for another 1–2 days |
 | 🔴 Red | Suspected queen problem | Open it today or tomorrow: look for the queen, fresh eggs and queen cells |
 
-- **The healthy sound, once.** Record it when the queen and fresh eggs have been seen, on a dry day, with engines and loudspeakers nearby switched off. Every later day is compared with it, so a noisy one puts the lamp wrong for good. Three sample sounds on the page let the keeper hear whether a place is too loud.
+- **The healthy sound, once.** Record it when the queen and fresh eggs have been seen, on a dry day, with engines and loudspeakers nearby switched off: one recording an hour, twelve in all. Every later day is compared with it, so a noisy one puts the lamp wrong for good. Three sample sounds on the page let the keeper hear whether a place is too loud.
 - **A whole memory card at once.** The microphone sits inside the hive, the battery and the card in a box outside, so changing a card does not open the hive. The page reads folder and file names to learn which hive, zone and hour a recording belongs to.
 - **The day before anything else.** When a beekeeper with a notebook opens the page, its first line says how many hives need opening, which ones and in which zone.
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
@@ -83,6 +83,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 
 - **Data.** First three rows: 4 hives in California, June and July 2022, 118 hours of audio, 1,184 scored hours of which 417 in trouble, **2 requeening rounds**. Last row: 3 hives in Montréal, 1,315 recordings. The 95% intervals resample whole days.
 - **Why both 0.81 and 0.59?** In each round, two hives lost their queen on the same day. Leaving out one hive keeps the other hive of that day in the training part; leaving out both gives 0.59.
+- **A healthy sound taken at another time.** 0.81 uses the first twelve hours of each hive. Over every other choice of twelve healthy hours the median is 0.76, and nine tenths of the choices lie between 0.64 and 0.84.
 - **Is there a model with a higher score?** Yes, 0.84 on these four hives. On the new farm it drops to **0.47**, so it is not used.
 - **Faults in the source data.** In 1,135 of 7,100 minutes a piece of 4.2 seconds repeats; without those minutes 0.81 becomes 0.78. Every recording opens with 0.4 seconds of switch-on noise.
 - **Two levels.** Of 100 troubled hours the watch level (amber or red) catches **65**, and it wrongly flags **19** of 100 calm hours. The alarm level (red) catches 38 and wrongly flags 11.
@@ -95,6 +96,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **Few events.** Two requeening rounds in one place and two queen losses on another farm. A new model will only be considered after 5 more independent queen losses with known dates; so far there are 2.
 - **Misses.** The watch level misses 35% of the troubled hours, the alarm level 62%.
 - **An experiment, not an ordinary yard.** The author of the dataset removed the queens on purpose, and the hives were opened every day while the colony was getting used to the new queen. Part of the unusual sound may come from the opening. The oldest healthy sound in the data is 30 days old; how a hive compares after that, or in another season, has not been measured.
+- **The lamp depends on when the healthy sound was recorded.** Two healthy sounds of the same hive, twelve recordings each, light different colours in 36 of 100 hours; with three recordings each, in 48. The lamp says which hive to open first; it does not replace opening it.
 - **0.81 rests on an hour set by a person.** That a colony had accepted its new queen was judged from film, once a day. If the colonies really accepted a day later than logged, 0.81 becomes 0.76, and 0.63 when the model is fitted again; a day earlier changes nothing.
 - **On an unheard recorder it is no better than one plain number.** One of 24 single numbers, chosen without looking at the hive being scored, reaches 0.67 at an unheard hive, less than the model, and 0.69 at an unheard recorder, the same as the model. Chosen after looking at all four hives, one number reaches 0.86: the extra is owed to the looking.
 - **A colony that has left is only half measured.** When three recordings running are 10 dB softer than the hive's own healthy sound, a tenth of its power, the keeper is told that the hive has fallen nearly silent. On seven living colonies and 76 days of recordings this was never wrong. How many empty boxes it catches is unknown: there is no recording of one.
@@ -158,9 +160,9 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 
 | To learn | Open (in Vietnamese) |
 | --- | --- |
-| 39 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| 40 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
-| 59 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
+| 60 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |
 | Which question each table and figure answers | [Index of the reports](reports/README.md) |
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |

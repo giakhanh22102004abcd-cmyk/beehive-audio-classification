@@ -72,11 +72,13 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 
 1. Chọn ngày khô ráo, lặng gió. **Tắt máy nổ, máy bơm, loa ở gần.** Mở tổ, thấy ong chúa và trứng mới thì mới ghi.
 2. Đậy nắp, chờ ong yên lại.
-3. Ghi ít nhất 3 bản; tốt nhất là mỗi giờ một bản, đủ 12 giờ.
+3. Ghi mỗi giờ một bản, **đủ 12 bản**. Có 3 bản là máy đã so được, nhưng đèn còn chao: khoan tin.
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
-✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
+✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 12 bản.\
 ❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ; ghi khi máy nổ đang chạy thì tới 74. **Lỡ lẫn dù chỉ một giờ mưa to hay ồn cũng ghi lại** ([câu 39 phần phản biện](phan_bien.md#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền)).
+
+**Vì sao phải đủ mười hai bản?** Tiếng của một tổ khỏe cũng lên xuống theo giờ. Ghi tiếng khỏe hai lần cho cùng một tổ, mỗi lần chỉ ba bản, thì hai lần ấy cho đèn khác màu ở 48 trong 100 giờ; mỗi lần đủ mười hai bản thì còn 36. Vẫn còn nhiều, nên đèn chỉ để biết mở tổ nào trước; tổ có chuyện hay không thì phải mở ra nhìn ([câu 40 phần phản biện](phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)).
 
 **Tiếng này dùng được bao lâu?** Nhóm mới thử tới 30 ngày, và tới đó vẫn dùng được. Lâu hơn, hay sang mùa khác, thì chưa ai biết. Vì vậy cứ giữ lịch mở định kỳ, và đừng tự ý thay tiếng mới sau mỗi lần mở tổ: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 

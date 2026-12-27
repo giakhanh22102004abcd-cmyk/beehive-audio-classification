@@ -119,6 +119,7 @@ Vẽ lại tất cả bằng `python scripts/08_figures.py`; vẽ một hình b�
 | `round33_*.csv` | Vòng 33, ong trét keo bịt lưới micro: đèn đổi màu bao nhiêu khi lưới còn 97, 10, 1 lỗ; dấu hiệu "tiếng đục đi" bắt được bao nhiêu. `round33_clearness.csv`: tiếng cao so với tiếng rì ở mọi bản ghi của bảy đàn. `round33_sealed_microphone_scores.csv`: điểm từng bản ghi ở từng mức |
 | `round34_*.csv` | Vòng 34, máy nổ, xe chạy, người nói và loa cạnh thùng: đèn đổi màu bao nhiêu khi ồn 1 tới 24 giờ, mỗi tối, suốt ngày đêm, hay chỉ lúc ghi tiếng khỏe. `round34_noise_of_people_scores.csv`: điểm từng bản ghi ở từng mức |
 | `round35_*.csv` | Vòng 35, một tới sáu giờ ồn lẫn vào tiếng lúc khỏe, mốc lấy trung bình hay trung vị: đèn đổi màu bao nhiêu. `round35_by_hive.csv`: từng tổ, riêng ba tổ có đủ mười hai giờ mốc, và khi bỏ bớt giờ mà không có tiếng ồn |
+| `round36_*.csv` | Vòng 36, mốc lấy vào lúc khác hay ngắn hơn: AUROC của mọi cách chọn 3, 6, 12, 24 bản khỏe liền nhau, và bao nhiêu giờ hai mốc của cùng một tổ cho đèn khác màu. `round36_by_hive.csv`: từng tổ, kèm điểm giờ khỏe lên xuống bao nhiêu |
 | `healthy_sound_age.csv` | Tiếng lúc khỏe đã mấy ngày thì đèn còn đúng: chưa thấy hỏng tới ngày 30, sau đó không có dữ liệu |
 
 ## Đọc bảng số thế nào

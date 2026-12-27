@@ -39,7 +39,7 @@
 | 🟡 Vàng | Tiếng hơi lạ | Ghi âm thêm 1–2 ngày |
 | 🔴 Đỏ | Nghi ong chúa có vấn đề | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 
-1. **Ghi tiếng lúc tổ khỏe, một lần.** Mở tổ thấy chúa và trứng mới, trời khô, tắt máy nổ và loa ở gần rồi mới ghi. Mọi ngày sau đều so với tiếng này, nên [nó sai thì đèn sai theo](docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không). Trang có ba tiếng mẫu để tự nghe xem chỗ đặt máy có quá ồn không.
+1. **Ghi tiếng lúc tổ khỏe, một lần.** Mở tổ thấy chúa và trứng mới, trời khô, tắt máy nổ và loa ở gần rồi mới ghi, mỗi giờ một bản, đủ mười hai bản. Mọi ngày sau đều so với tiếng này, nên [nó sai thì đèn sai theo](docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không). Trang có ba tiếng mẫu để tự nghe xem chỗ đặt máy có quá ồn không.
 2. **Đưa cả thẻ nhớ vào một lần.** Micro ở trong tổ, pin và thẻ ở hộp ngoài vách, nên lấy thẻ không phải mở tổ. Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào; nghe ngày mới nhất trước để đèn hôm nay sáng sớm.
 3. **Nhìn cả trại.** Vừa mở trang, [dòng đầu tiên](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc) đã ghi mấy tổ cần mở, ở khu nào. Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau. Đã thử với sổ dựng sẵn [100 tổ ở tám khu](docs/huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), 216.000 bản ghi. Tổ đèn xanh mà lâu chưa mở thì trang nhắc theo lịch định kỳ của bạn.
 4. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Hình 3D làm mẫu tám động tác, nói rõ thế nào là đúng, chỗ nào hay sai. Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
@@ -118,6 +118,7 @@ Từng phép thử: [câu 7 trong phần phản biện](docs/phan_bien.md#7-máy
 
 - **Dữ liệu.** Ba dòng đầu: 4 tổ ở California, tháng 6 và 7/2022, 118 giờ âm thanh, 1.184 giờ được chấm, trong đó 417 giờ có vấn đề, **2 đợt thay chúa**. Dòng cuối: 3 tổ ở Montréal, 1.315 bản ghi. Khoảng 95% lấy mẫu lại theo ngày.
 - **Vì sao 0,81 mà cũng là 0,59?** Mỗi đợt bắt chúa hai tổ cùng ngày. Giữ riêng một tổ thì tổ cùng ngày vẫn nằm trong phần học; giấu cả hai thì còn 0,59.
+- **Lấy mốc vào lúc khác thì sao?** 0,81 dùng mười hai giờ đầu của mỗi tổ. Lấy mười hai giờ khỏe khác thì ở giữa là 0,76, chín phần mười số cách nằm giữa 0,64 và 0,84 ([câu 40](docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)).
 - **Có mô hình nào điểm cao hơn không?** Có, trên bốn tổ này: 0,84. Đem ra trại mới, nó chỉ còn **0,47**, nên nhóm không dùng ([câu 15](docs/phan_bien.md#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng)).
 - **Dữ liệu gốc có lỗi không?** Có: 1.135 trong 7.100 phút là một đoạn 4,2 giây lặp lại. Bỏ chúng khi chấm thì 0,81 còn 0,78, và đèn vàng hoặc đỏ sáng nhầm 25 thay vì 20 trong 100 giờ yên ổn ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không), [câu 24](docs/phan_bien.md#24-mỗi-giờ-ghi-bao-lâu-thì-đủ)). Bản ghi nào cũng mở đầu bằng 0,4 giây tiếng bật máy.
 
@@ -183,6 +184,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 - **Ít sự kiện.** Hai đợt bắt chúa ở một nơi, hai lần mất chúa ở một trại khác. Nhóm chỉ xét thay mô hình khi có thêm 5 lần mất chúa độc lập, có ghi ngày; hiện có 2.
 - **Bỏ sót.** Mức theo dõi bỏ sót 35% số giờ có vấn đề, mức báo động bỏ sót 62%.
 - **Thí nghiệm, không phải trại thường.** Chúa do tác giả bộ dữ liệu bắt ra để thử, và tổ bị mở mỗi ngày trong lúc chờ đàn nhận chúa. Một phần tiếng lạ có thể là do tổ bị mở ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)). Tiếng lúc khỏe cũ nhất trong dữ liệu là 30 ngày; để lâu hơn, hay qua mùa khác, thì chưa đo ([câu 28](docs/phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
+- **Đèn tùy vào lúc ghi tiếng khỏe.** Hai lần ghi tiếng khỏe của cùng một tổ, mỗi lần đủ mười hai bản, cho đèn khác màu ở 36 trong 100 giờ; mỗi lần ba bản thì 48. Vì vậy đèn chỉ để biết mở tổ nào trước, không thay được việc mở ra nhìn ([câu 40](docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không)).
 - **0,81 dựa vào một giờ do người định.** "Đàn đã nhận chúa" do một người xem phim rồi ghi, mỗi ngày một lần. Nếu đàn thật ra nhận muộn hơn một ngày thì 0,81 còn 0,76, học lại từ đầu thì còn 0,63; nhận sớm hơn một ngày thì không đổi ([câu 5](docs/phan_bien.md#5-dữ-liệu-gốc-có-lỗi-gì-không)).
 - **Gặp máy ghi lạ thì chưa hơn một con số đơn giản.** Cho chọn một trong 24 con số mà không nhìn tổ đem chấm: ở tổ lạ được 0,67, kém mô hình; ở máy ghi lạ được 0,69, ngang mô hình. Cũng một con số, nếu chọn sau khi đã nhìn cả bốn tổ thì được 0,86: phần hơn là nhờ nhìn trước ([câu 7](docs/phan_bien.md#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa)).
 - **Chỉ nghe ra chuyện ong chúa.** Máy chưa học bệnh ấu trùng hay ve, và chưa tách được mất chúa với chúa mới chưa được nhận.
@@ -200,8 +202,8 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [39 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 59 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [40 câu phản biện](docs/phan_bien.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 60 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -216,10 +218,10 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
-| 39 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 40 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 59 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 60 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

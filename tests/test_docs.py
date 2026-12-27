@@ -636,6 +636,31 @@ def test_a_noisy_hour_in_the_healthy_sound_and_the_median_are_told_as_measured()
     assert "dù chỉ một giờ" in text("docs/huong_dan_nguoi_nuoi.md") and "dù chỉ một giờ" in text("src/beehive/station.py") and "Lỡ lẫn một giờ ồn cũng ghi lại" in text("web/static/index.html")
 
 
+def test_the_published_number_is_told_with_its_other_healthy_hours():
+    """0.81 rests on the first twelve hours of each hive: round 36 says what other twelve give, and three recordings are called a beginning."""
+    r = {x["recordings"]: {k: float(v) for k, v in x.items()} for x in rows("round36_other_healthy_hours.csv")}
+    each = {(x["recordings"], x["hive"]): {k: float(v) for k, v in x.items() if k != "hive"} for x in rows("round36_by_hive.csv")}
+    answer, log = text("docs/phan_bien.md").split("### 40. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 36 ")[1].split("\n## Vòng 35 ")[0]
+    said = lambda x, n: f"{x:.{n}f}".replace(".", ",")  # noqa: E731
+    for k, name in (("3", "3"), ("6", "6"), ("12", "**12, đang dùng**")):
+        line = re.search(rf"^\| {re.escape(name)} \| (.+) \|$", answer, re.M)[1].replace("*", "").split(" | ")
+        assert line == [said(r[k]["auroc_median"], 2), f"{said(r[k]['auroc_low'], 2)}–{said(r[k]['auroc_high'], 2)}", said(100 * r[k]["other_colour"], 0)], k
+    for k, name in (("3", "3"), ("6", "6"), ("12", "12"), ("24", "24 (màu đèn: chỉ S1 và S3)")):
+        line = re.search(rf"^\| {re.escape(name)} \| (.+) \|$", log, re.M)[1].split(" | ")
+        assert line == [*(said(r[k][c], 3) for c in ("auroc_first", "auroc_median")), f"{said(r[k]['auroc_low'], 3)}–{said(r[k]['auroc_high'], 3)}", said(100 * r[k]["other_colour"], 1) + "%"], k
+    assert r["12"]["auroc_first"] <= r["12"]["auroc_high"] and r["12"]["auroc_median"] >= 0.75    # T1: the rule itself did not call for it
+    assert f"{r['12']['choices']:,.0f}".replace(",", ".") in answer and f"{100 * r['12']['below_the_first']:.0f} trong 100 cách" in answer
+    assert 100 * (r["3"]["other_colour"] - r["12"]["other_colour"]) >= 5 and "đo được 12" in answer                # T2
+    assert f"S3 chỉ còn khác màu {100 * each['24', 'S3']['other_colour']:.0f} trong 100 giờ, S1 vẫn {100 * each['24', 'S1']['other_colour']:.0f}" in answer
+    assert f"ban ngày cao hơn ban đêm {said(each['12', 'S3']['day_minus_night'], 2)}" in answer
+    for path in ("README.md", "models/nghe_to/README.md", "NHAT_KY_CAI_TIEN.md"):
+        assert re.search(r"0,76, chín phần mười (số cách )?nằm giữa 0,64 và 0,84", text(path)) and "khác màu ở 36 trong 100 giờ" in text(path), path
+    assert "the median is 0.76" in text("README.en.md") and "36 of 100 hours" in text("README.en.md")
+    asks = ("docs/huong_dan_nguoi_nuoi.md", "docs/tram_o_trai.md", "src/beehive/station.py", "web/static/field.js", "web/static/index.html")
+    for path in asks:
+        assert "mỗi giờ một bản" in text(path) and not re.search(r"[Gg]hi ít nhất (3|\$\{R\.mark_min_recordings\}|\{r\['mark_min_recordings'\]\}) bản", text(path)), path
+
+
 def test_program_and_model_each_carry_one_version_everywhere():
     """The program moves on while the model stays: both numbers stand in several files, and a new one must reach them all."""
     program = re.search(r'^version = "([\d.]+)"', text("pyproject.toml"), re.M)[1]

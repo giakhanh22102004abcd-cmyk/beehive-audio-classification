@@ -252,8 +252,8 @@
         <li>
           <img src="hive/step-2.webp@@HIVE_V@@" width="1200" height="900" loading="lazy" alt="Thùng ong đậy nắp, hộp đèn ngoài vách sáng xanh, ong ra vào cửa tổ">
           <h3><span>2</span>Ghi tiếng lúc tổ khỏe</h3>
-          <ol class="fd-steps__do"><li>Chọn ngày khô ráo, lặng gió; tắt máy nổ, máy bơm, loa ở gần. Mở tổ, thấy ong chúa và trứng mới thì mới ghi. Đậy nắp, chờ ong yên lại.</li><li>Ghi ít nhất @@MIN_MARK@@ bản; tốt nhất là mỗi giờ một bản, đủ @@MARK_HOURS@@ giờ.</li><li><a href="#hom-nay" data-own-go>Đưa cả thẻ nhớ vào</a>, đánh dấu “Tổ này khỏe lúc bắt đầu ghi”. Máy sẽ so mọi ngày sau với tiếng này.</li></ol>
-          <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Trong sổ, dòng “Tiếng lúc khỏe” đã đủ @@MIN_MARK@@ bản.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi khi máy nổ đang chạy: về sau đèn sai ở @@ENGINE_MARK@@ trong 100 giờ. Lỡ lẫn một giờ ồn cũng ghi lại.</dd></div></dl>
+          <ol class="fd-steps__do"><li>Chọn ngày khô ráo, lặng gió; tắt máy nổ, máy bơm, loa ở gần. Mở tổ, thấy ong chúa và trứng mới thì mới ghi. Đậy nắp, chờ ong yên lại.</li><li>Ghi mỗi giờ một bản, đủ @@MARK_HOURS@@ bản. Có @@MIN_MARK@@ bản là máy đã so được, nhưng đèn còn chao: khoan tin.</li><li><a href="#hom-nay" data-own-go>Đưa cả thẻ nhớ vào</a>, đánh dấu “Tổ này khỏe lúc bắt đầu ghi”. Máy sẽ so mọi ngày sau với tiếng này.</li></ol>
+          <dl class="fd-check"><div data-is="good"><dt>Đúng khi</dt><dd>Trong sổ, dòng “Tiếng lúc khỏe” đã đủ @@MARK_HOURS@@ bản.</dd></div><div data-is="bad"><dt>Hay sai</dt><dd>Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi khi máy nổ đang chạy: về sau đèn sai ở @@ENGINE_MARK@@ trong 100 giờ. Lỡ lẫn một giờ ồn cũng ghi lại.</dd></div></dl>
         </li>
         <li>
           <img src="hive/step-3.webp@@HIVE_V@@" width="960" height="600" loading="lazy" alt="Ba thùng ong đứng cạnh nhau trên cỏ: đèn xanh, đèn vàng có vòng vàng quanh thùng, đèn đỏ có vòng đỏ quanh thùng">
@@ -511,6 +511,7 @@
         <li>
           <h3 aria-level="2">So tổ với chính nó</h3>
           <p>Lúc còn ổn, điểm của bốn tổ đã khác nhau: từ @@MARK_LOW@@ tới @@MARK_HIGH@@. Vì vậy mọi điểm đều trừ đi mốc, là trung bình các bản ghi lúc chính tổ đó còn ổn.</p>
+          <p>Kết quả tùy vào lúc lấy mốc: @@MARK_HOURS@@ giờ đầu xếp đúng @@MARK_FIRST@@ trên 100 lần so, @@MARK_HOURS@@ giờ khỏe khác thường là @@MARK_OTHER@@, có khi chỉ @@MARK_LOWEST@@. Hai mốc của cùng một tổ cho đèn khác màu ở @@MARK_APART@@ trong 100 giờ (<a href="@@REPO@@/blob/main/docs/phan_bien.md#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không">câu 40</a>).</p>
           <div class="plot"><p>Xếp đúng trên 100 lần so, theo số giờ làm mốc</p><ul class="hv-dotplot">@@LIMIT_MARK@@</ul>@@DOT_AXIS@@</div>
         </li>
         <li>
