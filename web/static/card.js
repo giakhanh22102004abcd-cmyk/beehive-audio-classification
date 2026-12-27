@@ -51,12 +51,12 @@ export function headOf(buffer, size) {
     const id = tag(at),
       n = v.getUint32(at + 4, true),
       body = at + 8;
-    if (id === 'fmt ' && body + 16 <= v.byteLength) form = new Uint8Array(buffer.slice(body, body + n));
+    if (id === 'fmt ' && n >= 16 && body + 16 <= v.byteLength) form = new Uint8Array(buffer.slice(body, body + n));
     if (id === 'data' && form) {
       const f = new DataView(form.buffer),
         rate = f.getUint32(4, true),
         frame = f.getUint16(12, true);
-      if (!rate || !frame) return null;
+      if (rate < 8000 || rate > 400_000 || !frame) return null; // the engine says what is wrong with it, once and not for every hour it claims
       return { form, rate, frame, body, seconds: Math.floor(Math.min(n || Infinity, size - body) / frame) / rate };
     }
     at = body + n + (n % 2);

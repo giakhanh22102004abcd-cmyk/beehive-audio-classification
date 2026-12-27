@@ -1021,6 +1021,31 @@ def test_a_whole_memory_card_goes_in_at_once(visitor, tmp_path):
     assert page.locator("[data-card-run]").count() == 0 or page.locator("[data-card-run]").is_disabled()
 
 
+def test_a_card_full_of_broken_files_is_heard_to_its_end(visitor, tmp_path):
+    """A failing card, a recorder that lost its power: one bad file spoils nothing but itself, and why it was left out is said in words."""
+    from .broken import files
+
+    folder, names = tmp_path / "the" / "To 1", {}
+    folder.mkdir(parents=True)
+    for k, (name, data) in enumerate(files().items()):
+        path = folder / f"{NOW - timedelta(minutes=2 * k + 5):%Y%m%d_%H%M%S}.wav"
+        path.write_bytes(data)
+        names[path.name] = name.removesuffix(".wav")
+    page = visitor((1366, 768))
+    page.click("[data-farm='own']")
+    put_in(page, tmp_path / "the")
+    page.locator("[data-card-run]").click(timeout=60_000)
+    page.wait_for_selector("[data-card-stop]", state="detached", timeout=240_000)
+    card = page.locator("[data-card]")
+    expect(card).to_contain_text("Xong")                       # not "Chưa nghe hết", as one such file used to leave it for good
+    said = page.evaluate("() => [...document.querySelectorAll('.fd-card__skip li')].map((x) => x.textContent)")
+    assert said and all(re.search("Không đọc được|ngắn hơn 1 giây|tần số lấy mẫu|thiếu phần tiếng cao|giá trị lỗi|tệp rỗng|tệp nữa", x) for x in said), said
+    kept = page.evaluate("""async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
+      return (await B.load()).hives[0].entries.map((e) => e.file); }""")
+    kept = {names[f] for f in kept}
+    assert {"tot", "do dang", "thua duoi", "co phu luc", "so thuc hoi to", "tan so 16000"} <= kept and not {"tan so 100000007", "so thuc qua to", "cut 20", "chu"} & kept
+
+
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
 def test_six_rounds_of_listening_against_the_machine(visitor, size):
     """Nothing gives the answer away before it is given; the sounds play; the tallies at the end are those of the six rounds."""

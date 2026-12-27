@@ -31,6 +31,8 @@ const REGIONS = [
 const MOD_EDGES = [0.5, 1, 2, 4, 6, 9, 13, 18, 25];
 const MIN_SECONDS = 1,
   MAX_SECONDS = 30 * 60,
+  HIGHEST_RATE = 400_000, // Hz: no recorder writes more, so a head that says so is damaged
+  LOUDEST = 1000, // times full scale: a file of floating numbers may go a little beyond 1, not this far
   SILENT_RMS = 1e-4,
   CLIP_WINDOWS = 12;
 export const N_FEATURES = 322;
@@ -38,6 +40,27 @@ export const STATE_KEYS = ['queenright', 'queenless', 'rejecting'];
 
 /** The audio cannot be analysed; the message is shown to the user as is. */
 export class AudioError extends Error {}
+
+/** What went wrong while a recording was heard, as something to say of that file: whatever it was, the next file is none the worse for it. */
+export const faultOf = (e) =>
+  e instanceof AudioError ? e : new AudioError(`Máy không chấm được tệp này (${e?.name}: ${e?.message}).`);
+
+/** Is this a recording that can be heard: a rate that a recorder writes, and neither too short nor too long? Asked before any memory is
+ *  taken for it, and answered in the words of src/beehive/audio.py. */
+export function check(frames, rate) {
+  const said = String(rate).replace(/\B(?=(\d{3})+$)/g, '.');
+  if (!(rate >= 1 && rate <= HIGHEST_RATE))
+    throw new AudioError(`Đầu tệp ghi tần số lấy mẫu ${said} Hz, không máy ghi nào như vậy: tệp bị hỏng.`);
+  if (rate < SAMPLE_RATE)
+    throw new AudioError(
+      `Tệp ghi ở ${said} Hz, thiếu phần tiếng cao mà máy cần. Chỉnh tần số lấy mẫu của máy ghi lên 16 kHz.`,
+    );
+  if (frames > MAX_SECONDS * rate)
+    throw new AudioError(
+      `Bản ghi dài ${Math.round(frames / rate / 60)} phút; giới hạn là ${MAX_SECONDS / 60} phút mỗi lần.`,
+    );
+  if (frames < MIN_SECONDS * rate) throw new AudioError('Bản ghi ngắn hơn 1 giây, chưa đủ để phân tích.');
+}
 
 const log10 = Math.log10;
 const f32 = Math.fround;
@@ -56,17 +79,19 @@ export function parseWav(buffer) {
       size = v.getUint32(at + 4, true),
       body = at + 8;
     if (id === 'fmt ') {
+      if (size < 16 || body + 16 > v.byteLength) return null; // cut off in the middle of its own head
       fmt = {
         code: v.getUint16(body, true),
         channels: v.getUint16(body + 2, true),
         rate: v.getUint32(body + 4, true),
         bits: v.getUint16(body + 14, true),
       };
-      if (fmt.code === 0xfffe && size >= 26) fmt.code = v.getUint16(body + 24, true); // WAVE_FORMAT_EXTENSIBLE
+      if (fmt.code === 0xfffe && size >= 26 && body + 26 <= v.byteLength) fmt.code = v.getUint16(body + 24, true); // WAVE_FORMAT_EXTENSIBLE
     } else if (id === 'data' && fmt) {
       const bytes = fmt.bits / 8,
         frame = bytes * fmt.channels;
-      const n = Math.floor(Math.min(size, v.byteLength - body) / frame);
+      // a recorder that lost its power had no time to write down how much it had written: then all that is there
+      const n = Math.floor(Math.min(size || Infinity, v.byteLength - body) / frame);
       const read =
         fmt.code === 1 && bytes === 1
           ? (o) => (v.getUint8(o) - 128) / 128
@@ -784,18 +809,12 @@ function pictureOf(model, columns, maxWidth = 1200) {
  *  RGBA rows here, which the page turns into an image. ``onStep(done, all)`` is called after each window.
  *  ``keep`` adds the sound as the model heard it: 8 kHz, 16 bits, a sixth of what most recorders write. */
 export function analyze(model, samples, rate, { sensors = {}, mark = null, onStep = null, keep = false } = {}) {
+  check(samples.length, rate);
   for (let i = 0; i < samples.length; i++)
-    if (!Number.isFinite(samples[i])) throw new AudioError('Tệp âm thanh chứa giá trị lỗi.');
-  if (samples.length / rate > MAX_SECONDS + 1)
-    throw new AudioError(
-      `Bản ghi dài ${Math.round(samples.length / rate / 60)} phút; giới hạn là ${MAX_SECONDS / 60} phút mỗi lần.`,
-    );
+    if (!(Math.abs(samples[i]) <= LOUDEST)) throw new AudioError('Tệp âm thanh chứa giá trị lỗi.'); // neither is one that is no number
   const y = resample(samples, rate),
     seconds = y.length / SAMPLE_RATE,
     rules = model.rules;
-  if (seconds < MIN_SECONDS) throw new AudioError('Bản ghi ngắn hơn 1 giây, chưa đủ để phân tích.');
-  if (seconds > MAX_SECONDS)
-    throw new AudioError(`Bản ghi dài ${Math.round(seconds / 60)} phút; giới hạn là ${MAX_SECONDS / 60} phút mỗi lần.`);
   const starts = windowStarts(y.length),
     n = starts.length,
     picture = new Float32Array(n * FRAMES * N_MELS);

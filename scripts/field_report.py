@@ -117,8 +117,11 @@ def plan() -> list[dict]:
 # ---------------------------------------------------------------- what the yard wrote down
 def openings(path: Path) -> list[dict]:
     """Every opening in a notebook of the page: which hive, when, the lamp of that moment, by lot or not, what was found."""
-    book = json.loads(path.read_text(encoding="utf-8-sig"))
-    if not isinstance(book.get("hives"), dict):
+    try:
+        book = json.loads(path.read_text(encoding="utf-8-sig"))
+    except ValueError:
+        book = None
+    if not isinstance(book, dict) or not isinstance(book.get("hives"), dict):
         raise SystemExit(f"{path.name}: tệp này không phải sổ của Nghe Tổ.")
     return [{"hive": f"{path.name}: {key}", "t": datetime.fromisoformat(c["t"]), "lamp": c.get("st"), "lot": bool(c.get("pick")), "found": c.get("found"), "native": h.get("bee") == "noi"}
             for key, h in book["hives"].items() for c in h.get("checks") or []]

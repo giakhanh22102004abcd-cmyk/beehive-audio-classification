@@ -174,15 +174,15 @@ def test_a_card_is_sorted_by_hive_and_nothing_is_heard_twice(js):
 
 # ---------------------------------------------------------------- a recorder that never stops
 def test_a_long_file_gives_five_minutes_of_every_hour(js, tmp_path):
-    rate, long = 200, 2 * 3600 + 100   # so slow a rate only keeps the file small
-    y = np.round(np.sin(np.arange(long * rate) / 50) * 9000).astype(np.int16)
+    rate, long = 8000, 3600 + 100
+    y = (np.sin(np.arange(long * rate, dtype=np.float32) % 7919 / 50) * 0.3).astype(np.float32)
     f = tmp_path / "20261225_220000.wav"
-    sf.write(f, np.stack([y, y], 1), rate, subtype="PCM_16")
+    sf.write(f, np.stack([y, y], 1), rate, subtype="PCM_U8")   # eight bits only keep the file small
     cuts = js("""const bytes = fs.readFileSync(job), file = new Blob([bytes]), head = C.headOf(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + 4096), bytes.length);
                  const out = [];
                  for (const [s, n] of C.piecesOf(head.seconds)) { const w = E.parseWav(await C.cut(file, head, s, n).arrayBuffer()); out.push({ s, rate: w.rate, n: w.samples.length, some: [...w.samples.subarray(0, 40)] }); }
                  return { seconds: head.seconds, out, short: C.piecesOf(2 * 3600 + 59) };""", str(f))
-    assert cuts["seconds"] == long and [(c["s"], c["n"] / rate) for c in cuts["out"]] == [(0, 300), (3600, 300), (7200, 100)]
+    assert cuts["seconds"] == long and [(c["s"], c["n"] / rate) for c in cuts["out"]] == [(0, 300), (3600, 100)]
     assert cuts["short"] == [[0, 300], [3600, 300]]   # less than a minute at the end is left out
 
     class Ear:
@@ -194,7 +194,7 @@ def test_a_long_file_gives_five_minutes_of_every_hour(js, tmp_path):
             return {"verdict": {"score_raw": 0.5, "status": "queenright"}}
 
     entries = Station(tmp_path, Ear()).hear(f, False)
-    assert [(e["t"], e["from"]) for e in entries] == [("2026-12-25T22:00", 0), ("2026-12-25T23:00", 3600), ("2026-12-26T00:00", 7200)]
+    assert [(e["t"], e["from"]) for e in entries] == [("2026-12-25T22:00", 0), ("2026-12-25T23:00", 3600)]
     for c, (samples, sr) in zip(cuts["out"], Ear.heard):
         assert (c["rate"], c["n"]) == (sr, len(samples)) and np.allclose(c["some"], samples[:40], atol=1e-7)
 
@@ -215,10 +215,10 @@ def test_the_server_plays_the_very_piece_that_was_heard(tmp_path, monkeypatch):
         def analyze(self, samples, sr, with_picture=False):
             return {"verdict": {"score_raw": 0.1, "status": "queenright"}}
 
-    yard, rate = tmp_path / "trai", 200
+    yard, rate = tmp_path / "trai", 8000
     (yard / "Khu A" / "To 1").mkdir(parents=True)
     f = yard / "Khu A" / "To 1" / "20261225_220000.wav"
-    sf.write(f, (np.arange(2 * 3600 * rate) // (60 * rate) * 100).astype(np.int16), rate, subtype="PCM_16")   # every minute says its own number
+    sf.write(f, np.repeat(np.arange(66, dtype=np.int16) * 100, 60 * rate), rate, subtype="PCM_16")   # every minute says its own number
     os.utime(f, (0, 0))
     Station(yard, Ear(), now=lambda: datetime(2026, 12, 26, 1, 0)).scan()
     [h] = for_page(yard)
@@ -238,7 +238,7 @@ def test_the_server_plays_the_very_piece_that_was_heard(tmp_path, monkeypatch):
     assert first.json() == {"hives": for_page(yard), "door": "http://192.168.1.23:8000"} and first.headers["etag"]
     again = ask("/api/yard", headers={"If-None-Match": first.headers["etag"]})
     assert (again.status_code, again.content) == (304, b"")
-    sf.write(yard / "Khu A" / "To 1" / "20261226_003000.wav", np.zeros(200, np.int16), rate, subtype="PCM_16")
+    sf.write(yard / "Khu A" / "To 1" / "20261226_003000.wav", np.zeros(2 * rate, np.int16), rate, subtype="PCM_16")
     os.utime(yard / "Khu A" / "To 1" / "20261226_003000.wav", (0, 0))
     Station(yard, Ear(), now=lambda: datetime(2026, 12, 26, 1, 0)).scan()
     newer = ask("/api/yard", headers={"If-None-Match": first.headers["etag"]})

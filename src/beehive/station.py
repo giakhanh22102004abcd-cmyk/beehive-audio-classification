@@ -55,11 +55,11 @@ from zlib import crc32
 import numpy as np
 
 from . import keeper, openings
-from .audio import resample
+from .audio import MAX_SECONDS, UNREADABLE, AudioError, check_rate, decode, resample, seconds_in
 from .config import WINDOW_SECONDS
 from .explain import leading, sentence
 from .hush import hushed
-from .inference import MAX_SECONDS, RULES, AudioError, decode, monitor
+from .inference import RULES, monitor
 
 BOOK = "so-tram.json"
 SPARE = "so-tram.du-phong.json"   # the first notebook of the day, for the morning on which the other one cannot be read
@@ -119,10 +119,8 @@ def recorded_at(path: Path) -> datetime:
 
 def length_of(path: Path) -> float:
     """Seconds of sound in a file, without opening it all; 0 when it cannot be read, which ``decode`` then puts into words."""
-    import soundfile as sf
-
     try:
-        return sf.info(str(path)).duration
+        return seconds_in(path)
     except Exception:  # libsndfile raises several types
         return 0.0
 
@@ -133,9 +131,12 @@ def piece_of(path: Path, start: int) -> tuple:
 
     try:
         rate = sf.info(str(path)).samplerate
+        check_rate(rate)
         y, _ = sf.read(str(path), start=start * rate, frames=PIECE * rate, dtype="float32", always_2d=True)
+    except AudioError:
+        raise
     except Exception as exc:
-        raise AudioError("Không đọc được tệp âm thanh. Hãy dùng WAV, FLAC, OGG hoặc MP3.") from exc
+        raise AudioError(UNREADABLE) from exc
     if not len(y):
         raise AudioError("Tệp không dài tới giây đó.")
     return y.mean(axis=1), int(rate)
@@ -419,7 +420,7 @@ class Station:
         if not STAMP.search(path.stem):
             note["closed"] = int(about.st_mtime)   # a recorder that gives every file the same name writes another one under it
         if long <= MAX_SECONDS:
-            return [self.entry({"t": began.isoformat(timespec="minutes"), **note}, lambda: decode(path.read_bytes()))]
+            return [self.entry({"t": began.isoformat(timespec="minutes"), **note}, lambda: decode(path))]
         if "closed" in note:
             began -= timedelta(seconds=long)   # the file's own date is when the recorder closed it
         return [self.entry({"t": (began + timedelta(seconds=s)).isoformat(timespec="minutes"), **note, "from": s}, partial(piece_of, path, s))

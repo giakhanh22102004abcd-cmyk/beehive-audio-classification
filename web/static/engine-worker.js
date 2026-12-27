@@ -14,6 +14,7 @@ async function ready({ engineUrl, modelUrl }) {
 
 self.onmessage = async ({ data }) => {
   const { id, samples, rate, options } = data;
+  let file = false; // is it this recording that is at fault, or the way to the engine?
   try {
     await ready(data);
     if (!samples) {
@@ -28,9 +29,10 @@ self.onmessage = async ({ data }) => {
         self.postMessage({ id, done, all });
       }
     };
+    file = true;
     const result = engine.analyze(model, samples, rate, { ...options, onStep });
     self.postMessage({ id, result }, [result.picture.rgba.buffer, ...(result.sound ? [result.sound.buffer] : [])]);
   } catch (e) {
-    self.postMessage({ id, error: String(e?.message || e), plain: !!engine && e instanceof engine.AudioError });
+    self.postMessage({ id, file, error: file ? engine.faultOf(e).message : String(e?.message || e) });
   }
 };

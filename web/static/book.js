@@ -175,20 +175,27 @@ export function pack(hives, { made, model }) {
 }
 
 const TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/;
+/** Is this a day and an hour that there are? A file that was damaged, or changed by hand, may hold the thirtieth of February. */
+const real = (t) => {
+  if (typeof t !== 'string' || !TIME.test(t)) return false;
+  const s = t.slice(0, 16).replace(' ', 'T'),
+    x = new Date(`${s}Z`);
+  return !Number.isNaN(x.getTime()) && x.toISOString().slice(0, 16) === s;
+};
 const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'empty', 'unsure']; // as src/beehive/keeper.py names them
 const LAMPS = ['alarm', 'watch', 'ok', 'none'],
   ASKED = ['hush', ...LAMPS]; // what an opening answered: a hive that had fallen silent shows red too
 const number = (x) => typeof x === 'number' && Number.isFinite(x);
 /** One opening of a hive as the file tells it, or null: what was found, the lamp of that moment, the day agreed for another look. */
 function opening(c) {
-  if (!TIME.test(c?.t) || !FOUND.includes(c.found) || !ASKED.includes(c.st)) return null;
+  if (!real(c?.t) || !FOUND.includes(c.found) || !ASKED.includes(c.st)) return null;
   return {
     t: c.t.slice(0, 16),
     found: c.found,
     st: c.st,
     score: number(c.score) ? c.score : null,
-    ...(/^\d{4}-\d{2}-\d{2}$/.test(c.again)
-      ? { way: Number(c.way) || 0, again: c.again, ask: String(c.ask || '').slice(0, 200) }
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(c.again) && real(`${c.again}T00:00`)
+      ? { way: Number(c.way) || 0, again: c.again, ask: typeof c.ask === 'string' ? c.ask.slice(0, 200) : '' }
       : {}),
     ...(c.pick ? { pick: 1 } : {}),
     ...(c.yard && LAMPS.every((k) => number(c.yard[k]))
@@ -222,7 +229,7 @@ export function unpack(text) {
         zone: cut < 0 ? '' : nice(key.slice(0, cut)),
         ...(h?.bee === 'noi' ? { bee: 'noi' } : {}),
         entries: (Array.isArray(h?.entries) ? h.entries : [])
-          .filter((e) => TIME.test(e?.t) && (e.score_raw == null || number(e.score_raw)))
+          .filter((e) => real(e?.t) && (e.score_raw == null || number(e.score_raw)))
           .map((e) => ({
             t: e.t.slice(0, 16).replace(' ', 'T'),
             mark: !!e.mark,

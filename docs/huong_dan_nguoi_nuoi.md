@@ -503,6 +503,7 @@ Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e
 | Đã thấy trứng của chúa mới mà đèn còn đỏ | Tiếng về lại như cũ chậm hơn đàn: ở một tổ thật, đèn còn sáng tới ngày thứ năm sau khi đàn nhận chúa | Cứ chờ, đừng ghi lại tiếng khỏe. Quá một tuần còn đỏ thì mới nghi tiếng khỏe đã ghi |
 | “Không nghe rõ ong”, hay tiếng nhỏ dần | Đàn yếu đi; máy ghi hỏng, micro xa bánh tổ, lưới bị ong trét keo | Xem ong ra vào cửa tổ, nghe lại bản ghi. Lượt mở tổ kế thì cạo sạch lưới |
 | Trang bỏ qua nhiều tệp | Đã có trong sổ, tệp hỏng, hoặc không rõ ghi lúc nào | Bấm dòng *Bỏ qua … tệp* để xem lý do từng tệp |
+| Máy ghi mất điện giữa lúc đang ghi | Tệp bị bỏ dở | Cứ để trong thẻ: phần đã ghi vẫn nghe được, một tệp hỏng không làm hỏng các tệp khác |
 | Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Bấm **Mở sổ đã lưu**, chọn tệp *Sao lưu sổ* gần nhất ([mục 4](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)) |
 
 Trang chưa được thử với người nuôi thật ở Việt Nam. Mọi số đo là trên ong ngoại (*Apis mellifera*); ong nội thì xem [mục 9](#9-nuôi-ong-nội).

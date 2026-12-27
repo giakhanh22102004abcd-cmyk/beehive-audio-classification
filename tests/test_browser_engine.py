@@ -42,6 +42,14 @@ if (job.features) out.features = [...new Float32Array(bytes(job.features))].leng
   return rows;
 })();
 if (job.wavs) out.wavs = job.wavs.map((f) => { const w = E.parseWav(bytes(f)); return w && { rate: w.rate, n: w.samples.length, some: [...w.samples.subarray(0, 50)] }; });
+if (job.broken) {
+  const model = E.readModel(bytes(job.model));
+  out.broken = job.broken.map((f) => {
+    const w = E.parseWav(bytes(f));
+    if (!w) return 'Không đọc được';
+    try { const v = E.analyze(model, w.samples, w.rate).verdict; return [v.status, v.score_raw]; } catch (e) { return E.faultOf(e).message; }
+  });
+}
 if (job.sniff) out.sniff = job.sniff.map((f) => E.sniffRate(bytes(f)));
 if (job.resample) out.resample = job.resample.map(({ file, rate }) => [...E.resample(new Float32Array(bytes(file)), rate)]);
 if (job.notes) out.notes = job.notes.map((s) => E.sensorNotes(s));
@@ -81,6 +89,36 @@ for (const f of process.argv.slice(3)) {
 }
 console.log(JSON.stringify(out));
 """
+
+
+def test_page_and_station_say_the_same_of_a_broken_file(run, tmp_path):
+    """The same lamp for what can be heard, the same words for what cannot."""
+    from beehive import light
+    from beehive.audio import AudioError, decode
+
+    from .broken import files
+
+    kept = {}
+    for k, (name, data) in enumerate(files().items()):
+        (tmp_path / f"{k}.wav").write_bytes(data)
+        kept[name] = tmp_path / f"{k}.wav"
+    page = dict(zip(kept, run(broken=[str(p) for p in kept.values()], model=str(STATIC / "model" / "nghe-to.bin"))["broken"]))
+    machine, other = light.analyzer(), []
+    for name, path in kept.items():
+        try:
+            y, sr = decode(path)
+            v = machine.analyze(y, sr, with_picture=False)["verdict"]
+            here = [v["status"], v["score_raw"]]
+        except AudioError as fault:
+            here = str(fault)
+        there = page[name]
+        if isinstance(here, str) or isinstance(there, str):
+            same = isinstance(here, str) and isinstance(there, str) and (here == there or here.startswith(("Không đọc được", "Tệp rỗng")))   # libsndfile will not open it at all
+        else:
+            same = here[0] == there[0] and (here[1] is there[1] is None or abs(here[1] - there[1]) <= 0.03)
+        if not same:
+            other.append((name, here, there))
+    assert not other, "\n" + "\n".join(map(str, other))
 
 
 def test_the_pages_own_reader_of_ogg_reads_what_libvorbis_reads(tmp_path):

@@ -39,7 +39,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .audio import MIN_SECONDS, AudioError, decode, resample, split_windows, to_mono, window_starts
+from .audio import AudioError, check, decode, resample, split_windows, to_mono, window_starts
 from .config import ALARM, MODELS_DIR, NOBEE, QUEEN_STATES, SAMPLE_RATE, STATE_INDEX, STATE_KEYS, WINDOW_SECONDS
 from .env import INSTANT, instant_features, sensor_notes
 from .explain import N_GROUPS, of_day, why
@@ -47,7 +47,6 @@ from .hush import loudness
 
 BUNDLE_DIR = MODELS_DIR / "nghe_to"
 BUNDLE_VERSION = 2
-MAX_SECONDS = 30 * 60
 SILENT_RMS = 1e-4  # digital silence or a dead microphone
 CLIP_WINDOWS = 12  # a one-minute clip, the unit the tree model was fitted on
 SENSOR_FIELDS = ("hive_temp", "hive_humidity", "weather_temp", "weather_humidity", "wind_speed", "cloud")
@@ -410,13 +409,9 @@ class HiveAnalyzer:
     # -- one recording --------------------------------------------------------------
     def _windows(self, y: np.ndarray, sr: int, env: np.ndarray | None):
         """Cut one recording into windows and read each: (windows, start seconds, silent, state p, bee p)."""
+        check(len(y), sr)
         y = resample(to_mono(np.asarray(y, np.float32)), sr, SAMPLE_RATE)
-        seconds = len(y) / SAMPLE_RATE
-        if seconds < MIN_SECONDS:
-            raise AudioError("Bản ghi ngắn hơn 1 giây, chưa đủ để phân tích.")
-        if seconds > MAX_SECONDS:
-            raise AudioError(f"Bản ghi dài {seconds / 60:.0f} phút; giới hạn là {MAX_SECONDS // 60} phút mỗi lần.")
-        wins = split_windows(y)
+        seconds, wins = len(y) / SAMPLE_RATE, split_windows(y)
         starts = np.asarray(window_starts(len(y)), float) / SAMPLE_RATE
         silent = np.sqrt(np.mean(wins**2, axis=1)) < SILENT_RMS
         p_state = np.zeros((len(wins), len(STATE_KEYS)), np.float32)

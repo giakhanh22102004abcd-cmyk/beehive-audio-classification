@@ -10,8 +10,20 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const D = JSON.parse($('#hv-data').textContent);
 const R = D.rules;
 const at = (path) => new URL(path, document.baseURI).href;
-const { AudioError, SAMPLE_RATE, analyze, hushed, monitor, npMean, parseWav, readModel, round4, sniffRate, wall } =
-  await import(at(D.files.engine));
+const {
+  AudioError,
+  SAMPLE_RATE,
+  analyze,
+  faultOf,
+  hushed,
+  monitor,
+  npMean,
+  parseWav,
+  readModel,
+  round4,
+  sniffRate,
+  wall,
+} = await import(at(D.files.engine));
 const W = await import(at(D.files.reason));
 const B = await import(at(D.files.book));
 const S = await import(at(D.files.sound));
@@ -120,7 +132,7 @@ function startWorker() {
       return;
     }
     w.jobs.delete(data.id);
-    if (data.error) job.reject(data.plain ? new AudioError(data.error) : new Error(data.error));
+    if (data.error) job.reject(data.file ? new AudioError(data.error) : new Error(data.error));
     else job.resolve(data.result);
   };
   w.it.onerror = () => {
@@ -164,7 +176,11 @@ async function engineRun(samples, rate, options, onStep) {
     })
     .then(readModel);
   const model = await own;
-  return samples ? analyze(model, samples, rate, options) : null;
+  try {
+    return samples ? analyze(model, samples, rate, options) : null;
+  } catch (e) {
+    throw faultOf(e);
+  }
 }
 /** The engine and its model (1.3 MB) are fetched once the keeper turns to the form, not with the page. */
 let warmed = false;
@@ -182,7 +198,7 @@ const Offline = window.OfflineAudioContext || window.webkitOfflineAudioContext;
 async function decodeBlob(blob) {
   const buffer = await blob.arrayBuffer();
   if (!buffer.byteLength) throw new AudioError('Tệp rỗng.');
-  const wav = parseWav(buffer) || (await S.readOgg(buffer).catch(() => null));
+  const wav = parseWav(buffer) || (await S.readOgg(buffer).catch(() => null)); // null for a file that neither can read
   if (wav) return wav;
   const own = sniffRate(buffer),
     rate = own >= 8000 && own <= 96000 ? own : 48000;

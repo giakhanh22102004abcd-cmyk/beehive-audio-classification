@@ -247,6 +247,32 @@ def test_a_broken_file_is_noted_and_the_rest_goes_on(yard):
     assert s.book["hives"]["Tổ 1"]["now"]["lamp"] == "ok"
 
 
+def test_a_card_full_of_broken_files_costs_the_yard_nothing(yard):
+    """A failing card, a recorder that lost its power: every file is heard or noted once, and the pass comes to its end."""
+    from .broken import files
+
+    b = io.BytesIO()
+    sf.write(b, np.full(8000 * 20, 0.02, np.float32), 8000, format="FLAC", subtype="PCM_16")
+    lost = bytearray(b.getvalue())
+    lost[21], lost[22:26] = lost[21] & 0xF0, bytes(4)          # never finished: it does not say how long it is
+    broken = {**files(), "mat dien.flac": bytes(lost)}
+    names = {}
+    for k, (name, data) in enumerate(broken.items()):
+        path = yard / "Tổ 1" / f"{NOW - timedelta(minutes=k + 10):%Y%m%d_%H%M%S}x{Path(name).suffix}"
+        path.write_bytes(data)
+        os.utime(path, (NOW.timestamp() - 300,) * 2)
+        names[path.name] = name
+    s = station(yard, [])
+    s.scan()
+    found = {names[e["file"]]: e for e in s.book["hives"]["Tổ 1"]["entries"] if e["file"] in names}
+    assert len(found) == len(broken) == sum(e["file"] in names for e in s.book["hives"]["Tổ 1"]["entries"])   # once each, not once for every hour that a wrong header claims
+    assert found["mat dien.flac"]["score_raw"] is not None and found["do dang.wav"]["score_raw"] is not None
+    assert all(e["score_raw"] is not None or e["fault"] for e in found.values()) and "tệp bị hỏng" in found["tan so 100000007.wav"]["fault"]
+    before = s.book["hives"]["Tổ 4"]["now"]["lamp"]
+    s.scan()
+    assert before == s.book["hives"]["Tổ 4"]["now"]["lamp"] == "alarm" and "thư mục khác" not in str(found)
+
+
 def test_a_file_still_being_copied_waits(yard):
     fresh = yard / "Tổ 1" / "20260710_092500.wav"
     record(fresh, 0.2)

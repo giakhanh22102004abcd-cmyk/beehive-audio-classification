@@ -54,6 +54,57 @@ def test_decode_rejects_garbage_and_reads_stereo():
     assert sr == NU_SR and out.ndim == 1 and len(out) == NU_SR
 
 
+def test_a_broken_file_is_heard_or_told_in_words_and_never_takes_the_memory():
+    """One wrong byte in a header may ask for a thousand million samples a second. A station with a gigabyte of memory must live through it."""
+    import tracemalloc
+
+    from beehive.audio import MAX_SECONDS, check
+
+    from .broken import files
+
+    heard, told = {}, {}
+    tracemalloc.start()
+    for name, data in files().items():
+        try:
+            y, sr = decode(data)
+            check(len(y), sr)
+            heard[name] = len(resample(y, sr)) / SAMPLE_RATE
+        except AudioError as fault:
+            told[name] = str(fault)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert peak < 60e6 and len(heard) > 60 and len(told) > 60
+    assert heard["tot.wav"] == heard["do dang.wav"] == heard["thua duoi.wav"] == 3.0          # what was written is heard, whatever the header says of it
+    assert "tệp bị hỏng" in told["tan so 100000007.wav"] and "100.000.007 Hz" in told["tan so 100000007.wav"] and "16 kHz" in told["tan so 4000.wav"]
+    assert told["so thuc qua to.wav"] == told["so thuc khong phai so.wav"] == "Tệp âm thanh chứa giá trị lỗi." and "so thuc hoi to.wav" in heard
+    with pytest.raises(AudioError, match="31 phút"):
+        check((MAX_SECONDS + 60) * 8000, 8000)
+
+
+def test_a_flac_that_lost_its_power_is_heard_up_to_the_break(tmp_path):
+    """Without its last words a FLAC says nothing of its length; libsndfile then gives a number that a loop would never reach."""
+    import io
+
+    import soundfile as sf
+
+    from beehive.audio import seconds_in
+
+    y = tone(20.0, 250, 8000, np.random.default_rng(0))
+    b = io.BytesIO()
+    sf.write(b, y, 8000, format="FLAC", subtype="PCM_16")
+    whole = bytearray(b.getvalue())
+    whole[21] &= 0xF0          # the 36 bits of STREAMINFO that hold the number of samples
+    whole[22:26] = bytes(4)
+    path = tmp_path / "mat-dien.flac"
+    path.write_bytes(whole)
+    out, sr = decode(path)
+    assert (len(out), sr) == (160_000, 8000) and np.abs(out - y).max() < 1e-4 and seconds_in(path) == 20.0
+    out, _ = decode(bytes(whole[: len(whole) // 2]))
+    assert 80_000 * 0.8 < len(out) < 160_000 and np.abs(out - y[: len(out)]).max() < 1e-4
+    with pytest.raises(AudioError, match="Không đọc được"):
+        decode(bytes(whole[:200]))
+
+
 def test_sbcm_table_maps_status_to_three_states_and_hides_outages(sbcm_zip):
     import io
     import zipfile
