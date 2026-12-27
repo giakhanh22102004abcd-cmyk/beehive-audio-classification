@@ -178,21 +178,23 @@ def test_two_red_lamps_that_were_wrong_put_the_healthy_sound_in_doubt(visitor, t
     page = visitor((1366, 768))
     lamps = open_notebook(page, tmp_path)
     red = next(k.split("/")[1] for k, v in lamps.items() if v["lamp"] == "alarm")
-    write = """async ([name, found, days]) => {
+    write = """async ([name, found, days, lamps]) => {
       const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)), book = await B.load();
       const h = book.hives.find((x) => x.name === name);
       const well = Math.max(...h.entries.filter((e) => e.mark).map((e) => Date.parse(`${e.t}Z`)));
-      h.checks = found.map((f, i) => ({ t: new Date(well + days[i] * 864e5).toISOString().slice(0, 16), found: f, st: 'alarm', score: 0.4 }));
+      h.checks = found.map((f, i) => ({ t: new Date(well + days[i] * 864e5).toISOString().slice(0, 16), found: f, st: lamps?.[i] || 'alarm', score: 0.4 }));
       await B.store(book);
     }"""
-    for found, days, asked, waits in (   # days after the healthy sound; before it: that sound is gone
-        (["queen", "none"], [1, 2], 0, 0),
-        (["queen", "queen"], [-9, -8], 0, 0),
-        (["none", "queen", "queen"], [1, 12, 16], 0, 1),   # a new queen has just been taken: the lamp follows some days later, and the old sound stays
-        (["none", "queen", "queen"], [1, 12, 21], 1, 0),   # but not nine days later
-        (["queen", "queen"], [1, 2], 1, 0),
+    for found, days, colours, asked, waits in (   # days after the healthy sound; before it: that sound is gone
+        (["queen", "none"], [1, 2], None, 0, 0),
+        (["queen", "queen"], [-9, -8], None, 0, 0),
+        (["none", "queen", "queen"], [1, 12, 16], None, 0, 1),   # a new queen has just been taken: the lamp follows some days later, and the old sound stays
+        (["none", "queen", "queen"], [1, 12, 21], None, 1, 0),   # but not nine days later
+        (["queen", "queen", "none"], [1, 2, 9], ["alarm", "alarm", "watch"], 0, 0),   # the queen is lost since: no time to doubt the sound
+        (["queen", "queen", "none", "queen"], [1, 2, 9, 20], ["alarm", "alarm", "watch", "ok"], 0, 0),
+        (["queen", "queen"], [1, 2], None, 1, 0),
     ):
-        page.evaluate(write, [red, found, days])
+        page.evaluate(write, [red, found, days, colours])
         page.reload()
         page.locator("#hv-hive").select_option(label=red)
         expect(page.locator("[data-lampday]")).to_contain_text(red)

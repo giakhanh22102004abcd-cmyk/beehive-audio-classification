@@ -643,11 +643,16 @@ export function start(app) {
           : all.filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR).length,
         c = h.checks || [],
         score = kept(c),
-        reds = c.filter((x) => x.st === 'alarm' && wall(x.t) > since).slice(-2),
+        after = c.slice(c.map(lostQueen).lastIndexOf(true) + 1), // the openings since the last queen trouble
+        calm = after.at(-1)?.found === 'queen',
+        reds = after.filter((x) => x.st === 'alarm' && wall(x.t) > since).slice(-2),
         // eggs again after queen trouble: the sound comes back later than the queen, at one hive the lamp was lit until the fifth day (question 28)
-        eggs = c.slice(c.map(lostQueen).lastIndexOf(true) + 1).find((x) => x.found === 'queen'),
-        healing = c.some(lostQueen) && reds.at(-1)?.found === 'queen' && wall(reds.at(-1).t) - wall(eggs.t) <= 7 * DAY,
-        twice = !healing && reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
+        healing =
+          calm &&
+          after.length < c.length &&
+          reds.at(-1)?.found === 'queen' &&
+          wall(reds.at(-1).t) - wall(after.find((x) => x.found === 'queen').t) <= 7 * DAY,
+        twice = calm && !healing && reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
         unfolded = (shown === h.id && $('.fd-one__recs', rest)?.open) || !!sure; // painting again must not fold what the keeper has opened, nor hide a question
       shown = h.id;
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
