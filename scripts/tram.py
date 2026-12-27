@@ -5,8 +5,9 @@
     python scripts/tram.py D:/trai --web 8000      mở thêm trang Nghe Tổ cho điện thoại cùng mạng Wi-Fi
 
 Nơi nhận tin đặt trong biến môi trường: NGHE_TO_NTFY, hoặc NGHE_TO_TELEGRAM_TOKEN và NGHE_TO_TELEGRAM_CHAT,
-hoặc NGHE_TO_WEBHOOK. Không đặt gì thì tin chỉ hiện trên màn hình. Đặt thêm NGHE_TO_KHOA thì máy ghi tự ráp nào nói đúng
-khóa ấy được gửi tiếng về qua Wi-Fi (cần --web). Cách lắp từng bước: docs/tram_o_trai.md.
+hoặc NGHE_TO_WEBHOOK. Không đặt gì thì tin chỉ hiện trên màn hình. Đặt thêm NGHE_TO_GUI_TIENG=1 thì sau tin chữ có mười giây
+tiếng để nghe thử: lúc khỏe rồi lúc máy báo. Đặt thêm NGHE_TO_KHOA thì máy ghi tự ráp nào nói đúng khóa ấy được gửi tiếng về
+qua Wi-Fi (cần --web). Cách lắp từng bước: docs/tram_o_trai.md.
 """
 
 from __future__ import annotations

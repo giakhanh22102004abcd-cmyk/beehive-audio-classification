@@ -46,6 +46,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 **Đỡ phải tìm, đỡ phải nhớ**
 
 - **Mở trang là thấy ngay việc của hôm nay.** Trước đây người đã lập trại mở lại trang thì gặp tổ ví dụ của nhóm trước, còn danh sách trại mình nằm dưới hơn hai màn hình điện thoại. Nay dòng đầu trang nói luôn mấy tổ cần mở, tổ nào, ở khu nào, kèm một nút tới danh sách có lý do ([ảnh](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc)). Người mới vào lần đầu không thấy dòng này. Số tổ cần mở cũng hiện trên tên thẻ trình duyệt, và trên biểu tượng ở màn hình chính nếu điện thoại cho phép (phần này chưa thử trên điện thoại thật).
+- **Nghe được ngay trong tin nhắn.** Tin của trạm vẫn chỉ chỗ nghe bằng tên tệp và số giây, mà đang ở ngoài trại thì không ai mở tệp. Nay bật một công tắc là sau tin chữ có mười giây tiếng: lúc tổ khỏe, rồi lúc máy báo, to bằng nhau. Mặc định tắt, vì tiếng phải đi qua máy chủ của ntfy hay Telegram ([cách bật](docs/tram_o_trai.md#4-chạy-trạm)). Mới thử với máy chủ giả đứng thay hai nơi đó.
 - **Trang tự đếm lịch mở định kỳ.** Ở hơn mười chỗ, trang và tài liệu dặn "đèn xanh vẫn phải mở định kỳ", mà không chỗ nào giúp giữ lịch đó. Nay tổ nào lâu chưa mở thì hiện ra ở một mục riêng, kèm số ngày, và xếp được luôn vào lượt đi, sau các tổ đỏ. Số ngày do người nuôi chọn.
 
 **Dùng được ở trại lớn**

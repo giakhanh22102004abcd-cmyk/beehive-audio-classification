@@ -22,7 +22,8 @@ all of them are about messages, not about the model:
 A message says four things in the keeper's words (``keeper``): which hive in which zone, what is suspected, why, what
 to do now; then the recording and the seconds to listen to. With the page of the yard open (``--web``) it carries a
 link to that hive. The band of sound behind the reason (``explain``) stays in the notebook, for those who check. More than
-three hives with the same news at once make one message.
+three hives with the same news at once make one message. Where the keeper has asked for it, ten seconds to hear follow the
+words: the hive when it was well, then the place the lamp rests on.
 
 A message that cannot be sent (no network) stays in the notebook and goes out with the next scan.
 
@@ -32,7 +33,9 @@ next pass begins as if nothing had happened. A pass costs what is new in it, not
 
 from __future__ import annotations
 
+import base64
 import errno
+import io
 import json
 import os
 import re
@@ -45,8 +48,12 @@ from datetime import datetime, timedelta, timezone
 from functools import lru_cache, partial
 from pathlib import Path
 from urllib.parse import quote
+from uuid import uuid4
+
+import numpy as np
 
 from . import keeper
+from .audio import resample
 from .config import WINDOW_SECONDS
 from .explain import leading, sentence
 from .inference import MAX_SECONDS, RULES, AudioError, decode, monitor
@@ -56,6 +63,7 @@ SPARE = "so-tram.du-phong.json"   # the first notebook of the day, for the morni
 RECORDER = "so-ghi*.json"         # what each recorder says of its microphones every hour (micro.py)
 MARK_FOLDER = "khoe"
 SOUNDS = (".wav", ".flac", ".ogg", ".mp3")
+CLIP_RATE = 16_000   # of the sound that follows a message: all that a hive says lies below half of it
 STEADY = 3          # recordings in a row with one colour before the keeper is told
 QUIET_HOURS = 36    # no recording for this long: look at the recorder
 COPYING = 20        # seconds: a file this fresh may still be on its way from the card
@@ -126,27 +134,76 @@ def piece_of(path: Path, start: int) -> tuple:
     return y.mean(axis=1), int(rate)
 
 
+def clip(places: list[tuple[Path, float]]) -> bytes | None:
+    """Five seconds from each place, a pause between them, as one small MP3; None when a file is gone. All are made equally
+    loud, so that the ear compares the manner of the sound and not how near the microphone lay (as web/static/why.js does)."""
+    import soundfile as sf
+
+    parts: list[np.ndarray] = []
+    try:
+        for path, start in places:
+            rate = sf.info(str(path)).samplerate
+            y = sf.read(str(path), start=int(start * rate), frames=int(WINDOW_SECONDS * rate), dtype="float32", always_2d=True)[0].mean(axis=1)
+            y = resample(y, rate, CLIP_RATE)
+            y = y * min(6.0, 0.12 / max(float(np.sqrt(np.mean(y**2))), 1e-4)) if len(y) else y
+            parts += [np.zeros(CLIP_RATE // 2, np.float32)] * bool(parts) + [y]
+        out = io.BytesIO()
+        sf.write(out, np.clip(np.concatenate(parts), -1, 1), CLIP_RATE, format="MP3")
+    except Exception:  # libsndfile raises several types; the words have gone out already
+        return None
+    return out.getvalue()
+
+
 # ---------------------------------------------------------------- ways to reach a phone
-def _post(url: str, body: dict) -> None:
-    request = urllib.request.Request(url, json.dumps(body, ensure_ascii=False).encode("utf-8"), {"Content-Type": "application/json; charset=utf-8"})
-    with urllib.request.urlopen(request, timeout=15) as answer:
+def _ask(url: str, body: bytes, head: dict[str, str], method: str = "POST") -> None:
+    with urllib.request.urlopen(urllib.request.Request(url, body, head, method=method), timeout=15) as answer:
         answer.read()
 
 
-def ntfy(address: str) -> Callable[[dict], None]:
+def _post(url: str, body: dict) -> None:
+    _ask(url, json.dumps(body, ensure_ascii=False).encode("utf-8"), {"Content-Type": "application/json; charset=utf-8"})
+
+
+class Way:
+    """One way to reach a phone: ``way(message)`` sends the words; ``hear(message, mp3)`` the sound after them, where it can and may."""
+
+    def __init__(self, tell: Callable[[dict], None], hear: Callable[[dict, bytes], None] | None = None):
+        self.tell, self.hear = tell, hear
+
+    def __call__(self, message: dict) -> None:
+        self.tell(message)
+
+
+def heading(m: dict) -> str:
+    return f"{m['title'].split(':')[0]}: nghe thử, lúc khỏe rồi lúc máy báo"
+
+
+def ntfy(address: str, sound: bool = False) -> Way:
     """``address`` is https://server/topic. Whoever knows the topic reads the messages, so its name must be hard to guess."""
     server, topic = address.rstrip("/").rsplit("/", 1)
-    return lambda m: _post(server, {"topic": topic, "title": m["title"], "message": m["text"], "priority": 5 if m["lamp"] == "alarm" else 3,
+    tell = lambda m: _post(server, {"topic": topic, "title": m["title"], "message": m["text"], "priority": 5 if m["lamp"] == "alarm" else 3,
                                     **({"click": m["link"]} if m.get("link") else {})})
+    line = lambda text: f"=?UTF-8?B?{base64.b64encode(text.encode('utf-8')).decode('ascii')}?="   # how a head carries Vietnamese
+    hear = lambda m, mp3: _ask(f"{server}/{topic}", mp3, {"Filename": "nghe-thu.mp3", "Title": line(heading(m)), "Priority": "2"}, "PUT")   # 2: without another ring
+    return Way(tell, hear if sound else None)
 
 
-def telegram(token: str, chat: str) -> Callable[[dict], None]:
-    return lambda m: _post(f"https://api.telegram.org/bot{token}/sendMessage", {"chat_id": chat, "text": "\n".join(filter(None, (m["title"], m["text"], m.get("link"))))})
+def telegram(token: str, chat: str, sound: bool = False, server: str = "https://api.telegram.org") -> Way:
+    bot = f"{server}/bot{token}"
+
+    def hear(m: dict, mp3: bytes) -> None:
+        edge = uuid4().hex
+        fields = {"chat_id": chat, "title": heading(m), "performer": "Nghe Tổ", "disable_notification": "true"}
+        body = "".join(f'--{edge}\r\nContent-Disposition: form-data; name="{k}"\r\n\r\n{v}\r\n' for k, v in fields.items())
+        body += f'--{edge}\r\nContent-Disposition: form-data; name="audio"; filename="nghe-thu.mp3"\r\nContent-Type: audio/mpeg\r\n\r\n'
+        _ask(f"{bot}/sendAudio", body.encode("utf-8") + mp3 + f"\r\n--{edge}--\r\n".encode("ascii"), {"Content-Type": f"multipart/form-data; boundary={edge}"})
+
+    return Way(lambda m: _post(f"{bot}/sendMessage", {"chat_id": chat, "text": "\n".join(filter(None, (m["title"], m["text"], m.get("link"))))}), hear if sound else None)
 
 
-def webhook(url: str) -> Callable[[dict], None]:
+def webhook(url: str) -> Way:
     """Any other service (a home hub, a company's Zalo account): it gets title, text, hive, zone, lamp, time and link as JSON."""
-    return lambda m: _post(url, m)
+    return Way(lambda m: _post(url, m))
 
 
 def screen(message: dict) -> None:
@@ -154,13 +211,15 @@ def screen(message: dict) -> None:
 
 
 def senders(env: Mapping[str, str] | None = None) -> dict[str, Callable[[dict], None]]:
-    """The ways set in the environment, so that no key is ever written on a command line or in the notebook."""
+    """The ways set in the environment, so that no key is ever written on a command line or in the notebook. No sound leaves the
+    yard unless ``NGHE_TO_GUI_TIENG=1`` says so: a microphone in a hive may also have heard the people beside it."""
     env = os.environ if env is None else env
     ways: dict[str, Callable[[dict], None]] = {}
+    sound = env.get("NGHE_TO_GUI_TIENG") == "1"
     if env.get("NGHE_TO_NTFY"):
-        ways["ntfy"] = ntfy(env["NGHE_TO_NTFY"])
+        ways["ntfy"] = ntfy(env["NGHE_TO_NTFY"], sound)
     if env.get("NGHE_TO_TELEGRAM_TOKEN") and env.get("NGHE_TO_TELEGRAM_CHAT"):
-        ways["telegram"] = telegram(env["NGHE_TO_TELEGRAM_TOKEN"], env["NGHE_TO_TELEGRAM_CHAT"])
+        ways["telegram"] = telegram(env["NGHE_TO_TELEGRAM_TOKEN"], env["NGHE_TO_TELEGRAM_CHAT"], sound)
     if env.get("NGHE_TO_WEBHOOK"):
         ways["webhook"] = webhook(env["NGHE_TO_WEBHOOK"])
     return ways
@@ -210,19 +269,20 @@ def lately(entries: list[dict], days: int = DETAIL) -> list[dict]:
     return [e for e in entries if e["mark"] or e["t"] >= since]
 
 
-def where_to_listen(entries: list[dict], v: dict) -> str:
-    """The recording of the day, and the seconds in it, that say most clearly what moved the lamp (``v`` is ``monitor``'s
-    answer). Empty for a notebook written before the station kept shares."""
+def where_to_listen(entries: list[dict], v: dict) -> list[dict]:
+    """Two places to hear one after the other. The second is the recording of the day, and the second in it, that say most
+    clearly what moved the lamp (``v`` is ``monitor``'s answer); the first is the same band of the healthy recording in the
+    middle, neither the calmest nor the wildest. Empty for a notebook written before the station kept shares."""
     top = leading(v["why"]) if v.get("why") else None
     if top is None:
-        return ""
+        return []
     after = datetime.fromisoformat(v["to"]) - timedelta(hours=v["hours"])
     day = [e for e in entries if not e["mark"] and e.get("at") and datetime.fromisoformat(e["t"]) > after]
     if not day:
-        return ""
+        return []
+    well = sorted((e for e in entries if e["mark"] and e.get("at")), key=lambda e: (e["parts"][top], e["t"]))
     loudest = max(day, key=lambda e: (e["parts"][top], e["t"]))   # of two alike the later one, as the page does
-    start = loudest.get("from", 0) + loudest["at"][top]
-    return f"Nghe thử: tệp {loudest['file']}, giây {start} đến {start + WINDOW_SECONDS:g}."
+    return [{"file": e["file"], "mark": bool(e["mark"]), "from": e.get("from", 0) + e["at"][top]} for e in (*well[len(well) // 2 :][:1], loudest)]
 
 
 def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
@@ -244,9 +304,10 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime) -> dict:
     held = colours[-STEADY:]
     steady = held[-1] if len(held) == STEADY and len(set(held)) == 1 and held[-1] != "none" else None
     lit = RANK[lamp] > 0
+    places = where_to_listen(entries, v) if lit else []
     return {"lamp": lamp, "do": words[0], "how": words[1], "steady": steady, "score": v["score"], "recordings": v["recordings"], "last": last,
             "why": keeper.reason(v["score"], keeper.lit_for(v["series"], least), r["monitor_threshold"]) if lit else "",
-            "hear": where_to_listen(entries, v) if lit else "", "band": sentence(v["why"]) if lit and v.get("why") else ""}
+            "hear": f"Nghe thử: tệp {places[-1]['file']}, giây {places[-1]['from']} đến {places[-1]['from'] + WINDOW_SECONDS:g}." if places else "", "places": places, "band": sentence(v["why"]) if lit and v.get("why") else ""}
 
 
 def pressed(e: dict) -> bool:
@@ -529,7 +590,8 @@ class Station:
             if len(these) <= TOGETHER:
                 for key, state in these:
                     title, text = said(kind, state) if kind in RANK else (titles[kind], state["how"])
-                    out.append(self.message(key, lamp, title, text, now))
+                    heard = {"sound": {"hive": key, "places": state["places"]}} if kind in ("alarm", "watch") and len(state["places"]) == 2 else {}
+                    out.append({**self.message(key, lamp, title, text, now), **heard})
                 continue
             what, do = keeper.WORDS[kind] if kind in RANK else (titles[kind], "")
             lines = [f"- {keeper.named(*place(key))}: {state['why'] if kind in ('alarm', 'watch') else state['how']}" for key, state in these[:LONGEST]] if kind != "ok" else [f"{listed(keeper.named(*place(k)) for k, _ in these)}."]
@@ -632,11 +694,13 @@ class Station:
 
     def deliver(self, messages: list[dict]) -> list[dict]:
         """Send each message every way. A way that fails keeps its own copy for the next pass (at most the last 50), and is
-        not tried again in this one: without a network every try would take a quarter of a minute."""
+        not tried again in this one: without a network every try would take a quarter of a minute. The sound comes after the
+        words and is tried once: the words are what matters."""
         left, down = [], set()
         for m in messages:
-            plain = {k: v for k, v in m.items() if k != "to"}
-            missed = []
+            plain = {k: v for k, v in m.items() if k not in ("to", "sound")}
+            missed: list[str] = []
+            told: list[str] = []
             for name in m.get("to", list(self.send)):
                 if name not in self.send:
                     continue
@@ -645,6 +709,7 @@ class Station:
                     continue
                 try:
                     self.send[name](plain)
+                    told.append(name)
                 except urllib.error.HTTPError as answer:
                     if answer.code in (400, 413):   # this very message is refused, and would be for ever
                         print(f"{name} không nhận tin “{plain['title']}” (HTTP {answer.code}).", flush=True)
@@ -655,8 +720,25 @@ class Station:
                     down.add(name)
                     missed.append(name)
             if missed:
-                left.append({**plain, "to": missed})
+                left.append({**{k: v for k, v in m.items() if k != "to"}, "to": missed})
+            self.sing(m, [hear for name in told if (hear := getattr(self.send[name], "hear", None))])
         return left[-50:]
+
+    def sing(self, message: dict, ways: list[Callable[[dict, bytes], None]]) -> None:
+        """The ten seconds behind a message, for the ways that take them."""
+        about = message.get("sound")
+        if not about or not ways:
+            return
+        folder = self.yard / about["hive"]
+        mp3 = clip([(folder / (MARK_FOLDER if p["mark"] else "") / p["file"], p["from"]) for p in about["places"]])
+        if not mp3:
+            print(f"Không cắt được đoạn tiếng cho tin “{message['title']}”: tệp không còn, hoặc máy này không ghi được MP3.", flush=True)
+            return
+        for hear in ways:
+            try:
+                hear(message, mp3)
+            except (OSError, ValueError) as fault:
+                print(f"Tin “{message['title']}” đã gửi, đoạn tiếng thì chưa: {fault}", flush=True)
 
 
 def flash(series: list[dict], least: int) -> list[tuple[str, str]]:

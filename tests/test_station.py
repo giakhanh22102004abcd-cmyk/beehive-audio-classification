@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import base64
+import io
 import json
 import os
 import random
@@ -20,7 +22,7 @@ import soundfile as sf
 
 from beehive import keeper
 from beehive.inference import monitor
-from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, ntfy, recorded_at, senders, sound_of, stamp_of, written
+from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, ntfy, recorded_at, senders, sound_of, stamp_of, telegram, written
 
 ROOT = Path(__file__).resolve().parents[1]
 NOW = datetime(2026, 7, 10, 9, 30)
@@ -494,7 +496,88 @@ def test_ntfy_gets_vietnamese_in_the_body():
 
 def test_senders_come_from_the_environment_only():
     assert senders({}) == {}
-    assert list(senders({"NGHE_TO_NTFY": "https://ntfy.sh/a", "NGHE_TO_TELEGRAM_TOKEN": "1:x", "NGHE_TO_TELEGRAM_CHAT": "2", "NGHE_TO_WEBHOOK": "https://a.example/b"})) == ["ntfy", "telegram", "webhook"]
+    env = {"NGHE_TO_NTFY": "https://ntfy.sh/a", "NGHE_TO_TELEGRAM_TOKEN": "1:x", "NGHE_TO_TELEGRAM_CHAT": "2", "NGHE_TO_WEBHOOK": "https://a.example/b"}
+    ways = senders(env)
+    assert list(ways) == ["ntfy", "telegram", "webhook"] and not any(w.hear for w in ways.values())   # no sound leaves the yard unasked
+    assert [k for k, w in senders({**env, "NGHE_TO_GUI_TIENG": "1"}).items() if w.hear] == ["ntfy", "telegram"]
+
+
+class Phone(BaseHTTPRequestHandler):
+    """Stands in for ntfy and for Telegram, and keeps what it is sent."""
+
+    def take(self):
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        self.server.got.append((self.command, self.path, dict(self.headers), body))
+        self.send_response(500 if self.server.deaf and (self.command == "PUT" or "Audio" in self.path) else 200)
+        self.end_headers()
+
+    do_POST = do_PUT = take
+
+    def log_message(self, *a):
+        pass
+
+
+@pytest.fixture
+def phone(monkeypatch):
+    server = HTTPServer(("127.0.0.1", 0), Phone)
+    server.got, server.deaf = [], False
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    monkeypatch.setenv("no_proxy", "127.0.0.1")
+    yield server
+    server.shutdown()
+
+
+class Manner(Reasoning):
+    """Real sound for real ears: a pure tone while the hive was well, noise of the same size now."""
+
+    @staticmethod
+    def fill(yard: Path, hive: str) -> None:
+        t = np.arange(20 * 8000) / 8000
+        for k in range(15):
+            well, loud = k >= 12, 0.02 if k >= 12 else 0.09
+            y = loud * (np.sqrt(2) * np.sin(2 * np.pi * 230 * t) if well else np.random.default_rng(k).normal(size=len(t)))
+            path = yard / hive / ("khoe" if well else "") / f"{NOW - timedelta(days=9 * well, hours=k, minutes=10):%Y%m%d_%H%M%S}.wav"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            sf.write(path, y.astype(np.float32), 8000, subtype="FLOAT")
+            os.utime(path, ((NOW - timedelta(minutes=5)).timestamp(),) * 2)
+
+
+def test_ten_seconds_to_hear_follow_the_words(tmp_path, phone):
+    """First the hive when it was well, then the place the lamp rests on, equally loud; as a second, silent message."""
+    Manner.fill(tmp_path, "Khu B/To 4")
+    at = f"http://127.0.0.1:{phone.server_port}"
+    ways = {"ntfy": ntfy(f"{at}/trai-ong", True), "telegram": telegram("1:x", "7", True, at)}
+    s = Station(tmp_path, Manner(), ways, now=lambda: NOW, morning=None)
+    assert [m["title"] for m in s.scan()] == ["Tổ 4, khu B: ong chúa có vấn đề"]
+    assert [(how, where) for how, where, *_ in phone.got] == [("POST", "/"), ("POST", "/bot1:x/sendMessage"), ("PUT", "/trai-ong"), ("POST", "/bot1:x/sendAudio")]
+    _, _, head, mp3 = phone.got[2]
+    says = "Tổ 4, khu B: nghe thử, lúc khỏe rồi lúc máy báo"
+    assert (head["Filename"], head["Priority"], base64.b64decode(head["Title"].removeprefix("=?UTF-8?B?").removesuffix("?=")).decode("utf-8")) == ("nghe-thu.mp3", "2", says)
+    y, rate = sf.read(io.BytesIO(mp3), dtype="float32")
+    assert rate == 16_000 and len(y) / rate == pytest.approx(10.5, abs=0.2) and len(mp3) < 200_000
+    well, now = y[rate : 4 * rate], y[-4 * rate : -rate]
+    purity = lambda z: (lambda p: p.max() / p.sum())(np.abs(np.fft.rfft(z)) ** 2)
+    assert purity(well) > 0.3 > 0.01 > purity(now)                                       # the tone comes first, the noise after it
+    assert np.sqrt(np.mean(well**2)) == pytest.approx(np.sqrt(np.mean(now**2)), rel=0.1)   # though one was recorded four times louder
+    form = phone.got[3][3]
+    for field in (b'name="chat_id"\r\n\r\n7\r\n', f'name="title"\r\n\r\n{says}\r\n'.encode(), b'name="disable_notification"\r\n\r\ntrue\r\n', b'filename="nghe-thu.mp3"'):
+        assert field in form
+    assert mp3 in form and form.rstrip().endswith(b"--")
+
+
+def test_a_sound_that_cannot_be_sent_costs_no_message(tmp_path, phone, capsys):
+    Manner.fill(tmp_path, "To 4")
+    phone.deaf = True                                                                      # takes the words, refuses the sound
+    s = Station(tmp_path, Manner(), {"ntfy": ntfy(f"http://127.0.0.1:{phone.server_port}/trai-ong", True)}, now=lambda: NOW, morning=None)
+    s.scan()
+    assert s.book["waiting"] == [] and [how for how, *_ in phone.got] == ["POST", "PUT"] and "đoạn tiếng thì chưa" in capsys.readouterr().out
+    s.scan()
+    assert len(phone.got) == 2                                                             # neither is sent again
+    for p in (tmp_path / "To 4").rglob("*.wav"):
+        p.unlink()
+    s.sing({"title": "Tổ 4: x", "sound": {"hive": "To 4", "places": [{"file": "a.wav", "mark": False, "from": 0}]}}, [lambda *_: phone.got.append("sound")])
+    assert len(phone.got) == 2 and "Không cắt được đoạn tiếng" in capsys.readouterr().out   # a file that is gone: nothing to hear
 
 
 def test_the_page_gets_the_yard_as_a_notebook(yard):
