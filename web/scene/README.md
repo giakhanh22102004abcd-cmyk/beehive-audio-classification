@@ -16,7 +16,7 @@
 | `src/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
 | `src/print.js` | Tên tổ sơn trên thùng, mặt trước của máy ghi |
 | `src/hive.js` | Một thùng: ghép các phần trên, ong chúa và đàn vây quanh, đèn, vòng sóng chạy theo tiếng đang phát. Cầu có năm dáng: khỏe, mất chúa, ấu trùng bệnh, có ve, ong chết trước cửa |
-| `src/yard.js` | Cả trại chia khu: biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, vạch chỉ lượt đi; tên tổ không đè lên nhau và không bị mép hình cắt; bay tới một khu hay một tổ |
+| `src/yard.js` | Cả trại chia khu, trên cỏ và đất thật mắt: cỏ mọc thành bụi, trong khu thì cắt ngắn, lối đi trơ đất, bóng lá chỉ rơi ngoài khu, gầm thùng tối. Biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, vạch chỉ lượt đi; tên tổ không đè lên nhau và không bị mép hình cắt; bay tới một khu hay một tổ |
 | `pictures.py`, `stills.py`, `icons.py` | Thu nhỏ ảnh, chụp ảnh tĩnh, vẽ biểu tượng ứng dụng |
 
 ## Dựng lại

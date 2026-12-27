@@ -44,6 +44,7 @@ def move(name: str) -> tuple:
 ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css
 MOVES = ("ready", "smoke", "lid", "first", "lift", "sun", "flip", "back")
 STILL = {f"move-{k}" for k in MOVES}  # taken as a reader sees them who asked for no motion
+GRASS = ("yard", "yard-zones", "step-3", "lock")  # every blade costs bytes: these are kept smaller, or a phone on a weak line waits for them
 
 
 FARM = "Array.from({length:40},(_,i)=>({state:[3,11,22,36].includes(i)?'alarm':[7,16,29,34].includes(i)?'watch':'ok'}))"
@@ -151,7 +152,9 @@ def main(names: list[str]) -> None:
             size, clear, scene = SHOTS[name]
             picture = shoot(browser, server.server_port, size, clear, scene, name in STILL)
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"
-            picture.save(target, quality=80 if name[:4] in ("comb", "move") else 84, method=6)
+            if name in GRASS and size[0] == 1200:
+                picture = picture.resize((960, size[1] * 4 // 5), Image.LANCZOS)
+            picture.save(target, quality=62 if name in GRASS else 80 if name[:4] in ("comb", "move") else 84, method=6)
             print(target.name, target.stat().st_size)
             if name == "poster":  # the first screen of a phone on a weak line: a quarter of the bytes
                 small = SITE / "poster-s.webp"
