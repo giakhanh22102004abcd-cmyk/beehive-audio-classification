@@ -182,6 +182,7 @@ def test_the_price_worth_paying_comes_from_those_hours():
     for words in ("2,9 đến 5,0 giờ", out["PAY_SUM"], "307.000 đồng", "2,3 triệu đồng", "56 đến 98%", "7 đến 13%", out["PAY_DAY"], *shops):
         assert words in answer, words
     assert out["PAY_SUM"] in PAGE and "Đàn cứu được nhờ biết sớm cũng chưa tính" in PAGE
+    assert out["PAY_BARS"] in PAGE and out["PAY_SHARE"] in PAGE      # the page counts with the same whole per cents that it names
     list_ = (ROOT / "docs" / "may_ghi_tu_rap.md").read_text(encoding="utf-8")
     parts = prices["recorders"][0]["parts"]
     assert sum(x["dong"] for x in parts) == 307_000 and "307.000 đồng một tổ" in list_

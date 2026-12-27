@@ -585,7 +585,7 @@ def main(check: bool = False) -> int:
         **yard_words(rows, rules),
         **quiz_words(rows, samples),
         "TWO_TONGUES": two_tongues(rules, hives),
-        **labour(1 - levels["watch"]["specificity"], flagged_at_new_farm()),
+        **labour(round(1 - levels["watch"]["specificity"], 2), round(flagged_at_new_farm(), 2)),   # the whole per cents that the page names, so a reader can count along
         **misleads(),
     }
     tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE)))
