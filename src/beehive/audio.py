@@ -25,10 +25,32 @@ def resample(y: np.ndarray, sr: int, target: int = SAMPLE_RATE) -> np.ndarray:
     """Polyphase resampling with the anti-alias filter of ``scipy.signal.resample_poly``."""
     if sr == target:
         return np.asarray(y, np.float32)
-    from scipy.signal import resample_poly
-
     g = gcd(int(sr), int(target))
+    try:
+        from scipy.signal import resample_poly
+    except ImportError:   # a station with numpy alone
+        return polyphase(np.asarray(y, np.float32), int(target) // g, int(sr) // g)
     return resample_poly(y, target // g, sr // g).astype(np.float32)
+
+
+def polyphase(y: np.ndarray, up: int, down: int, piece: int = 1 << 15) -> np.ndarray:
+    """``resample_poly(y, up, down)`` with numpy alone: a Kaiser low-pass (beta 5, ten zero crossings a side), zeros beyond both ends."""
+    most = max(up, down)
+    half = 10 * most
+    t = np.arange(-half, half + 1)
+    h = np.sinc(t / most) * np.kaiser(2 * half + 1, 5.0)
+    h = np.pad(h * up / h.sum(), (up, 2 * up)).astype(np.float32)   # room for the taps of a phase that fall outside
+    reach = half // up + 1                    # samples of ``y`` a tap may lie before or after the output
+    n = -(-len(y) * up // down)
+    rows = np.lib.stride_tricks.sliding_window_view(np.pad(np.asarray(y, np.float32), reach), 2 * reach + 1)
+    out = np.empty(n, np.float32)
+    for phase in range(min(up, n)):           # outputs whose taps are the same ones lie ``up`` apart
+        first = phase * down
+        taps = h[half + up + first % up + up * np.arange(reach, -reach - 1, -1)]
+        at = first // up + down * np.arange(len(range(phase, n, up)))
+        for i in range(0, len(at), piece):
+            out[phase + up * i : phase + up * (i + piece) : up] = rows[at[i : i + piece]] @ taps
+    return out
 
 
 def decode(data: bytes) -> tuple[np.ndarray, int]:

@@ -152,7 +152,7 @@ python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 
 Địa chỉ của trang là [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
 
-Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cần `pip install -r requirements.txt` (Python 3.11), riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
+Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cả ba chỉ cần `pip install -r requirements-tram.txt` (71 MB, Python 3.11 trở lên), nên một máy tính nhỏ giá rẻ là đủ; riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
 
 ## Tự kiểm chứng
 
@@ -165,7 +165,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Huấn luyện lại ba phép thử đầu | `python scripts/check_training.py` | `requirements.txt` | khoảng 3 phút |
 | Vì sao đèn đỏ: dải nào, có thật không | `python scripts/10_why.py` | `requirements.txt` | khoảng 2 phút |
 | Trình duyệt và Python cho cùng kết quả, bảng khớp tài liệu | `python -m pytest` | `requirements.txt`, Node | khoảng 1 phút |
-| Trọn đường từ micro tới tin nhắn, không cần phần cứng | `python scripts/thu_tron_duong.py` | `requirements.txt` | khoảng 2 phút |
+| Trọn đường từ micro tới tin nhắn, không cần phần cứng | `python scripts/thu_tron_duong.py` | `requirements-tram.txt` | khoảng 1 phút |
 | Toàn bộ, từ âm thanh gốc | [các bước 01 đến 10](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu) | 23 GB âm thanh, GPU nếu chạy cả mạng sâu | nhiều giờ |
 
 Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux không có card NVIDIA, đầu tệp [`requirements.txt`](requirements.txt) có một dòng nên chạy trước; bỏ qua thì pip tải cả phần cho card NVIDIA, chiếm 5,6 GB đĩa.

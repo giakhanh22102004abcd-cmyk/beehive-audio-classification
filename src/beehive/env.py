@@ -18,8 +18,12 @@ state the experimenters had set for that day.
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import numpy as np
-import pandas as pd
+
+if TYPE_CHECKING:
+    import pandas as pd   # only the tables below need it, and only while they are made: the station reads sensors without it
 
 RAW = ("hive_temp", "hive_humidity", "weather_temp", "weather_humidity", "wind_speed", "cloud")
 INSTANT = (
@@ -49,6 +53,8 @@ def absolute_humidity(temp_c, rel_humidity):
 
 def instant_features(df: pd.DataFrame) -> pd.DataFrame:
     """Add the INSTANT columns. Needs the RAW columns and ``time`` (NaN / NaT allowed)."""
+    import pandas as pd
+
     out = df.copy()
     for c in RAW:
         if c not in out:

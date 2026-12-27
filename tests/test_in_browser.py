@@ -69,7 +69,8 @@ def address():
 
 @pytest.fixture(scope="session")
 def engine():
-    own = {"chromium": {"args": ["--host-resolver-rules=MAP trai.test 127.0.0.1", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"]}}.get(ENGINE, {})
+    own = {"chromium": {"args": ["--host-resolver-rules=MAP trai.test 127.0.0.1", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"]},
+           "firefox": {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disable-fail-if-major-performance-caveat": True}}}.get(ENGINE, {})
     with sync_playwright() as p:
         try:
             browser = getattr(p, ENGINE).launch(**own)
@@ -292,7 +293,7 @@ def test_the_test_above_sees_all_four_faults(visitor):
     seen = " ".join(close_ones(page))
     assert [kind for kind in ("runs over", "is cut off", "touches the edge") if kind not in seen] == []
     page = visitor((390, 844))
-    page.add_style_tag(content=EVERYTHING + ".fd-walk__top label { margin-bottom: 0 !important }")
+    page.add_style_tag(content=EVERYTHING + ".fd-walk__top label { margin-bottom: -6px !important }")
     page.locator("[data-today-walk]:visible").first.click()
     assert any("Mang theo mũ lưới" in x and "px from the box" in x for x in close_ones(page))
 
@@ -603,7 +604,7 @@ def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(
     open_notebook(page, tmp_path)
     expect(warning).to_contain_text("Thêm vào MH chính")
     expect(warning).to_contain_text("Sao lưu sổ")
-    assert page.evaluate("window.asked") == 1                          # and the browser is asked, once, to keep it
+    assert page.evaluate("window.asked") == (0 if ENGINE == "firefox" else 1)   # and the browser is asked, once, to keep it; Firefox would ask the keeper
 
 
 def test_a_label_on_the_box_opens_that_very_hive(visitor, tmp_path, address):

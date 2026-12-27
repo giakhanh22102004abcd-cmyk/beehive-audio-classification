@@ -20,7 +20,7 @@ from pathlib import Path
 
 import _bootstrap  # noqa: F401
 
-from beehive.inference import HiveAnalyzer
+from beehive import light
 from beehive.station import Station, screen, senders
 
 
@@ -57,7 +57,7 @@ def main() -> int:
         print(f"Không thấy thư mục {a.trai}. Tạo thư mục này, mỗi tổ một thư mục con (hoặc mỗi khu một thư mục, trong đó mỗi tổ một thư mục).", file=sys.stderr)
         return 1
     ways = senders()
-    station = Station(a.trai, HiveAnalyzer.load(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang)
+    station = Station(a.trai, light.analyzer(), {"screen": screen, **ways}, morning=None if a.gio_sang < 0 else a.gio_sang)
     print(f"Trạm nghe {a.trai}; tin gửi tới màn hình{f' và {len(ways)} nơi khác' if ways else ''}.", flush=True)
     if a.web:
         station.page = web(a.trai, a.web)

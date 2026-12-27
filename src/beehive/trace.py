@@ -35,13 +35,13 @@ def fingerprint(data: bytes) -> str:
 
 
 def model_identity(card: dict, bundle: Path | None = None) -> dict:
-    """What answered: public name and version, hash of the rules, hash of each model file."""
+    """What answered: public name and version, hash of the rules, hash of each model file (``bundle`` is their folder, or the one file)."""
     public = card.get("public", {})
     out = {"name": public.get("name"), "version": public.get("version"), "bundle_version": card.get("version"),
            "rules": hashlib.sha256(json.dumps(card.get("rules", {}), sort_keys=True).encode()).hexdigest()[:12]}
     if bundle is not None:
-        for f in sorted(Path(bundle).glob("*")):
-            if f.suffix in (".joblib", ".pt") and f.is_file():
+        for f in [Path(bundle)] if Path(bundle).is_file() else sorted(Path(bundle).glob("*")):
+            if f.suffix in (".joblib", ".pt", ".bin") and f.is_file():
                 h = hashlib.sha256()
                 with open(f, "rb") as fh:
                     for chunk in iter(lambda: fh.read(1 << 20), b""):

@@ -1,0 +1,11 @@
+# Đủ để chạy trạm ở trại và trang của nó, kể cả trên máy tính nhỏ như Raspberry Pi: 71 MB, không cần torch.
+#
+#     pip install -r requirements-tram.txt
+#     python scripts/tram.py D:/trai --web 8000
+#
+# Mô hình và câu trả lời giống hệt bản đầy đủ (tests/test_light.py). Muốn học lại hay vẽ lại hình thì cài requirements.txt.
+numpy==2.3.5
+soundfile==0.13.1
+fastapi==0.138.0
+uvicorn==0.47.0
+python-multipart==0.0.37

@@ -44,12 +44,12 @@ LAMP = {"ok": "xanh", "watch": "vàng", "alarm": "đỏ", "none": "chưa có"}
 def played(name: str) -> np.ndarray:
     """The two sample minutes of a hive in one state, one after the other, as the microphone of a recorder gives them."""
     import soundfile as sf
-    from scipy.signal import resample_poly
+    from beehive.audio import resample
 
     minutes = []
     for path in sorted((ROOT / "web" / "static" / "samples").glob(f"{name}-*.ogg")):
         y, rate = sf.read(str(path), always_2d=True)
-        minutes.append(resample_poly(y[:, 0], 16_000, rate)[:60 * 16_000])
+        minutes.append(resample(y[:, 0].astype(np.float32), rate, 16_000)[:60 * 16_000])
     return np.round(np.clip(np.concatenate(minutes), -1, 1) * 32767).astype("<i4") << 12
 
 
@@ -104,7 +104,7 @@ def main() -> int:
     ap.add_argument("--to", type=int, default=4, choices=range(1, 5), help="số tổ (mặc định 4)")
     ap.add_argument("--gio", type=int, default=24, help="số giờ sau khi có chuyện (mặc định 24, ít nhất 8)")
     a = ap.parse_args()
-    from beehive.inference import HiveAnalyzer
+    from beehive import light
     from beehive.station import Station
 
     hours = max(8, a.gio)
@@ -118,7 +118,7 @@ def main() -> int:
     print("Thử trọn đường: máy ghi giả lập, tiếng ong thật, mạng thật, trạm và mô hình thật. Thời gian được tua nhanh.\n", flush=True)
     address = serve(yard, clock, 8010)
     hives = [Hive(*h, folder / f"the-{i + 1}", address, clock["now"]) for i, h in enumerate(HIVES[:a.to])]
-    station = Station(yard, HiveAnalyzer.load(), {}, now=lambda: EPOCH + timedelta(seconds=clock["now"]), morning=None, page=f"http://{address}")
+    station = Station(yard, light.analyzer(), {}, now=lambda: EPOCH + timedelta(seconds=clock["now"]), morning=None, page=f"http://{address}")
     say(f"Bật {len(hives)} máy ghi. Mười hai giờ đầu là tiếng lúc khỏe của từng tổ.")
     for hour in range(HEALTHY + hours):
         if hour == HEALTHY:

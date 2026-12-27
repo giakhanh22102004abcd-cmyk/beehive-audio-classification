@@ -38,6 +38,11 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 - **Khâu nào đã thử, khâu nào chưa.** Phần kỹ thuật của trang nay mở đầu bằng [một dải năm khâu](README.md#mục-tiêu-và-đã-tới-đâu): nghe, gửi, so, nhắn, mở tổ. Dưới mỗi khâu ghi phần đã thử và phần chưa, để người chấm khỏi phải tự gom từ nhiều trang.
 
+**Trạm nhẹ hẳn, iPhone đời cũ dùng được**
+
+- **Trạm chạy trên máy tính nhỏ giá rẻ.** Trước đây muốn chạy trạm phải cài cả bộ thư viện dùng lúc học. Nay trạm và máy chủ đọc đúng tệp mô hình của trang, chỉ bằng numpy: cài 71 MB, sẵn sàng trong chưa tới nửa giây (trước là 2,8 giây), nghe một bản năm phút hết 0,6 giây trên một nhân, bộ nhớ từ 770 MB còn 204 MB. Kết luận giống hệt bản đầy đủ trên 36 bản ghi thử ([câu 22](docs/phan_bien.md#22-trang-web-và-bản-python-có-cho-cùng-kết-quả)). GitHub chạy lại trạm trên chip ARM64 ở mỗi lần đẩy lên; chưa chạy trên Raspberry Pi thật.
+- **Trang trên iPhone đời cũ.** Mở bằng nhân của Safari 15 (iPhone 6s, 7) thì nút mất viền, thùng ong nhỏ một nửa, và không nghe được bản ghi mẫu nào, vì iPhone trước iOS 18.4 không đọc tệp OGG. Nay màu và hình giống máy mới, trang tự đọc tệp OGG bằng bộ đọc 41 KB của mình. Kèm một lời dặn cạnh sổ: Safari có thể tự xóa sổ khi bảy ngày không mở trang, nên thêm trang vào màn hình chính. Mới thử bằng nhân trình duyệt trên máy tính, chưa thử trên iPhone thật.
+
 **Đỡ phải tìm, đỡ phải nhớ**
 
 - **Mở trang là thấy ngay việc của hôm nay.** Trước đây người đã lập trại mở lại trang thì gặp tổ ví dụ của nhóm trước, còn danh sách trại mình nằm dưới hơn hai màn hình điện thoại. Nay dòng đầu trang nói luôn mấy tổ cần mở, tổ nào, ở khu nào, kèm một nút tới danh sách có lý do ([ảnh](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc)). Người mới vào lần đầu không thấy dòng này. Số tổ cần mở cũng hiện trên tên thẻ trình duyệt, và trên biểu tượng ở màn hình chính nếu điện thoại cho phép (phần này chưa thử trên điện thoại thật).

@@ -28,8 +28,9 @@ TRY_SECONDS = 60
 def ear():
     """The model, where this computer has it: a small one that only records may do without."""
     try:
-        from beehive.inference import HiveAnalyzer, decode
-        model = HiveAnalyzer.load()
+        from beehive import light
+        from beehive.inference import decode
+        model = light.analyzer()
     except (ImportError, OSError):
         return None
     return lambda path: model.analyze(*decode(path.read_bytes()), with_picture=False)["verdict"]["status"] != "nobee"

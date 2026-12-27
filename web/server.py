@@ -43,7 +43,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from starlette.requests import ClientDisconnect  # noqa: E402
 
-from beehive.inference import BUNDLE_DIR, SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
+from beehive import light  # noqa: E402
+from beehive.inference import SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
 from beehive.micro import MicroError, mailbox  # noqa: E402
 from beehive.station import for_page, piece_of, sound_of, stamp_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
@@ -56,7 +57,7 @@ mimetypes.add_type("model/gltf-binary", ".glb")
 MAX_ENTRIES = 5000  # a notebook of one hive: a recording every hour for half a year
 
 
-def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
+def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
     app = FastAPI(title="Nghe Tổ", docs_url="/api/docs", redoc_url=None)
     lock = threading.Lock()
     state: dict = {}
@@ -66,7 +67,7 @@ def create_app(load_analyzer=HiveAnalyzer.load, static_dir: Path = STATIC_DIR, t
         with lock:
             if "analyzer" not in state:
                 state["analyzer"] = load_analyzer()
-                state["model"] = model_identity(state["analyzer"].card, BUNDLE_DIR if load_analyzer == HiveAnalyzer.load else None)
+                state["model"] = model_identity(state["analyzer"].card, light.MODEL if load_analyzer is light.analyzer else None)
             return state["analyzer"]
 
     def traced(span, stage_of):

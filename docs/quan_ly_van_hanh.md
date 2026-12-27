@@ -26,7 +26,7 @@ Cập nhật 27/12/2026, cho mô hình 2.0.0.
 | | Trang tĩnh | Có máy chủ |
 | --- | --- | --- |
 | Lệnh | Windows: bấm đúp `mo-trang.cmd`. Máy khác: `python -m http.server 8000 --bind 127.0.0.1 --directory web/static` | `python web/server.py` |
-| Cần cài | Windows: không cần gì. Máy khác: Python 3.8 trở lên | Python 3.11 và `requirements.txt` |
+| Cần cài | Windows: không cần gì. Máy khác: Python 3.8 trở lên | Python 3.11 trở lên và `requirements-tram.txt` (71 MB) |
 | Âm thanh đi đâu | Ở lại trong trình duyệt | Tới máy chủ trên cùng máy, không được lưu |
 | Mã truy vết | Không | Có, mỗi lần phân tích một mã |
 | API cho chương trình khác | Không | Có |
@@ -40,7 +40,7 @@ Cập nhật 27/12/2026, cho mô hình 2.0.0.
 
 **Trang có nhẹ không?** Lighthouse 13.9 của Google, giả làm điện thoại tầm trung trên mạng 4G chậm, cho tốc độ 95–97 trên 100; ba mục dễ tiếp cận, đúng chuẩn và dễ tìm đều 100. Lần mở đầu tải 0,7 MB. Mô hình 3D (1,7 MB) tải sau, khi trang đã hiện; lần đo này chưa có nó vì máy đo không có chip đồ họa. Máy chủ lúc đo nén tệp như GitHub Pages; lệnh `http.server` ở trên không nén nên tốc độ còn 86–88. Chưa đo trên điện thoại thật.
 
-Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp mà trình duyệt đọc được, không học lại gì. [Kiểm thử](../tests/test_browser_engine.py) so hai bên trên cùng bản ghi.
+Hai cách chạy cùng một mô hình: `scripts/09_web_model.py` chép mô hình trong `models/nghe_to/` thành một tệp 1,3 MB, không học lại gì. Trang, trạm và máy chủ cùng đọc tệp đó. Vì vậy trạm chỉ cần numpy ([`light.py`](../src/beehive/light.py)); torch, scikit-learn và LightGBM chỉ còn dùng để học lại. [Hai](../tests/test_browser_engine.py) [bộ thử](../tests/test_light.py) so từng cách với bản đầy đủ trên cùng bản ghi.
 
 ## 2. Giới hạn đầu vào
 

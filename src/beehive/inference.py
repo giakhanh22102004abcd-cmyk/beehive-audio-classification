@@ -1,7 +1,7 @@
 """Analyse one hive recording: a reading per 5-second window, a verdict for the whole
 recording with what the beekeeper should do, and a plain-language reading of the sensors.
 
-Used by the web app (``web/server.py``) and by ``scripts/07_web_data.py``.
+Used by the web app (``web/server.py``) and the station, both through ``light.analyzer``, and by ``scripts/07_web_data.py``.
 
 The deployed bundle is a folder::
 
@@ -32,11 +32,12 @@ from __future__ import annotations
 import base64
 import io
 import json
+from collections.abc import Callable
 from dataclasses import dataclass, field
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import numpy as np
-import pandas as pd
 
 from .audio import MIN_SECONDS, AudioError, decode, resample, split_windows, to_mono, window_starts
 from .config import ALARM, MODELS_DIR, NOBEE, QUEEN_STATES, SAMPLE_RATE, STATE_INDEX, STATE_KEYS, WINDOW_SECONDS
@@ -112,6 +113,8 @@ def clean_sensors(sensors: dict | None) -> dict:
 
 def env_row(sensors: dict) -> np.ndarray:
     """The INSTANT feature vector of one recording (NaN where a reading is missing)."""
+    import pandas as pd
+
     row = {k: sensors.get(k, np.nan) for k in SENSOR_FIELDS}
     hour = sensors.get("hour")
     row["time"] = pd.Timestamp("2000-01-01") + pd.Timedelta(hours=hour) if hour is not None else pd.NaT
@@ -188,6 +191,14 @@ def _parts(v) -> list[float]:
     return [float(x) for x in v] if ok else []
 
 
+def _moment(t) -> datetime:
+    """The time of a notebook entry as the clock at the yard showed it, whatever zone was written beside it."""
+    at = t if isinstance(t, datetime) else datetime.fromisoformat(str(t))
+    if at != at:
+        raise ValueError("no time")
+    return at.replace(tzinfo=None)
+
+
 def monitor(entries: list[dict], rules: dict | None = None) -> dict:
     """The verdict of one hive over a day, from its notebook. This is what the published
     numbers measure; a single recording is only one entry of it.
@@ -210,16 +221,16 @@ def monitor(entries: list[dict], rules: dict | None = None) -> dict:
     rows = []
     for e in entries or []:
         try:
-            t, z = pd.Timestamp(e["t"]), float(e["score_raw"])
+            t, z = _moment(e["t"]), float(e["score_raw"])
         except (KeyError, TypeError, ValueError):
             continue
-        if pd.isna(t) or not np.isfinite(z):
+        if not np.isfinite(z):
             continue
-        rows.append((t.tz_localize(None) if t.tzinfo else t, z, bool(e.get("mark")), _parts(e.get("parts"))))
+        rows.append((t, z, bool(e.get("mark")), _parts(e.get("parts"))))
     rows.sort(key=lambda row: row[0])
     marks = [z for _, z, m, _ in rows if m]
     later = [(t, z) for t, z, m, _ in rows if not m]
-    hours = pd.Timedelta(hours=float(r["monitor_hours"]))
+    hours = timedelta(hours=float(r["monitor_hours"]))
     alarm_line = float(r["monitor_threshold"])
     watch_line = min(float(r["monitor_watch"]), alarm_line) if r.get("monitor_watch") is not None else alarm_line
 
@@ -282,6 +293,8 @@ class HiveAnalyzer:
     net: object = None
     scaler: object = None
     gbm: dict | None = None
+    hears: Callable[[np.ndarray], np.ndarray] | None = None   # another way to the 322 numbers, and to the picture: light.py
+    draws: Callable[[np.ndarray], str] | None = None
     _tools: dict = field(default_factory=dict)
 
     @classmethod
@@ -317,6 +330,12 @@ class HiveAnalyzer:
 
             self._tools["logmel"] = LogMel(self.device)
         return self._tools["logmel"]
+
+    def _picture(self, wins: np.ndarray) -> str:
+        import torch
+
+        with torch.inference_mode():
+            return spectrogram_png(self._logmel()(torch.from_numpy(wins).to(self.device)).float().cpu().numpy())
 
     def _acoustic(self):
         if "acoustic" not in self._tools:
@@ -360,7 +379,7 @@ class HiveAnalyzer:
         if self.gbm is not None:
             from .features import acoustic_features
 
-            x = self._tools["heard"] = acoustic_features(waves, self._acoustic())   # kept for ``_why``
+            x = self._tools["heard"] = self.hears(waves) if self.hears else acoustic_features(waves, self._acoustic())   # kept for ``_why``
             if self.gbm.get("state") is not None:
                 states.append(self._gbm_state(x, env))
                 w_state.append(weights.get("gbm", 1.0))
@@ -423,11 +442,10 @@ class HiveAnalyzer:
         sound: the bundled examples are shown with what a model that had never heard their
         hive said, not with the shipped model that was fitted on them. ``state_model`` is that
         model itself; the reason of the answer is then its reason."""
-        import torch
-
         sensors = clean_sensors(sensors)
         has_env = any(k in sensors for k in SENSOR_FIELDS)
-        env = env_row(sensors) if (has_env or "hour" in sensors) else None
+        reads = self.net is not None or (self.gbm or {}).get("uses_env")   # the shipped model hears only
+        env = env_row(sensors) if reads and (has_env or "hour" in sensors) else None
         rules = {**RULES, **self.card.get("rules", {})}
         mark_source = "number" if mark is not None else None
         if baseline is not None:
@@ -460,9 +478,7 @@ class HiveAnalyzer:
         reason = self._why(silent, p_bee >= rules["bee_threshold"], state_model) if state_probabilities is None or state_model is not None else None
         picture = None
         if with_picture:
-            with torch.inference_mode():
-                db = self._logmel()(torch.from_numpy(wins).to(self.device)).float().cpu().numpy()
-            picture = spectrogram_png(db)
+            picture = self.draws(wins) if self.draws else self._picture(wins)
         return {
             "duration_s": round(seconds, 2),
             "n_windows": len(windows),
