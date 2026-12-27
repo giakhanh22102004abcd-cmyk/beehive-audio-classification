@@ -80,13 +80,18 @@ def test_the_section_quotes_the_report():
     lamp, table = WHY["lamp"], bands_table()
     per = lambda v: str(round(100 * v))  # noqa: E731
     wrong = table["300_600"]
-    other = max(float(r["put_back_goes_out"]) for k, r in table.items() if k != "300_600")
     for words in (f"{per(lamp['trouble_when']['alarm'])} trên 100 giờ đèn đỏ", f"đèn xanh thì chỉ {per(lamp['trouble_when']['ok'])}.",
-                  f"{per(float(wrong['put_back_goes_out']))} trên 100 giờ đèn đỏ", f"nhiều nhất {per(other)} giờ tắt",
-                  f"{per(1 - lamp['trouble_when']['alarm'])} trên 100 giờ đèn đỏ", f"({float(wrong['largest_in_wrong_red']):.0f} trong {lamp['red_wrong']} giờ)"):
+                  f"{per(float(wrong['put_back_goes_out']))} trên 100 giờ đèn đỏ", f"{per(1 - lamp['trouble_when']['alarm'])} trên 100 giờ đèn đỏ"):
         assert words in text, words
-    ladder = [lamp["base"], *(WHY["ladder"][k]["right"] for k in ("piece", "minute", "hour", "day"))]
-    assert re.findall(r'<li[^>]*><span>[^<]+</span><i style="--v:[\d.]+"></i><b>(\d+)</b>', PAGE) == [per(v) for v in ladder]
+    # each of the three numbers has its small chart: every bar as long as its number, the one it belongs to marked
+    charts = [re.findall(r'<li( data-top)?><span>([^<]+)</span><i style="--v:([\d.]+)"></i><b>(\d+)</b></li>', x) for x in re.findall(r'<ol class="fd-ladder[^>]*>(.*?)</ol>', PAGE)]
+    steps = [lamp["base"], *(WHY["ladder"][k]["right"] for k in ("piece", "minute", "hour", "day"))]
+    bands = {name: float(table["_".join(re.findall(r"\d+", name.replace(".", "")))]["put_back_goes_out"]) for _, name, *_ in charts[1]}
+    split = [lamp["trouble_when"]["alarm"], float(wrong["largest_in_wrong_red"]) / lamp["red"], (lamp["red_wrong"] - float(wrong["largest_in_wrong_red"])) / lamp["red"]]
+    for chart, parts in zip(charts, (steps, list(bands.values()), split), strict=True):
+        assert [int(n) for *_, n in chart] == [round(100 * v) for v in parts] and np.allclose([float(v) for *_, v, _ in chart], parts, atol=6e-4)
+    assert len(bands) == len(table) - ("whole" in table) and [[name for top, name, *_ in chart if top] for chart in charts] == [["Cả ngày"], ["300–600 Hz"], ["Nhầm, vì dải này"]]
+    assert sum(int(n) for *_, n in charts[2]) == 100
 
 
 def test_the_shares_of_the_sample_hives_add_up_to_their_scores():
