@@ -141,7 +141,7 @@ COVERED = """async () => {
     }
     if (cut) continue;
     if (!e.closest('header')) scrollTo(0, Math.max(0, r.top + scrollY - innerHeight * low + r.height / 2));
-    await new Promise(requestAnimationFrame);
+    await new Promise((go) => { requestAnimationFrame(go); setTimeout(go, 200); }); // Safari's engine without a screen may draw no next frame at all
     const q = [...e.getClientRects()].find((x) => x.width > 1 && x.height > 1);
     if (!q) continue;
     let bad = 0, by = '';
