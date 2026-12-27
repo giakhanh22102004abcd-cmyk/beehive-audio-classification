@@ -2066,6 +2066,12 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   margin-top: 26px;
   padding: 24px 26px;
 }
+.fd-loud img {
+  width: 100%;
+  height: auto;
+  margin-bottom: 18px;
+  border-radius: 12px;
+}
 .fd-loud h3 {
   margin-bottom: 8px;
   font-size: 24px;

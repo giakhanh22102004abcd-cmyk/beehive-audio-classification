@@ -8,6 +8,7 @@
 
 import io
 import json
+import subprocess
 import sys
 import threading
 import time
@@ -45,7 +46,7 @@ def move(name: str) -> tuple:
 ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css
 MOVES = ("ready", "smoke", "lid", "first", "lift", "sun", "flip", "back")
 STILL = {f"move-{k}" for k in MOVES}  # taken as a reader sees them who asked for no motion
-GRASS = ("yard", "yard-zones", "step-3", "lock")  # every blade costs bytes: these are kept smaller, or a phone on a weak line waits for them
+GRASS = ("yard", "yard-zones", "step-3", "lock", "place")  # every blade costs bytes: these are kept smaller, or a phone on a weak line waits for them
 
 
 FARM = "Array.from({length:40},(_,i)=>({state:[3,11,22,36].includes(i)?'alarm':[7,16,29,34].includes(i)?'watch':'ok'}))"
@@ -60,10 +61,11 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     **{f"move-{k}": move(k) for k in MOVES},
     "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
+    "place": ((1200, 500), SKY, "mountPlace(h,{el:.2,az:.26,fov:14,bees:8,safe:()=>[14,120,1186,486]})"),  # an engine too near, and three times as far
     "icon": ((1024, 1024), True, "mountHive(h,{view:'closed',state:'ok',safe:()=>[90,90,934,934]})"),
 }
 PAGE = """<!doctype html><meta charset=utf-8><style>html,body{margin:0;background:transparent}#h{position:relative;width:100vw;height:100vh;overflow:hidden}
-.h3-canvas{width:100%;height:100%;display:block}</style><div id=h></div><script type=module>import * as S from './hive/hive3d.js'; window.S = S; window.ready = true;</script>"""
+.h3-canvas{width:100%;height:100%;display:block}</style><div id=h></div><script type=module>import * as S from './hive/still3d.js'; window.S = S; window.ready = true;</script>"""
 # Without a graphics card one large picture takes seconds, so the clock of the page is stepped by hand: the scene is put up very small,
 # the bees walk for some seconds that nobody draws, and only the last moment is drawn at full size.
 CLOCK = """(() => { let now = 1000, waiting = [], id = 0; performance.now = () => now;
@@ -80,6 +82,11 @@ class Quiet(SimpleHTTPRequestHandler):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
+        elif self.path == "/hive/still3d.js":   # the page's own scenes, and what only a picture shows
+            self.send_response(200)
+            self.send_header("Content-Type", "text/javascript")
+            self.end_headers()
+            self.wfile.write((WORK / "still3d.js").read_bytes())
         else:
             super().do_GET()
 
@@ -141,6 +148,7 @@ def sheet(browser, port: int) -> None:
 
 
 def main(names: list[str]) -> None:
+    subprocess.run(["npx", "--no-install", "esbuild", "src/engine.js", "--bundle", "--format=esm", "--minify", "--target=es2021", f"--outfile={WORK / 'still3d.js'}", "--log-level=warning"], check=True, cwd=HERE)
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(Quiet, directory=str(STATIC)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_playwright() as p:

@@ -128,6 +128,31 @@ function dusk() {
   g.putImageData(d, 0, 0);
   return new CanvasTexture(c);
 }
+/** Arrow heads one after the other, for a way on the grass. */
+export function chevrons() {
+  const c = document.createElement('canvas');
+  c.width = 128;
+  c.height = 64;
+  const g = c.getContext('2d');
+  g.lineJoin = g.lineCap = 'round';
+  for (const [w, colour] of [
+    [27, 'rgba(24,28,14,.5)'],
+    [15, '#ffffff'],
+  ]) {
+    g.strokeStyle = colour;
+    g.lineWidth = w;
+    g.beginPath();
+    g.moveTo(42, 15);
+    g.lineTo(74, 32);
+    g.lineTo(42, 49);
+    g.stroke();
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = RepeatWrapping;
+  t.anisotropy = 16;
+  return t;
+}
 /** The painted board at the corner of a zone. */
 function board(text) {
   const c = document.createElement('canvas');
@@ -174,6 +199,7 @@ export async function mountYard(
     tags = null, // one label a hive
     signs = null, // one label a zone: over its board, or to the left of it where the picture is narrow
     paper = '#8f9f68',
+    things = [], // what else stands in the grass: { object, x, z, r }, ``r`` metres round it kept free of grass and in the picture
   } = {},
 ) {
   const kit = await loadKit(base, tag),
@@ -264,8 +290,12 @@ export async function mountYard(
       p[1] -= mid;
       p[3] -= mid;
     }
-    area.x0 = Math.min(...used.map((s) => s.x - 0.34), ...plots.map((p) => p[0] - (signs ? 0.8 : 0.4)));
-    area.x1 = Math.max(...used.map((s) => s.x + 0.34), ...plots.map((p) => p[2]));
+    area.x0 = Math.min(
+      ...used.map((s) => s.x - 0.34),
+      ...things.map((o) => o.x - o.r),
+      ...plots.map((p) => p[0] - (signs ? 0.8 : 0.4)),
+    );
+    area.x1 = Math.max(...used.map((s) => s.x + 0.34), ...things.map((o) => o.x + o.r), ...plots.map((p) => p[2]));
     area.z0 = Math.min(...used.map((s) => s.z - 0.34), ...plots.map((p) => p[1]));
     area.z1 = Math.max(...used.map((s) => s.z + 0.34), ...plots.map((p) => p[3]));
     reach = Math.max(1.2, Math.hypot(area.x1 - area.x0, area.z1 - area.z0) / 2);
@@ -418,6 +448,10 @@ export async function mountYard(
   };
   const blades = grass();
   group.add(ground);
+  for (const o of things) {
+    o.object.position.set(o.x, 0, o.z);
+    group.add(o.object);
+  }
 
   // ---- painted boards at the corner of the zones
   const posts = new Group(),
@@ -693,7 +727,7 @@ export async function mountYard(
       R = reach * 1.5 + 0.8,
       big = clamp(reach / 2.6, 0.9, 1.5),
       m4 = new Matrix4(),
-      stands = spots.slice(0, list.length),
+      stands = [...spots.slice(0, list.length), ...things],
       toPlot = (x, y, p) => {
         const a = Math.max(p[0] - x, x - p[2]),
           b = Math.max(p[1] - y, y - p[3]);
@@ -741,30 +775,6 @@ export async function mountYard(
   let walk = null, // the line on the ground
     round = [], // the hives on it, first to last
     pace = 0;
-  function chevrons() {
-    const c = document.createElement('canvas');
-    c.width = 128;
-    c.height = 64;
-    const g = c.getContext('2d');
-    g.lineJoin = g.lineCap = 'round';
-    for (const [w, colour] of [
-      [27, 'rgba(24,28,14,.5)'],
-      [15, '#ffffff'],
-    ]) {
-      g.strokeStyle = colour;
-      g.lineWidth = w;
-      g.beginPath();
-      g.moveTo(42, 15);
-      g.lineTo(74, 32);
-      g.lineTo(42, 49);
-      g.stroke();
-    }
-    const t = new CanvasTexture(c);
-    t.colorSpace = SRGBColorSpace;
-    t.wrapS = RepeatWrapping;
-    t.anisotropy = 16;
-    return t;
-  }
   function route(order = []) {
     round = order.filter((i) => i < list.length);
     if (walk) {

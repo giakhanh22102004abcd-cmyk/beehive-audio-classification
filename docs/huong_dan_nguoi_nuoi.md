@@ -32,6 +32,8 @@
 
 **Chỗ có ồn không?** Máy nổ, máy bơm, loa hay đường xe sát thùng làm đèn sai mà máy không tự biết ([câu 38 phần phản biện](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Trước khi đặt hẳn, ghi thử một phút lúc đang ồn rồi nghe lại. Trên trang, cuối mục **Đặt máy** có ba tiếng mẫu để so: *chỗ yên*, *quá gần*, *vừa đủ xa*. Nghe tiếng mẫu và bản ghi thử trên cùng một điện thoại, vì loa nhỏ nuốt bớt tiếng máy nổ; mất mạng vẫn nghe được.
 
+<img src="../web/static/hive/place.webp" width="640" alt="Thùng ong trên bãi cỏ; máy nổ đứng sát thùng vẽ mờ, có vòng đỏ dưới chân; mũi tên trên cỏ chỉ sang chỗ mới xa gấp ba, máy nổ ở đó có vòng xanh">
+
 | Nghe lại thấy | Làm gì |
 | --- | --- |
 | Tiếng ồn to ngang tiếng ong | Dời ra xa rồi ghi thử lại: máy nổ xa gấp ba, loa và đường xe xa gấp mười |
