@@ -91,7 +91,7 @@ export function start(app, K) {
     const wait = rows.filter((r) => r.wait);
     if (wait.length)
       l.push(
-        'ĐÃ MỞ, CHỜ NGÀY HẸN:',
+        'CHỜ NGÀY HẸN:',
         ...wait.map((r) => `- ${inZone(r)}: ${FOUND[r.checked.found]}, xem lại ${dayOf(r.checked.again)}.`),
       );
     const turn = rows.filter((r) => r.turn);
@@ -101,6 +101,8 @@ export function start(app, K) {
         `TỚI LỊCH MỞ ĐỊNH KỲ${spans.size === 1 ? `, quá ${[...spans][0]} ngày chưa mở` : ''}: ${turn.map(inZone).join('; ')}.`,
       );
     if (pick('native').length) l.push(`Ong nội, mở theo lịch: ${names(pick('native'))}.`);
+    if (pick('rest').length)
+      l.push(`Đèn nghỉ một ngày, vừa quay mật, cho ăn, thêm cầu hay đặt thuốc: ${names(pick('rest'))}.`);
     if (pick('none').length) l.push(`Chưa đủ bản ghi: ${names(pick('none'))}.`);
     if (pick('ok').length) l.push(`Chưa cần mở: ${names(pick('ok'))}.`);
     l.push('Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.');

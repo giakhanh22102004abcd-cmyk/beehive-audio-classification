@@ -29,7 +29,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from beehive.hush import RULE as HUSH  # noqa: E402
-from beehive.keeper import FAR, FOUND, WORDS, named, reason  # noqa: E402  the same words as the station's messages
+from beehive.keeper import FAR, FOUND, REST, WORDS, WORKS, named, reason  # noqa: E402  the same words as the station's messages
 from beehive.misleads import LIMIT, ranked  # noqa: E402
 
 TEMPLATE = ROOT / "web" / "page" / "index.template.html"
@@ -44,7 +44,7 @@ SITE = "https://giakhanh22102004abcd-cmyk.github.io/beehive-audio-classification
 HERO_HIVE = "S4"  # the real hive that drives the lamp of the first screen
 LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm"), 2: ("alarm", "Đỏ: mở ra xem")}  # as web/static/keeper.js words them
 # tokens that are markup, not text
-RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "WHY_BANDS", "WHY_SPLIT", "AHEAD", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT"}
+RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "WHY_BANDS", "WHY_SPLIT", "AHEAD", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT", "WORKS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
 SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 PIECES = {"keeper": "keeper.js", "lazy3d": "lazy3d.js", "alerts": "alerts.js", "hero": "hero.js", "notebook": "notebook.js", "rows": "rows.js", "round": "round.js",
@@ -502,7 +502,7 @@ def main(check: bool = False) -> int:
     rows = yard(samples, hives, rules)
     data = {
         "yard": {"zones": ZONES, "hives": rows},
-        "keeper": {**WORDS, "far": FAR, "found": FOUND},
+        "keeper": {**WORDS, "far": FAR, "found": FOUND, "works": {k: w._asdict() for k, w in WORKS.items()}, "rest": REST},
         "rules": rules,
         "hush": HUSH,
         "states": index["states"],
@@ -624,6 +624,7 @@ def main(check: bool = False) -> int:
         "TWO_TONGUES": two_tongues(rules, hives),
         **labour(round(1 - levels["watch"]["specificity"], 2), round(flagged_at_new_farm(), 2)),   # the whole per cents that the page names, so a reader can count along
         **misleads(),
+        "WORKS": "".join(f"<li><b>{w.button}</b><span>{w.lamp} {w.how}</span></li>" for w in WORKS.values()),   # as the card of a yard says them (web/static/card.js)
     }
     tokens.update(hero(next(h for h in hives if h["id"] == HERO_HIVE)))
 

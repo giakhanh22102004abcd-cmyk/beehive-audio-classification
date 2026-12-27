@@ -75,6 +75,8 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
 3. Ghi mỗi giờ một bản, **đủ 12 bản**. Có 3 bản là máy đã so được, nhưng đèn chưa chắc: khoan tin.
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
+**Cầm điện thoại thì còn dễ hơn.** Vừa mở tổ, thấy tận mắt ong chúa: vào mục **Mở tổ**, bấm **Thấy chúa hoặc trứng mới**, rồi **Lưu, lấy tiếng khỏe từ giờ**. Đậy nắp là xong. Từ một giờ sau, máy lấy mười hai bản kế tiếp làm tiếng khỏe: có [trạm](tram_o_trai.md) thì trạm tự lấy, dùng thẻ nhớ thì trang tự nhận ra lúc bạn đưa thẻ vào. Không ai phải chép hay đánh dấu tệp nào.
+
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 12 bản.\
 ❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ; ghi khi máy nổ đang chạy thì tới 74. **Lỡ lẫn dù chỉ một giờ mưa to hay ồn cũng ghi lại** ([câu 39 phần phản biện](phan_bien.md#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền)).
 
@@ -226,7 +228,7 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 > **Mục tiêu:** biết việc phải làm ngay, và cho máy biết nó đúng hay sai.\
 > **Điểm nhấn:** mỗi điều bạn thấy có một phiếu việc: làm gì theo thứ tự, nhớ điều gì, hẹn ngày nào mở xem lại để nhìn cái gì.
 
-Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tổ đó chuyển sang mục *Đã mở, chờ ngày hẹn*, trang thôi giục; tới ngày thì nằm trên cùng ở *Trại hôm nay*. Đèn xấu đi sau lần mở thì trang vẫn giục như thường. Muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
+Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tổ đó chuyển sang mục *Chờ ngày hẹn*, trang thôi giục; tới ngày thì nằm trên cùng ở *Trại hôm nay*. Đèn xấu đi sau lần mở thì trang vẫn giục như thường. Muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
 
 | Bạn thấy | Nghĩa là | Làm ngay | Mở xem lại |
 | --- | --- | --- | --- |
@@ -465,7 +467,30 @@ Sau vài lần, trang ghi ngay dưới danh sách: *mở theo lời nhắc 4 l�
 
 Các phiếu này gom từ tài liệu ghi ngay dưới mỗi phiếu, chưa có người nuôi hay cán bộ thú y nào xem lại giúp nhóm. Chúng giúp nhận ra điều đáng ngờ và biết việc đầu tiên phải làm, không thay cán bộ thú y.
 
-## 9. Nuôi ong nội
+## 9. Quay mật, dời trại, chia đàn: ghi một lần cho máy biết
+
+> **Mục tiêu:** làm việc gì trong năm thì đèn cũng không báo nhầm, và tới ngày có người nhắc mở xem.\
+> **Điểm nhấn:** một lần bấm ghi được cho cả trại. Tổ nào im tiếng thì máy vẫn báo ngay, dù đèn đang nghỉ.
+
+Máy chỉ nghe thấy tiếng đổi, không biết vì sao đổi. Quay mật, dời trại hay chia đàn cũng làm tiếng của tổ khác đi. Làm xong, bấm **Ghi việc vừa làm** dưới danh sách *Trại của tôi*, chọn cả trại, một khu hay một tổ, rồi chọn việc:
+
+| Vừa làm | Đèn | Để ý | Trang hẹn |
+| --- | --- | --- | --- |
+| **Quay mật, cho ăn, thêm hay rút cầu** | Đèn nghỉ một ngày, vì đàn còn xáo động. | Đừng quay cầu có micro: đó là cầu con ở giữa thùng. Trả mỗi cầu về đúng đàn của nó. | Không |
+| **Đặt thuốc trị ve** | Đèn nghỉ một ngày, vì đàn còn xáo động. | Thuốc là axit formic thì rút micro ra trước: axit ăn mòn kim loại. Hết đợt thuốc, mở xem chúa và trứng còn không, rồi gắn micro lại đúng chỗ cũ. | Không |
+| **Thay chúa** | Đèn có thể đỏ nhiều ngày: đàn chưa nhận chúa thì kêu như lúc mất chúa. Trong lúc đó trang không giục mở tổ. | Giữ nguyên tiếng lúc khỏe: đàn nhận chúa rồi thì tiếng về lại như cũ. | 7 ngày sau: Chúa mới đã đẻ chưa? Tìm trứng mới. |
+| **Dời trại đi chỗ khác** | Đèn tắt tới khi có tiếng khỏe mới: chỗ mới, tiếng xung quanh khác, tiếng khỏe cũ thôi dùng. | Chở êm, tránh va đập: xóc mạnh thì ong dễ bỏ đi, chúa dễ bị thương. | 3 ngày sau: Chúa và trứng mới còn không? Còn thì lấy lại tiếng khỏe. |
+| **Chia đàn** | Đèn tắt tới khi có tiếng khỏe mới: đàn nay ít ong hơn, tiếng khỏe cũ thôi dùng. | Ghi cho cả hai thùng. Thùng không có chúa thì đợi thấy trứng của chúa mới rồi hãy lấy tiếng khỏe. | 7 ngày sau: Thùng này đã có chúa, có trứng mới chưa? |
+| **Nhập đàn** | Đèn tắt tới khi có tiếng khỏe mới: hai đàn thành một, tiếng khỏe cũ thôi dùng. | Nhập lúc chập tối. Thùng nay để trống thì xóa khỏi sổ, để máy khỏi báo im tiếng. | 7 ngày sau: Đàn đã yên chưa, có trứng mới chưa? |
+
+- **Có trạm thì trạm cũng biết.** Tin mỗi sáng thôi giục những tổ đó, ghi rõ tổ nào đang nghỉ đèn, tổ nào chờ tới ngày.
+- **Dời trại xong thì làm gì?** Ba ngày sau, trang nhắc từng tổ. Mở ra thấy chúa thì bấm **Lưu, lấy tiếng khỏe từ giờ**, hôm sau đèn dùng lại được. Trong mấy ngày đầu chưa có tiếng để so, nên tự nhìn: ong còn ra vào cửa không.
+- **Mùa mật quay liên tục thì sao?** Quay mười ngày một lần thì đèn nghỉ một ngày trong mười. Chín ngày còn lại vẫn như thường.
+- **Nhóm chưa tìm thấy ai đo** tiếng ong xáo động bao lâu sau những việc này. Một ngày là lấy theo luật sau mưa to; ba ngày và bảy ngày là nhóm tự đặt ([câu 43 phần phản biện](phan_bien.md#43-quay-mật-dời-trại-chia-đàn-thay-chúa-thì-đèn-có-còn-dùng-được-không)).
+
+Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) (tránh va đập khi chuyển thùng, trả cầu về đúng đàn, nhập đàn lúc chập tối); theo PubMed: [bài của một nhóm nghiên cứu enzyme giải độc ở ong, 2022](https://doi.org/10.3389/finsc.2022.829869) (người nuôi báo mất chúa sau khi dùng axit formic).
+
+## 10. Nuôi ong nội
 
 > **Mục tiêu:** biết phần nào của Nghe Tổ dùng được cho ong nội, và ong nội cần để ý thêm chỗ nào.\
 > **Điểm nhấn:** không dùng đèn xanh, vàng, đỏ cho ong nội. Mở theo lịch; máy chỉ báo khi tổ gần như im tiếng.
@@ -496,7 +521,8 @@ Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e
 
 | Thấy | Có thể là vì | Làm gì |
 | --- | --- | --- |
-| Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, máy nổ hay loa chạy sát thùng, hay vừa lấy mật | Chờ đủ 24 giờ khô ráo, yên tiếng rồi xem lại đèn |
+| Đèn đỏ nhưng chúa vẫn còn | Vừa mưa to, gió lớn, máy nổ hay loa chạy sát thùng | Chờ đủ 24 giờ khô ráo, yên tiếng rồi xem lại đèn |
+| Vừa quay mật, cho ăn, đặt thuốc mà đèn đổi màu | Đàn còn xáo động | Bấm **Ghi việc vừa làm** ([mục 9](#9-quay-mật-dời-trại-chia-đàn-ghi-một-lần-cho-máy-biết)): đèn nghỉ một ngày rồi sáng lại |
 | Đèn đỏ hoài mà lần nào mở ra tổ cũng khỏe | Tiếng lúc khỏe ghi khi có máy nổ, loa chạy gần, hôm mưa gió, hay chưa đủ mười hai bản: mọi ngày sau đều đem so với một cái mốc sai | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe** để bỏ tiếng cũ, rồi ghi vào ngày khô ráo, yên tiếng (bước 2). Hai lần đỏ liền mà mở ra đều khỏe thì sổ của tổ tự hỏi bạn chuyện này |
 | Đổi sang micro loại khác xong thì đèn đổi hẳn | Máy đang so với tiếng của micro cũ | Mở sổ của tổ, bấm **Ghi lại tiếng khỏe**, rồi làm lại bước 2. Lần sau mua đúng loại đang dùng thì khỏi phải làm việc này |
 | Vừa thả chúa mới, đèn vẫn đỏ | Đàn chưa nhận chúa; máy không phân biệt được với mất chúa | Chúa còn trong lồng thì giữ thêm; xem lại sau 24 giờ |
@@ -506,4 +532,4 @@ Nguồn: [FAO, nuôi ong nội ở châu Á](https://www.fao.org/4/x0083e/x0083e
 | Máy ghi mất điện giữa lúc đang ghi | Tệp bị bỏ dở | Cứ để trong thẻ: phần đã ghi vẫn nghe được, một tệp hỏng không làm hỏng các tệp khác |
 | Sổ mất hết | Xóa dữ liệu trình duyệt, hoặc đổi điện thoại | Bấm **Mở sổ đã lưu**, chọn tệp *Sao lưu sổ* gần nhất ([mục 4](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần)) |
 
-Trang chưa được thử với người nuôi thật ở Việt Nam. Mọi số đo là trên ong ngoại (*Apis mellifera*); ong nội thì xem [mục 9](#9-nuôi-ong-nội).
+Trang chưa được thử với người nuôi thật ở Việt Nam. Mọi số đo là trên ong ngoại (*Apis mellifera*); ong nội thì xem [mục 10](#10-nuôi-ong-nội).

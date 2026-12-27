@@ -1310,6 +1310,24 @@ html[data-sun="on"] .fd-play {
 .fd-setup__bee .hv-in {
   min-width: 190px;
 }
+/* what was done to a hive or to the whole yard */
+.fd-work {
+  display: grid;
+  gap: 4px;
+}
+.fd-work span {
+  color: var(--u-text-2);
+  font-size: 15px;
+}
+.fd-card .fd-finds .hv-btn {
+  min-height: 52px;
+  line-height: 1.3;
+}
+.fd-begin1 {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
 .fd-walk__lot {
   display: grid;
   gap: 6px;
@@ -1372,6 +1390,7 @@ html[data-sun="on"] .fd-play {
 .fd-doubt li {
   display: grid;
   gap: 2px;
+  align-content: start;
   padding: 12px 0 16px;
   border-top: 1px solid var(--line);
   line-height: 1.45;

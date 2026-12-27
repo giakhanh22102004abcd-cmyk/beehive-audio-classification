@@ -25,20 +25,46 @@ export function start(app, K) {
       dayOf,
       inZone,
     } = K;
-  function found(h, what, { way = 0, again = '', ask = '' } = {}) {
+  function found(h, what, { way = 0, again = '', ask = '', well = false } = {}) {
     const s = stateOf(h),
       yard = { alarm: 0, watch: 0, ok: 0, none: 0 };
     for (const x of app.hives()) yard[x === h ? s.state : stateOf(x).state]++;
     (h.checks ??= []).push({
       t: app.B.localTime(Date.now()),
       found: what,
-      st: needOf(s),
+      st: s.hush ? 'hush' : s.state,
       score: s.mon.score ?? null,
       yard, // how many hives stood under each lamp: without it nobody can say how much the lamps miss (docs/thu_o_trai.md)
       ...(h.lot === today() ? { pick: 1 } : {}), // drawn by lot, not by its lamp
       ...(again ? { way, again, ask } : {}), // the day to look again, and what for
+      ...(well ? { well: 1 } : {}), // its healthy sound is taken from now on
     });
+    if (well) for (const e of h.entries) e.mark = false;
     app.save(h);
+    app.tellStation?.();
+  }
+  /** What else was done to one hive or to many (WORKS in src/beehive/keeper.py): into their notebooks, with the day of the next look; the healthy
+   *  sound goes where it is now another colony's, or another place's. */
+  function did(hives, what) {
+    const w = K.WORKS[what],
+      t = app.B.localTime(Date.now()),
+      day = new Date();
+    day.setDate(day.getDate() + w.days);
+    for (const h of hives) {
+      const s = stateOf(h);
+      (h.checks ??= []).push({
+        t,
+        found: what,
+        st: needOf(s) === 'hush' ? 'hush' : s.state,
+        score: s.mon.score ?? null,
+        ...(w.days ? { way: 0, again: app.B.localTime(day.getTime()).slice(0, 10), ask: w.ask } : {}),
+      });
+      if (!w.anew) continue;
+      for (const e of h.entries) e.mark = false;
+      h.told = 'ok';
+    }
+    app.save(hives.length === 1 ? hives[0] : null);
+    app.redraw();
     app.tellStation?.();
   }
   /** Another microphone, or another place for it, hears another sound: the healthy sound of before says nothing any more.
@@ -50,8 +76,9 @@ export function start(app, K) {
     app.redraw();
   }
   /** The only honest measure of "right": the lamp against what the keeper found when he opened. */
-  function kept(list) {
-    const still = list.filter((c) => c.st === 'hush' && c.found !== 'unsure'), // not a call about the queen: counted by itself
+  function kept(all_) {
+    const list = all_.filter((c) => !app.B.isWork(c)), // taking honey says nothing of what the lamp was worth
+      still = list.filter((c) => c.st === 'hush' && c.found !== 'unsure'), // not a call about the queen: counted by itself
       gone = still.filter((c) => c.found === 'empty').length,
       all = list.filter((c) => !['unsure', 'empty'].includes(c.found) && c.st !== 'none' && c.st !== 'hush'),
       warned = all.filter((c) => c.st !== 'ok'),
@@ -141,16 +168,19 @@ export function start(app, K) {
         // without a healthy sound the rule counts nothing yet; the keeper still wants to see what he has brought
         lately = marks
           ? s.mon.recordings || 0
-          : all.filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR).length,
-        c = h.checks || [],
+          : app.B.counting(h).filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR)
+              .length,
+        done = h.checks || [], // all that was written of it
+        c = done.filter((x) => !app.B.isWork(x)), // the times somebody looked into it
         score = kept(c),
-        after = c.slice(c.map(lostQueen).lastIndexOf(true) + 1), // the openings since the last queen trouble
+        queen = done.filter((x) => x.found === 'requeened' || !app.B.isWork(x)),
+        after = queen.slice(queen.map((x) => lostQueen(x) || x.found === 'requeened').lastIndexOf(true) + 1), // the openings since the last queen trouble, or since she was changed
         calm = after.at(-1)?.found === 'queen',
         reds = after.filter((x) => x.st === 'alarm' && wall(x.t) > since).slice(-2),
         // eggs again after queen trouble: the sound comes back later than the queen, at one hive the lamp was lit until the fifth day (question 28)
         healing =
           calm &&
-          after.length < c.length &&
+          after.length < queen.length &&
           reds.at(-1)?.found === 'queen' &&
           wall(reds.at(-1).t) - wall(after.find((x) => x.found === 'queen').t) <= 7 * DAY,
         twice = calm && !healing && reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
@@ -159,7 +189,7 @@ export function start(app, K) {
       html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
       const lamps = h.bee
         ? []
-        : monitorLocal(h.entries).series.map((x) => ({
+        : monitorLocal(app.B.counting(h)).series.map((x) => ({
             ms: wall(x.t),
             state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
           }));
@@ -176,16 +206,16 @@ export function start(app, K) {
         rest,
         `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ cuối</dt><dd>${lately}<span> bản, cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, ${marks < R.mark_hours ? `cần đủ ${R.mark_hours}` : 'đủ rồi'}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
         ${age > TRIED ? `<p class="hv-hint">Tiếng lúc khỏe đã ${age} ngày. Nhóm mới thử tới ${TRIED} ngày; lâu hơn thì chưa ai biết đèn còn đúng tới đâu, nên vẫn mở tổ theo lịch.</p>` : ''}
-        <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button></div>
-        ${c.at(-1)?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(c.at(-1).again)}:</b> ${esc(c.at(-1).ask)}</p>` : ''}
+        <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button><button type="button" class="hv-btn" data-one-work>Ghi việc vừa làm</button></div>
+        ${s.checked?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(s.checked.again)}:</b> ${esc(s.checked.ask)}</p>` : ''}
         ${
-          c.length
-            ? `<div class="hv-block"><p class="hv-block__t">Những lần đã mở</p><ul class="fd-one__log">${c
+          done.length
+            ? `<div class="hv-block"><p class="hv-block__t">Những lần đã mở, những việc đã làm</p><ul class="fd-one__log">${done
                 .slice(-4)
                 .reverse()
                 .map(
                   (x) =>
-                    `<li><i class="fd-lamp" data-st="${x.st === 'hush' ? 'alarm' : x.st}"></i><span>${stamp(x.t)}</span><b>${FOUND[x.found]}</b></li>`,
+                    `<li><i class="fd-lamp" data-st="${x.st === 'hush' ? 'alarm' : x.st}"></i><span>${stamp(x.t)}</span><b>${FOUND[x.found]}${x.well ? ', lấy tiếng khỏe từ đó' : ''}</b></li>`,
                 )
                 .join('')}</ul>${score ? `<p class="hv-hint">Ở tổ này: ${score}.</p>` : ''}${
                 twice
@@ -228,6 +258,7 @@ export function start(app, K) {
       if (!b || !h) return;
       const k = b.dataset;
       if (k.oneVisit) app.goVisit(h.id, Number(k.oneVisit));
+      else if ('oneWork' in k) K.card?.open('work', h.id);
       else if (k.oneMark) app.toggleMark(h, k.oneMark);
       else if (k.oneDel) app.removeEntry(h, k.oneDel);
       else if ('oneCsv' in k) app.saveCsv(h);
@@ -244,5 +275,5 @@ export function start(app, K) {
     app.redraw();
   }
   notebook();
-  return { found, kept };
+  return { found, did, kept };
 }

@@ -59,7 +59,7 @@ def test_a_whole_yard_of_native_bees_is_said_once(tmp_path):
 def test_without_healthy_sound_or_recordings_a_native_hive_hears_what_every_hive_hears():
     entry = lambda h, **k: {"t": (NOW - timedelta(hours=h)).isoformat(timespec="minutes"), "score_raw": 0.1, "loud": -30.0, "mark": False, "file": "x", **k}   # noqa: E731
     healthy = [entry(300 + i, mark=True) for i in range(4)]
-    assert lamp_of([entry(1)], RULES, NOW, native=True)["do"] == "ghi tiếng lúc khỏe"
+    assert lamp_of([entry(1)], RULES, NOW, native=True)["do"] == "lấy tiếng lúc khỏe"
     assert lamp_of([*healthy, entry(60)], RULES, NOW, native=True)["do"] == "không có bản ghi"
     for entries in ([*healthy, entry(1)], [*healthy, *(entry(i) for i in range(12))]):
         v = lamp_of(entries, RULES, NOW, native=True)

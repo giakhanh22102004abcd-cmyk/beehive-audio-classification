@@ -338,6 +338,21 @@ Tìm qua PubMed ngày 27/12/2026, trừ hai dòng ghi FAO và Lạng Sơn.
 - **Đọc tới đâu.** Bài của Mattila 2020 đọc các đoạn nói về Việt Nam trong toàn văn; các bài khác trên PubMed đọc phần tóm tắt; bảng của Park đọc ngay trên trang của bài; chương 4 của FAO đọc qua công cụ đọc trang.
 - **Với Nghe Tổ.** Chỉ dùng được con số nhịp cánh để thử ([vòng 31](nhat_ky_chung_cat.md#vòng-31-lần-55-27122026-tiếng-cao-như-ong-nội-thì-đèn-còn-đúng-không)). Không bài nào trong số này ghi tiếng ong nội kèm tình trạng của ong chúa.
 
+### 30. Quay mật, dời trại, chia đàn, trị ve: tiếng đổi bao lâu, phải để ý gì
+
+Tìm qua PubMed ngày 28/12/2026 với các từ mở tổ, xáo động, chuyển trại, quay mật, axit formic, giới thiệu chúa; và đọc lại tài liệu của Lạng Sơn.
+
+| Điều tìm được | Nguồn |
+| --- | --- |
+| Gõ vào thùng thì nhiệt độ trong tổ tăng hơn 5 °C, CO₂ tăng, độ ẩm giảm chừng 10%: đàn phản ứng rõ khi bị quấy | [Bài về bảng cảm biến không dây cho tổ ong, Sensors 2026](https://doi.org/10.3390/s26061846) |
+| Nhiều người nuôi báo ong chết, con non hỏng và mất chúa sau khi dùng axit formic | [Frontiers in Insect Science 2022](https://doi.org/10.3389/finsc.2022.829869) |
+| Đàn chở đi theo mùa hoa có nhiều ve và *Nosema ceranae* hơn đàn đứng yên | [Microorganisms 2020](https://doi.org/10.3390/microorganisms9010022) |
+| Trại lớn chuyển đàn từ tháng 1 đến tháng 7 để lấy mật; va đập khi chuyển thùng làm ong bốc bay; quay khi chừng 90% số ô đã vít nắp, không quay cầu có chúa, không rũ cầu nhiều ấu trùng, trả cầu về đúng đàn; nhập đàn lúc chập tối, sáng hôm sau rút ván ngăn | [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/20240411/flatten-3__Tai_lieu_huong_dan_ky_thuat_nuoi_ong_83a7d.pdf) |
+
+- **Đọc tới đâu.** Ba bài trên PubMed đọc phần tóm tắt; tài liệu Lạng Sơn đọc qua công cụ đọc trang. Tài liệu ấy không nói tới nơi mới mấy ngày thì mở kiểm tra, cũng không nói gì về ve.
+- **Không tìm thấy** phép đo nào cho biết tiếng ong xáo động bao lâu sau khi mở tổ, quay mật hay chở đi.
+- **Với Nghe Tổ.** Đèn nghỉ 24 giờ là mượn luật sau mưa to; ba ngày sau khi dời và bảy ngày sau khi chia, nhập, thay chúa là nhóm tự đặt ([câu 43](../../docs/phan_bien.md#43-quay-mật-dời-trại-chia-đàn-thay-chúa-thì-đèn-có-còn-dùng-được-không)).
+
 ## Rút ra cho Nghe Tổ
 
 > **Mục tiêu:** từ tài liệu tới việc đã làm.\

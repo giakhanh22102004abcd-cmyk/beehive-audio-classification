@@ -183,12 +183,17 @@ const real = (t) => {
   return !Number.isNaN(x.getTime()) && x.toISOString().slice(0, 16) === s;
 };
 const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'empty', 'unsure']; // as src/beehive/keeper.py names them
+/** What a keeper does to a hive besides looking into it (WORKS in keeper.py): after the first three the healthy sound of before is another
+ *  colony's or another place's, after the next two the lamp rests for a day. */
+export const ANEW = ['moved', 'split', 'joined'],
+  RESTS = ['honey', 'drug'];
+const WORKS = [...ANEW, ...RESTS, 'requeened'];
 const LAMPS = ['alarm', 'watch', 'ok', 'none'],
   ASKED = ['hush', ...LAMPS]; // what an opening answered: a hive that had fallen silent shows red too
 const number = (x) => typeof x === 'number' && Number.isFinite(x);
 /** One opening of a hive as the file tells it, or null: what was found, the lamp of that moment, the day agreed for another look. */
 function opening(c) {
-  if (!real(c?.t) || !FOUND.includes(c.found) || !ASKED.includes(c.st)) return null;
+  if (!real(c?.t) || ![...FOUND, ...WORKS].includes(c.found) || !ASKED.includes(c.st)) return null;
   return {
     t: c.t.slice(0, 16),
     found: c.found,
@@ -198,10 +203,43 @@ function opening(c) {
       ? { way: Number(c.way) || 0, again: c.again, ask: typeof c.ask === 'string' ? c.ask.slice(0, 200) : '' }
       : {}),
     ...(c.pick ? { pick: 1 } : {}),
+    ...(c.well && c.found === 'queen' ? { well: 1 } : {}),
     ...(c.yard && LAMPS.every((k) => number(c.yard[k]))
       ? { yard: Object.fromEntries(LAMPS.map((k) => [k, c.yard[k]])) }
       : {}),
   };
+}
+// ---- what the openings of a hive say about its lamp: the rules of src/beehive/openings.py, held together by tests/test_in_browser.py
+export const isWork = (c) => WORKS.includes(c?.found);
+/** The entry whose day counts: the last look into the hive, or a later work that asks for one. Taking honey puts off no appointment. */
+export const agreed = (checks = []) => checks.filter((c) => !isWork(c) || c.again).at(-1) || null;
+/** An hour after the opening the bees have calmed down: from then on the healthy sound is taken. */
+export const settled = (t) => new Date(Date.parse(`${t}Z`) + 3600e3).toISOString().slice(0, 16);
+/** Since when a hive's recordings count for its lamp, and the opening with which its healthy sound was begun on the phone; '' for never. */
+export function renewed(checks = []) {
+  const last = (test) => checks.reduce((a, c) => (test(c) && c.t > a ? c.t : a), ''),
+    anew = last((c) => ANEW.includes(c.found)),
+    well = last((c) => c.well);
+  return well && well >= anew ? { since: settled(well), well } : { since: anew, well: '' };
+}
+/** The recordings that a hive's lamp rests on: all of them, or those made since it became another colony, or stood in another place. Not one
+ *  from tomorrow or later: that recorder's clock is wrong (AHEAD in src/beehive/station.py). */
+export function counting(h) {
+  const { since } = renewed(h.checks),
+    ahead = localTime(Date.now() + 24 * 3600e3);
+  return h.entries.filter((e) => e.t >= since && e.t <= ahead);
+}
+/** Is a recording of that moment one of the healthy sound being taken: from then on, until there are ``hours`` of them? */
+export function takes(h, t, hours) {
+  const { since, well } = renewed(h.checks);
+  return !!well && t >= since && h.entries.filter((e) => e.mark && e.t >= since).length < hours;
+}
+/** The work that lets a hive's lamp rest now, and until when: { found, t, until }, or null. ``now``: the clock on the wall, as the notebook writes it. */
+export function resting(checks = [], hours, now) {
+  const last = checks.filter((c) => RESTS.includes(c.found)).at(-1);
+  if (!last) return null;
+  const until = new Date(Date.parse(`${last.t}Z`) + hours * 3600e3).toISOString().slice(0, 16);
+  return now < until ? { found: last.found, t: last.t, until } : null;
 }
 /** What other phones of the yard have written of a hive joins what this one has. Null where nothing is new. */
 export function joined(mine = [], theirs = []) {

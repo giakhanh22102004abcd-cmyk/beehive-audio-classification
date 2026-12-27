@@ -232,7 +232,7 @@ function fromEntry(e) {
 }
 
 async function monitorOf(h) {
-  const entries = (h ? h.entries : []).map((e) => ({
+  const entries = (h ? B.counting(h) : []).map((e) => ({
     t: e.t,
     score_raw: e.score_raw,
     mark: !!e.mark,
@@ -279,6 +279,7 @@ const tools = {
     monitorLocal,
     reason,
     byTimeDesc,
+    counting: B.counting,
   },
   { mount, drawChart, legend, meter } = chart.start(tools),
   { analysisHTML, wireStrip, wireSound } = analysis.start({ ...tools, meter }),
@@ -737,7 +738,7 @@ function csvOf(h, mon) {
       ...SENSORS.map((s) => s[0]),
     ],
   ];
-  const later = h.entries
+  const later = B.counting(h)
     .filter((e) => !e.mark && Number.isFinite(e.score_raw) && !Number.isNaN(wall(e.t)))
     .sort((a, b) => wall(a.t) - wall(b.t));
   const day = new Map(later.map((e, i) => [e.id, mon.series[i]]));
@@ -802,7 +803,7 @@ function removeHive(h) {
 function saveCsv(h) {
   const a = document.createElement('a');
   a.href = URL.createObjectURL(
-    new Blob(['\ufeff', csvOf(h, monitorLocal(h.entries))], { type: 'text/csv;charset=utf-8' }),
+    new Blob(['\ufeff', csvOf(h, monitorLocal(B.counting(h)))], { type: 'text/csv;charset=utf-8' }),
   );
   a.download = `so-to-${h.name.replace(/[^\p{L}\p{N}]+/gu, '-').toLowerCase() || 'to'}.csv`;
   a.click();
@@ -1076,6 +1077,7 @@ form.addEventListener('submit', async (ev) => {
       { t, mark: markIn.checked, file: picked.name, size: picked.size, sensors },
       (done, all) => say(`Đang phân tích: ${done} trên ${all} đoạn.`, 'wait'),
     );
+    if (!e.mark && e.score_raw != null) e.mark = B.takes(h, e.t, R.mark_hours); // the healthy sound was begun from the phone
     pictures.set(e.id, paint());
     voices.set(e.id, URL.createObjectURL(picked.blob));
     h.entries.push(e);
@@ -1185,7 +1187,8 @@ async function toTechnical(row) {
 function fromStation(list) {
   let news = false;
   const first = !book.hives.length;
-  const listed = new Set(list.map((s) => s.id));
+  const listed = new Set(list.map((s) => s.id)),
+    healthy = (entries) => entries.reduce((a, e) => (e.mark ? a + e.t : a), ''); // another healthy sound is news as well
   for (const { checks = [], ...s } of list) {
     // a hive whose folder has moved to another zone comes under another id: what the keeper found in it goes along
     const h =
@@ -1206,7 +1209,8 @@ function fromStation(list) {
       (h.zone || '') === (s.zone || '') &&
       (h.bee || '') === (s.bee || '') &&
       h.entries.length === s.entries.length &&
-      h.entries.at(-1)?.t === s.entries.at(-1)?.t
+      h.entries.at(-1)?.t === s.entries.at(-1)?.t &&
+      healthy(h.entries) === healthy(s.entries)
     )
       continue;
     if (book.current === h.id) book.current = s.id;

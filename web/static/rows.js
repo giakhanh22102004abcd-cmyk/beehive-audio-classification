@@ -46,7 +46,7 @@ export function start(app, K) {
       );
     return inOrder.map((h) => {
       const s = stateOf(h),
-        last = (h.checks || []).at(-1),
+        last = app.B.agreed(h.checks),
         due = s.hush && last?.st !== 'hush' ? null : dueOf(last), // silent since that opening: the day agreed then can wait
         idle = idleOf(h);
       return {
@@ -56,6 +56,7 @@ export function start(app, K) {
         state: s.state,
         hush: !!s.hush,
         native: !!s.native,
+        rest: !!s.rest,
         bee: h.bee || '',
         softer: s.softer,
         score: s.mon.score,
@@ -71,8 +72,8 @@ export function start(app, K) {
         checked: last,
         due,
         // opened for this very lamp, and a day agreed for the next look: until then nobody is sent there again. A lamp
-        // that has turned worse since that opening is news, and calls.
-        wait: !due && lit(s) && !!last?.again && RANK[last.st] <= RANK[needOf(s)],
+        // that has turned worse since that opening is news, and calls. After a new queen, a move or another such work only silence does.
+        wait: !due && !!last?.again && (app.B.isWork(last) ? !s.hush : lit(s) && RANK[last.st] <= RANK[needOf(s)]),
         idle,
         turn: !due && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
         lot: h.lot === today(),
@@ -91,7 +92,8 @@ export function start(app, K) {
       still = some(true),
       red = some(false),
       native = rows.filter((r) => r.native && !r.wait).length,
-      dark = n('none') - native; // too few recordings
+      rest = rows.filter((r) => r.rest && !r.wait && !r.due).length, // disturbed within the last day
+      dark = n('none') - native - rows.filter((r) => r.rest && !r.wait).length; // too few recordings
     if (!rows.length) return 'Trại của bạn chưa có tổ nào.';
     return [
       still ? `${still} tổ gần như im tiếng, ra xem ngay.` : '',
@@ -102,13 +104,16 @@ export function start(app, K) {
           ? ''
           : native && native === rows.filter((r) => !r.wait).length
             ? `Ong nội: không tổ nào im tiếng${late ? '' : ', chưa tổ nào tới lịch mở'}.`
-            : dark === rows.length
-              ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
-              : n('watch')
-                ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
-                : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${dark ? `; ${dark} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+            : (rest || wait) && rest + wait === rows.length
+              ? ''
+              : dark === rows.length
+                ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
+                : n('watch')
+                  ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
+                  : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${dark ? `; ${dark} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
       late && !red && !due && !still ? `${late} tổ tới lịch mở định kỳ.` : '',
-      wait ? `${wait} tổ đã mở, chờ ngày hẹn.` : '',
+      rest ? `${rest} tổ vừa bị xáo động, đèn nghỉ một ngày.` : '',
+      wait ? `${wait} tổ chờ ngày hẹn.` : '',
     ]
       .filter(Boolean)
       .join(' ');

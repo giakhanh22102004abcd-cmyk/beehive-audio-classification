@@ -33,7 +33,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         r.turn && round.includes(r)
           ? `<b>Tới lịch mở định kỳ.</b> ${r.idle} ngày chưa mở. Nhìn cả bệnh và ve.`
           : r.wait
-            ? `<b>Đã mở, chờ ngày hẹn.</b> Xem lại ngày ${r.checked.again.split('-').reverse().slice(0, 2).map(Number).join('/')}.`
+            ? `<b>Chờ ngày hẹn.</b> Xem lại ngày ${r.checked.again.split('-').reverse().slice(0, 2).map(Number).join('/')}.`
             : `<b>${esc(r.title)}.</b> ${r.due ? `Tới hẹn: ${esc(r.due.ask)} ` : ''}${esc(r.reason)} ${esc(r.how)}`,
       d = new Date();
     return put(

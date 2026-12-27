@@ -1,8 +1,12 @@
-"""What was found when a hive was opened, kept at the station: every phone of the yard sees it, and the morning's message
-stops calling for a hive that somebody has opened already, until the day agreed for another look.
+"""What was found when a hive was opened, and what else was done to it, kept at the station: every phone of the yard sees it, and the
+morning's message stops calling for a hive that somebody has opened already, until the day agreed for another look.
 
 One file beside the station's notebook: ``{"Khu A/To 1": [{"t": "2026-12-27T07:40", "found": "cells", "st": "alarm", "again":
 "2027-01-24", "ask": "..."}]}``. The shape of one opening is the page's own (``opening`` in web/static/book.js).
+
+Two things written on a phone change what a lamp rests on, so that nobody has to go to the station's computer and move files:
+a work after which the healthy sound of before is another colony's or another place's (``keeper.WORKS``, ``anew``), and an opening
+that found the queen with ``well``: the recordings from an hour after it are the new healthy sound (``counted``).
 """
 
 from __future__ import annotations
@@ -10,16 +14,18 @@ from __future__ import annotations
 import json
 import os
 import threading
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
-from .keeper import FOUND
+from .keeper import FOUND, REST, WORKS
 
 FILE = "so-mo-to.json"
 NEED = ("alarm", "watch", "none", "ok")   # the lamps, the most urgent first, as web/static/keeper.js ranks them
 ASKED = ("hush", *NEED)                   # what an opening answered: a hive that had fallen silent shows red too, and is more urgent (hush.py)
 MOST = 200        # openings kept for one hive: years of them, even with one every week
 FARTHEST = 60     # days: no finding of the page asks for another look later than in a month
+SETTLED = timedelta(hours=1)   # the bees are left to calm down before the healthy sound begins
+HEALTHY = 12      # recordings of it: ``mark_hours`` of the model's card
 _one = threading.Lock()   # two phones may write at the same moment
 
 
@@ -50,7 +56,7 @@ def opening(c: object) -> dict | None:
     if not isinstance(c, dict):
         return None
     found, lamp, score, standing = c.get("found"), c.get("st"), c.get("score"), c.get("yard")
-    if not isinstance(found, str) or found not in FOUND or not isinstance(lamp, str) or lamp not in ASKED:
+    if not isinstance(found, str) or found not in FOUND | WORKS or not isinstance(lamp, str) or lamp not in ASKED:
         return None
     number = lambda x: isinstance(x, (int, float)) and not isinstance(x, bool) and abs(x) < 1e6  # noqa: E731
     try:
@@ -63,6 +69,7 @@ def opening(c: object) -> dict | None:
     return {"t": t.isoformat(timespec="minutes"), "found": found, "st": lamp, "score": score if number(score) else None,
             **({"way": int(c["way"]) if number(c.get("way")) else 0, "again": again.isoformat(), "ask": str(c.get("ask") or "")[:200]} if again else {}),
             **({"pick": 1} if c.get("pick") else {}),
+            **({"well": 1} if c.get("well") and found == "queen" else {}),
             **({"yard": {k: standing[k] for k in NEED}} if isinstance(standing, dict) and all(number(standing.get(k)) for k in NEED) else {})}
 
 
@@ -89,6 +96,45 @@ def moved(yard: Path, old: str, new: str) -> None:
             whole(Path(yard) / FILE, json.dumps(book, ensure_ascii=False, indent=1) + "\n")
 
 
+def agreed(them: list[dict]) -> dict | None:
+    """The entry whose day counts: the last look into the hive, or a later work that asks for one. Taking honey puts off no appointment."""
+    return next((c for c in reversed(them) if c["found"] in FOUND or c.get("again")), None)
+
+
+def resting(them: list[dict], now: datetime) -> tuple[str, datetime, datetime] | None:
+    """The hive was disturbed within the last ``REST`` hours, by a work that leaves its healthy sound as it is: which, when, and until when the lamp rests."""
+    last = next((c for c in reversed(them) if c["found"] in WORKS and not WORKS[c["found"]].anew and not WORKS[c["found"]].days), None)
+    if last is None:
+        return None
+    since = datetime.fromisoformat(last["t"])
+    until = since + timedelta(hours=REST)
+    return (last["found"], since, until) if now < until else None
+
+
+def renewed(them: list[dict]) -> tuple[str, str]:
+    """Since when a hive's recordings count for its lamp, and the opening with which its healthy sound was begun on the phone: moments as the
+    notebook writes them, or ''. The bees have an hour to calm down after that opening."""
+    anew = max((c["t"] for c in them if c["found"] in WORKS and WORKS[c["found"]].anew), default="")
+    well = max((c["t"] for c in them if c.get("well")), default="")
+    if not well or well < anew:
+        return anew, ""
+    return (datetime.fromisoformat(well) + SETTLED).isoformat(timespec="minutes"), well
+
+
+def counted(entries: list[dict], them: list[dict], hours: int = HEALTHY) -> list[dict]:
+    """The recordings of a hive with the healthy ones marked as they count now. What a keeper has put into the folder ``khoe`` since then comes
+    first; else the first ``hours`` recordings with bees in them, from an hour after the opening that found the queen; else none, until
+    there are some. ``box`` keeps where a file lies whose mark is not that of its folder."""
+    since, well = renewed(them)
+    if not since:
+        return entries
+    here = {id(e) for e in entries if e["mark"] and e["t"] >= since}
+    if not here and well:
+        after = sorted((e for e in entries if e["t"] >= since and e.get("score_raw") is not None), key=lambda e: e["t"])
+        here = {id(e) for e in after[:hours]}
+    return [e if bool(e["mark"]) == (id(e) in here) else {**e, "mark": id(e) in here, "box": bool(e["mark"])} for e in entries]
+
+
 def due(last: dict | None, today: str) -> int | None:
     """The day agreed at the last opening has come: for how many days it has been waiting, else None."""
     if not last or not last.get("again") or last["again"] > today:
@@ -98,5 +144,8 @@ def due(last: dict | None, today: str) -> int | None:
 
 def waits(last: dict | None, lamp: str, today: str) -> bool:
     """Opened for this very lamp, and the day agreed for another look is still to come: until then nobody is sent there. A lamp
-    that has turned worse since that opening is news, and calls. The same rule stands in web/static/rows.js."""
-    return bool(last and last.get("again", "") > today and lamp in ASKED[:3] and ASKED.index(last["st"]) <= ASKED.index(lamp))
+    that has turned worse since that opening is news, and calls. After a new queen, a move or another such work nothing but silence calls
+    before that day. The same rule stands in web/static/rows.js."""
+    if not last or last.get("again", "") <= today:
+        return False
+    return lamp != "hush" if last["found"] in WORKS else lamp in ASKED[:3] and ASKED.index(last["st"]) <= ASKED.index(lamp)

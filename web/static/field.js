@@ -120,7 +120,7 @@ export async function start(app) {
   /** A whole memory card at once, a yard set up in one go, the notebook put into a file (card.js). */
   async function openCard() {
     const m = await import(at(D.files.card));
-    K.card = m.start({ ...app, own: () => app.own(), stateOf, touch });
+    K.card = m.start({ ...app, own: () => app.own(), stateOf, touch, did: K.did, works: K.WORKS, rest: D.keeper.rest });
     app.aboutOf = (file) => m.aboutOf(file, app.B);
     app.takeCard = K.card.take;
     app.listening = () => K.card.busy;

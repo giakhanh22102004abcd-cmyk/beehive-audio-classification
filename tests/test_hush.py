@@ -149,7 +149,7 @@ def test_the_morning_letter_puts_the_silent_hive_first_until_somebody_has_looked
     assert s.today()["hush"] == ["Khu A/To 1"]                                                              # opened for the queen two days ago, and silent since: news
     assert openings.add(yard, "Khu A/To 1", openings.opening(looked))
     assert s.today()["hush"] == [] and s.today()["wait"] == ["Khu A/To 1"]
-    assert f"ĐÃ MỞ, CHỜ NGÀY HẸN:\n- Tổ 1, khu A: {keeper.FOUND['empty']}, xem lại" in s.letter()
+    assert f"CHỜ NGÀY HẸN:\n- Tổ 1, khu A: {keeper.FOUND['empty']}, xem lại" in s.letter()
 
 
 def test_recordings_without_clear_bees_are_not_a_flat_battery(tmp_path):

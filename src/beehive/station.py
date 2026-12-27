@@ -226,22 +226,29 @@ def where_to_listen(entries: list[dict], v: dict) -> list[dict]:
         return []
     well = sorted((e for e in entries if e["mark"] and e.get("at")), key=lambda e: (e["parts"][top], e["t"]))
     loudest = max(day, key=lambda e: (e["parts"][top], e["t"]))   # of two alike the later one, as the page does
-    return [{"file": e["file"], "mark": bool(e["mark"]), "from": e.get("from", 0) + e["at"][top]} for e in (*well[len(well) // 2 :][:1], loudest)]
+    return [{"file": e["file"], "mark": lies(e), "from": e.get("from", 0) + e["at"][top]} for e in (*well[len(well) // 2 :][:1], loudest)]
+
+
+def lies(e: dict) -> bool:
+    """Is the file in the folder ``khoe``? A healthy sound taken from the phone is not (openings.counted)."""
+    return bool(e.get("box", e["mark"]))
 
 
 def compared(readable: list[dict]) -> list[dict]:
     """Two places to hear how little of a hive's hum is left: the middle one of its healthy recordings, and the last one."""
     loud = [e for e in sorted(readable, key=lambda e: e["t"]) if e.get("loud") is not None]
     well = sorted((e for e in loud if e["mark"]), key=lambda e: e["loud"])
-    return [{"file": e["file"], "mark": bool(e["mark"]), "from": e.get("from", 0)} for e in (well[len(well) // 2], loud[-1]) if e.get("file")]
+    return [{"file": e["file"], "mark": lies(e), "from": e.get("from", 0)} for e in (well[len(well) // 2], loud[-1]) if e.get("file")]
 
 
-def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = False) -> dict:
+def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = False, them: list[dict] | None = None) -> dict:
     """The lamp of one hive now, and what to do. ``steady`` is the colour that has held for STEADY recordings, or None; ``last`` its last
     recording that could be read, with bees in it or not. ``hush``: the hum is gone while the recorder goes on (hush.py). ``blind``:
     recordings come, and for long none of them has let the bees be heard clearly. ``native``: a colony of native bees, for which the model
-    lights no lamp (round 31); that it has fallen silent is still told."""
+    lights no lamp (round 31); that it has fallen silent is still told. ``them``: what was found in it and done to it (openings.py). Within a day
+    of a work that disturbed it the lamp rests, and silence is told all the same; a healthy sound begun on the phone is waited for."""
     r = {**RULES, **rules}
+    rest, (since, begun), whole = openings.resting(them or [], now), openings.renewed(them or []), int(r.get("mark_hours", 12))
     readable = [e for e in entries if e.get("score_raw") is not None or e.get("status") == "nobee"]
     entries = [e for e in readable if e.get("score_raw") is not None]
     v = monitor(entries, r)
@@ -251,8 +258,11 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
     least = r["monitor_min_recordings"]
     colours = [LAMP[s["level"]] if s["recordings"] >= least else "none" for s in v["series"]]
     lamp = colours[-1] if colours else "none"
-    if v["status"] == "need_mark":
-        words = ("ghi tiếng lúc khỏe", f"Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại rồi ghi vào thư mục “{MARK_FOLDER}”, mỗi giờ một bản, đủ {r.get('mark_hours', 12)} bản.")
+    if begun and v["mark_recordings"] < whole and not (last is not None and now - last > quiet):
+        lamp, words = "none", keeper.taking(datetime.fromisoformat(since), v["mark_recordings"], whole)
+    elif v["status"] == "need_mark":
+        words = ("lấy tiếng lúc khỏe", "Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ, thấy chúa hoặc trứng mới thì ghi vào sổ trên điện thoại rồi bấm “Lưu, lấy tiếng khỏe từ giờ”: "
+                 f"trạm tự lấy {whole} bản sau đó, mỗi giờ một bản. Không dùng điện thoại thì chép {whole} bản ấy vào thư mục “{MARK_FOLDER}” của tổ.")
     elif last is not None and now - last > quiet:
         lamp, words = "none", ("không có bản ghi", f"Bản cuối lúc {last:%d/%m %H:%M}. Xem lại máy ghi, pin và thẻ nhớ.")
     elif last is not None and (soft := hushed(readable)):
@@ -261,6 +271,8 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
         return {"lamp": "alarm", "do": keeper.WORDS["hush"][0], "how": keeper.WORDS["hush"][1], "steady": "hush", "score": v["score"], "recordings": v["recordings"],
                 "last": last, "why": keeper.silence(hours, soft["softer"]), "hear": f"Nghe thử: tệp {places[-1]['file']}." if places else "", "places": places, "band": "",
                 "hush": True, "blind": False}
+    elif rest and not native:
+        lamp, words, colours = "none", keeper.resting(*rest), []
     elif blind:
         lamp, words = "none", ("không nghe rõ ong", f"Máy vẫn ghi, mà từ {scored:%H:%M ngày %d/%m} không bản nào nghe rõ tiếng ong. Ra xem ong còn ra vào cửa tổ không, micro có bị rơi, bị bít không.")
     elif lamp == "none":
@@ -278,8 +290,8 @@ def lamp_of(entries: list[dict], rules: dict, now: datetime, native: bool = Fals
     return {"lamp": lamp, "do": words[0], "how": words[1], "steady": steady, "score": v["score"], "recordings": v["recordings"], "last": last,
             "why": keeper.reason(v["score"], keeper.lit_for(v["series"], least), r["monitor_threshold"]) if lit else "",
             "hear": f"Nghe thử: tệp {places[-1]['file']}, giây {places[-1]['from']} đến {places[-1]['from'] + WINDOW_SECONDS:g}." if places else "", "places": places, "band": sentence(v["why"]) if lit and v.get("why") else "",
-            "thin": f"Đèn chưa chắc lắm: tiếng lúc khỏe mới có {v['mark_recordings']} trong {r.get('mark_hours', 12)} bản." if lit and v["mark_recordings"] * 2 < r.get("mark_hours", 12) else "",
-            "hush": False, "blind": blind, **({"native": True} if words is keeper.WORDS["native"] else {})}
+            "thin": f"Đèn chưa chắc lắm: tiếng lúc khỏe mới có {v['mark_recordings']} trong {whole} bản." if lit and v["mark_recordings"] * 2 < whole else "",
+            "hush": False, "blind": blind and not rest, **({"native": True} if words is keeper.WORDS["native"] else {}), **({"rest": True} if rest and words == keeper.resting(*rest) else {})}
 
 
 def pressed(e: dict) -> bool:
@@ -466,17 +478,21 @@ class Station:
                 self.save()
         hive["entries"].sort(key=lambda e: e["t"])
 
-    def healthy(self, hive: dict) -> dict:
+    def healthy(self, entries: list[dict]) -> dict:
         """The healthy sound of a hive once it is whole: enough recordings, and half a day of them or already one that came after. The
-        keeper is told of it once, for this is the moment to throw it away: with an engine or heavy rain in it, the lamp is wrong ever after."""
-        well = [e for e in hive["entries"] if e["mark"] and e.get("score_raw") is not None]
-        if len(well) < self.rules["mark_min_recordings"] or (len(well) < self.rules.get("mark_hours", 12) and not any(e["t"] > well[-1]["t"] for e in hive["entries"])):
+        keeper is told of it once, for this is the moment to throw it away: with an engine or heavy rain in it, the lamp is wrong ever after.
+        One taken from the phone (``box``) is told when all of it is there: every recording that comes in still joins it."""
+        well = [e for e in entries if e["mark"] and e.get("score_raw") is not None]
+        phone = any(not lies(e) for e in well)
+        if len(well) < self.rules["mark_min_recordings"] or (len(well) < self.rules.get("mark_hours", 12) and (phone or not any(e["t"] > well[-1]["t"] for e in entries))):
             return {}
         a, b = (datetime.fromisoformat(well[k]["t"]) for k in (0, -1))
         whole = self.rules.get("mark_hours", 12)
         more = f" Mới {len(well)} trong {whole} bản nên đèn chưa chắc: tổ còn khỏe thì ghi thêm cho đủ." if len(well) * 2 < whole else ""
         return {"from": well[0]["t"], "to": b, "how": f"{len(well)} bản, từ {a:%H:%M}{'' if a.date() == b.date() else f' ngày {a:%d/%m}'} đến {b:%H:%M ngày %d/%m}.{more}",
-                "then": f"Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần, dù chỉ một giờ, thì xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng: tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
+                "then": "Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần, dù chỉ một giờ, thì " + (
+                    "lấy lại: vào sổ của tổ trên điện thoại, ghi một lần “Thấy chúa hoặc trứng mới” nữa vào ngày khô ráo, yên tiếng" if phone else
+                    f"xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng") + ": tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
 
     # ------------------------------------------------------------ one pass
     def scan(self) -> list[dict]:
@@ -487,21 +503,26 @@ class Station:
         if hives and not folders:   # a disk that has come loose leaves an empty folder behind
             raise FileNotFoundError(errno.ENOENT, "Thư mục của trại trống", str(self.yard))
         news: list[tuple[str, str, dict]] = []   # hive, what kind of news, its state
+        opened, day = openings.read(self.yard), now.date().isoformat()
         for key, folder in folders.items():
-            hive = hives.setdefault(key, {"entries": [], "told": "ok", "quiet": False})
+            hive, them = hives.setdefault(key, {"entries": [], "told": "ok", "quiet": False}), opened.get(key, [])
+            as_counted = partial(openings.counted, them=them, hours=self.rules.get("mark_hours", 12))
             hive.pop("away", None)
-            hive.setdefault("marked", self.healthy(hive).get("from", ""))   # a notebook from before this was told
+            hive.setdefault("marked", self.healthy(as_counted(hive["entries"])).get("from", ""))   # a notebook from before this was told
+            if (since := openings.renewed(them)[0]) and hive.get("renewed", "") != since:   # another colony or place, another healthy sound: nothing has been told of it yet
+                hive["renewed"], hive["told"] = since, "ok"
             self.listen(hive, folder)
-            whole = self.healthy(hive)
+            entries = [e for e in as_counted(hive["entries"]) if e["t"] >= since]   # what was heard before belongs to another colony, or another place
+            whole = self.healthy(entries)
             if whole and whole["from"] != hive["marked"]:
                 hive["marked"] = whole["from"]
                 if now - whole["to"] <= timedelta(days=ASKED):
                     news.append((key, "mark", whole))
             ahead = (now + timedelta(hours=AHEAD)).isoformat(timespec="minutes")
-            wrong = [e for e in hive["entries"] if e["t"] > ahead]
+            wrong = [e for e in entries if e["t"] > ahead]
             hive["bee"] = "noi" if self.native or keeper.is_native(key) else ""
-            state = lamp_of(lately([e for e in hive["entries"] if e["t"] <= ahead]), self.rules, now, native=hive["bee"] == "noi")
-            hive["now"] = {**{k: state[k] for k in ("lamp", "do", "how", "why", "hear", "band", "score", "recordings")}, **{k: True for k in ("hush", "native") if state.get(k)}}
+            state = lamp_of(lately([e for e in entries if e["t"] <= ahead]), self.rules, now, native=hive["bee"] == "noi", them=them)
+            hive["now"] = {**{k: state[k] for k in ("lamp", "do", "how", "why", "hear", "band", "score", "recordings")}, **{k: True for k in ("hush", "native", "rest") if state.get(k)}}
             if wrong and not hive.get("clock"):
                 news.append((key, "clock", {"how": f"Có bản ghi mang ngày {datetime.fromisoformat(wrong[-1]['t']):%d/%m/%Y}, tệp {wrong[-1]['file']}. Chỉnh lại ngày giờ của máy ghi; trạm bỏ qua bản đó."}))
             hive["clock"] = bool(wrong)
@@ -512,7 +533,9 @@ class Station:
             if state["blind"] and not hive.get("blind"):
                 news.append((key, "blind", state))
             hive["blind"] = state["blind"]
-            colour, was = state["steady"], hive["told"]
+            colour, was, last = state["steady"], hive["told"], openings.agreed(them)
+            if last and last["found"] in keeper.WORKS and openings.waits(last, "hush" if state["hush"] else state["lamp"], day):
+                colour = None   # a new queen, not accepted yet: the lamp is red as it must be, and nobody is sent there before the day agreed
             if colour and not silent and colour != was:
                 if RANK[colour] > RANK[was] or colour == "ok" or was == "hush":   # from red to amber says nothing new: the hive is still to be watched
                     news.append((key, colour, state))
@@ -710,12 +733,12 @@ class Station:
 
     def today(self) -> dict[str, list[str]]:
         """Every hive once, under what is to be done with it: looked at because it has fallen silent, looked into again as agreed, opened,
-        recorded for longer, left alone until its day, or nothing."""
+        recorded for longer, left alone until its day or while its lamp rests, or nothing."""
         day, opened = self.now().date().isoformat(), openings.read(self.yard)
-        out: dict[str, list[str]] = {k: [] for k in ("hush", "due", "alarm", "watch", "wait", "none", "native", "ok")}
+        out: dict[str, list[str]] = {k: [] for k in ("hush", "due", "alarm", "watch", "wait", "rest", "none", "native", "ok")}
         for key, h in self.book["hives"].items():
             if "now" in h:
-                last, lamp = opened[key][-1] if key in opened else None, next((k for k in ("hush", "native") if h["now"].get(k)), h["now"]["lamp"])
+                last, lamp = openings.agreed(opened.get(key, [])), next((k for k in ("hush", "native", "rest") if h["now"].get(k)), h["now"]["lamp"])
                 news = lamp == "hush" and last is not None and last["st"] != "hush"   # silent since that opening: the day agreed then can wait
                 out[lamp if news else "due" if openings.due(last, day) is not None else "wait" if openings.waits(last, lamp, day) else lamp].append(key)
         return out
@@ -728,7 +751,8 @@ class Station:
         """The whole yard in a few lines: the hives to open first, each with its zone and its reason."""
         here = {key: h for key, h in self.book["hives"].items() if "now" in h}
         by = {k: [(key, here[key]["now"]) for key in them] for k, them in self.today().items()}
-        last = {key: them[-1] for key, them in openings.read(self.yard).items()}
+        opened = openings.read(self.yard)
+        last = {key: c for key, them in opened.items() if (c := openings.agreed(them))}
         names = lambda k: listed(place(key)[0] for key, _ in by[k])  # noqa: E731
         lines: list[str] = []
 
@@ -752,8 +776,14 @@ class Station:
             lines.append("Tìm ong chúa, trứng mới, mũ chúa.")
         if by["watch"]:
             lines.append(f"GHI ÂM THÊM 1–2 ngày: {listed((keeper.named(*place(key)) for key, _ in by['watch']), '; ')}.")
-        if by["wait"]:
-            group("ĐÃ MỞ, CHỜ NGÀY HẸN:", by["wait"], lambda key, _: f"{keeper.FOUND[last[key]['found']]}, xem lại {date.fromisoformat(last[key]['again']):%d/%m}.")
+        if by["wait"]:   # a yard that was moved has the same line for every hive: one for all of them
+            lines.append("CHỜ NGÀY HẸN:")
+            told: dict[tuple[str, str], list[str]] = {}
+            for key, _ in by["wait"]:
+                told.setdefault((last[key]["again"], last[key]["found"]), []).append(keeper.named(*place(key)) if last[key]["found"] in keeper.FOUND else place(key)[0])
+            lines.extend(f"- {listed(them, '; ' if found in keeper.FOUND else ', ')}: {keeper.written(found)}, xem lại {date.fromisoformat(again):%d/%m}." for (again, found), them in sorted(told.items()))
+        if by["rest"]:
+            lines.append(f"Đèn nghỉ một ngày, vừa quay mật, cho ăn, thêm cầu hay đặt thuốc: {names('rest')}.")
         if by["none"]:
             lines.append(f"Chưa đủ bản ghi: {names('none')}.")
         if by["ok"]:
@@ -845,7 +875,7 @@ def for_page(yard: Path) -> list[dict]:
     return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], "bee": h.get("bee", ""), **({"checks": opened[key]} if key in opened else {}), "entries": [
         {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else "") + (f"~{e['closed']}" if "closed" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
          **{k: e[k] for k in ("size", "dur", "parts", "at", "from", "loud") if e.get(k) is not None}, **({"st": "nobee"} if e["score_raw"] is None else {})}
-        for e in lately(h["entries"]) if e["score_raw"] is not None or e.get("status") == "nobee"]} for key, h in sorted(_seen(Path(yard), stamp_of(yard))["hives"].items()) if h.get("away", 0) < STANDS]
+        for e in lately(openings.counted(h["entries"], opened.get(key, []))) if e["score_raw"] is not None or e.get("status") == "nobee"]} for key, h in sorted(_seen(Path(yard), stamp_of(yard))["hives"].items()) if h.get("away", 0) < STANDS]
 
 
 def heard_there(yard: Path, hive: str) -> bool:

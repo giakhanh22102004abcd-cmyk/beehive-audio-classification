@@ -1,6 +1,6 @@
 // A whole memory card at once. From the folders the page reads which hive in which zone, from the file names when; it shows
 // what it understood, then hears every recording while the lamps of the yard come on one after another. Here too: a yard set
-// up in one go, and its notebook put into one file and taken out again (book.js).
+// up in one go, what was done to one hive or to all of them, and the notebook put into one file and taken out again (book.js).
 //
 // Folders and names are read by the rules of the yard's station (src/beehive/station.py): a folder for every hive, the hives
 // of a zone in the folder of that zone, the healthy sound in a folder 'khoe'. field.js starts this file and hands over the rest.
@@ -204,7 +204,7 @@ export function sortCard(items, hives, B, to = null) {
 
 // ---------------------------------------------------------------- the panel in the yard's card
 export function start(app) {
-  const { B, R, $, $$, esc, stamp, wall } = app,
+  const { B, R, $, $$, esc, stamp, wall, pad2 } = app,
     local = B.localTime,
     today = $('[data-today]'),
     box = $('[data-card]');
@@ -292,6 +292,67 @@ export function start(app) {
       `${top(fresh ? `Trại đã có ${list.length} tổ` : `Đã thêm ${list.length} tổ`)}
       <ol class="fd-next"><li>Đặt máy ghi vào từng thùng. <a href="#dat-may">Xem ba bước</a></li><li>Ghi tiếng lúc tổ khỏe: vừa mở ra, thấy chúa và trứng mới.</li><li>Rút thẻ nhớ ở hộp ngoài vách, đưa cả thẻ vào đây một lần.</li></ol>
       <div class="fd-card__do"><button type="button" class="hv-btn hv-btn--go" data-card-open="pick">Đưa bản ghi vào</button><button type="button" class="hv-btn" data-card-close>Để sau</button></div>`,
+    );
+  }
+
+  // ---- what was done to a hive, to a zone or to the whole yard: honey, medicine, a new queen, a move, a split (WORKS in src/beehive/keeper.py)
+  let whose = '', // 'khu:<zone>', 'to:<id>', or '' for all of them
+    what = '';
+  const theirs = () =>
+      app
+        .hives()
+        .filter(
+          (h) => !whose || (whose.startsWith('khu:') ? (h.zone || '') === whose.slice(4) : h.id === whose.slice(3)),
+        ),
+    named = (h) => `${esc(h.name)}${h.zone ? `, ${esc(h.zone.replace(/^Khu /, 'khu '))}` : ''}`,
+    inDays = (n) => {
+      const d = new Date();
+      d.setDate(d.getDate() + n);
+      return `${pad2(d.getDate())}/${pad2(d.getMonth() + 1)}`;
+    };
+  function work() {
+    const all = app.hives(),
+      zones_ = zonesNow(),
+      some = theirs(),
+      w = app.works[what],
+      option = (v, t) => `<option value="${esc(v)}"${v === whose ? ' selected' : ''}>${t}</option>`;
+    show(
+      'work',
+      `${top('Vừa làm gì với tổ?')}
+      <label class="fd-work"><span>Làm cho</span><select class="hv-in" data-work-who>${option('', all.length > 1 ? `Cả trại, ${all.length} tổ` : named(all[0]))}${
+        zones_.length > 1
+          ? zones_.map((z) => option(`khu:${z}`, `${esc(z)}, ${all.filter((h) => h.zone === z).length} tổ`)).join('')
+          : ''
+      }${all.length > 1 ? `<optgroup label="Một tổ">${all.map((h) => option(`to:${h.id}`, named(h))).join('')}</optgroup>` : ''}</select></label>
+      <div class="fd-finds" role="group" aria-label="Việc vừa làm">${Object.entries(app.works)
+        .map(
+          ([k, x]) =>
+            `<button type="button" class="hv-btn" data-work="${k}" aria-pressed="${k === what}">${x.button}</button>`,
+        )
+        .join('')}</div>
+      ${
+        w
+          ? `<dl class="fd-means"><div><dt>Từ giờ</dt><dd>${w.lamp}</dd></div><div><dt>Để ý</dt><dd>${w.how}</dd></div>${w.days ? `<div><dt>Hẹn ${inDays(w.days)}</dt><dd>${w.ask}</dd></div>` : ''}</dl>
+      <div class="fd-card__do"><button type="button" class="hv-btn hv-btn--go" data-work-go>${w.anew ? 'Thôi dùng tiếng khỏe cũ, ghi cho' : 'Ghi cho'} ${some.length > 1 ? `${some.length} tổ` : named(some[0])}</button></div>`
+          : '<p class="hv-hint">Quay mật, dời trại, chia đàn đều làm tiếng của tổ đổi. Ghi vào đây thì đèn không báo nhầm, và tới ngày trang nhắc mở xem.</p>'
+      }`,
+    );
+  }
+  function worked() {
+    const some = theirs(),
+      w = app.works[what],
+      until = new Date(Date.now() + app.rest * HOUR);
+    app.did(some, what);
+    show(
+      'worked',
+      `${top('Đã ghi vào sổ')}
+      <p><b>${some.length > 1 ? `${some.length} tổ` : named(some[0])}</b> vừa ${w.told}.</p>
+      <p>${
+        w.days
+          ? `Tới ngày <b>${inDays(w.days)}</b>, ${some.length > 1 ? 'các tổ này' : 'tổ này'} nằm trên cùng danh sách: ${w.ask}${w.anew ? ' Thấy chúa hoặc trứng mới thì bấm “Lưu, lấy tiếng khỏe từ giờ”, không phải chép tệp nào.' : ''}`
+          : `Từ <b>${pad2(until.getHours())}:${pad2(until.getMinutes())} ngày ${pad2(until.getDate())}/${pad2(until.getMonth() + 1)}</b> đèn sáng lại. Tổ nào im tiếng thì vẫn báo ngay.`
+      }</p>
+      <div class="fd-card__do"><button type="button" class="hv-btn hv-btn--go" data-card-close>Xem trại hôm nay</button></div>`,
     );
   }
 
@@ -406,7 +467,17 @@ export function start(app) {
     if (every.length > MOST)
       fault.push([`${dots(every.length - MOST)} bản ghi`, `một lần trang nhận ${dots(MOST)} bản; hãy chọn từng khu`]);
     plan = { groups: sortCard(items, app.hives(), B, to), odd, fault };
+    for (const g of plan.groups) begun(g);
     check();
+  }
+
+  /** Where the keeper has begun a hive's healthy sound from his phone, the first recordings after that are it (openings.counted). */
+  function begun(g) {
+    const h = hiveOf(g),
+      { since: from, well } = B.renewed(h?.checks);
+    if (!well) return;
+    const left = R.mark_hours - h.entries.filter((e) => e.mark && e.t >= from).length;
+    for (const x of g.items.filter((q) => q.t >= from).slice(0, Math.max(0, left))) x.mark = true;
   }
 
   // ---- what the page understood, before anything is heard
@@ -722,6 +793,12 @@ export function start(app) {
     else if ('cardFolder' in k) ask('folder', (list) => take(withPath(list)));
     else if ('cardFiles' in k) ask('files', (list) => take(withPath(list)));
     else if ('cardRun' in k) run();
+    else if (k.work) {
+      what = k.work === what ? '' : k.work;
+      work();
+      $(`[data-work="${k.work}"]`, box)?.focus({ preventScroll: true });
+      $('.fd-card__do', box)?.scrollIntoView({ block: 'nearest' }); // what it does to the lamp, and the button, are in sight at once
+    } else if ('workGo' in k) worked();
     else if ('cardStop' in k) {
       going.stop = true;
       b.disabled = true;
@@ -752,8 +829,13 @@ export function start(app) {
     else if ('setupBee' in k) {
       bee = ev.target.value;
       $('[data-setup-native]', box).hidden = !bee;
+    } else if ('workWho' in k) {
+      whose = ev.target.value;
+      work();
+      $('[data-work-who]', box).focus();
     } else if (k.cardTo) {
       plan.groups[k.cardTo].to = ev.target.value;
+      begun(plan.groups[k.cardTo]);
       check();
       $(`[data-card-to="${k.cardTo}"]`, box)?.focus();
     }
@@ -799,11 +881,15 @@ export function start(app) {
   });
 
   const panel = {
-    open(what) {
+    open(kind, id = '') {
       if (going) return;
       app.own();
-      if (what === 'setup') setup();
-      else pick();
+      if (kind === 'setup') setup();
+      else if (kind === 'work' && app.hives().length) {
+        whose = id ? `to:${id}` : '';
+        what = '';
+        work();
+      } else pick();
     },
     take: (list, to) => take(withPath(list), to),
     save,

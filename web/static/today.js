@@ -86,11 +86,11 @@ export function start(app, K) {
   });
   const chip = (r) =>
     `<button type="button" class="fd-chip" data-visit-go="${esc(r.id)}" data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}</button>`;
-  /** One group of quiet hives, zone by zone, folded away until somebody asks. */
+  /** One group of quiet hives, zone by zone, folded away until somebody asks. One that has a day agreed stands with that day in the list above. */
   const fold = (state, words) => {
-    const here = rows.filter((r) => needOf(r) === state);
+    const here = rows.filter((r) => needOf(r) === state && !(r.state === 'none' && (r.wait || r.due)));
     if (!here.length) return '';
-    return `<details><summary><i class="fd-lamp" data-st="${state === 'native' ? 'none' : state}"></i><b>${here.length} tổ</b> ${words}</summary>${state === 'native' ? `<p><span>${DO.native[1]}</span></p>` : ''}${zones
+    return `<details><summary><i class="fd-lamp" data-st="${state === 'ok' ? 'ok' : 'none'}"></i><b>${here.length} tổ</b> ${words}</summary>${state === 'native' ? `<p><span>${DO.native[1]}</span></p>` : ''}${zones
       .concat('')
       .map((z) => {
         const some = here.filter((r) => r.zone === z);
@@ -205,8 +205,9 @@ export function start(app, K) {
             amber = n('watch', z),
             green = n('ok', z),
             later = waiting.filter((r) => r.zone === z).length,
-            plan_ = rows.some((r) => r.native && r.zone === z);
-          return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ<i> cần mở</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : plan_ ? '<i>mở </i>theo lịch' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
+            called = due.filter((r) => r.zone === z).length,
+            some = (is) => rows.some((r) => r.zone === z && r[is]);
+          return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
         })
         .join(''),
     );
@@ -214,7 +215,7 @@ export function start(app, K) {
     const goes = (r) => (r.state === 'alarm' && !r.wait) || !!r.due;
     const line = (r) =>
       `<li class="fd-row"${r.wait ? ' data-wait' : ''} data-st="${r.state}" data-id="${esc(r.id)}"><i class="fd-lamp" role="img" aria-label="Đèn ${LAMP[r.state].toLowerCase()}"></i><div>
-          <p class="fd-row__name"><b>${esc(r.name)}</b>${r.zone ? ` · ${esc(r.zone)}` : ''}</p><p class="fd-row__how">${r.due ? `<b>${r.due.late ? `Quá hẹn ${r.due.late} ngày` : 'Hẹn hôm nay'}:</b> ${esc(r.due.ask)}${r.reason ? '<br>' : ''}` : ''}${esc(r.reason.replace(/ so với lúc khỏe\.$/, '.'))}</p>${r.checked ? `<p class="fd-row__truth">Mở lần cuối ${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.${r.checked.again && !r.due ? ` Hẹn xem lại ${dayOf(r.checked.again)}.` : ''}</p>` : ''}</div>
+          <p class="fd-row__name"><b>${esc(r.name)}</b>${r.zone ? ` · ${esc(r.zone)}` : ''}</p><p class="fd-row__how">${r.due ? `<b>${r.due.late ? `Quá hẹn ${r.due.late} ngày` : 'Hẹn hôm nay'}:</b> ${esc(r.due.ask)}${r.reason ? '<br>' : ''}` : ''}${esc(r.reason.replace(/ so với lúc khỏe\.$/, '.'))}</p>${r.checked ? `<p class="fd-row__truth">${app.B.isWork(r.checked) ? '' : 'Mở lần cuối '}${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.${r.checked.again && !r.due ? ` Hẹn xem lại ${dayOf(r.checked.again)}.` : ''}</p>` : ''}</div>
           <button type="button" class="hv-btn${goes(r) ? ' hv-btn--go' : ''}" data-visit-go="${esc(r.id)}"${r.due ? ' data-visit-step-to="4"' : ''} aria-label="${goes(r) ? 'Mở ra xem' : 'Nghe thử'} ${esc(r.name)}">${goes(r) ? 'Mở ra xem' : 'Nghe thử'}</button>
           ${r.own ? `<p class="fd-row__more">${BOOK[needOf(r)] && !r.wait ? `<button type="button" data-plan="${esc(r.id)}">${BOOK[needOf(r)][0]}</button>` : ''}<button type="button" data-open-book="${esc(r.id)}">Mở sổ của tổ</button></p>` : ''}</li>`;
     const group = (state) => {
@@ -236,7 +237,7 @@ export function start(app, K) {
       walking
         ? walkList(way, leaves, forLot(rows).length > 0)
         : rows.length
-          ? `${group('hush')}${due.length ? `<li class="fd-group">Tới hẹn xem lại: ${due.length} tổ<span>Lần mở trước đã hẹn.</span></li>${due.map(line).join('')}` : ''}${group('alarm')}${group('watch')}${waiting.length ? `<li class="fd-group">Đã mở, chờ ngày hẹn: ${waiting.length} tổ<span>Tới ngày, trang sẽ nhắc.</span></li>${waiting.map(line).join('')}` : ''}`
+          ? `${group('hush')}${due.length ? `<li class="fd-group">Tới hẹn xem lại: ${due.length} tổ<span>Đã hẹn từ lần trước.</span></li>${due.map(line).join('')}` : ''}${group('alarm')}${group('watch')}${waiting.length ? `<li class="fd-group">Chờ ngày hẹn: ${waiting.length} tổ<span>Tới ngày, trang sẽ nhắc.</span></li>${waiting.map(line).join('')}` : ''}`
           : `<li class="fd-none"><p>Sổ nằm ngay trong máy này, không cần tài khoản. Bắt đầu bằng một trong ba cách:</p><ul class="fd-begin"><li><button type="button" class="hv-btn hv-btn--go" data-card-go="setup">Lập trại</button><span>Khai mấy khu, mỗi khu mấy tổ.</span></li><li><button type="button" class="hv-btn" data-card-go="pick">Đưa bản ghi vào</button><span>Đã có thẻ nhớ: chọn cả thư mục, trang tự nhận tổ và giờ ghi.</span></li><li><button type="button" class="hv-btn" data-book-open>Mở sổ đã lưu</button><span>Chuyển từ máy khác sang.</span></li></ul></li>`,
     );
     if (own) {
@@ -247,7 +248,7 @@ export function start(app, K) {
     }
     html(
       rest,
-      `${own ? schedule() : ''}${fold('native', 'ong nội, mở theo lịch')}${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`,
+      `${own ? schedule() : ''}${fold('native', 'ong nội, mở theo lịch')}${fold('rest', 'vừa bị xáo động, đèn nghỉ một ngày')}${fold('none', 'chưa đủ bản ghi')}${fold('ok', 'chưa cần mở')}`,
     );
     tags.forEach((t, i) => {
       const r = drawn[i];
@@ -278,7 +279,7 @@ export function start(app, K) {
     if (plan.hidden) return;
     plan.toggleAttribute('data-few', rows.length <= 24); // room for larger squares
     const hive_ = (r) =>
-      `<button type="button" data-visit-go="${esc(r.id)}" data-st="${r.wait ? 'none' : r.state}" aria-label="${esc(r.name)}, đèn ${LAMP[r.state].toLowerCase()}${r.wait ? ', đã mở, chờ ngày hẹn' : ''}">${esc(r.name.replace(/^Tổ (?=\S)/, '').slice(0, 5))}</button>`;
+      `<button type="button" data-visit-go="${esc(r.id)}" data-st="${r.wait ? 'none' : r.state}" aria-label="${esc(r.name)}, đèn ${LAMP[r.state].toLowerCase()}${r.wait ? ', chờ ngày hẹn' : ''}">${esc(r.name.replace(/^Tổ (?=\S)/, '').slice(0, 5))}</button>`;
     html(
       plan,
       rows.length
@@ -438,7 +439,7 @@ export function start(app, K) {
           .filter((r) => r.state !== 'ok' || r.due)
           .map((r) =>
             r.wait
-              ? `${inZone(r)}. Đã mở, hẹn xem lại ${dayOf(r.checked.again)}.`
+              ? `${inZone(r)}. ${first(FOUND[r.checked.found])}, hẹn xem lại ${dayOf(r.checked.again)}.`
               : `${inZone(r)}. ${r.due ? `Tới hẹn xem lại: ${r.due.ask}` : ''} ${r.title}. ${r.state === 'alarm' ? `${r.reason} ${r.how}` : ''}`,
           )
           .join(' '),

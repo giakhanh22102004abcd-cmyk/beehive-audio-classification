@@ -14,6 +14,7 @@ from __future__ import annotations
 import re
 import unicodedata
 from datetime import datetime
+from typing import NamedTuple
 
 WORDS = {   # colour of the lamp: (what is suspected, what to do)
     "alarm": ("ong chúa có vấn đề", "Mở tổ hôm nay hoặc ngày mai. Tìm ong chúa, trứng mới, mũ chúa."),
@@ -35,6 +36,35 @@ FOUND = {   # what a keeper may write after an opening
     "empty": "thùng trống, đàn đã bỏ đi hoặc chết",
     "unsure": "chưa rõ",
 }
+
+
+class Work(NamedTuple):
+    """Something a keeper does to a hive other than looking into it, and what becomes of its lamp."""
+    button: str         # as he picks it
+    told: str           # as the notebook and a message name it, after "vừa"
+    lamp: str           # what the lamp does from now on, and why
+    how: str            # what to mind
+    anew: bool = False  # is the healthy sound of before another colony's now, or another place's?
+    days: int = 0       # until the next look, and what for
+    ask: str = ""
+
+
+# None of this has been measured: no recording says when honey was taken or a yard was moved. The lamp is put out where it might be wrong (docs/phan_bien.md, question 43)
+WORKS = {
+    "honey": Work("Quay mật, cho ăn, thêm hay rút cầu", "quay mật, cho ăn, thêm hay rút cầu", "Đèn nghỉ một ngày, vì đàn còn xáo động.",
+                  "Đừng quay cầu có micro: đó là cầu con ở giữa thùng. Trả mỗi cầu về đúng đàn của nó."),
+    "drug": Work("Đặt thuốc trị ve", "đặt thuốc trị ve", "Đèn nghỉ một ngày, vì đàn còn xáo động.",
+                 "Thuốc là axit formic thì rút micro ra trước: axit ăn mòn kim loại. Hết đợt thuốc, mở xem chúa và trứng còn không, rồi gắn micro lại đúng chỗ cũ."),
+    "requeened": Work("Thay chúa", "thay chúa", "Đèn có thể đỏ nhiều ngày: đàn chưa nhận chúa thì kêu như lúc mất chúa. Trong lúc đó trang không giục mở tổ.",
+                      "Giữ nguyên tiếng lúc khỏe: đàn nhận chúa rồi thì tiếng về lại như cũ.", days=7, ask="Chúa mới đã đẻ chưa? Tìm trứng mới."),
+    "moved": Work("Dời trại đi chỗ khác", "dời đi chỗ khác", "Đèn tắt tới khi có tiếng khỏe mới: chỗ mới, tiếng xung quanh khác, tiếng khỏe cũ thôi dùng.",
+                  "Chở êm, tránh va đập: xóc mạnh thì ong dễ bỏ đi, chúa dễ bị thương.", anew=True, days=3, ask="Chúa và trứng mới còn không? Còn thì lấy lại tiếng khỏe."),
+    "split": Work("Chia đàn", "chia đàn", "Đèn tắt tới khi có tiếng khỏe mới: đàn nay ít ong hơn, tiếng khỏe cũ thôi dùng.",
+                  "Ghi cho cả hai thùng. Thùng không có chúa thì đợi thấy trứng của chúa mới rồi hãy lấy tiếng khỏe.", anew=True, days=7, ask="Thùng này đã có chúa, có trứng mới chưa?"),
+    "joined": Work("Nhập đàn", "nhập đàn", "Đèn tắt tới khi có tiếng khỏe mới: hai đàn thành một, tiếng khỏe cũ thôi dùng.",
+                   "Nhập lúc chập tối. Thùng nay để trống thì xóa khỏi sổ, để máy khỏi báo im tiếng.", anew=True, days=7, ask="Đàn đã yên chưa, có trứng mới chưa?"),
+}
+REST = 24   # hours that the lamp rests after "honey" and "drug": the rule after heavy rain (round 22), taken over and not measured
 FAR = ((1.5, "khác nhiều"), (1.0, "khác rõ"), (0.0, "hơi khác"))   # from how many times the red line on; the last is amber's
 MAYBE = "Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc."   # rain and wind: docs/phan_bien.md, question 27
 WORD = {"": "Tổ", "to": "Tổ", "hive": "Tổ", "thung": "Thùng", "dan": "Đàn"}   # how a numbered hive is called, by what its folder says
@@ -67,6 +97,21 @@ def lit_for(series: list[dict], least: int) -> int:
             break
         began = s["t"]
     return round((datetime.fromisoformat(series[-1]["t"]) - datetime.fromisoformat(began)).total_seconds() / 3600) if began else 0
+
+
+def written(found: str) -> str:
+    """One line of the notebook: what was found at an opening, or what was done to the hive."""
+    return FOUND.get(found) or f"vừa {WORKS[found].told}"
+
+
+def resting(found: str, since: datetime, until: datetime) -> tuple[str, str]:
+    """What a hive says whose lamp rests: why, and from when it can be believed again."""
+    return "đèn nghỉ một ngày", f"Vừa {WORKS[found].told} lúc {since:%H:%M ngày %d/%m}, đàn còn xáo động. Từ {until:%H:%M ngày %d/%m} đèn mới đáng tin."
+
+
+def taking(start: datetime, so_far: int, whole: int) -> tuple[str, str]:
+    """What a hive says while its healthy sound, begun on the phone, is not whole yet."""
+    return "đang lấy tiếng lúc khỏe", f"Từ {start:%H:%M ngày %d/%m}, mỗi giờ một bản: đã có {so_far} trong {whole} bản. Đủ rồi thì mọi ngày sau so với tiếng này."
 
 
 def first(text: str) -> str:

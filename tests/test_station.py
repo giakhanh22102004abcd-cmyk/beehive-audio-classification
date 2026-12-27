@@ -829,7 +829,7 @@ def test_the_morning_message_leaves_a_hive_alone_until_its_day(yard):
     assert sent[-1]["title"] == "Trại hôm nay, 10/07: 1 tổ cần mở" and "MỞ TỔ hôm nay" in sent[-1]["text"]
     title, text = morning(found(27))
     assert title == "Trại hôm nay, 10/07: chưa tổ nào phải mở" and "MỞ TỔ hôm nay" not in text and s.worst() == "ok"
-    assert "ĐÃ MỞ, CHỜ NGÀY HẸN:\n- Tổ 4: có mũ chúa, xem lại 06/08." in text and "Chưa cần mở: Tổ 1." in text
+    assert "CHỜ NGÀY HẸN:\n- Tổ 4: có mũ chúa, xem lại 06/08." in text and "Chưa cần mở: Tổ 1." in text
     title, text = morning(found(27, lamp="ok"))
     assert title == "Trại hôm nay, 10/07: 1 tổ cần mở" and "MỞ TỔ hôm nay" in text and "CHỜ NGÀY HẸN" not in text
     title, text = morning(found(0))

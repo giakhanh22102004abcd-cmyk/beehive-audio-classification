@@ -3,7 +3,7 @@
 
 const DAY = 24 * 3600e3,
   HOUR = 3600e3;
-const RANK = { hush: -1, alarm: 0, watch: 1, none: 2, native: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
+const RANK = { hush: -1, alarm: 0, watch: 1, none: 2, native: 2, rest: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
 const LAMP = { alarm: 'Đỏ', watch: 'Vàng', ok: 'Xanh', none: 'Chưa sáng' };
 const FACT = {
   0: 'chúa còn trong tổ',
@@ -43,8 +43,8 @@ export function start(app) {
   /** Why a hive is called silent, as the station says it (keeper.silence): ten decibels are a tenth of the power. */
   const silenceOf = (softer, since) =>
     `${first(sinceWord(since))} tiếng ong chưa bằng một phần ${softer >= 20 ? 'trăm' : 'mười'} lúc khỏe, dù máy vẫn ghi đều.`;
-  /** What a hive asks for: the colour of its lamp, or that it has fallen silent. */
-  const needOf = (s) => (s.hush ? 'hush' : s.native ? 'native' : s.state);
+  /** What a hive asks for: the colour of its lamp, or that it has fallen silent, or that its lamp rests for a day. */
+  const needOf = (s) => (s.hush ? 'hush' : s.native ? 'native' : s.rest ? 'rest' : s.state);
   const html = (el, s) => {
     if (el && el.dataset.was !== s) {
       el.innerHTML = s;
@@ -149,7 +149,13 @@ export function start(app) {
     );
   }
 
-  const FOUND = D.keeper.found;
+  const WORKS = D.keeper.works, // what else is done to a hive in a year, and what its lamp does then
+    FOUND = {
+      ...D.keeper.found,
+      ...Object.fromEntries(Object.entries(WORKS).map(([k, w]) => [k, `vừa ${w.told}`])),
+    };
+  /** 'lúc 08:00 ngày 28/12', as the station writes a moment into a sentence. */
+  const momentOf = (t) => `${t.slice(11, 16)} ngày ${t.slice(8, 10)}/${t.slice(5, 7)}`;
   const lostQueen = (c) => ['none', 'cells', 'laying'].includes(c.found);
   const today = () => app.B.localTime(Date.now()).slice(0, 10);
 
@@ -158,16 +164,17 @@ export function start(app) {
   /** The day of one hive, worked out once: a hundred hives over three months are 216,000 recordings, and the list is drawn anew
    *  every minute and at every recording that comes in. */
   function hearing(h) {
+    const own = app.B.counting(h);
     let marks = 0,
       scores = 0;
-    h.entries.forEach((e, i) => {
+    own.forEach((e, i) => {
       if (e.mark) marks += i + 1;
       scores += ((Number(e.score_raw) || 0) + (Number(e.loud) || 0) / 7) * ((i % 89) + 1); // two recordings that change places change the sum
     });
-    const key = `${h.entries.length} ${marks} ${scores} ${h.entries.at(-1)?.t}`;
+    const key = `${own.length} ${marks} ${scores} ${own.at(-1)?.t}`;
     let d = heard.get(h);
     if (d?.key !== key) {
-      const { series, ...mon } = monitorLocal(h.entries), // the line of all its days is heavy, and only the opened hive shows it
+      const { series, ...mon } = monitorLocal(own), // the line of all its days is heavy, and only the opened hive shows it
         line = series.map((x) => ({
           ms: wall(x.t),
           state: x.recordings < R.monitor_min_recordings ? 'none' : KEY[x.level],
@@ -176,10 +183,10 @@ export function start(app) {
         key,
         mon,
         since: sinceOf(line, lit),
-        last: h.entries.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
-        clear: h.entries.reduce((a, e) => (e.score_raw == null ? a : Math.max(a, wall(e.t) || 0)), 0), // the last one in which bees were heard
-        hush: app.hushed(h.entries),
-        well: h.entries.reduce((a, e) => (e.mark && e.t > a ? e.t : a), ''), // when its healthy sound was taken
+        last: own.reduce((a, e) => Math.max(a, wall(e.t) || 0), 0),
+        clear: own.reduce((a, e) => (e.score_raw == null ? a : Math.max(a, wall(e.t) || 0)), 0), // the last one in which bees were heard
+        hush: app.hushed(own),
+        well: own.reduce((a, e) => (e.mark && e.t > a ? e.t : a), ''), // when its healthy sound was taken
         pressed: !!app.pressedOf(h),
       };
       heard.set(h, d);
@@ -191,14 +198,31 @@ export function start(app) {
     const { mon, since, last, clear, hush, pressed } = hearing(h),
       local = now - new Date(now).getTimezoneOffset() * 60e3,
       old = (local - last) / DAY;
-    const checked = (h.checks || []).at(-1);
+    const checked = app.B.agreed(h.checks),
+      { since: from, well } = app.B.renewed(h.checks),
+      rest = app.B.resting(h.checks, D.keeper.rest, new Date(local).toISOString().slice(0, 16));
+    if (
+      well &&
+      mon.mark_recordings < R.mark_hours &&
+      !(mon.mark_recordings && (old > 1.5 || h.bee === 'noi')) // no lamp for native bees: their healthy sound only tells when they fall silent
+    )
+      return {
+        state: 'none',
+        mon,
+        checked,
+        words: [
+          'Đang lấy tiếng lúc khỏe',
+          `Từ ${momentOf(from)}, mỗi giờ một bản: đã có ${mon.mark_recordings} trong ${R.mark_hours} bản. Đủ rồi thì mọi ngày sau so với tiếng này.`,
+        ],
+      };
     if (mon.status === 'need_mark')
       return {
         state: 'none',
         mon,
+        checked,
         words: [
-          'Ghi tiếng lúc khỏe',
-          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ thấy chúa và trứng mới thì đậy nắp, chờ ong yên lại, ghi mỗi giờ một bản, đủ ${R.mark_hours} bản, rồi đánh dấu “Tổ đang khỏe”.`,
+          'Lấy tiếng lúc khỏe',
+          `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ, thấy chúa hoặc trứng mới thì ghi vào sổ rồi bấm “Lưu, lấy tiếng khỏe từ giờ”: ${R.mark_hours} bản ghi sau đó là tiếng để so.`,
         ],
       };
     if (hush && old <= 1.5) {
@@ -214,6 +238,17 @@ export function start(app) {
         words: [first(DO.hush[0]), DO.hush[1]],
       };
     }
+    if (rest && old <= 1.5 && h.bee !== 'noi')
+      return {
+        state: 'none',
+        rest: true,
+        mon,
+        checked,
+        words: [
+          'Đèn nghỉ một ngày',
+          `${first(FOUND[rest.found])} lúc ${momentOf(rest.t)}, đàn còn xáo động. Từ ${momentOf(rest.until)} đèn mới đáng tin.`,
+        ],
+      };
     if (old <= 1.5 && last - clear > 1.5 * DAY)
       return {
         state: 'none',
@@ -328,9 +363,9 @@ export function start(app) {
   } catch {
     /* a browser that keeps nothing: a month, then */
   }
-  /** Days since somebody looked into a hive: its last opening in the notebook, or its healthy sound, for which it was opened too. */
+  /** Days since somebody looked into a hive: its last opening in the notebook, or its healthy sound, for which it was opened too. Taking honey is no look. */
   const idleOf = (h) => {
-    const t = [(h.checks || []).at(-1)?.t || '', hearing(h).well].sort().at(-1),
+    const t = [(h.checks || []).filter((c) => !app.B.isWork(c)).at(-1)?.t || '', hearing(h).well].sort().at(-1),
       noon = (date) => new Date(`${date}T12:00`);
     return t ? Math.round((noon(today()) - noon(t.slice(0, 10))) / DAY) : null;
   };
@@ -362,6 +397,7 @@ export function start(app) {
     squeeze,
     reasonAt,
     FOUND,
+    WORKS,
     lostQueen,
     today,
     hearing,

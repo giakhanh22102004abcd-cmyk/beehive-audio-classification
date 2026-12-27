@@ -3,7 +3,7 @@
 
 const KEPT = ['khoe', 'moi', 'ro'];
 
-export function start({ W, S, server, wall, reason, monitorLocal, byTimeDesc }) {
+export function start({ W, S, server, wall, reason, monitorLocal, byTimeDesc, counting }) {
   const voices = new Map(); // the sounds of this visit, as addresses the player can open
   const shelf = (() => {
     let db = null;
@@ -88,7 +88,7 @@ export function start({ W, S, server, wall, reason, monitorLocal, byTimeDesc }) 
   }
   /** The band of sound the hive's day rests on most; before there is a day, the one the report found to lead (300-600 Hz). */
   function bandOf(h) {
-    const w = monitorLocal(h.entries).why;
+    const w = monitorLocal(counting(h)).why;
     return w ? reason.top(w) : 2;
   }
   /** Put a new recording's sound on the shelf. The day's most telling one gives way after a day, or to one that says more in the same band. */

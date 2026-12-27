@@ -42,6 +42,7 @@ The app, the documents and the labels in the figures are in Vietnamese. This pag
 - **The day before anything else.** When a beekeeper with a notebook opens the page, its first line says how many hives need opening, which ones and in which zone.
 - **The reason next to the lamp.** The beekeeper can play two sounds of that very hive, one from when it was healthy and one from now.
 - **The regular opening is counted too.** A green lamp does not replace it, so the page lists the hives that nobody has opened for longer than the beekeeper's own schedule, and adds them to the round after the red ones.
+- **Honey, moves, splits and new queens are written down once for the whole yard.** The lamps then rest for a day, or stay dark until there is a new healthy sound, and the page calls when it is time to look. That new sound is begun with one button on the phone, at the hive in which the queen has just been seen; nobody copies a file.
 - **Step by step.** Eight movements for opening a hive are shown in 3D, followed by eight cards for what may be found. With gloves on, the phone reads each movement aloud.
 - **Messages on the phone.** A small computer in the yard can record all hives through its microphones, listen and write to the phone by itself: through ntfy, Telegram, or a bot of the keeper's own in Zalo, the messenger most of Vietnam already has. With ntfy the phone also hears of it when the station itself has been silent for 12 hours. This has not run in a real yard yet, nor with the real Zalo.
 - **Is it worth the money?** At 30,000 VND an hour, the labour saved in two years is worth 170,000 to 300,000 VND a hive. That is 56 to 98% of the four circuit boards of a [recorder built by hand](docs/may_ghi_tu_rap.md) (307,000 VND) and 7 to 13% of a bought one (2.3 million VND), so try one or two hives first.
@@ -165,7 +166,7 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 
 | To learn | Open (in Vietnamese) |
 | --- | --- |
-| 42 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
+| 43 hard questions, answered with numbers | [Critical questions](docs/phan_bien.md) |
 | What the model learned, when to use it and when not | [Model card](models/nghe_to/README.md) |
 | 62 experiments, including those that failed | [Training log](reports/nhat_ky_huan_luyen.md) |
 | How it compares with published results | [Published results](reports/chung_cat/moc_cong_bo.md) |

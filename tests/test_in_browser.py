@@ -24,6 +24,7 @@ from datetime import datetime, timedelta
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -39,6 +40,8 @@ except ImportError:
 expect.set_options(timeout=30_000)   # five seconds by itself, and GitHub's machines are at times several times slower than usual
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
+from beehive.keeper import WORKS  # noqa: E402
+
 STATIC, AXE = ROOT / "web" / "static", ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
 RULES = json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8"))["rules"]
 NOW = datetime(2026, 12, 26, 16, 20)
@@ -482,6 +485,13 @@ def odd_yard(seed: int, hives: int = 80) -> dict:
                            "st": r.choice(("alarm", "alarm", "watch", "ok", "none", "hush")), "score": r.choice((None, 0.31)),
                            **({"way": r.randrange(3), "again": (t + timedelta(days=r.randrange(1, 30))).date().isoformat(), "ask": "Còn trứng mới không?"} if r.random() < 0.5 else {}),
                            **({"pick": 1} if r.random() < 0.1 else {})})
+        for _ in range(r.choice((0, 0, 1, 1, 2, 3))):   # and what else is done to a hive in a year
+            what, t = r.choice(list(WORKS)), NOW - timedelta(hours=r.choice((1, 5, 20, 23.5, 25, 60, 100, 300)))
+            checks.append({"t": t.isoformat(timespec="minutes"), "found": what, "st": r.choice(("alarm", "watch", "ok", "none", "hush")), "score": None,
+                           **({"way": 0, "again": (t + timedelta(days=WORKS[what].days)).date().isoformat(), "ask": WORKS[what].ask} if WORKS[what].days else {})})
+        if r.random() < 0.25:
+            checks.append({"t": (NOW - timedelta(hours=r.choice((2, 10, 30, 90, 200)))).isoformat(timespec="minutes"), "found": "queen", "st": "none", "score": None, "well": 1})
+        checks.sort(key=lambda c: c["t"])
         name = f"Tổ {k + 1}" + r.choice(("", "", "", ' "<b>đen<b>" & \'bạn\'', " cạnh gốc xoài thứ hai bên bờ ao phía sau nhà"))
         out[r.choice(("", "Khu A/", "Khu B/", "Khu <i>Đồi</i>/")) + name] = {"entries": entries, "checks": checks, **({"bee": "noi"} if r.random() < 0.15 else {})}
     return {"app": "Nghe Tổ", "form": 1, "made": NOW.isoformat(timespec="minutes"), "model": "thử", "hives": out}
@@ -512,7 +522,6 @@ def test_no_notebook_breaks_the_page(visitor, tmp_path, seed):
     }""")
     assert left[0] == len(book["hives"]) + 4 and not left[1] and not left[2], left   # and the four of the example
     assert page.locator("[data-lampday] b b, [data-today-rows] b b, [data-today-rows] i i").count() == 0   # a name is never read as markup
-    page.get_by_role("button", name="Xếp lượt đi").first.click()
     gone_wrong = page.evaluate("""async () => {
       const out = [], rest = () => new Promise((ok) => setTimeout(ok, 30)), odd = /undefined|NaN|\\[object/, n = document.querySelectorAll('[data-today-rows] [data-visit-go]').length;
       for (let i = 0; i < n; i++) {
@@ -526,7 +535,9 @@ def test_no_notebook_breaks_the_page(visitor, tmp_path, seed):
       }
       return [n, out];
     }""")
-    assert gone_wrong[0] >= 5 and not gone_wrong[1], gone_wrong
+    assert gone_wrong[0] >= 20 and not gone_wrong[1], gone_wrong
+    page.get_by_role("button", name="Xếp lượt đi").first.click()
+    expect(page.locator("[data-today-sum]")).to_contain_text("Lượt đi:")
 
 
 def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
@@ -565,6 +576,117 @@ def test_page_and_station_judge_odd_yards_alike(visitor):
             assert seen[key][5] == (v["score"] if v["score"] is None else pytest.approx(v["score"], abs=1.01e-4)), (seed, key)
 
 
+def test_page_and_station_put_every_hive_into_the_same_group(visitor, tmp_path):
+    """480 hives of every shape, with openings, moves, honey and new queens in any order: whatever is asked of a hive in the station's morning letter is
+    asked in the list on the page, in the same group. The recordings are marked as the station hands them to the page."""
+    pytest.importorskip("numpy")
+    from beehive import openings
+    from beehive.station import BOOK, Station, lamp_of, lately
+
+    groups = {"Tổ gần như im tiếng": "hush", "Tới hẹn xem lại": "due", "Ong chúa có vấn đề": "alarm", "Tiếng hơi lạ": "watch", "Chờ ngày hẹn": "wait", "vừa bị xáo động, đèn nghỉ một ngày": "rest",
+              "chưa đủ bản ghi": "none", "ong nội, mở theo lịch": "native", "chưa cần mở": "ok"}
+    for seed in range(6):
+        book, there, yard = odd_yard(seed), {}, tmp_path / f"trai{seed}"
+        for key, h in book["hives"].items():
+            them = h["checks"] = [c for c in map(openings.opening, h["checks"]) if c]
+            counted = [e for e in openings.counted(h["entries"], them) if e["score_raw"] is not None or e.get("status") == "nobee"]
+            h["entries"] = [{k: v for k, v in e.items() if k != "box"} for e in counted]
+            now = [e for e in h["entries"] if openings.renewed(them)[0] <= e["t"] <= (NOW + timedelta(hours=24)).isoformat(timespec="minutes")]
+            there[key] = {"entries": [], "now": lamp_of(lately(now), RULES, NOW, native=h.get("bee") == "noi", them=them)}
+        yard.mkdir()
+        (yard / BOOK).write_text(json.dumps({"hives": there}, default=str), encoding="utf-8")
+        (yard / openings.FILE).write_text(json.dumps({k: h["checks"] for k, h in book["hives"].items() if h["checks"]}), encoding="utf-8")
+        station = {key: group for group, keys in Station(yard, SimpleNamespace(card={"rules": RULES}), now=lambda: NOW).today().items() for key in keys}
+
+        page = visitor((1366, 768))
+        (tmp_path / "so-trai-la.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
+        page.click("[data-farm='own']")
+        with page.expect_file_chooser() as chooser:
+            page.locator("[data-book-open]:visible").click()
+        chooser.value.set_files(tmp_path / "so-trai-la.json")
+        expect(page.locator("[data-today-msg]")).to_contain_text("Đã mở sổ")
+        page.wait_for_timeout(200)
+        seen = page.evaluate("""async () => {
+          const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)), out = {};
+          let group = '';
+          for (const li of document.querySelectorAll('[data-today-rows] > li'))
+            if (li.classList.contains('fd-group')) group = li.firstChild.textContent.split(':')[0].trim();
+            else if (li.dataset.id) out[li.dataset.id] = group;
+          for (const d of document.querySelectorAll('[data-today-rest] details:not([data-regular])')) {
+            const said = d.querySelector('summary').textContent.replace(/^\\d+ tổ/, '').trim();
+            for (const b of d.querySelectorAll('[data-visit-go]')) out[b.dataset.visitGo] ??= said;
+          }
+          return (await B.load()).hives.map((h) => out[h.id]);
+        }""")
+        assert len(seen) == len(station) == len(book["hives"])
+        for (key, group), words in zip(station.items(), (dict(zip(book["hives"], seen))[k] for k in station)):
+            stopped = book["hives"][key].get("bee") and there[key]["now"]["do"] == "không có bản ghi"   # native bees whose recorder has stopped: the page keeps them with the others of their kind, and says so there
+            assert groups.get(words) == ("native" if stopped and group == "none" else group), (seed, key, words, there[key]["now"]["do"], book["hives"][key]["checks"][-3:])
+
+
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_what_else_was_done_is_written_for_the_whole_yard_at_once(visitor, tmp_path, size):
+    """Honey taken from every hive: their lamps rest for a day, then are what they were. The yard moved: the old healthy sound is given up, three days later
+    the page calls; the queen is seen, one press begins the new healthy sound, and the first twelve recordings of the next card are it."""
+    pytest.importorskip("numpy")
+    page = visitor(size)
+    lamps = open_notebook(page, tmp_path)
+    red, total, rows = sum(s["lamp"] == "alarm" for s in lamps.values()), page.locator("[data-today-sum]"), page.locator("[data-today-rows]")
+    kept = lambda: page.evaluate("""async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
+      return (await B.load()).hives.map((h) => [h.checks.at(-1), h.entries.filter((e) => e.mark).length]); }""")   # noqa: E731
+    before = [n for _, n in kept()]
+
+    def work(what: str, says: str) -> None:
+        page.locator("[data-card-go='work']:visible").first.click()
+        page.click(f"[data-work='{what}']")
+        expect(page.locator("[data-work-go]")).to_be_in_viewport()
+        expect(page.locator("[data-work-go]")).to_have_text(says)
+        page.click("[data-work-go]")
+        page.locator(".fd-card__do [data-card-close]").click()
+
+    expect(total).to_contain_text(f"{red} tổ kêu khác lúc khỏe")
+    work("honey", "Ghi cho 3 tổ")
+    expect(total).to_have_text("3 tổ vừa bị xáo động, đèn nghỉ một ngày.")
+    expect(rows).not_to_contain_text("Mở ra xem")
+    assert [(c["found"], "again" in c, n) for c, n in kept()] == [("honey", False, n) for n in before]     # the healthy sound stays
+    page.clock.set_fixed_time(NOW + timedelta(hours=25))
+    page.reload()
+    expect(total).to_contain_text(f"{red} tổ kêu khác lúc khỏe")
+
+    work("moved", "Thôi dùng tiếng khỏe cũ, ghi cho 3 tổ")
+    expect(total).to_have_text("3 tổ chờ ngày hẹn.")
+    day = (NOW + timedelta(hours=25, days=WORKS["moved"].days)).date()
+    assert [(c["found"], c["again"], n) for c, n in kept()] == [("moved", day.isoformat(), 0)] * 3
+    page.clock.set_fixed_time(NOW + timedelta(hours=25, days=WORKS["moved"].days))
+    page.reload()
+    expect(total).to_have_text("3 tổ tới hẹn xem lại.")
+    rows.locator("[data-visit-go]").first.click()
+    found = page.locator("[data-visit-found]")
+    expect(found).to_contain_text(WORKS["moved"].ask)
+    found.locator("[data-answer='0']").click()
+    expect(found).to_contain_text("Ong chúa còn, tổ yên.")                                                # no lamp had called: nothing is said of a wrong call
+    found.locator("[data-find-save][data-well]").click()
+    expect(found).to_contain_text("Đã lưu. Đậy nắp, để yên.")
+    c, n = next(x for x in kept() if x[0]["found"] == "queen")
+    assert (c["well"], c.get("again"), n) == (1, None, 0)
+    day = page.locator("[data-lampday]")
+    day.scroll_into_view_if_needed()
+    expect(day).to_contain_text("đã có 0 trong 12 bản")
+    if size[0] < 900:
+        return
+    opened = NOW + timedelta(hours=25, days=WORKS["moved"].days)
+    folder = tmp_path / "the nho" / "Khu A" / "To 1"
+    folder.mkdir(parents=True)
+    for minutes in (30, *(70 + 60 * k for k in range(20))):   # one while the bees were still upset, then one an hour
+        shutil.copy(STATIC / "samples" / "s4-queenright0-1.ogg", folder / f"{opened + timedelta(minutes=minutes):%Y%m%d_%H%M%S}.ogg")
+    page.clock.set_fixed_time(opened + timedelta(hours=21))
+    put_in(page, tmp_path / "the nho")
+    heard(page)
+    expect(day).to_contain_text("Tiếng lúc khỏe12 bản, đủ rồi")
+    expect(day).to_contain_text("Bản ghi 24 giờ cuối8 bản")
+    expect(page.locator("[data-today-rest]")).to_contain_text("1 tổ chưa cần mở")
+
+
 @pytest.mark.parametrize("lamp_then, days, says", [("alarm", 27, "chờ ngày hẹn"), ("ok", 27, "cần mở ra xem"), ("alarm", 0, "tới hẹn xem lại")],
                          ids=["đã mở, chưa tới ngày", "đèn đỏ sau lần mở", "tới ngày"])
 def test_a_hive_that_waits_for_its_day_is_not_called_every_morning(visitor, tmp_path, lamp_then, days, says):
@@ -585,7 +707,7 @@ def test_a_hive_that_waits_for_its_day_is_not_called_every_morning(visitor, tmp_
     page.click("[data-today-send]")
     page.wait_for_function("window.sent")
     sent = page.evaluate("window.sent")
-    assert ("MỞ TỔ hôm nay" in sent, "ĐÃ MỞ, CHỜ NGÀY HẸN" in sent, "TỚI HẸN XEM LẠI" in sent) == (says == "cần mở ra xem", quiet, says == "tới hẹn xem lại")
+    assert ("MỞ TỔ hôm nay" in sent, "CHỜ NGÀY HẸN" in sent, "TỚI HẸN XEM LẠI" in sent) == (says == "cần mở ra xem", quiet, says == "tới hẹn xem lại")
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
@@ -618,7 +740,7 @@ def test_a_hive_whose_bees_have_left_is_called_first_and_for_that_reason(visitor
     page.locator("[data-way='1']").click()
     page.locator("[data-find-save]").click()
     expect(page.locator("[data-visit-found]")).to_contain_text("Đã lưu")
-    expect(rows).to_contain_text("Đã mở, chờ ngày hẹn: 1 tổ")
+    expect(rows).to_contain_text("Chờ ngày hẹn: 1 tổ")
     expect(day).not_to_contain_text("gần như im tiếng")
     kept = page.evaluate("""async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
       return (await B.load()).hives.find((h) => h.name === 'Tổ 3').checks.at(-1); }""")
@@ -831,7 +953,7 @@ def test_what_was_found_stays_and_the_healthy_sound_too(visitor, tmp_path):
     own.locator("[data-one-micro='ask']").click()
     own.locator("[data-one-micro='yes']").click()
     expect(own.locator("[data-one-rest] .hv-facts")).to_contain_text("0 bản")
-    expect(own).to_contain_text("Ghi tiếng lúc khỏe")
+    expect(own).to_contain_text("Lấy tiếng lúc khỏe")
 
 
 def test_the_page_counts_the_days_to_the_regular_opening(visitor, tmp_path):
@@ -1214,7 +1336,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         page.locator("[data-visit] h3 [data-step-go='4']").click()
         page.locator("[data-find='cells']:visible").click()
         page.locator("[data-find-save]").click()
-        expect(page.locator("[data-today-sum]")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
+        expect(page.locator("[data-today-sum]")).to_contain_text("1 tổ chờ ngày hẹn")
         page.wait_for_function("async () => (await (await fetch('api/yard')).json()).hives.some((h) => h.checks?.length)")
         [seen] = openings.read(tmp_path)["Khu B/To 2"]
         assert (seen["found"], seen["st"], seen["again"]) == ("cells", "alarm", f"{NOW + timedelta(days=28):%Y-%m-%d}")
@@ -1231,14 +1353,14 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         other.fill("[data-lock-ma]", f"{code[:3]} {code[3:]}")
         other.keyboard.press("Enter")
         expect(lock).to_be_hidden()
-        expect(other.locator(".fd-mine b")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
+        expect(other.locator(".fd-mine b")).to_contain_text("1 tổ chờ ngày hẹn")
         expect(other.locator("[data-today-rows] [data-wait]")).to_contain_text("có mũ chúa")
         other.reload()
         other.wait_for_function("async () => (await fetch('api/yard')).ok")
         expect(lock).to_be_hidden()                                          # not asked again
         other.faults[:] = [f for f in other.faults if "401" not in f and "403" not in f]
         third = visitor((390, 844), start=wifi, at=f"?ma={code}")             # the square on the station's screen carries the code
-        expect(third.locator(".fd-mine b")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
+        expect(third.locator(".fd-mine b")).to_contain_text("1 tổ chờ ngày hẹn")
         expect(third.locator("[data-lock]")).to_be_hidden()
         assert third.url == wifi and code not in third.evaluate("document.cookie")   # and leaves it behind
         third.faults[:] = [f for f in third.faults if "401" not in f]

@@ -162,6 +162,7 @@ export const MOVES = [
  *   say    the words on the button                        look, at   the comb to show and the place on it
  *   now    the first thing to do, in one line, for the sheet on the wall of the shed (paper.js)
  *   means  what it points to                              sure       how to tell it from its neighbour, before anything is done
+ *   calm   the same where no lamp had called him: what is said and done then instead; without ``again`` the regular opening is the next look
  *   ways   one or more ways on: { name, when, need, steps, not, again }
  *   native what is different where native bees (Apis cerana) live in the box, and who says so: [words, sources]
  *   again  { days, ask, then: [[what is seen, what to do, the finding it leads to]] }: when to look again and what for
@@ -174,6 +175,11 @@ export const FINDINGS = {
     at: 'queen',
     means: 'Ong chúa còn. Lần này máy báo nhầm.',
     sure: 'Thấy trứng là chúa còn ở đó trong ba ngày qua. Không thấy tận mắt con chúa cũng không sao.',
+    calm: {
+      means: 'Ong chúa còn, tổ yên.',
+      sure: 'Thấy trứng là chúa còn ở đó trong ba ngày qua.',
+      ways: [{ steps: ['Đậy tổ lại như cũ, để yên.', 'Lưu điều vừa thấy vào sổ. Lần mở tới theo lịch định kỳ.'] }],
+    },
     ways: [
       {
         steps: [

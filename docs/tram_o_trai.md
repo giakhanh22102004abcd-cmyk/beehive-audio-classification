@@ -56,6 +56,7 @@ trai/
 - Dời tổ sang khu khác thì kéo cả thư mục của tổ sang khu mới. Sổ của tổ đi theo, không phải nghe lại từ đầu.
 - Bán tổ hay bỏ tổ thì xóa thư mục của tổ. Trạm nhắn một tin là thôi theo dõi tổ đó.
 - Đổi sang micro loại khác hay dời chỗ micro thì tiếng lúc khỏe cũ không còn dùng được: xóa các tệp trong `khoe` của tổ, cất bản ghi mới lúc tổ khỏe vào đó. Thay bằng micro cùng loại, đúng chỗ cũ thì để nguyên ([câu 42 phần phản biện](phan_bien.md#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không)). Trạm chỉ tính những tệp đang nằm trong `khoe`. Còn khi mở tổ thấy khỏe thì **đừng** thay: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
+- **Không muốn đụng tới thư mục `khoe`** thì dùng điện thoại: mở trang của trạm, vào **Mở tổ**, bấm **Thấy chúa hoặc trứng mới** rồi **Lưu, lấy tiếng khỏe từ giờ**. Trạm lấy mười hai bản kế tiếp, tính từ một giờ sau đó, tệp nằm yên chỗ cũ. Sau này ai bỏ tệp mới vào `khoe` thì trạm dùng tệp mới ấy.
 - Máy ghi một mạch nhiều giờ vào một tệp: tệp dài hơn 30 phút thì trạm nghe năm phút đầu của mỗi giờ, cỡ bằng dữ liệu nhóm đã đo.
 - Máy AudioMoth thường ghi giờ quốc tế (UTC) và để lại ghi chú trong tệp WAV. Trạm đọc ghi chú đó rồi đổi sang giờ của máy tính; tên tệp giữ nguyên. Phần này mới thử trên tệp dựng theo đúng kiểu ghi chú ấy, chưa có máy thật để thử.
 
@@ -209,7 +210,7 @@ TỚI HẸN XEM LẠI:
 MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:
 - Tổ 1, khu A: 4 giờ nay đàn kêu khác nhiều so với lúc khỏe.
 Tìm ong chúa, trứng mới, mũ chúa.
-ĐÃ MỞ, CHỜ NGÀY HẸN:
+CHỜ NGÀY HẸN:
 - Tổ 2, khu A: có mũ chúa, xem lại 22/01.
 Chưa cần mở: Tổ 3, Tổ 5.
 Máy có thể nhầm, nhất là sau mưa to, gió lớn. Mở tổ mới biết chắc.
@@ -229,6 +230,8 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 | **Tổ 7, khu B: không thấy thư mục** | Thư mục của tổ không còn trong ba lượt liền |
 
 **Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Tin mỗi sáng thôi giục tổ đó; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù.
+
+**Quay mật, dời trại, chia đàn cũng ghi trên điện thoại,** một lần cho cả trại: [Ghi việc vừa làm](huong_dan_nguoi_nuoi.md#9-quay-mật-dời-trại-chia-đàn-ghi-một-lần-cho-máy-biết). Trạm cho đèn nghỉ hoặc bỏ tiếng khỏe cũ theo từng việc, và trong lúc đó không gửi tin đèn đỏ. Tổ gần như im tiếng thì vẫn gửi ngay.
 
 **Im lặng không có nghĩa là trại yên.** Máy trạm mất điện, mất mạng hay bị tắt thì nó không tự nhắn được nữa. Nên cứ mỗi giờ trạm gửi sẵn cho ntfy một tin hẹn giờ, và tin gửi sau thay tin gửi trước:
 
