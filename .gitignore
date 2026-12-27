@@ -31,6 +31,9 @@ reports/predictions/*
 # Tệp tạm khi chạy
 data/tmp/
 
+# Chỗ riêng của trạm trên Windows (mo-tram.cmd)
+.venv-tram/
+
 # Ghi chú tiến độ nội bộ
 TIEN_DO.md
 

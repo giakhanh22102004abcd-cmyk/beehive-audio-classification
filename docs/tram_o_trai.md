@@ -114,6 +114,10 @@ python scripts/tram.py D:/trai --web 8000
 > **Mục tiêu:** có tin đầu tiên trên điện thoại trong mười phút.\
 > **Điểm nhấn:** thử một lần với `--mot-lan` trước, thấy đúng rồi mới để chạy liên tục.
 
+**Trên Windows, bấm đúp `mo-tram.cmd`.** Lần đầu trạm tự tải thư viện rồi hỏi ba câu: thư mục của trại ở đâu, điện thoại nào nhận tin, có tự chạy mỗi khi bật máy không. Nó tạo sẵn thư mục cho từng tổ, đặt cho bạn một tên kênh khó đoán, gửi tin thử tới khi điện thoại nhận được. Từ lần sau bấm đúp là trạm nghe luôn. Máy chưa có Python thì nó chỉ chỗ cài. Muốn đổi câu trả lời thì mở cửa sổ lệnh ở thư mục này, gõ `mo-tram.cmd --hoi-lai`. Máy khác Windows: `pip install -r requirements-tram.txt` rồi `python scripts/mo_tram.py`, cũng ba câu ấy.
+
+**Muốn tự đặt từng thứ,** hay dùng Telegram:
+
 1. Trên điện thoại, cài ứng dụng **ntfy**, bấm dấu cộng, đặt tên kênh khó đoán, ví dụ `trai-ong-7f3kq2`. Ai biết tên kênh đều đọc được tin, nên đừng đặt tên dễ như `trai-ong`.
 2. Trên máy tính:
 
@@ -135,7 +139,7 @@ python scripts/tram.py D:/trai --web 8000     # mở thêm trang cho điện tho
 
 Có `--web` thì trạm in ra địa chỉ của trang cho điện thoại cùng Wi-Fi. Mở trang bằng đúng địa chỉ đó, bấm **Trại của tôi** rồi **In nhãn dán thùng**: quét mã trên nhãn bằng điện thoại nào trong trại cũng mở đúng tổ.
 
-Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
+Khóa và tên kênh chỉ nằm trong biến môi trường, không ghi vào sổ, không hiện trên màn hình. Đặt bằng `mo-tram.cmd` thì tên kênh nằm trong một tệp riêng của tài khoản Windows đó, ngoài kho mã và ngoài thư mục của trại. Zalo chỉ cho tài khoản doanh nghiệp đã được duyệt gửi tin tự động; ai có tài khoản đó thì nối qua `NGHE_TO_WEBHOOK`, còn không thì dùng nút **Gửi danh sách** trên trang.
 
 ## 5. Trạm nhắn gì, khi nào
 
@@ -200,7 +204,7 @@ Con số ba bản ghi được chọn vì dễ giải thích, không phải vì 
 > **Mục tiêu:** mất điện, có điện lại là trạm tự nghe tiếp; để cả năm không ai phải đụng tới.\
 > **Điểm nhấn:** một lượt chỉ tốn công cho phần mới. Sổ của 40 tổ ghi suốt một năm vẫn xem xong trong 8 giây.
 
-**Windows:** mở Task Scheduler, tạo việc chạy khi đăng nhập, chương trình là `python`, tham số là `scripts\tram.py D:\trai`, thư mục bắt đầu là thư mục của kho này.
+**Windows:** bấm đúp `mo-tram.cmd`, trả lời *c* ở câu thứ ba. Từ đó mỗi lần có người đăng nhập vào máy là trạm tự chạy trong một cửa sổ thu nhỏ. Thôi không muốn nữa thì chạy lại với `--hoi-lai` và trả lời *k*. Nhớ tắt chế độ ngủ của máy.
 
 **Linux:** lưu đoạn sau thành `/etc/systemd/system/nghe-to.service`, sửa tên người dùng, ba đường dẫn và tên kênh, rồi chạy `sudo systemctl enable --now nghe-to`. Xem trạm đang nói gì: `journalctl -u nghe-to -f`.
 

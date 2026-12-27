@@ -1,6 +1,6 @@
 """Thử trọn đường, từ micro tới tin nhắn, trên một máy tính bất kỳ và không cần phần cứng nào.
 
-    python scripts/thu_tron_duong.py            chạy thử chừng hai phút, rồi mở trang của trại cho xem
+    python scripts/thu_tron_duong.py            chạy thử chừng một phút, rồi mở trang của trại cho xem
     python scripts/thu_tron_duong.py --thoi     chạy thử xong thì thôi, không mở trang
 
 Bốn máy ghi giả lập chạy đúng chương trình nạp vào bo thật (may_ghi/main.py), nghe tiếng ong thật có trong kho, gửi về trạm

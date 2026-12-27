@@ -59,7 +59,7 @@
 - **Có đúng ở trại của bạn không?** Chưa ai biết. Trang cho bốc thăm cả tổ đèn xanh để mở đối chứng, kèm [luật chấm viết trước](docs/thu_o_trai.md): mở 40 tổ đỏ và 40 tổ xanh là đủ, nếu cứ 10 tổ có 1 tổ gặp chuyện về chúa.
 - **Lời nhắc có đúng không?** Chạy lại luật của trạm, với hai vạch phát hành, trên bốn tổ thật: cả bốn lần mất chúa đều được nhắn, chậm nhất sau **45 giờ**; đổi lại, **6 trong 16** lời nhắc là nhầm.
 
-Đọc tiếp: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) (đặt máy, đọc đèn, mở tổ, xử lý), [trạm ở trại](docs/tram_o_trai.md) (một máy tính nhỏ nghe mọi tổ rồi tự nhắn).
+Đọc tiếp: [hướng dẫn cho người nuôi](docs/huong_dan_nguoi_nuoi.md) (đặt máy, đọc đèn, mở tổ, xử lý), [trạm ở trại](docs/tram_o_trai.md) (một máy tính nhỏ nghe mọi tổ rồi tự nhắn; trên Windows bấm đúp `mo-tram.cmd`, trả lời ba câu là chạy).
 
 ## Mục tiêu, và đã tới đâu
 

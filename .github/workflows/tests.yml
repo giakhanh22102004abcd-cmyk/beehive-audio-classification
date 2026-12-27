@@ -100,7 +100,7 @@ jobs:
             || { grep -E '^(FAILED|ERROR)' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
 
   windows:
-    name: Bấm đúp mở trang trên Windows
+    name: Bấm đúp mở trang và đặt trạm trên Windows
     runs-on: windows-latest
     timeout-minutes: 10
     steps:
@@ -116,6 +116,13 @@ jobs:
         env:
           MO_TRANG: "1"
         run: python -m pytest --noconftest -q tests/test_launcher.py
+      - name: Đặt trạm bằng mo-tram.cmd, trả lời ba câu, nhận tin thử
+        env:
+          MO_TRANG: "1"
+        shell: bash
+        run: |
+          python -m pytest --noconftest -q -rf tests/test_mo_tram.py | tee ket-qua.txt \
+            || { grep -E '^(FAILED|ERROR|E  )' ket-qua.txt | cut -c1-900 | head -9 | sed 's/^/::error::/'; exit 1; }
 
   station:
     name: Trạm nhẹ trên chip ARM, cùng họ với Raspberry Pi
@@ -131,7 +138,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements-tram.txt pytest==9.2.0
       - name: Cùng câu trả lời với bản đầy đủ, và mọi phép thử của trạm
-        run: python -m pytest --noconftest -q tests/test_light.py tests/test_station.py
+        run: python -m pytest --noconftest -q tests/test_light.py tests/test_station.py tests/test_mo_tram.py
       - name: Trọn đường từ micro tới tin nhắn, tiếng ong thật
         run: python scripts/thu_tron_duong.py --thoi
 

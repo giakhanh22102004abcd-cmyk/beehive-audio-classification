@@ -1,0 +1,213 @@
+"""Đặt trạm ở trại bằng ba câu hỏi, rồi chạy. Trên Windows chỉ cần bấm đúp mo-tram.cmd; máy khác:
+
+    python scripts/mo_tram.py                 lần đầu hỏi ba câu, những lần sau chạy luôn
+    python scripts/mo_tram.py --hoi-lai       đổi thư mục của trại, kênh nhận tin, hay việc tự chạy
+    python scripts/mo_tram.py --khong-hoi     chạy luôn như lần trước, không mở trang
+
+Câu trả lời nằm trong một tệp của riêng tài khoản này trên máy này, không nằm trong kho mã hay thư mục của trại, vì ai biết
+tên kênh đều đọc được tin. Trạm nghe gì, nhắn gì, khi nào: docs/tram_o_trai.md.
+"""
+
+from __future__ import annotations
+
+import argparse
+import importlib.util
+import json
+import os
+import secrets
+import socket
+import subprocess
+import sys
+import threading
+import time
+import urllib.request
+import webbrowser
+from pathlib import Path
+
+import _bootstrap  # noqa: F401
+
+ROOT = Path(__file__).resolve().parents[1]
+WINDOWS = sys.platform == "win32"
+NEEDS = ("numpy", "soundfile", "fastapi", "uvicorn", "python_multipart")   # what requirements-tram.txt brings
+LETTERS = "abcdefghjkmnpqrstuvwxyz23456789"   # none that is taken for another when typed from a screen into a phone
+
+
+def home() -> Path:
+    """Where this account keeps the settings of its programs."""
+    if os.environ.get("NGHE_TO_CAI_DAT"):
+        return Path(os.environ["NGHE_TO_CAI_DAT"])
+    if WINDOWS:
+        return Path(os.environ["APPDATA"]) / "Nghe To"
+    return Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config") / "nghe-to"
+
+
+def kept() -> dict:
+    try:
+        return json.loads((home() / "tram.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def keep(settings: dict) -> None:
+    home().mkdir(parents=True, exist_ok=True)
+    path = home() / "tram.json"
+    path.write_text(json.dumps(settings, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if not WINDOWS:
+        path.chmod(0o600)
+
+
+def libraries() -> bool:
+    """Everything the station needs, put in once: only into an environment of its own, never into the computer's Python."""
+    if all(importlib.util.find_spec(n) for n in NEEDS):
+        return True
+    needed = ROOT / "requirements-tram.txt"
+    if sys.prefix == sys.base_prefix:
+        print(f"Cần cài thư viện trước: python -m pip install -r {needed}", file=sys.stderr)
+        return False
+    print("\n  Đang tải thư viện cho trạm, 71 MB. Chỉ một lần này.", flush=True)
+    if subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check", "-r", str(needed)]).returncode:
+        print("\n  Chưa tải được. Xem lại mạng rồi chạy lại.", file=sys.stderr)
+        return False
+    importlib.invalidate_caches()
+    return True
+
+
+# ---------------------------------------------------------------- the three questions
+def ask(question: str, usual: str = "") -> str:
+    try:
+        return input(f"\n  {question}{f' (Enter là {usual})' if usual else ''}: ").strip() or usual
+    except EOFError:
+        return usual
+
+
+def yes(question: str, usual: bool = True) -> bool:
+    return ask(f"{question} Gõ c là có, k là không", "c" if usual else "k").lower()[:1] in ("c", "y")
+
+
+def the_yard(before: str) -> Path:
+    """The folder of the yard, made if it is not there yet, with a folder for every hive."""
+    usual = before or str(Path("D:/trai") if WINDOWS and Path("D:/").exists() else Path.home() / "trai")
+    while True:
+        yard = Path(ask("1/3. Thư mục của trại ở đâu? Kéo thư mục thả vào đây cũng được", usual).strip("\"'")).expanduser()
+        try:
+            yard.mkdir(parents=True, exist_ok=True)
+            break
+        except OSError as fault:
+            print(f"  Không dùng được thư mục này: {fault}")
+    if any(p.is_dir() and not p.name.startswith((".", "_")) for p in yard.iterdir()):
+        return yard
+    many = ask("     Thư mục còn trống. Trại có mấy tổ?", "5")
+    for k in range(1, min(int(many) if many.isdecimal() else 5, 500) + 1):
+        (yard / f"To {k}" / "khoe").mkdir(parents=True, exist_ok=True)
+    print(f"     Đã tạo thư mục cho từng tổ trong {yard}. Bản ghi của tổ nào bỏ vào thư mục của tổ đó; mười hai bản đầu, lúc vừa"
+          "\n     mở tổ thấy chúa và trứng mới, bỏ vào thư mục khoe. Trại chia khu thì tạo thư mục Khu A, Khu B rồi kéo các tổ vào.")
+    return yard
+
+
+def the_phone(before: str) -> str:
+    """The address the messages go to; empty for none. A test message goes out until the keeper has seen it."""
+    from beehive.station import ntfy
+
+    address = before or f"https://ntfy.sh/trai-ong-{''.join(secrets.choice(LETTERS) for _ in range(10))}"
+    server, name = address.rsplit("/", 1)
+    print(f"""
+  2/3. Nhận tin trên điện thoại, miễn phí:
+       - Trên điện thoại, cài ứng dụng ntfy (App Store hoặc Google Play).
+       - Mở ntfy, bấm dấu cộng, gõ đúng tên kênh:
+
+             {name}
+{'' if server == 'https://ntfy.sh' else f'''
+         và máy chủ {server}
+'''}
+       Ai biết tên này đều đọc được tin, nên đừng đưa cho người ngoài trại.""")
+    while ask("     Xong thì bấm Enter để gửi một tin thử. Chưa muốn nhận tin thì gõ 0") != "0":
+        try:
+            ntfy(address)({"title": "Nghe Tổ: tin thử", "text": "Trạm đã nối với điện thoại này. Tổ nào cần mở, tin sẽ tới đây.", "lamp": "ok"})
+        except OSError as fault:
+            print(f"     Chưa gửi được: {fault}. Xem lại mạng của máy này.")
+            continue
+        if yes("     Đã gửi. Điện thoại hiện tin thử chưa?"):
+            return address
+        print("     Xem lại: tên kênh gõ đúng từng chữ chưa; điện thoại có cho ntfy hiện thông báo không.")
+    return ""
+
+
+def by_itself(on: bool) -> None:
+    """The station starts with Windows: a small file in the account's own Startup folder, which anybody can see and delete."""
+    path = Path(os.environ["APPDATA"]) / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup" / "Nghe To tram.cmd"
+    if on:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        lines = "@echo off", "chcp 65001 >nul", f'start "Nghe To" /min "{ROOT / "mo-tram.cmd"}" --khong-hoi', ""
+        path.write_bytes("\r\n".join(lines).encode("utf-8"))
+        print("     Xong. Máy ngủ thì trạm không nghe được: tắt chế độ ngủ trong phần Nguồn của Windows.")
+    else:
+        path.unlink(missing_ok=True)
+
+
+# ---------------------------------------------------------------- and off it goes
+def already(port: int) -> str:
+    """What stands at the door: nothing, a station that runs already, or something else."""
+    with socket.socket() as s:
+        s.settimeout(2)
+        if s.connect_ex(("127.0.0.1", port)):
+            return ""
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}/api/health", timeout=5) as answer:
+            return "station" if json.load(answer).get("ok") else "other"
+    except (OSError, ValueError):
+        return "other"
+
+
+def show(port: int) -> None:
+    for _ in range(120):
+        if already(port) == "station":
+            webbrowser.open(f"http://127.0.0.1:{port}/")
+            return
+        time.sleep(0.5)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    how = ap.add_mutually_exclusive_group()
+    how.add_argument("--hoi-lai", action="store_true", help="hỏi lại ba câu")
+    how.add_argument("--khong-hoi", action="store_true", help="không hỏi gì, không mở trang")
+    ap.add_argument("--mot-lan", action="store_true", help="xem trại một lần rồi thôi")
+    ap.add_argument("--cong", type=int, default=8000, help="cổng của trang (mặc định 8000)")
+    a = ap.parse_args()
+    if not libraries():
+        return 1
+    settings = kept()
+    if a.khong_hoi and not settings:
+        print("Chưa đặt trạm trên máy này: chạy một lần không có --khong-hoi để trả lời ba câu.", file=sys.stderr)
+        return 1
+    if not settings or a.hoi_lai:
+        print("\n  Đặt trạm Nghe Tổ: ba câu hỏi, vài phút. Không chắc câu nào thì bấm Enter, sau này đổi lại được.")
+        settings = {**settings, "trai": str(the_yard(settings.get("trai", ""))), "kenh": the_phone(settings.get("kenh", ""))}
+        if WINDOWS:
+            by_itself(yes("3/3. Mỗi lần bật máy thì trạm tự chạy?"))
+            print("     Windows hỏi có cho Python dùng mạng không thì bấm Cho phép: nhờ vậy điện thoại cùng Wi-Fi mở được trang.")
+        else:
+            print("\n  3/3. Muốn trạm tự chạy khi bật máy: xem mục 6 của docs/tram_o_trai.md.")
+        keep(settings)
+        print("\n  Đã nhớ. Lần sau chạy là trạm nghe luôn; muốn đổi thì chạy lại với --hoi-lai.\n", flush=True)
+    there = already(a.cong)
+    if there == "station":
+        print(f"Trạm đang chạy rồi, ở http://127.0.0.1:{a.cong}/")
+        if not a.khong_hoi:
+            show(a.cong)
+        return 0
+    if there:
+        print(f"Cổng {a.cong} đang có chương trình khác dùng. Nếu đang mở trang bằng mo-trang.cmd thì đóng cửa sổ đó, rồi chạy lại trạm.", file=sys.stderr)
+        return 1
+    if settings.get("kenh"):
+        os.environ.setdefault("NGHE_TO_NTFY", settings["kenh"])
+    if not a.khong_hoi and not a.mot_lan:
+        threading.Thread(target=show, args=(a.cong,), daemon=True).start()
+    import tram
+
+    sys.argv = ["tram.py", settings["trai"], "--web", str(a.cong), *(["--mot-lan"] if a.mot_lan else [])]
+    return tram.main()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

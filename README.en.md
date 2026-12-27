@@ -145,7 +145,7 @@ Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without a
 | Which question each table and figure answers | [Index of the reports](reports/README.md) |
 | How to run it, watch it and start again from raw audio | [Operations](docs/quan_ly_van_hanh.md) |
 | How to place the microphone, read the lamps and open a hive | [Guide for beekeepers](docs/huong_dan_nguoi_nuoi.md) |
-| How one small computer listens to a whole yard | [Yard station](docs/tram_o_trai.md) |
+| How one small computer listens to a whole yard; on Windows, double-click `mo-tram.cmd` and answer three questions | [Yard station](docs/tram_o_trai.md) |
 | How to build a low-cost recorder: parts, wiring, program | [Recorder you can build](docs/may_ghi_tu_rap.md) |
 
 ## Data and licences
