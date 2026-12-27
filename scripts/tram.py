@@ -25,6 +25,7 @@ from pathlib import Path
 import _bootstrap  # noqa: F401
 
 from beehive import door, light
+from beehive.alone import alone
 from beehive.awake import stay_awake
 from beehive.station import Station
 from beehive.ways import screen, senders
@@ -37,6 +38,13 @@ def web(yard: Path, port: int, locked: bool = True, fresh: bool = False) -> str:
 
     import uvicorn
 
+    with socket.socket() as s:   # the server would say it in a thread of its own, and the station would go on without a page
+        if sys.platform != "win32":
+            s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        try:
+            s.bind(("0.0.0.0", port))
+        except OSError:
+            raise SystemExit(f"Cổng {port} đang có chương trình khác dùng. Chọn cổng khác, ví dụ --web {port + 80}.") from None
     os.environ["NGHE_TO_TRAI"] = str(yard)
     code = ""
     if locked:
@@ -71,6 +79,10 @@ def main() -> int:
     a = ap.parse_args()
     if not a.trai.is_dir():
         print(f"Không thấy thư mục {a.trai}. Tạo thư mục này, mỗi tổ một thư mục con (hoặc mỗi khu một thư mục, trong đó mỗi tổ một thư mục).", file=sys.stderr)
+        return 1
+    held = alone(a.trai)   # until this program ends
+    if held is None:
+        print(f"Đã có một trạm đang nghe {a.trai}. Hai trạm cùng nghe thì mỗi tin tới hai lần, sổ thì ghi đè lên nhau. Đóng cửa sổ của trạm kia trước.", file=sys.stderr)
         return 1
     try:
         ways = senders()

@@ -201,3 +201,45 @@ def test_every_python_that_the_double_click_takes_has_its_libraries(monkeypatch,
 def test_the_double_click_is_written_for_windows():
     cmd = (ROOT / "mo-tram.cmd").read_bytes()
     assert cmd.isascii() and cmd.count(b"\r\n") == cmd.count(b"\n") > 5
+
+
+def test_a_yard_has_one_station(phone, tmp_path, monkeypatch, capsys):
+    """Two of them would send every message twice and write over each other's notebook."""
+    pytest.importorskip("uvicorn")
+    pytest.importorskip("soundfile")
+    from beehive.alone import alone
+
+    yard, door = tmp_path / "trại", str(free())
+    (yard / "To 1").mkdir(parents=True)
+    (tmp_path / "cai-dat" / "tram.json").write_text(json.dumps({"kenh": phone.address, "trai": str(yard)}), encoding="utf-8")
+    other = alone(yard)
+    assert other and run(monkeypatch, "--khong-hoi", "--mot-lan", "--cong", door) == 1
+    assert "Đã có một trạm đang nghe" in capsys.readouterr().err and not phone.got and not (yard / "so-tram.json").exists()
+    other.close()   # as when its window is closed, or the power has failed
+    assert run(monkeypatch, "--khong-hoi", "--mot-lan", "--cong", door) == 0
+    assert (yard / "so-tram.json").exists()
+
+
+def test_whatever_stands_at_the_door_is_said_in_words(tmp_path, monkeypatch, capsys):
+    """Another program may hold the port, and it may not even speak HTTP."""
+    import tram
+
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "127.0.0.1")
+    with socket.create_server(("127.0.0.1", 0)) as taken:
+        def talk():
+            for _ in range(2):   # one to see whether anybody is there, one to ask who
+                caller, _ = taken.accept()
+                with caller:
+                    caller.settimeout(1)
+                    try:
+                        caller.recv(4096)
+                        caller.sendall(b"220 xin chao\r\n\r\n")
+                    except OSError:
+                        pass
+        threading.Thread(target=talk, daemon=True).start()
+        port = taken.getsockname()[1]
+        assert mo_tram.already(port) == "other"
+        with pytest.raises(SystemExit, match=f"Cổng {port} đang có chương trình khác dùng"):
+            tram.web(tmp_path, port)
+    assert "NGHE_TO_TRAI" not in os.environ or os.environ["NGHE_TO_TRAI"] != str(tmp_path)

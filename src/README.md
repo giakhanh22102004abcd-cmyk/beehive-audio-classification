@@ -24,7 +24,7 @@
 | `ways.py` | Đường tới điện thoại: ntfy, Telegram, Zalo |
 | `openings.py` | Mở tổ thấy gì, ngày hẹn xem lại |
 | `door.py` | Mã số vào sổ của trại |
-| `micro.py`, `awake.py` | Thu tiếng từ micro cắm vào máy; giữ cho máy đừng ngủ |
+| `micro.py`, `awake.py`, `alone.py` | Thu tiếng từ micro cắm vào máy; giữ cho máy đừng ngủ; mỗi trại chỉ một trạm |
 | `trace.py` | Mỗi lần phân tích một dòng nhật ký, để tìm lại được |
 
 **Học và chấm**

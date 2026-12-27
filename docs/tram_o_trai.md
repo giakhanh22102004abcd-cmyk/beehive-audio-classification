@@ -294,6 +294,8 @@ Micro cắm vào máy tính thì làm y như vậy cho `scripts/ghi_tieng.py`, b
 
 - Mất thư mục chia sẻ, ổ đĩa rời ra, một tệp lạ: lượt đó bỏ dở, lượt sau làm lại. Trạm không tắt.
 - Cúp điện lúc đang ghi sổ: sổ cũ còn nguyên, vì sổ mới chỉ thay chỗ khi đã nằm trọn trên đĩa. Sổ hỏng vì đĩa thì trạm lấy sổ của ngày hôm trước và nghe lại phần còn thiếu.
+- Mạng trả lời lung tung, như trang đăng nhập của nhà nghỉ, hay một nơi nhận tin bị hỏng: tin được giữ lại, các nơi khác vẫn nhận, cửa sổ của trạm nói nơi nào chưa gửi được.
+- Lỡ chạy thêm một trạm trên cùng thư mục: trạm sau tự dừng và nói vì sao, nên không tin nào tới hai lần.
 - Không có gì mới thì mỗi giờ chỉ ghi sổ nhiều nhất một lần, để thẻ nhớ của máy nhỏ bền hơn.
 - Điện thoại mở trang chỉ tải sổ khi sổ có gì mới, và chỉ phần 45 ngày gần nhất của mỗi tổ. Sổ của trạm vẫn giữ đủ.
 

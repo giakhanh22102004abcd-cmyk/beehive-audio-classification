@@ -11,6 +11,7 @@ tên kênh đều đọc được tin. Trạm nghe gì, nhắn gì, khi nào: do
 from __future__ import annotations
 
 import argparse
+import http.client
 import importlib.util
 import json
 import os
@@ -227,8 +228,9 @@ def already(port: int) -> str:
             return ""
     try:
         with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f"http://127.0.0.1:{port}/api/health", timeout=5) as answer:
-            return "station" if json.load(answer).get("ok") else "other"
-    except (OSError, ValueError):
+            said = json.load(answer)
+            return "station" if isinstance(said, dict) and said.get("ok") else "other"
+    except (OSError, ValueError, http.client.HTTPException):   # whatever it is, it is no station
         return "other"
 
 
