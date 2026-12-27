@@ -14,6 +14,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import random
 import re
 import shutil
 import sys
@@ -451,6 +452,70 @@ def open_notebook(page, tmp_path, older: int = 0, checks: dict | None = None, **
     chooser.value.set_files(tmp_path / "so-trai-thu.json")
     expect(page.locator("[data-today-msg]")).to_contain_text("Đã mở sổ")
     return lamps
+
+
+def odd_yard(seed: int, hives: int = 80) -> dict:
+    """A yard whose notebooks are of every shape that a year of use may leave behind: no healthy sound or half of one, gaps, silence, a wrong clock,
+    openings in any order of colours and findings, names with quotes and brackets in them. The same every time."""
+    r, out = random.Random(seed), {}
+    for k in range(hives):
+        n, well = r.choice((0, 1, 3, 9, 30, 60)), r.choice((0, 0, 1, 3, 5, 6, 12, 12, 13))
+        end = NOW - timedelta(hours=r.choice((0, 1, 5, 30, 400, 3000, -40)))
+        times = sorted(end - timedelta(hours=h) for h in r.sample(range(n * 2 + 1), n))
+        entries = [{"t": t.isoformat(timespec="minutes"), "mark": i < well, "file": r.choice(("", f"t{i}.wav")), "score_raw": None if r.random() < 0.1 else round(r.gauss(-0.6, 0.5), 3),
+                    **({"loud": round(r.uniform(-70, -20), 1)} if r.random() < 0.7 else {}), **({"status": "nobee"} if r.random() < 0.1 else {})} for i, t in enumerate(times)]
+        checks = []
+        back = r.choice((80, 2000))   # hours: openings of this week, or of months
+        for t in sorted(NOW - timedelta(hours=r.randrange(-30, back)) for _ in range(r.choice((0, 1, 2, 3, 6, 9)))):
+            checks.append({"t": t.isoformat(timespec="minutes"), "found": r.choice(("queen", "queen", "none", "cells", "laying", "brood", "mite", "dead", "empty", "unsure")),
+                           "st": r.choice(("alarm", "alarm", "watch", "ok", "none", "hush")), "score": r.choice((None, 0.31)),
+                           **({"way": r.randrange(3), "again": (t + timedelta(days=r.randrange(1, 30))).date().isoformat(), "ask": "Còn trứng mới không?"} if r.random() < 0.5 else {}),
+                           **({"pick": 1} if r.random() < 0.1 else {})})
+        name = f"Tổ {k + 1}" + r.choice(("", "", "", ' "<b>đen<b>" & \'bạn\'', " cạnh gốc xoài thứ hai bên bờ ao phía sau nhà"))
+        out[r.choice(("", "Khu A/", "Khu B/", "Khu <i>Đồi</i>/")) + name] = {"entries": entries, "checks": checks, **({"bee": "noi"} if r.random() < 0.15 else {})}
+    return {"app": "Nghe Tổ", "form": 1, "made": NOW.isoformat(timespec="minutes"), "model": "thử", "hives": out}
+
+
+@pytest.mark.parametrize("seed", range(3))
+def test_no_notebook_breaks_the_page(visitor, tmp_path, seed):
+    """Every hive of an odd yard can be looked at, and visited, and the round of the day can be laid out; the visitor sees to it that nothing failed on the way."""
+    book, page = odd_yard(seed), visitor((1366, 768))
+    (tmp_path / "so-trai-la.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
+    page.click("[data-farm='own']")
+    with page.expect_file_chooser() as chooser:
+        page.locator("[data-book-open]:visible").click()
+    chooser.value.set_files(tmp_path / "so-trai-la.json")
+    expect(page.locator("[data-today-msg]")).to_contain_text("Đã mở sổ")
+    left = page.evaluate("""async () => {
+      const pick = document.querySelector('#hv-hive'), out = [], rest = () => new Promise((ok) => setTimeout(ok, 30));
+      const all = [...pick.options].filter((o) => o.textContent.includes('Tổ ') && !o.disabled).map((o) => [o.value, o.textContent.trim()]);
+      for (const [value, name] of all) {
+        pick.value = value;
+        pick.dispatchEvent(new Event('change', { bubbles: true }));
+        await rest();
+        const day = document.querySelector('[data-lampday]').textContent;
+        if (!day.includes(name) || /undefined|NaN|\\[object/.test(day)) out.push(name + ': ' + day.slice(0, 160));
+      }
+      const main = document.querySelector('main').innerText;
+      return [all.length, out, (main.match(/.{0,40}(undefined|NaN|\\[object).{0,40}/g) || []).slice(0, 5), document.querySelectorAll('main b b').length];
+    }""")
+    assert left[0] == len(book["hives"]) + 4 and not left[1] and not left[2], left   # and the four of the example
+    assert page.locator("[data-lampday] b b, [data-today-rows] b b, [data-today-rows] i i").count() == 0   # a name is never read as markup
+    page.get_by_role("button", name="Xếp lượt đi").first.click()
+    gone_wrong = page.evaluate("""async () => {
+      const out = [], rest = () => new Promise((ok) => setTimeout(ok, 30)), odd = /undefined|NaN|\\[object/, n = document.querySelectorAll('[data-today-rows] [data-visit-go]').length;
+      for (let i = 0; i < n; i++) {
+        document.querySelectorAll('[data-today-rows] [data-visit-go]')[i].click();
+        for (const step of ['1', '3', '4']) {
+          await rest();
+          document.querySelector(`[data-visit] h3 [data-step-go='${step}']`)?.click();
+          const said = document.querySelector('[data-visit]').innerText;
+          if (odd.test(said) || said.length < 40) out.push([i, step, said.slice(0, 120)]);
+        }
+      }
+      return [n, out];
+    }""")
+    assert gone_wrong[0] >= 5 and not gone_wrong[1], gone_wrong
 
 
 def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
