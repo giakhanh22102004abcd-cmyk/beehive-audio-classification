@@ -1,0 +1,40 @@
+name: Kể lại kết quả ở trại
+description: Đã dùng ở trại thật, dù chỉ một hai tổ. Đúng hay sai đều đáng kể.
+title: "[Ở trại] "
+labels: ["ket-qua-o-trai"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Tới nay chưa trại thật nào dùng Nghe Tổ. Lần máy **sai** có ích không kém lần máy đúng.
+        Trang này ai cũng xem được: đừng ghi địa chỉ nhà hay số điện thoại.
+  - type: dropdown
+    id: giong
+    attributes:
+      label: Giống ong
+      options: ["Ong ngoại (Apis mellifera)", "Ong nội (Apis cerana)"]
+    validations: { required: true }
+  - type: textarea
+    id: chuyen
+    attributes:
+      label: Đèn báo gì, mở ra thấy gì
+      description: Mỗi lần mở một dòng. Ngày mất chúa nếu biết thì ghi rõ, đó là thứ quý nhất.
+      placeholder: |
+        12/01, tổ 4, đèn đỏ hai ngày: không thấy chúa, không trứng
+        12/01, tổ 7, đèn xanh, bốc thăm: thấy trứng mới
+    validations: { required: true }
+  - type: textarea
+    id: may
+    attributes: { label: Máy ghi, placeholder: "Điện thoại cũ, micro cài áo luồn vào cầu giữa, mỗi giờ 5 phút, MP3 128 kbit/s" }
+    validations: { required: true }
+  - type: textarea
+    id: so
+    attributes:
+      label: Tệp sổ của trại
+      description: Ở "Trại của tôi", mở "Việc khác", bấm "Sao lưu sổ", nén tệp lại thành .zip rồi kéo vào đây. Tệp có tên tổ, giờ ghi, điểm số và những lần đã mở; không có tiếng.
+  - type: checkboxes
+    id: tieng
+    attributes:
+      label: Bản ghi âm
+      options:
+        - { label: "Tôi còn giữ bản ghi quanh ngày mất chúa và muốn cho nhóm dùng để dạy lại máy. (Đừng tải tiếng lên đây: micro có thể đã nghe được người nói cạnh thùng.)" }

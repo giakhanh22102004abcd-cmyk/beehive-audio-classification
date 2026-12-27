@@ -16,7 +16,7 @@ Bốn tổ ở California cho 0,81, ba tổ ở Montréal cho 0,56, và cả hai
 | Hai nhóm | Tổ đang đèn đỏ, và tổ đang đèn xanh do trang bốc thăm. Đèn vàng và đèn chưa sáng không tính |
 | Có vấn đề | Không thấy chúa và không có trứng, có mũ chúa, hoặc một lỗ có mấy trứng |
 | Ổn | Thấy chúa hoặc trứng mới |
-| Không tính | "Chưa rõ", hoặc chỉ ghi bệnh mà không nói chúa còn hay mất |
+| Không tính | "Chưa rõ", hoặc chỉ ghi bệnh mà không nói chúa còn hay mất. Quay mật, dời trại và những việc ghi ở *Ghi việc vừa làm* không phải một lần mở |
 | Mỗi tổ | Tính một lần trong 28 ngày, để một lần mất chúa không bị đếm hai lần |
 | Số lần mở | Định trước, mặc định 40 tổ đỏ và 40 tổ xanh. Chỉ chấm đúng chừng đó lần đầu tiên |
 | Lúc xem kết quả | Một lần, khi đã đủ số. Trước đó lệnh chấm không in tỉ lệ nào |
@@ -44,12 +44,12 @@ Nếu đèn chẳng nói lên gì, luật với 40 lần mỗi nhóm kết luậ
 > **Mục tiêu:** người ở trại làm được, không cần người kỹ thuật đứng cạnh.\
 > **Điểm nhấn:** số tổ xanh bốc thăm phải bằng số tổ đỏ, và điều đã thấy phải ghi ngay cạnh thùng.
 
-1. **Chốt trước.** Giống ong, số tổ, kiểu máy ghi, loại tệp, chỗ đặt máy, ngày bắt đầu, số lần mở mỗi nhóm. Máy ghi để mỗi giờ năm phút, lưu WAV, và giữ nguyên như vậy tới cuối. Viết vào một [issue](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues) của kho: GitHub ghi giờ, người ngoài kiểm được.
+1. **Chốt trước.** Giống ong, số tổ, kiểu máy ghi, loại tệp, chỗ đặt máy, ngày bắt đầu, số lần mở mỗi nhóm. Máy ghi để mỗi giờ năm phút, lưu WAV, và giữ nguyên như vậy tới cuối. Điền [mẫu có sẵn](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/issues/new?template=1-chot-phep-thu.yml) của kho: GitHub ghi giờ, người ngoài kiểm được.
 2. **Lập trại** trên trang, đặt máy, ghi tiếng lúc tổ khỏe ([hướng dẫn, mục 1 tới 4](huong_dan_nguoi_nuoi.md)).
 3. **Đưa cả thẻ nhớ vào** ngay trước mỗi lượt mở tổ, ít nhất mỗi tuần một lần: *Trại hôm nay*, bấm *Đưa bản ghi vào*. Đèn phải là đèn của hôm đó.
 4. **Xếp lượt đi,** rồi bấm *Bốc thăm thêm một tổ đèn xanh* tới khi số tổ xanh bằng số tổ đỏ.
 5. **Mở, nhìn, ghi.** Nhìn đủ hai mặt các cầu, bấm điều đã thấy trước khi sang tổ khác. Có hai người thì một người giữ điện thoại, người mở tổ không được biết màu đèn.
-6. **Bấm Sao lưu sổ** mỗi tuần, và giữ lại thẻ nhớ. Sổ chỉ có số đo; muốn dạy lại máy thì phải có tiếng.
+6. **Mở *Việc khác*, bấm Sao lưu sổ** mỗi tuần, và giữ lại thẻ nhớ. Sổ chỉ có số đo; muốn dạy lại máy thì phải có tiếng.
 
 ## 4. Chấm
 

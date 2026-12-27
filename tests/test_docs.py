@@ -19,7 +19,7 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = sorted([p for p in ROOT.rglob("*.md") if not {".git", "node_modules", "notion", "data"} & set(p.relative_to(ROOT).parts)] + [ROOT / "data" / "README.md"])
+PAGES = sorted([p for p in ROOT.rglob("*.md") if not {".git", ".github", "node_modules", "notion", "data"} & set(p.relative_to(ROOT).parts)] + [ROOT / "data" / "README.md"])
 names = [str(p.relative_to(ROOT)) for p in PAGES]
 FENCE = re.compile(r"^```.*?^```[ \t]*$", re.M | re.S)
 
@@ -68,6 +68,19 @@ def test_links_open(path):
         if not target.exists() or (fragment and target.suffix == ".md" and urllib.parse.unquote(fragment) not in anchors(target)):
             broken.append(m[1])
     assert not broken
+
+
+def test_the_forms_of_the_repository_lead_somewhere():
+    """GitHub shows a form instead of an empty page when somebody tells of a yard or of a fault. A form is not one of the pages above, so its ways are followed here."""
+    forms = sorted((ROOT / ".github").rglob("*.*ml")) + [ROOT / ".github" / "pull_request_template.md"]
+    names_, broken = {p.name for p in forms}, []
+    for form in forms:
+        for file, fragment in re.findall(r"blob/main/([^)#\s]+)(?:#([^)\s]+))?", form.read_text(encoding="utf-8")):
+            target = ROOT / urllib.parse.unquote(file)
+            if not target.exists() or (fragment and urllib.parse.unquote(fragment) not in anchors(target)):
+                broken.append((form.name, file, fragment))
+    asked = {m for p in PAGES for m in re.findall(r"issues/new\?template=([\w.-]+)", p.read_text(encoding="utf-8"))}
+    assert not broken and asked == {n for n in names_ if re.match(r"\d-", n)}
 
 
 @pytest.mark.parametrize("path", PAGES, ids=names)

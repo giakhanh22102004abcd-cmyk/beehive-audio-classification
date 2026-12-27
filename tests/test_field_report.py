@@ -103,6 +103,20 @@ def restless(found: str = "queen", **more) -> dict:
             "checks": [{"t": (t0 + timedelta(hours=47, minutes=30)).isoformat(timespec="minutes"), "st": "ok", "found": found, "score": 0.1}], **more}
 
 
+def test_what_else_was_done_is_no_opening(tmp_path):
+    """Honey was taken under a red lamp: nobody looked for the queen, so nothing is graded. A yard's notebook holds such entries beside the openings."""
+    from beehive.keeper import WORKS
+
+    assert set(F.WORK) == set(WORKS)
+    checks = [{"t": f"2027-01-{10 + i}T08:00", "st": "alarm", "found": what, "score": 0.4} for i, what in enumerate((*F.WORK, "none"))]
+    path = tmp_path / "so.json"
+    path.write_text(json.dumps({"hives": {"Khu A/Tổ 1": {"entries": [], "checks": checks}}}), encoding="utf-8")
+    assert [r["found"] for r in F.openings(path)] == ["none"]
+    disturbed = restless()
+    disturbed["checks"].insert(0, {"t": "2027-01-11T08:00", "st": "ok", "found": "honey", "score": 0.1})
+    assert F.two_sounds(disturbed, RULES, 12) is None
+
+
 def test_two_healthy_sounds_are_held_against_each_other():
     """Marks of 0, 0.3, 0 and 0.3: four of the six pairs disagree about a day at 0.2, and the two whole days agree."""
     share, hours = F.two_sounds(restless(), RULES, 12)

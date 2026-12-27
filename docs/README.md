@@ -10,4 +10,5 @@
 | **Người muốn thử ở trại mình** | [Thử máy ở một trại thật](thu_o_trai.md): luật chấm viết sẵn | [Câu 19](phan_bien.md#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu): sẽ nhắc nhầm bao nhiêu |
 | **Người chấm, người xem lần đầu** | [Xem cả dự án trong bảy phút](xem_trong_7_phut.md) | [Tóm tắt một trang](tom-tat-mot-trang.pdf) |
 | **Người có chuyên môn** | [Hỏi và đáp phản biện](phan_bien.md) | [Nhật ký huấn luyện](../reports/nhat_ky_huan_luyen.md), [thẻ mô hình](../models/nghe_to/README.md) |
+| **Người muốn góp một tay** | [Góp sức](../CONTRIBUTING.md): kể một lần mở tổ, báo lỗi, sửa mã | [Giữ kín và báo lỗ hổng](../SECURITY.md) |
 | **Người viết mã** | [Vận hành](quan_ly_van_hanh.md): chạy, theo dõi, sửa, làm lại từ đầu | [Lệnh chạy](../scripts/README.md), [gói `beehive`](../src/README.md), [kiểm thử](../tests/README.md) |

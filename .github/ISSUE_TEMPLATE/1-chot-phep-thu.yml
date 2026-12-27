@@ -1,0 +1,51 @@
+name: Chốt một phép thử ở trại thật
+description: Ghi luật trước khi mở tổ đầu tiên. GitHub giữ giờ, nên sau này ai cũng kiểm được là luật có trước kết quả.
+title: "[Phép thử ở trại] "
+labels: ["thu-o-trai"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Đọc [luật chấm](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/main/docs/thu_o_trai.md) trước. Điền xong thì giữ nguyên tới cuối: đổi luật là bắt đầu lại từ số không.
+        Trang này ai cũng xem được: đừng ghi địa chỉ nhà hay số điện thoại.
+  - type: dropdown
+    id: giong
+    attributes:
+      label: Giống ong
+      options: ["Ong ngoại (Apis mellifera)", "Ong nội (Apis cerana)", "Cả hai, để ở hai khu"]
+      description: Tổ ong nội không có đèn, nên lệnh chấm tự bỏ ra.
+    validations: { required: true }
+  - type: input
+    id: noi
+    attributes: { label: Tỉnh, placeholder: "Đồng Nai" }
+    validations: { required: true }
+  - type: input
+    id: so_to
+    attributes: { label: Số tổ có đặt máy, placeholder: "20" }
+    validations: { required: true }
+  - type: textarea
+    id: may
+    attributes:
+      label: Máy ghi và cách ghi
+      description: Loại máy, loại micro, chỗ đặt trong thùng, mỗi giờ ghi mấy phút, lưu tệp gì. Giữ nguyên như vậy tới cuối.
+      placeholder: "AudioMoth 1.2, micro trong khung lưới ở cầu giữa, mỗi giờ 5 phút, WAV 32 kHz"
+    validations: { required: true }
+  - type: input
+    id: bat_dau
+    attributes: { label: Ngày bắt đầu tính, placeholder: "2027-01-10" }
+    validations: { required: true }
+  - type: input
+    id: so_lan
+    attributes:
+      label: Số lần mở mỗi nhóm
+      description: Tổ đèn đỏ, và tổ đèn xanh bốc thăm. Mặc định 40 mỗi nhóm; cách tính ở mục 2 của luật chấm.
+      value: "40"
+    validations: { required: true }
+  - type: checkboxes
+    id: hua
+    attributes:
+      label: Trước khi gửi
+      options:
+        - { label: "Tôi sẽ đăng kết quả, kể cả khi đèn không có ích.", required: true }
+        - { label: "Người mở tổ sẽ không biết màu đèn; nếu trại chỉ có một người thì tôi sẽ nói rõ điều đó.", required: true }
+        - { label: "Tôi chưa mở tổ nào cho phép thử này.", required: true }

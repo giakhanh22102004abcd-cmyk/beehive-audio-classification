@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Cách đặt máy, đọc đèn, mở tổ
+    url: https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/main/docs/huong_dan_nguoi_nuoi.md
+    about: Hướng dẫn cho người nuôi ong, có mục "Khi có gì đó lạ".
+  - name: Câu hỏi về cách đo và con số
+    url: https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/blob/main/docs/phan_bien.md
+    about: Hỏi và đáp phản biện. Câu của bạn có thể đã có trả lời, kèm số và chỗ tự kiểm.

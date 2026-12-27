@@ -1,0 +1,25 @@
+name: Báo lỗi
+description: Trang, trạm hay máy ghi làm sai điều gì đó.
+title: "[Lỗi] "
+labels: ["loi"]
+body:
+  - type: dropdown
+    id: cho_nao
+    attributes:
+      label: Lỗi ở đâu
+      options: [Trang web, Trạm ở trại, Máy ghi tự ráp, Tài liệu hay con số, Mô hình và phép thử]
+    validations: { required: true }
+  - type: textarea
+    id: lam_gi
+    attributes:
+      label: Đã làm gì, thấy gì, mong thấy gì
+      placeholder: "Bấm Đưa bản ghi vào, chọn thẻ có 200 tệp. Trang dừng ở bản thứ 40. Mong trang nghe hết."
+    validations: { required: true }
+  - type: input
+    id: may
+    attributes: { label: Máy và trình duyệt, placeholder: "iPhone 12, Safari 18; hoặc Windows 11, Chrome" }
+  - type: textarea
+    id: them
+    attributes:
+      label: Chữ báo lỗi hoặc ảnh chụp
+      description: Trạm thì chép những dòng cuối của cửa sổ đen. Xóa khóa, mã sáu số và tên kênh ntfy trước khi gửi.

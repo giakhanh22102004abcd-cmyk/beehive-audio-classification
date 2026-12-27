@@ -155,7 +155,7 @@ cd beehive-audio-classification
 python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 ```
 
-Địa chỉ của trang là [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
+Địa chỉ của trang là [127.0.0.1:8000](http://127.0.0.1:8000/): có sẵn trại mẫu dựng từ 29 bản ghi thật và cả chuỗi ngày của bốn tổ. **Chưa có bản ghi nào** mà muốn dùng thử như chủ trại thì bấm *Trại của tôi*, rồi **Mượn trại thử**: mười hai tổ có số đo thật dời về hôm nay, bấm nút nào cũng được, xong thì bỏ. Bản ghi của bạn được phân tích ngay trong trình duyệt, cho cùng kết luận với bản Python. Chắc nhất là tệp WAV, mỗi giờ năm phút; MP3 và M4A thì [từ 128 kbit/s](docs/phan_bien.md#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không). Trên điện thoại, thông báo và chế độ mất mạng cần địa chỉ `https`.
 
 Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệp vào thì có hai lệnh: `python scripts/ghi_tieng.py` ghi tiếng từ các micro cắm vào máy, `python scripts/tram.py D:/trai` nghe rồi tự nhắn điện thoại. Cả ba chỉ cần `pip install -r requirements-tram.txt` (71 MB, Python từ 3.11 đến 3.15), nên một máy tính nhỏ giá rẻ là đủ; riêng việc ghi từ micro cần thêm `sounddevice`; chi tiết ở [vận hành](docs/quan_ly_van_hanh.md) và [trạm ở trại](docs/tram_o_trai.md).
 
@@ -229,6 +229,7 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |
 | Thùng ong 3D được dựng ra sao | [Mô hình 3D](web/scene/README.md) |
+| Kể lại kết quả ở trại mình, báo lỗi, hay sửa mã | [Góp sức](CONTRIBUTING.md) · [Giữ kín và báo lỗ hổng](SECURITY.md) |
 | Trong từng thư mục có gì | [docs](docs/README.md) · [scripts](scripts/README.md) · [src](src/README.md) · [web](web/README.md) · [may_ghi](may_ghi/README.md) · [data](data/README.md) · [tests](tests/README.md) |
 
 ## Nguồn dữ liệu và giấy phép

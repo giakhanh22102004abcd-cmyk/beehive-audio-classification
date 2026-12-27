@@ -39,6 +39,7 @@ APART = 28  # days between two openings of one hive that both count
 WANTED = 40  # openings of each kind, unless --can-moi-nhom says otherwise: see the table of --can-mo-bao-nhieu
 TROUBLE = {"none": "không thấy chúa, không trứng", "cells": "có mũ chúa", "laying": "một lỗ mấy trứng"}
 CALM = {"queen": "thấy chúa hoặc trứng mới"}
+WORK = ("honey", "drug", "requeened", "moved", "split", "joined")   # what else was done to a hive (WORKS in src/beehive/keeper.py): nobody looked at its queen
 HIVES, FEWER = 10, 5
 RATES = (0.20, 0.10, 0.05)  # how many hives in a yard have trouble with the queen when they are opened
 
@@ -124,7 +125,7 @@ def openings(path: Path) -> list[dict]:
     if not isinstance(book, dict) or not isinstance(book.get("hives"), dict):
         raise SystemExit(f"{path.name}: tệp này không phải sổ của Nghe Tổ.")
     return [{"hive": f"{path.name}: {key}", "t": datetime.fromisoformat(c["t"]), "lamp": c.get("st"), "lot": bool(c.get("pick")), "found": c.get("found"), "native": h.get("bee") == "noi"}
-            for key, h in book["hives"].items() for c in h.get("checks") or []]
+            for key, h in book["hives"].items() for c in h.get("checks") or [] if c.get("found") not in WORK]
 
 
 def once(rows: list[dict]) -> list[dict]:
@@ -181,7 +182,8 @@ def grade(kept: dict[str, list[dict]], wanted: int = WANTED) -> dict | None:
 # ---------------------------------------------------------------- the second question: how long a healthy sound
 def two_sounds(hive: dict, rules: dict, k: int) -> tuple[float, int] | None:
     """Two healthy sounds of ``k`` recordings each: in what share of the later hours they light different colours, averaged over every two of
-    them, and how many hours there were. A hive is in order from its healthy sound to the first opening that saw the queen or fresh eggs."""
+    them, and how many hours there were. A hive is in order from its healthy sound to the first opening that saw the queen or fresh eggs; where
+    something else was done to it before that (``WORK``), its hum was not left alone, and it does not count."""
     heard = sorted((datetime.fromisoformat(e["t"]), e["score_raw"]) for e in hive.get("entries") or [] if e.get("score_raw") is not None)
     begin = min((datetime.fromisoformat(e["t"]) for e in hive.get("entries") or [] if e.get("mark")), default=None)
     first = min((c for c in hive.get("checks") or [] if begin and datetime.fromisoformat(c["t"]) > begin), key=lambda c: c["t"], default=None)

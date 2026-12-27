@@ -142,7 +142,7 @@ cd beehive-audio-classification
 python -m http.server 8000 --bind 127.0.0.1 --directory web/static
 ```
 
-Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 real recordings is already there. Your own recordings are analysed in the browser, with the same verdict as the Python version. WAV files of five minutes every hour are the safest choice.
+Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 real recordings is already there. With no recordings of your own, press *Trại của tôi*, then **Mượn trại thử**: twelve hives with real scores, moved to today, in which every button may be pressed and which one press clears away. Your own recordings are analysed in the browser, with the same verdict as the Python version. WAV files of five minutes every hour are the safest choice.
 
 ## Check it yourself
 
