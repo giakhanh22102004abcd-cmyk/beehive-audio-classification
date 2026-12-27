@@ -320,6 +320,9 @@ def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
     """A sheet has steps in order, a day to come back, and for each answer of that day the sheet that follows."""
     guide, found = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8"), acts["findings"]
     assert sorted(found) == sorted(["queen", "empty", *acts["known"]])
+    vi, en = {8: ("tám", "eight"), 9: ("chín", "nine"), 10: ("mười", "ten")}[len(found)]   # how many there are, wherever it is said
+    said = {path: (ROOT / path).read_text(encoding="utf-8").lower() for path in ("README.md", "docs/quan_ly_van_hanh.md", "README.en.md")}
+    assert f"{vi} phiếu việc" in said["README.md"] and f"{vi} phiếu việc" in said["docs/quan_ly_van_hanh.md"] and f"{en} cards" in said["README.en.md"]
     for name, f in found.items():
         assert f["sure"] in guide and all(url in guide for _, url in f["from"]), name
         assert f["now"].endswith(".") and f"| {f['now']} |" in guide, name   # the one line for the sheet on the wall

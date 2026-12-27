@@ -165,7 +165,7 @@ Các số nên nhìn mỗi tuần. Mức "nên xem lại" là điểm bắt đ�
 | Tờ tóm tắt để in | `python web/build_summary.py` (cần Playwright) | [`docs/tom-tat-mot-trang.pdf`](tom-tat-mot-trang.pdf) |
 | Thùng ong 3D, khi muốn đổi hình | `python web/scene/build.py` | `web/static/hive/`, xem [cách dựng](../web/scene/README.md) |
 
-**Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, bảy phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
+**Đổi lời nói với người nuôi** thì sửa một chỗ: [`keeper.py`](../src/beehive/keeper.py). Trang và tin nhắn của trạm cùng lấy chữ từ đó. Tám động tác mở tổ, tám phiếu việc và nguồn của chúng nằm ở [`acts.js`](../web/static/acts.js); sửa ở đó thì sửa luôn câu ấy trong [hướng dẫn cho người nuôi](huong_dan_nguoi_nuoi.md). Kiểm thử giữ ba điều: không có thuật ngữ, không nói máy nghe ra bệnh, trang và hướng dẫn khớp từng câu.
 
 **Mã trang nằm ở đâu.** Trong `web/static/`: `engine.js` phân tích âm thanh, `app.js` sổ và phần kỹ thuật, `field.js` phần của người nuôi, `card.js` đưa cả thẻ nhớ vào, `paper.js` và `qr.js` những gì in ra giấy, `book.js` cất và sao lưu sổ, `sound.js` phát tiếng trên mọi điện thoại, `visit.js` mở tổ, `why.js` lý do của đèn. Khung trang ở `web/page/index.template.html`. iPhone trước iOS 18.4 không đọc được tệp OGG, nên `sound.js` có bộ đọc riêng: `vorbis.wasm`, dựng lại bằng `bash web/vorbis/build.sh`.
 
