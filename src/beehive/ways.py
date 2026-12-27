@@ -1,13 +1,15 @@
 """Ways to reach the keeper's phone: ntfy, Telegram, Zalo, any address that takes JSON, and the screen of the station.
 
 A way is called with a message of ``station.Station`` and sends its words. Keys come from the environment, so that none is ever
-written on a command line or in the notebook of the yard, and none is ever printed. A service that is away raises ``OSError`` or
-``ValueError``, one that refuses raises ``HTTPError`` with its reason; the station decides what is tried again.
+written on a command line or in the notebook of the yard, and none is ever printed. A service that is away, or that answers something
+that is no HTTP, raises ``OSError`` or ``ValueError``; one that refuses raises ``HTTPError`` with its reason. The station decides what is
+tried again.
 """
 
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import os
 import urllib.error
@@ -34,8 +36,11 @@ JSON = {"Content-Type": "application/json; charset=utf-8"}
 
 
 def _ask(url: str, body: bytes, head: Mapping[str, str], method: str = "POST", wait: float = 15) -> bytes:
-    with urllib.request.urlopen(urllib.request.Request(url, body, dict(head), method=method), timeout=wait) as answer:
-        return answer.read()
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, body, dict(head), method=method), timeout=wait) as answer:
+            return answer.read()
+    except http.client.HTTPException as broken:   # neither OSError nor ValueError: the sign-in page of a network, an answer cut short. Told without the address, which may hold a key
+        raise OSError(f"câu trả lời không đọc được ({type(broken).__name__})") from None
 
 
 def _post(url: str, body: dict) -> None:
@@ -56,7 +61,11 @@ def heading(m: dict) -> str:
 
 def ntfy(address: str, sound: bool = False) -> Way:
     """``address`` is https://server/topic. Whoever knows the topic reads the messages, so its name must be hard to guess."""
-    server, topic = address.rstrip("/").rsplit("/", 1)
+    address = address.strip().rstrip("/")
+    server, _, topic = (address if "://" in address else f"https://{address}").rpartition("/")
+    if not server.partition("://")[2]:
+        raise ValueError("Kênh ntfy phải có dạng https://ntfy.sh/ten-kenh: thiếu tên kênh sau dấu gạch chéo cuối.")
+    place = f"{server}/{quote(topic, safe='')}"
 
     def tell(m: dict) -> None:
         _post(server, {"topic": topic, "title": m["title"], "message": m["text"], "priority": 5 if m["lamp"] == "alarm" else 3, **({"click": m["link"]} if m.get("link") else {})})
@@ -65,19 +74,19 @@ def ntfy(address: str, sound: bool = False) -> Way:
         return f"=?UTF-8?B?{base64.b64encode(text.encode('utf-8')).decode('ascii')}?="
 
     def hear(m: dict, mp3: bytes) -> None:   # priority 2: without another ring
-        _ask(f"{server}/{topic}", mp3, {"Filename": "nghe-thu.mp3", "Title": line(heading(m)), "Priority": "2"}, "PUT")
+        _ask(place, mp3, {"Filename": "nghe-thu.mp3", "Title": line(heading(m)), "Priority": "2"}, "PUT")
 
     def leave(name: str, m: dict | None = None, minutes: int = 0) -> None:   # ntfy 2.16, January 2026: https://docs.ntfy.sh/publish/#scheduled-delivery
         if m is None:
-            _ask(f"{server}/{topic}/{name}", b"", {}, "DELETE")
+            _ask(f"{place}/{name}", b"", {}, "DELETE")
             return
-        _ask(f"{server}/{topic}/{name}", m["text"].encode("utf-8"), {"Title": line(m["title"]), "Priority": "4", "In": f"{minutes}m", **({"Click": m["link"]} if m.get("link") else {})})
+        _ask(f"{place}/{name}", m["text"].encode("utf-8"), {"Title": line(m["title"]), "Priority": "4", "In": f"{minutes}m", **({"Click": m["link"]} if m.get("link") else {})})
 
     return Way(tell, hear if sound else None, leave)
 
 
 def telegram(token: str, chat: str, sound: bool = False, server: str = "https://api.telegram.org") -> Way:
-    bot = f"{server}/bot{token}"
+    bot, chat = f"{server}/bot{quote(token.strip(), safe=':')}", chat.strip()   # a key is copied by hand, often with a blank behind it
 
     def tell(m: dict) -> None:
         _post(f"{bot}/sendMessage", {"chat_id": chat, "text": "\n".join(filter(None, (m["title"], m["text"], m.get("link"))))})
@@ -147,7 +156,7 @@ def zalo_writer(token: str, wait: int = 30) -> tuple[str, str] | None:
 
 def webhook(url: str) -> Way:
     """Any other service, such as a home hub: it gets title, text, hive, zone, lamp, time and link as JSON."""
-    return Way(lambda m: _post(url, m))
+    return Way(lambda m: _post(url.strip(), m))
 
 
 def screen(message: dict) -> None:

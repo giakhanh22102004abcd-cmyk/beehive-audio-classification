@@ -9,9 +9,11 @@ import os
 import random
 import re
 import shutil
+import socket
 import threading
 import time
 from collections import namedtuple
+from contextlib import suppress
 from datetime import datetime, timedelta
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
@@ -703,6 +705,46 @@ def test_a_network_that_is_away_stops_nothing(tmp_path, monkeypatch):
         s = Station(tmp_path, Ear(), ways, now=lambda: NOW, morning=None)
         assert s.turn() == [] and "silent" not in s.book
         s.leave()
+
+
+@pytest.mark.parametrize("answer", [b"xin chao\r\n\r\n", b"HTTP/1.1 200 OK\r\nContent-Length: 90\r\n\r\n{", b""], ids=["no HTTP", "cut short", "nothing"])
+def test_a_network_that_answers_nonsense_does_not_stop_the_station(tmp_path, monkeypatch, capsys, answer):
+    """The sign-in page of a guest network, a router that has lost its mind: ``http.client`` raises what is neither OSError nor ValueError."""
+    for name in ("NO_PROXY", "no_proxy"):
+        monkeypatch.setenv(name, "127.0.0.1")
+    with socket.create_server(("127.0.0.1", 0)) as door:
+        def talk():
+            with suppress(OSError):
+                while True:
+                    caller, _ = door.accept()
+                    with caller:
+                        caller.recv(65536)
+                        caller.sendall(answer)
+        threading.Thread(target=talk, daemon=True).start()
+        at = f"http://127.0.0.1:{door.getsockname()[1]}"
+        got = []
+        s = Station(tmp_path, Ear(), {"ntfy": ntfy(f"{at}/trai-ong"), "telegram": telegram("99:khoa-kin", "7", server=at), "home": got.append}, now=lambda: NOW, morning=None)
+        (tmp_path / "Tổ 1").mkdir()
+        assert s.turn() == [] and s.stuck == 0
+        left = s.deliver([{"title": "Tổ 1: x", "text": "y", "lamp": "alarm", "time": "z"}] * 2)
+        said = capsys.readouterr().out
+        assert [m["to"] for m in left] == [["ntfy", "telegram"]] * 2 and len(got) == 2        # the third way is not kept waiting, and nothing is lost
+        assert said.count("Chưa gửi được tới ntfy") == said.count("Chưa gửi được tới telegram") == 1 and "khoa-kin" not in said
+        s.leave()
+
+
+def test_a_key_copied_with_a_blank_behind_it_still_works(tmp_path, phone, capsys):
+    """It used to end every pass of the station, with the key in the words of the error."""
+    at = f"127.0.0.1:{phone.server_port}"
+    m = {"title": "Tổ 1: x", "text": "y", "lamp": "alarm", "time": "z"}
+    telegram(" 99:khoa-kin\n", "7 ", server=f"http://{at}")(m)
+    ntfy(f" http://{at}/trai-ong/ \n")(m)
+    assert [where for _, where, *_ in phone.got] == ["/bot99:khoa-kin/sendMessage", "/"] and json.loads(phone.got[1][3])["topic"] == "trai-ong"
+    s = Station(tmp_path, Ear(), {"telegram": telegram("99:khoa kin", "7", server="http://127.0.0.1:9")}, now=lambda: NOW, morning=None)
+    assert s.deliver([m]) and "khoa" not in capsys.readouterr().out
+    for wrong in ("ntfy.sh", "https://ntfy.sh", "https://ntfy.sh/"):
+        with pytest.raises(ValueError, match="thiếu tên kênh"):
+            ntfy(wrong)
 
 
 class Manner(Reasoning):

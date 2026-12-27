@@ -350,7 +350,7 @@ class Station:
         self.heard = False               # a recording since the notebook was last written?
         self.stuck = 0                   # passes in a row that have failed
         self.mute: set[str] = set()      # ways that cannot keep a message for later
-        self.refused: dict[str, int] = {}   # ways that refuse the station's messages, and with what number: told once
+        self.refused: dict[str, int] = {}   # ways that refuse the station's messages, and with what number (0: out of reach): told once
         self.signed: datetime | None = None   # when the station last left word of itself
         self.name = f"tram-{crc32(f'{platform.node()}|{self.yard.resolve()}'.encode()):08x}"   # of that word: two yards may share a channel
 
@@ -828,7 +828,10 @@ class Station:
                         print(f"{name} đang từ chối trạm ({answer.code}: {answer.reason}). Tin được giữ lại, lượt sau gửi tiếp.", flush=True)
                     down.add(name)
                     missed.append(name)
-                except (OSError, ValueError):   # no network, a wrong address, a service that is down
+                except (OSError, ValueError) as fault:   # no network, a wrong address, a service that is down
+                    if self.refused.get(name) != 0:
+                        self.refused[name] = 0
+                        print(f"Chưa gửi được tới {name}: {fault if isinstance(fault, OSError) else 'địa chỉ không đúng'}. Tin được giữ lại, lượt sau gửi tiếp.", flush=True)
                     down.add(name)
                     missed.append(name)
             if missed:
