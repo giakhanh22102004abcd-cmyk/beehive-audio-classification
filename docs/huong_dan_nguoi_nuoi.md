@@ -109,6 +109,8 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
 
 <img src="../assets/screenshots/trai-cua-toi.jpg" width="820" alt="Trại của tôi, 14 tổ ở ba khu trên hình 3D: ba tổ có vòng đỏ, hai tổ có vòng vàng; bên cạnh ghi 217 bản ghi đã vào sổ, 3 tổ cần mở ra xem, 2 tổ cần ghi âm thêm, 8 tổ chưa cần mở, 1 tổ chưa sáng đèn">
 
+**Chưa mua máy, chưa có bản ghi nào?** Bấm **Trại của tôi** rồi **Mượn trại thử**: mười hai tổ có số đo thật của bốn tổ ong, dời ngày về hôm nay. Bấm nút nào cũng được, không hỏng gì. Lúc bạn đưa bản ghi của mình vào, trại thử tự biến mất.
+
 1. **Lập trại, chỉ làm một lần.** Ở mục *Trại hôm nay*, bấm **Trại của tôi** rồi **Lập trại**: khai mấy khu, mỗi khu mấy tổ. Tên khu là tên người ở trại vẫn gọi: *Khu A*, *bờ ao*, *dãy trên*.
 2. **Xếp thư mục trên thẻ nhớ** theo đúng các tên đó, mỗi tổ một thư mục:
 
@@ -132,7 +134,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
 
 **Giữ sổ cho chắc.** Sổ nằm trong máy đang mở trang, không gửi đi đâu. Trại có [trạm](tram_o_trai.md) thì riêng các lần mở tổ được chép về trạm, để điện thoại khác trong trại cùng thấy.
 
-- Mỗi tuần bấm **Sao lưu sổ**. Ra một tệp: gửi vào Zalo của mình, hoặc cất trong máy tính. Bốn mươi tổ ghi mỗi giờ thì sau một tháng tệp nặng chừng 6 MB.
+- Mỗi tuần mở *Việc khác* dưới danh sách, bấm **Sao lưu sổ**. Ra một tệp: gửi vào Zalo của mình, hoặc cất trong máy tính. Bốn mươi tổ ghi mỗi giờ thì sau một tháng tệp nặng chừng 6 MB.
 - Đổi điện thoại, hay muốn xem trên máy tính: mở trang ở máy mới, bấm **Mở sổ đã lưu**.
 - Dùng iPhone thì thêm trang vào **Màn hình chính** rồi luôn mở từ đó. Nếu chỉ mở trong Safari, bảy ngày không vào lại là Safari có thể tự xóa sổ.
 
@@ -142,9 +144,9 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
 
 *Sổ trong ảnh do máy tính dựng ra để thử sức trang, đèn không phải của tổ thật.*
 
-**Dán nhãn lên thùng.** Ở *Trại của tôi*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ. In ngay trên máy chạy [trạm](tram_o_trai.md#4-chạy-trạm), hoặc lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được. Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
+**Dán nhãn lên thùng.** Ở *Trại của tôi*, mở *Việc khác*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ. In ngay trên máy chạy [trạm](tram_o_trai.md#4-chạy-trạm), hoặc lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được. Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
 
-**Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại**.
+**Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại** trong *Việc khác*.
 
 **Soát xem máy có bỏ sót không.** Đèn xanh chưa chắc là khỏe. Trong *Xếp lượt đi*, bấm **Bốc thăm thêm một tổ đèn xanh** rồi mở cả tổ đó. Chỉ mở tổ đỏ thì không bao giờ biết máy bỏ sót bao nhiêu. Muốn thử máy cho ra lẽ ở trại mình: [thử máy ở một trại thật](thu_o_trai.md).
 

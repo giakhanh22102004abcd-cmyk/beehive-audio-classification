@@ -1007,7 +1007,7 @@ html[data-sun="on"] .fd-play {
     clip-path: inset(50%);
   }
 }
-.fd-rows {
+.fd-list {
   flex: 1;
 }
 .fd-row {
@@ -1126,9 +1126,29 @@ html[data-sun="on"] .fd-play {
 }
 .fd-board__more {
   display: flex;
-  flex-basis: 100%;
   flex-wrap: wrap;
   gap: 2px 18px;
+}
+/* what is wanted once a month stays folded: the list of hives has the room */
+.fd-more summary {
+  display: inline-flex;
+  gap: 10px;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 8px;
+  color: var(--u-text-2);
+  font-weight: 500;
+  list-style: none;
+  cursor: pointer;
+}
+.fd-more summary:hover {
+  color: var(--u-ink);
+}
+.fd-more[open] {
+  flex-basis: 100%;
+}
+.fd-more[open] .fd-board__more {
+  padding: 0 8px;
 }
 .fd-board__msg {
   padding: 0 22px 18px;
@@ -1165,7 +1185,7 @@ html[data-sun="on"] .fd-play {
   flex-wrap: wrap;
   gap: 8px;
 }
-.fd-today[data-carding] :is(.fd-rows, .fd-rest, .fd-board__foot, .fd-board__msg, .fd-door) {
+.fd-today[data-carding] :is(.fd-list, .fd-board__foot, .fd-board__msg, .fd-door) {
   display: none;
 }
 .fd-card {
@@ -1310,6 +1330,18 @@ html[data-sun="on"] .fd-play {
 .fd-setup__bee .hv-in {
   min-width: 190px;
 }
+/* a yard to try things in says so as long as it stands */
+.fd-trial {
+  padding: 10px 14px;
+  border-left: 4px solid #ffb020;
+  background: var(--u-bg);
+  color: var(--u-text-2);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.fd-trial b {
+  color: var(--u-ink);
+}
 /* what was done to a hive or to the whole yard */
 .fd-work {
   display: grid;
@@ -1419,10 +1451,10 @@ html[data-sun="on"] .fd-play {
   list-style: none;
   cursor: pointer;
 }
-:is(.fd-rest, .fd-doubt) summary::-webkit-details-marker {
+:is(.fd-rest, .fd-doubt, .fd-more) summary::-webkit-details-marker {
   display: none;
 }
-:is(.fd-rest, .fd-doubt) summary::after {
+:is(.fd-rest, .fd-doubt, .fd-more) summary::after {
   content: "";
   width: 9px;
   height: 9px;
@@ -1431,7 +1463,7 @@ html[data-sun="on"] .fd-play {
   border-width: 0 2px 2px 0;
   transform: rotate(45deg);
 }
-:is(.fd-rest details, .fd-doubt)[open] summary::after {
+:is(.fd-rest details, .fd-doubt, .fd-more)[open] summary::after {
   margin-top: 4px;
   transform: rotate(225deg);
 }
@@ -1532,16 +1564,12 @@ html[data-sun="on"] .fd-walk__n {
   .fd-today > :is(.fd-yard, .fd-board) {
     min-height: 0;
   }
-  .fd-today .fd-rows,
-  .fd-today .fd-rest,
+  .fd-today .fd-list,
   .fd-today .fd-card {
     min-height: 0;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: var(--u-line-2) transparent;
-  }
-  .fd-today .fd-rest {
-    max-height: 42%;
   }
 }
 

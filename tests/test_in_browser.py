@@ -1108,6 +1108,7 @@ def test_a_label_on_the_box_opens_that_very_hive(visitor, tmp_path, address):
     page = visitor((1366, 768), start=yard)
     open_notebook(page, tmp_path)
     page.evaluate(PRINTED)
+    page.click("[data-more] summary")
     page.locator("[data-print='labels']:visible").click()
     page.wait_for_function("window.printed === 1")
     codes = page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => [c.dataset.to, c.querySelectorAll('svg path').length])")
@@ -1127,6 +1128,7 @@ def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(vi
     page = visitor((390, 844))
     open_notebook(page, tmp_path)
     page.evaluate(PRINTED)
+    page.click("[data-more] summary")
     page.locator("[data-print='sheet']:visible").click()
     page.wait_for_function("window.printed === 1")
     sheet = page.locator(".fd-paper").text_content()
@@ -1192,6 +1194,49 @@ def what_the_notebook_holds(page) -> list:
       const [h] = (await B.load()).hives, v = E.monitor(h.entries, D.rules);
       return [h.zone, h.name, h.entries.length, h.entries.filter((e) => e.mark).length, v.recordings, v.status];
     }""")
+
+
+@pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
+def test_whoever_has_no_recordings_borrows_a_yard(visitor, tmp_path, size):
+    """Twelve hives, real hours of the four real ones moved to today: each has the lamp its hour had, says so as long as it stands, is of today again on
+    another day, and is gone before anything of the keeper's own comes in."""
+    page = visitor(size)
+    page.click("[data-farm='own']")
+    page.click("[data-trial-on]")
+    say, total = page.locator("[data-trial]"), page.locator("[data-today-sum]")
+    expect(say).to_be_visible()
+    lamps = lambda: page.evaluate("""() => { const D = JSON.parse(document.querySelector('#hv-data').textContent), kept = {};
+      for (const b of document.querySelectorAll('.fd-today [data-visit-go^="thu:"][aria-label*=", đèn"]')) kept[b.dataset.visitGo] ??= b.getAttribute('aria-label').split(', ')[1];
+      return [kept, Object.fromEntries(D.yard.hives.map((h) => [h.id, h.st]))]; }""")   # noqa: E731
+    trials = lambda: page.evaluate("""async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
+      return (await B.load()).hives.map((h) => [h.id, h.trial?.of, h.entries.at(-1)?.t]); }""")   # noqa: E731
+    first = "1 tổ tới hẹn xem lại. 3 tổ kêu khác lúc khỏe, cần mở ra xem. 1 tổ chờ ngày hẹn."
+    expect(total).to_have_text(first)
+    expect(page.locator(".fd-mine b")).to_have_text(f"Trại thử: {first}")
+    shown, real = lamps()
+    colour = {"alarm": "đèn đỏ", "watch": "đèn vàng", "ok": "đèn xanh", "none": "đèn chưa sáng"}
+    assert len(shown) == 12 and all(shown[id] == colour[real[of]] for id, of, _ in trials())            # each the lamp that Python gave that very hour
+    page.locator("[data-today-rows] [data-id='thu:1'] [data-visit-go]").evaluate("(b) => b.click()")
+    expect(page.locator("[data-visit-why] [data-voice]")).to_have_count(2)                                 # both sounds are there to hear
+    page.clock.set_fixed_time(NOW + timedelta(days=9, hours=5))
+    page.reload()
+    expect(total).to_have_text(first)
+    page.wait_for_function("document.querySelector('[data-today-rows]').children.length > 5")
+    assert {t for _, _, t in trials()} == {(NOW + timedelta(days=9, hours=4)).isoformat(timespec="minutes")}
+    page.click("[data-more] summary")
+    page.click("[data-book-save]")
+    expect(page.locator("[data-today-msg]")).to_contain_text("không cần sao lưu")
+    if size[0] < 900:
+        page.click("[data-trial-off]")
+        expect(total).to_have_text("Trại của bạn chưa có tổ nào.")
+        expect(say).to_be_hidden()
+        assert trials() == []
+        return
+    page.clock.set_fixed_time(NOW)
+    put_in(page, memory_card(tmp_path))                                                                    # its hive has a name that the trial has too: 'Tổ 1' of 'Khu A'
+    heard(page)
+    expect(say).to_be_hidden()
+    assert [(id[:4] == "thu:", of) for id, of, _ in trials()] == [(False, None)]
 
 
 def test_a_whole_memory_card_goes_in_at_once(visitor, tmp_path):
@@ -1328,6 +1373,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         expect(door).to_contain_text(f"Hoặc gõ http://192.168.1.23:8000 vào trình duyệt, rồi nhập mã {code[:3]} {code[3:]}")
         assert door.locator("svg path").count() == 2 and door.locator("svg").bounding_box()["width"] > 120
         page.evaluate(PRINTED)
+        page.click("[data-more] summary")
         page.locator("[data-print='labels']:visible").click()
         page.wait_for_function("window.printed === 1")
         assert page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => c.dataset.to)") == [f"http://192.168.1.23:8000/?to={k}#mo-to" for k in ("khua/to1", "khub/to2")]

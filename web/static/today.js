@@ -128,6 +128,7 @@ export function start(app, K) {
         : ''
     }</p></details>`;
   };
+  const trying = () => app.hives().some((h) => h.trial); // the yard on show was put up to try things in
   /** The keeper's own yard above everything else: what the day asks for, which hives and where, before he has scrolled at all. */
   function tellMine() {
     const mine = farm === 'own' ? rows : app.hives().length ? ownRows() : [],
@@ -159,7 +160,7 @@ export function start(app, K) {
         : some((r) => r.state === 'ok').length
           ? 'ok'
           : 'none';
-    $('b', line).textContent = dayOfYard(mine);
+    $('b', line).textContent = `${trying() ? 'Trại thử: ' : ''}${dayOfYard(mine)}`;
     $('span', line).textContent = say.length
       ? `${[...where].map(([z, names]) => (z ? `${z}: ` : '') + names.join(', ')).join('; ')}${say.length > 6 ? ` và ${say.length - 6} tổ khác` : ''}.`
       : `${last ? `Bản ghi mới nhất: ${stamp(last)}.` : ''}${some((r) => r.state !== 'none' || r.native).length ? '' : ' Đưa bản ghi hôm nay vào thì đèn mới sáng.'}`;
@@ -195,6 +196,7 @@ export function start(app, K) {
     ios.hidden = !own || !iosTab;
     ios.lastElementChild.hidden = !rows.length;
     foot.hidden = !rows.length;
+    $('[data-trial]', box).hidden = !own || !trying();
     sum.textContent = dayOfYard(rows);
     tellMine();
     html(
@@ -238,13 +240,15 @@ export function start(app, K) {
         ? walkList(way, leaves, forLot(rows).length > 0)
         : rows.length
           ? `${group('hush')}${due.length ? `<li class="fd-group">Tới hẹn xem lại: ${due.length} tổ<span>Đã hẹn từ lần trước.</span></li>${due.map(line).join('')}` : ''}${group('alarm')}${group('watch')}${waiting.length ? `<li class="fd-group">Chờ ngày hẹn: ${waiting.length} tổ<span>Tới ngày, trang sẽ nhắc.</span></li>${waiting.map(line).join('')}` : ''}`
-          : `<li class="fd-none"><p>Sổ nằm ngay trong máy này, không cần tài khoản. Bắt đầu bằng một trong ba cách:</p><ul class="fd-begin"><li><button type="button" class="hv-btn hv-btn--go" data-card-go="setup">Lập trại</button><span>Khai mấy khu, mỗi khu mấy tổ.</span></li><li><button type="button" class="hv-btn" data-card-go="pick">Đưa bản ghi vào</button><span>Đã có thẻ nhớ: chọn cả thư mục, trang tự nhận tổ và giờ ghi.</span></li><li><button type="button" class="hv-btn" data-book-open>Mở sổ đã lưu</button><span>Chuyển từ máy khác sang.</span></li></ul></li>`,
+          : `<li class="fd-none"><p>Sổ nằm ngay trong máy này, không cần tài khoản. Bắt đầu bằng một trong bốn cách:</p><ul class="fd-begin"><li><button type="button" class="hv-btn hv-btn--go" data-card-go="setup">Lập trại</button><span>Khai mấy khu, mỗi khu mấy tổ.</span></li><li><button type="button" class="hv-btn" data-card-go="pick">Đưa bản ghi vào</button><span>Đã có thẻ nhớ: chọn cả thư mục, trang tự nhận tổ và giờ ghi.</span></li><li><button type="button" class="hv-btn" data-book-open>Mở sổ đã lưu</button><span>Chuyển từ máy khác sang.</span></li>${app.server ? '' : '<li><button type="button" class="hv-btn" data-trial-on>Mượn trại thử</button><span>Chưa có gì để đưa vào: mười hai tổ có số đo thật, bấm nút nào cũng được.</span></li>'}</ul></li>`,
     );
     if (own) {
       const old = app.backup() ? Math.floor((new Date(today()) - new Date(app.backup())) / DAY) : null,
-        much = rows.reduce((n, r) => n + r.hive.entries.length, 0) > 40;
-      $('[data-book-save]', box).textContent =
-        `Sao lưu sổ${much && (old == null || old > 6) ? (old == null ? ' (chưa lưu lần nào)' : ` (lần cuối ${old} ngày trước)`) : ''}`;
+        much = !trying() && rows.reduce((n, r) => n + r.hive.entries.length, 0) > 40,
+        late =
+          !much || (old != null && old < 7) ? '' : old == null ? 'chưa sao lưu lần nào' : `sao lưu ${old} ngày trước`; // said outside the fold too
+      $('[data-more] summary', box).textContent = `Việc khác${late ? `: sổ ${late}` : ''}`;
+      $('[data-book-save]', box).textContent = `Sao lưu sổ${late ? ` (${late.replace('sao lưu ', '')})` : ''}`;
     }
     html(
       rest,
@@ -352,6 +356,8 @@ export function start(app, K) {
       look(null);
       draw();
     } else if (b.dataset.cardGo) K.card?.open(b.dataset.cardGo);
+    else if ('trialOn' in b.dataset) K.tryOut();
+    else if ('trialOff' in b.dataset) app.dropTrial();
     else if ('bookSave' in b.dataset) K.card?.save().then((t) => (msg.textContent = t));
     else if ('bookOpen' in b.dataset) K.card?.unpack((t) => (msg.textContent = t));
     else if ('lot' in b.dataset) drawLot();
@@ -365,7 +371,7 @@ export function start(app, K) {
       if (regular) $('[data-regular]', rest).open = false; // the round needs the room
       look(null);
       draw();
-      list.scrollTop = 0;
+      list.parentElement.scrollTop = 0;
       if (regular && innerWidth < 1024) sum.scrollIntoView({ block: 'start' }); // on a phone the button lies below the list
     } else if (b.dataset.zone) look({ zone: Number(b.dataset.zone) });
     else if (b === whole) look(null);

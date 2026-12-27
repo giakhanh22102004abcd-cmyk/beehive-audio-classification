@@ -156,22 +156,27 @@
               <button type="button" class="hv-btn" data-farm="sample" aria-pressed="true">Trại ví dụ, @@YARD_N@@ tổ</button>
               <button type="button" class="hv-btn" data-farm="own" aria-pressed="false">Trại của tôi</button>
             </div>
+            <p class="fd-trial" data-trial hidden><b>Trại thử.</b> Số đo thật của bốn tổ, dời ngày về hôm nay; tên tổ, khu và ba lần mở là đặt ra. <button type="button" class="fd-link" data-trial-off>Bỏ trại thử</button></p>
             <p class="fd-board__sum" id="mo-truoc" data-today-sum aria-live="polite"></p>
             <ul class="fd-zones" data-today-zones></ul>
           </div>
-          <ol class="fd-rows" data-today-rows></ol>
-          <div class="fd-rest" data-today-rest></div>
+          <div class="fd-list">
+            <ol class="fd-rows" data-today-rows></ol>
+            <div class="fd-rest" data-today-rest></div>
+          </div>
           <div class="fd-card" data-card role="region" aria-label="Đưa bản ghi và tổ vào sổ" hidden></div>
           <div class="fd-board__foot">
             <button type="button" class="hv-btn hv-btn--go" data-today-walk aria-pressed="false">Xếp lượt đi</button>
             <button type="button" class="hv-btn" data-card-go="pick" data-own hidden>Đưa bản ghi vào</button>
+            <button type="button" class="hv-btn" data-card-go="work" data-own hidden>Ghi việc vừa làm</button>
             <button type="button" class="hv-btn" data-today-send>Gửi danh sách</button>
             <button type="button" class="hv-btn" data-today-say hidden>Đọc to</button>
             <button type="button" class="hv-btn" data-print="list">In ra giấy</button>
-            <p class="fd-board__more" data-own hidden><button type="button" class="fd-link" data-door-go aria-expanded="false" hidden>Mở trên điện thoại</button><button type="button" class="fd-link" data-card-go="work">Ghi việc vừa làm</button><button type="button" class="fd-link" data-card-go="setup">Thêm tổ</button><button type="button" class="fd-link" data-book-save>Sao lưu sổ</button><button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button><button type="button" class="fd-link" data-print="labels">In nhãn dán thùng</button><button type="button" class="fd-link" data-print="sheet">In tờ treo ở trại</button></p>
+            <button type="button" class="hv-btn" data-door-go aria-expanded="false" hidden>Mở trên điện thoại</button>
+            <details class="fd-more" data-own data-more hidden><summary>Việc khác</summary><p class="fd-board__more"><button type="button" class="fd-link" data-card-go="setup">Thêm tổ</button><button type="button" class="fd-link" data-book-save>Sao lưu sổ</button><button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button><button type="button" class="fd-link" data-print="labels">In nhãn dán thùng</button><button type="button" class="fd-link" data-print="sheet">In tờ treo ở trại</button></p></details>
           </div>
           <div class="fd-door" data-door hidden></div>
-          <p class="fd-board__msg" data-ios hidden><b>Dùng iPhone thì ghi sổ từ Màn hình chính.</b> Safari có thể tự xóa sổ khi bảy ngày không mở trang. Bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở Nghe Tổ từ đó.<span> Sổ đang có ở đây: bấm <b>Sao lưu sổ</b>, sang đó bấm <b>Mở sổ đã lưu</b>.</span></p>
+          <p class="fd-board__msg" data-ios hidden><b>Dùng iPhone thì ghi sổ từ Màn hình chính.</b> Safari có thể tự xóa sổ khi bảy ngày không mở trang. Bấm nút Chia sẻ, chọn “Thêm vào MH chính”, rồi mở Nghe Tổ từ đó.<span> Sổ đang có ở đây: mở <b>Việc khác</b>, bấm <b>Sao lưu sổ</b>, sang đó bấm <b>Mở sổ đã lưu</b>.</span></p>
           <p class="fd-board__msg" data-today-msg role="status"></p>
         </div>
       </div>
@@ -192,7 +197,7 @@
           <div><dt>Điểm nhấn</dt><dd>Máy chỉ nghe ra chuyện <b>ong chúa</b>. Bệnh ấu trùng và ve thì máy chưa nghe ra, phải nhìn bằng mắt.</dd></div>
         </dl>
       </header>
-      <p class="fd-miss ui" data-visit-miss role="status" hidden>Điện thoại này chưa có sổ của tổ vừa quét. Ở máy đang giữ sổ, bấm <b>Sao lưu sổ</b> rồi gửi tệp sang đây; trên điện thoại này, bấm <button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button>.</p>
+      <p class="fd-miss ui" data-visit-miss role="status" hidden>Điện thoại này chưa có sổ của tổ vừa quét. Ở máy đang giữ sổ, mở <b>Việc khác</b>, bấm <b>Sao lưu sổ</b> rồi gửi tệp sang đây; trên điện thoại này, bấm <button type="button" class="fd-link" data-book-open>Mở sổ đã lưu</button>.</p>
       <div class="fd-visit ui ui-panel" data-visit data-step="1" data-right="@@WHY_RIGHT@@" data-hush="@@HUSH_DAYS@@" data-native="@@NATIVE_FLIPS@@">
         <div class="fd-visit__scene" data-visit3d tabindex="0" role="group" aria-label="Mô hình 3D: khung cầu ở giữa thùng được nhấc lên, micro nằm trong bánh tổ">
           <img class="fd-visit__still" src="hive/comb-lost.webp@@HIVE_V@@" width="1200" height="1100" alt="Khung cầu ở giữa thùng: micro nằm trong bánh tổ, không còn trứng mới, có mũ chúa chúc xuống" loading="lazy">

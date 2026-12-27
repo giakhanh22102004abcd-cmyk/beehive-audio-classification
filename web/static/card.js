@@ -238,13 +238,15 @@ export function start(app) {
   };
 
   // ---- a yard set up in one go
-  const zonesNow = () => [...new Set(app.hives().map((h) => h.zone))].filter(Boolean);
+  const own = () => app.hives().filter((h) => !h.trial), // the yard to try things in does not count as his
+    zonesOf = (hives) => [...new Set(hives.map((h) => h.zone))].filter(Boolean),
+    zonesNow = () => zonesOf(own());
   function setup() {
     const here = zonesNow();
-    bee = app.hives().at(-1)?.bee || '';
+    bee = own().at(-1)?.bee || '';
     zones = here.length
       ? [[here.at(-1), 1]]
-      : app.hives().length
+      : own().length
         ? [['', 1]]
         : [
             ['Khu A', 8],
@@ -255,14 +257,14 @@ export function start(app) {
   /** What the button and the line above it say as the numbers change. */
   function countSetup() {
     const n = sum(zones, ([, k]) => k),
-      from = B.lastNumber(app.hives()) + 1;
-    $('[data-setup-go]', box).textContent = `${app.hives().length ? 'Thêm' : 'Lập trại'} ${n} tổ`;
+      from = B.lastNumber(own()) + 1;
+    $('[data-setup-go]', box).textContent = `${own().length ? 'Thêm' : 'Lập trại'} ${n} tổ`;
     $('[data-setup-say]', box).textContent = `${n > 1 ? `Tổ ${from} đến Tổ ${from + n - 1}` : `Tổ ${from}`}.`;
   }
   function drawSetup() {
     show(
       'setup',
-      `${top(app.hives().length ? 'Thêm tổ' : 'Lập trại')}
+      `${top(own().length ? 'Thêm tổ' : 'Lập trại')}
       <form class="fd-setup" data-setup novalidate>
         <ul>${zones
           .map(
@@ -281,11 +283,12 @@ export function start(app) {
   }
   function build() {
     const list = [];
-    let k = B.lastNumber(app.hives());
+    let k = B.lastNumber(own());
     for (const [z, n] of zones)
       for (let i = 0; i < n; i++) list.push({ name: `Tổ ${++k}`, zone: z.trim() ? B.nice(z) : '', bee });
     if (!list.length) return;
-    const fresh = !app.hives().length;
+    const fresh = !own().length;
+    app.dropTrial();
     app.addHives(list);
     show(
       'built',
@@ -312,7 +315,7 @@ export function start(app) {
     };
   function work() {
     const all = app.hives(),
-      zones_ = zonesNow(),
+      zones_ = zonesOf(all),
       some = theirs(),
       w = app.works[what],
       option = (v, t) => `<option value="${esc(v)}"${v === whose ? ' selected' : ''}>${t}</option>`;
@@ -466,7 +469,7 @@ export function start(app) {
     }
     if (every.length > MOST)
       fault.push([`${dots(every.length - MOST)} bản ghi`, `một lần trang nhận ${dots(MOST)} bản; hãy chọn từng khu`]);
-    plan = { groups: sortCard(items, app.hives(), B, to), odd, fault };
+    plan = { groups: sortCard(items, own(), B, to), odd, fault };
     for (const g of plan.groups) begun(g);
     check();
   }
@@ -481,7 +484,7 @@ export function start(app) {
   }
 
   // ---- what the page understood, before anything is heard
-  const hiveOf = (g) => app.hives().find((h) => h.id === (g.ask ? g.to : g.id)),
+  const hiveOf = (g) => own().find((h) => h.id === (g.ask ? g.to : g.id)),
     /** The recordings of a group that its hive does not have yet. */
     news = (g) => {
       if (!(g.ask || g.moved) || !hiveOf(g)) return g.items;
@@ -558,14 +561,13 @@ export function start(app) {
         well = some.filter((x) => x.mark).length;
       if (!g.items.length) return '';
       if (g.ask)
-        return `<li class="fd-card__row"><p class="fd-row__name"><b>Của tổ nào?</b></p><p class="fd-row__how">${g.items.length} bản${g.folder ? ` trong “${esc(g.folder)}”` : ''}, ${span(g.items)}</p><select class="hv-in" data-card-to="${i}" aria-label="Những bản này của tổ nào"><option value="">Chưa chọn thì bỏ qua</option>${app
-          .hives()
+        return `<li class="fd-card__row"><p class="fd-row__name"><b>Của tổ nào?</b></p><p class="fd-row__how">${g.items.length} bản${g.folder ? ` trong “${esc(g.folder)}”` : ''}, ${span(g.items)}</p><select class="hv-in" data-card-to="${i}" aria-label="Những bản này của tổ nào"><option value="">Chưa chọn thì bỏ qua</option>${own()
           .map(
             (h) =>
               `<option value="${esc(h.id)}"${g.to === h.id ? ' selected' : ''}>${esc(h.name)}${h.zone ? `, ${esc(h.zone)}` : ''}</option>`,
           )
           .join('')}<option value="+"${g.to === '+' ? ' selected' : ''}>Tổ mới</option></select>${start_(g, i)}</li>`;
-      const twin = !g.id && app.hives().find((h) => h.id === g.twin);
+      const twin = !g.id && own().find((h) => h.id === g.twin);
       return `<li class="fd-card__row"><p class="fd-row__name">${place(g)}${g.id ? '' : ' <em>tổ mới</em>'}${twin ? ` <button type="button" class="fd-link" data-card-twin="${i}">Là ${esc(twin.name)} ở ${esc(twin.zone || 'chỗ chưa chia khu')}, vừa dời?</button>` : ''}</p><p class="fd-row__how">${some.length} bản, ${span(some)}${well ? `; ${well} bản lúc khỏe` : marksOf(g) ? '; đã có tiếng lúc khỏe' : ''}</p>${start_(g, i)}</li>`;
     };
     show(
@@ -587,6 +589,7 @@ export function start(app) {
     const list = ready();
     // a hive the notebook does not know yet gets its page first
     const fresh = list.filter((g) => (g.ask ? g.to === '+' : !g.id));
+    app.dropTrial();
     let k = Math.max(B.lastNumber(app.hives()), ...fresh.map((g) => Number(/(\d+)$/.exec(g.name)?.[1] || 0)));
     const born = app.addHives(fresh.map((g) => ({ name: g.ask ? `Tổ ${++k}` : g.name, zone: g.zone }))),
       made = new Map(fresh.map((g, i) => [g, born[i]]));
@@ -743,10 +746,11 @@ export function start(app) {
 
   // ---- the notebook in one file
   async function save() {
+    if (!own().length) return 'Đây là trại thử, không cần sao lưu. Bấm “Bỏ trại thử” rồi lập trại của bạn.';
     const d = new Date(),
       day = local(+d).slice(0, 10),
       name = `so-trai-nghe-to-${day}.json`,
-      hives = app.hives(),
+      hives = own(),
       file = new File([JSON.stringify(B.pack(hives, { made: local(+d), model: app.model }))], name, {
         type: 'application/json',
       });
@@ -771,7 +775,9 @@ export function start(app) {
     ask('book', async ([f]) => {
       try {
         if (f.size > 400e6) throw new Error('Tệp lớn quá, không giống sổ của Nghe Tổ.');
-        const told = B.join(app.hives(), B.unpack(await f.text()));
+        const more = B.unpack(await f.text());
+        app.dropTrial();
+        const told = B.join(app.hives(), more);
         await app.save();
         app.settle(app.hives(), true);
         app.own();

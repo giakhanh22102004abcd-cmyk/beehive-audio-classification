@@ -787,6 +787,20 @@ async function removeEntry(h, id) {
   await renderDay();
   if (openKey === `e:${id}`) openDefault();
 }
+/** A yard to try things in (trial.js): only where there is none yet. */
+function putTrial(hives) {
+  if (book.hives.length) return;
+  book.hives.push(...hives);
+  book.current = hives[0].id;
+  demo = null;
+  save();
+  renderHives();
+  renderDay();
+}
+/** It is cleared away on request, and before anything of the keeper's own comes in: the two are never in one notebook. */
+function dropTrial() {
+  for (const h of book.hives.filter((x) => x.trial)) removeHive(h);
+}
 function removeHive(h) {
   h.entries.forEach((e) => {
     pictures.delete(e.id);
@@ -1260,6 +1274,8 @@ const shared = {
   lanes: () => LANES,
   hear,
   addHives,
+  putTrial,
+  dropTrial,
   keepSounds,
   siftSounds,
   pressedOf,

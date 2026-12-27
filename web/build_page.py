@@ -46,7 +46,7 @@ LEVEL = {0: ("ok", "Xanh: chưa cần mở"), 1: ("watch", "Vàng: ghi âm thêm
 # tokens that are markup, not text
 RAW = {"PHONE_B", "PHONE_B2", "TWO_TONGUES", "WHY_LADDER", "WHY_BANDS", "WHY_SPLIT", "AHEAD", "GOALS", "PC_METER", "DOT_AXIS", "LIMIT_DAY", "LIMIT_MARK", "RESULTS", "RESULTS_AXIS", "LAB_OUT", "PAY_SUM", "PAY_BARS", "PAY_SHARE", "DAY_LINE", "DATA", "TECH_IDS", "MISLEADS", "DOUBT", "WORKS"}
 STYLES = {"BASE_CSS": "css/base.css", "APP_CSS": "css/app.css", "FIELD_CSS": "css/field.css"}
-SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
+SCRIPTS = {"nav": "nav.js", "app": "app.js", "book": "book.js", "sound": "sound.js", "vorbis": "vorbis.wasm", "field": "field.js", "card": "card.js", "trial": "trial.js", "reason": "why.js", "visit": "visit.js", "acts": "acts.js", "paper": "paper.js", "qr": "qr.js", "quiz": "quiz.js", "engine": "engine.js", "worker": "engine-worker.js", "model": "model/nghe-to.bin", "why": "data/why.json"}
 PIECES = {"keeper": "keeper.js", "lazy3d": "lazy3d.js", "alerts": "alerts.js", "hero": "hero.js", "notebook": "notebook.js", "rows": "rows.js", "round": "round.js",
           "today": "today.js", "loud": "loud.js", "labour": "labour.js", "station": "from-station.js"}   # of the keeper's part, put up by field.js
 PARTS = {"analyst": "analyst.js", "chart": "chart.js", "analysis": "analysis.js", "shelf": "shelf.js"}   # of the notebook and the technical part, put up by app.js

@@ -56,11 +56,14 @@ export async function start(app) {
       rowsNow: () => app.rowsNow(),
       /** The two sounds of a hive: healthy, and the one its lamp rests on, with the second of the marked place. */
       async soundsOf(r) {
-        if (r.own) return app.soundsFor(r.hive);
-        const well = D.samples.find((x) => x.hive === r.sample.hive && x.notes.status === 0 && x.id !== r.id);
+        const trial = r.own && r.hive.trial;
+        if (r.own && !trial) return app.soundsFor(r.hive);
+        const s = trial ? D.samples.find((x) => x.id === trial.of) : r.sample,
+          when = (t) => (trial ? new Date(app.wall(t) + trial.by).toISOString().slice(0, 16) : t), // a yard to try things in lives today
+          well = D.samples.find((x) => x.hive === s.hive && x.notes.status === 0 && x.id !== s.id);
         return {
-          now: { url: at(r.sample.file), when: r.sample.time, at: r.at },
-          ...(well ? { well: { url: at(well.file), when: well.time, at: null } } : {}),
+          now: { url: at(s.file), when: when(s.time), at: trial ? D.yard.hives.find((y) => y.id === s.id).at : r.at },
+          ...(well ? { well: { url: at(well.file), when: when(well.time), at: null } } : {}),
         };
       },
       /** What the keeper saw goes into the notebook. */
@@ -116,6 +119,16 @@ export async function start(app) {
       app.follow(e.data.go);
     });
   }
+
+  /** Twelve hives to try things on, for whoever has none (trial.js). Put up on another day, they are of today again. */
+  K.tryOut = async () => {
+    const [m, { FINDINGS }] = await Promise.all([import(at(D.files.trial)), import(at(D.files.acts))]);
+    app.putTrial(m.yard(D, FINDINGS));
+  };
+  if (app.hives().some((h) => h.trial))
+    import(at(D.files.trial)).then((m) => {
+      if (m.renew(app.hives())) app.save();
+    });
 
   /** A whole memory card at once, a yard set up in one go, the notebook put into a file (card.js). */
   async function openCard() {
