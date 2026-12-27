@@ -96,9 +96,9 @@ jobs:
           TRINH_DUYET: ${{ matrix.engine }}
         shell: bash
         run: |
-          # a browser that never answers is stopped after seven minutes, and the test it stood in is named
-          ${{ matrix.first }} python -m pytest --noconftest -v --tb=short --maxfail=12 -o faulthandler_timeout=420 -o faulthandler_exit_on_timeout=true tests/test_in_browser.py 2>&1 | tee ket-qua.txt \
-            || { grep -E '::test_|^(ERROR|E  )' ket-qua.txt | grep -vE 'PASSED|SKIPPED' | cut -c1-600 | head -9 | sed 's/^/::error::/'; exit 1; }
+          # a browser that never answers is stopped after four minutes, and the test it stood in is named (-vv, for pyproject.toml asks for quiet)
+          ${{ matrix.first }} python -m pytest --noconftest -vv --tb=short --maxfail=12 -o faulthandler_timeout=240 -o faulthandler_exit_on_timeout=true tests/test_in_browser.py 2>&1 | tee ket-qua.txt \
+            || { grep -E '::test_|Timeout|^(ERROR|E  )' ket-qua.txt | grep -vE 'PASSED|SKIPPED' | cut -c1-600 | head -9 | sed 's/^/::error::/'; exit 1; }
 
   windows:
     name: Bấm đúp mở trang và đặt trạm trên Windows
