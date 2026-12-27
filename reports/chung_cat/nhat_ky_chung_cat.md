@@ -1,11 +1,41 @@
 # Nhật ký từng vòng, từ vòng 7
 
 > **Mục tiêu:** lưu đủ chi tiết để làm lại từng vòng: luật đặt trước, số đo, bài học.\
-> **Điểm nhấn:** 28 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra.
+> **Điểm nhấn:** 29 vòng, chưa vòng nào cho lý do để thay mô hình phát hành. Vòng 10 tới gần nhất; vòng 15, 17 và 18 đem mô hình ra một trại khác; vòng 19 đến 25 đo cách ghi âm và cách dùng; vòng 26 đo chính cái nhãn; vòng 27 đến 29 hỏi một con số đơn giản có đủ không; vòng 30 hỏi đàn bỏ đi thì có biết không; vòng 31 hỏi ong nội thì đèn còn đúng không; vòng 32 hỏi một máy ghi chia cho mấy tổ; vòng 33 hỏi ong trét keo bịt micro thì sao; vòng 34 hỏi tiếng ồn do người làm ra; vòng 35 hỏi tiếng lúc khỏe chịu được mấy giờ ồn.
 
 Mới nhất ở trên. Bản tóm tắt một dòng cho mỗi lần thử: [nhật ký huấn luyện](../nhat_ky_huan_luyen.md#bảng-tổng). Cách người khác làm: [ghi chú tài liệu](tai_lieu.md). Việc không được làm: [bộ quy tắc](quy_tac.md). Mọi bảng số nằm ở `reports/tables/`.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
+
+## Vòng 35 (lần 59), 27/12/2026: tiếng lúc khỏe chịu được mấy giờ ồn
+
+> **Mục tiêu:** trả lời người nuôi lỡ có một hai giờ ồn lúc ghi tiếng khỏe, và người làm thống kê hỏi sao không lấy trung vị.\
+> **Điểm nhấn:** **không chịu được giờ nào.** Một giờ ồn trong mười hai giờ đã làm đèn sai tới 13 trong 100 giờ về sau. Trung vị không cứu được, lại đọc kém hơn hẳn: AUROC **0,58** thay vì 0,70.
+
+Tệp: `scripts/experiments/round35_few_noisy_hours.py`, luật ở đầu tệp, lên GitHub trong commit [`ac4ffe8`](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/commit/ac4ffe8) lúc 15:32, trước khi có con số nào. Bảng: `round35_few_noisy_hours.csv`, `round35_by_hive.csv`, `round35_verdict.csv`.
+
+**Vì sao có vòng này.** Vòng 34 làm ồn cả mười hai giờ mốc. Ngoài đời thường chỉ lỡ một hai giờ: máy bơm chạy buổi sáng, một trận mưa chiều. Hướng dẫn chưa nói lúc đó phải làm gì.
+
+**Cách đo.** Đọc lại điểm đã lưu của vòng 22 và 34. Trong mười hai giờ mốc, một, hai, ba, bốn hay sáu giờ liền nhau đổi thành chính giờ đó có tiếng ồn to ngang tiếng ong. Thử đủ mọi chỗ đặt rồi lấy trung bình; mọi giờ sau mốc đều sạch. Đèn sai là đèn khác màu so với lúc mốc sạch.
+
+| Đèn đổi màu, phần trăm số giờ | Một giờ | Hai giờ | Ba giờ | Bốn giờ | Sáu giờ |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Trung bình, máy nổ | 12,3% | 25,2% | 33,6% | 41,4% | 53,2% |
+| Trung bình, xe chạy | 9,2% | 16,8% | 24,1% | 30,1% | 42,2% |
+| Trung bình, người nói, loa | 10,8% | 19,7% | 24,2% | 27,0% | 35,2% |
+| Trung bình, mưa to | 13,0% | 21,1% | 26,5% | 30,8% | 34,6% |
+| Trung bình, gió lớn | 4,5% | 7,9% | 11,4% | 15,3% | 23,0% |
+| Trung vị, máy nổ | 7,2% | 15,8% | 21,3% | 29,8% | 50,2% |
+| Trung vị, xe chạy | 6,2% | 14,1% | 20,9% | 29,7% | 44,2% |
+| Trung vị, người nói, loa | 9,1% | 18,7% | 28,2% | 35,1% | 42,4% |
+| Trung vị, mưa to | 16,7% | 31,5% | 39,7% | 42,3% | 50,7% |
+| Trung vị, gió lớn | 3,6% | 6,5% | 9,5% | 14,6% | 26,4% |
+
+**Quyết định theo luật.** M1: số giờ ồn chịu được là không, với cả hai cách lấy mốc; hướng dẫn nói đúng như vậy. M2: trung vị không được để dành cho mô hình kế tiếp, vì trên bản sạch nó chỉ được 0,576 (trung bình 0,700). M3: sản phẩm không đổi cách lấy mốc. M4: bản sạch cho lại đúng 0,700 của vòng 25, nên lần chạy được tính. Thêm quy tắc 59.
+
+**Luật viết sót một điều.** Luật nói mười hai giờ đầu của mỗi tổ, mà S5 chỉ có hai giờ trước khi mất chúa. Vì vậy ở hai giờ, mốc của S5 ồn trọn vẹn; từ ba giờ trở lên, S5 chỉ góp giờ chấm mà không góp giờ sai, nên các cột bên phải thấp hơn thật một chút. Lần chạy giữ nguyên. Tính riêng ba tổ có đủ mười hai giờ (`round35_by_hive.csv`): một giờ ồn làm sai 4,8% tới 13,9% số giờ, kết luận không đổi.
+
+**Nhìn thêm sau khi có kết quả, không quyết định gì.** Bỏ bớt một trong mười hai giờ mốc, không có tiếng ồn nào, cũng làm 9,3% số giờ đổi màu; bỏ sáu giờ thì 17,8%. Cái mốc mười hai giờ tự nó đã chao. Đây là điều đầu tiên phải xem lại khi có dữ liệu của tổ mới.
 
 ## Vòng 34 (lần 58), 27/12/2026: máy nổ, đường xe, loa cạnh trại thì đèn có còn đúng
 

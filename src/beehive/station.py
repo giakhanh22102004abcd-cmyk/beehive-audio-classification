@@ -472,7 +472,7 @@ class Station:
             return {}
         a, b = (datetime.fromisoformat(well[k]["t"]) for k in (0, -1))
         return {"from": well[0]["t"], "to": b, "how": f"{len(well)} bản, từ {a:%H:%M}{'' if a.date() == b.date() else f' ngày {a:%d/%m}'} đến {b:%H:%M ngày %d/%m}.",
-                "then": f"Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần thì xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng: tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
+                "then": f"Từ nay mọi ngày sau đều so với tiếng này. Lúc đó có mưa to, máy nổ hay loa chạy gần, dù chỉ một giờ, thì xóa các bản ấy trong thư mục “{MARK_FOLDER}”, ghi lại vào ngày khô ráo, yên tiếng: tiếng để so mà lẫn tiếng ồn thì đèn sai mãi."}
 
     # ------------------------------------------------------------ one pass
     def scan(self) -> list[dict]:

@@ -200,8 +200,8 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | --- | --- |
 | **Giao tiếp dữ liệu** | Điểm số thành ba màu đèn và một câu người nuôi hiểu ngay: [ảnh trại hôm nay](assets/screenshots/trai-hom-nay.jpg) |
 | **Phối hợp nhóm** | Mỗi ngày ghi đã thử gì, đo được gì, đổi gì: [sổ cải tiến](NHAT_KY_CAI_TIEN.md) |
-| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [38 câu phản biện](docs/phan_bien.md) |
-| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 58 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
+| **Tư duy phản biện** | Tự hỏi khó chính kết quả của mình, nêu cả chỗ chưa trả lời được: [39 câu phản biện](docs/phan_bien.md) |
+| **Quản lý quy trình** | Luật nhận hay bỏ viết trước khi chạy, 59 quy tắc rút từ lần làm sai: [bộ quy tắc](reports/chung_cat/quy_tac.md) |
 | **Trình bày sản phẩm** | Trang chạy trọn trong trình duyệt, thêm bản ghi là có kết luận: [dùng thử](#dùng-thử) |
 
 ## Tài liệu
@@ -216,10 +216,10 @@ Cài một lần: `pip install -r requirements.txt`, Python 3.11. Trên Linux kh
 | Tự ráp một máy ghi giá rẻ, tự gửi tiếng về trạm: mua gì, nối dây nào, nạp chương trình | [Máy ghi tự ráp](docs/may_ghi_tu_rap.md) |
 | Đèn có giúp được trại của mình không, chấm sao cho công bằng | [Thử máy ở một trại thật](docs/thu_o_trai.md) |
 | Xem cả dự án trong bảy phút: phút nào bấm vào đâu, nhớ câu gì | [Xem trong bảy phút](docs/xem_trong_7_phut.md) |
-| 38 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
+| 39 câu hỏi khó và câu trả lời có số | [Hỏi và đáp phản biện](docs/phan_bien.md) |
 | Cả dự án trong một tờ A4, để in hay đưa cho người chấm | [Tóm tắt một trang](docs/tom-tat-mot-trang.pdf) |
 | Mô hình học gì, dùng khi nào, không dùng khi nào | [Thẻ mô hình](models/nghe_to/README.md) |
-| 58 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
+| 59 lần thử, kể cả lần thua | [Nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md) |
 | So với các bài đã công bố, đúng đơn vị chấm | [So với các kết quả đã công bố](reports/chung_cat/moc_cong_bo.md) |
 | Từng bảng số và từng hình trả lời câu hỏi nào | [Mục lục báo cáo](reports/README.md) |
 | Chạy, theo dõi, gỡ lỗi, chạy lại từ đầu | [Vận hành](docs/quan_ly_van_hanh.md) |

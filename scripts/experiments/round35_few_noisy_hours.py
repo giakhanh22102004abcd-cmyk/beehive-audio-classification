@@ -20,6 +20,10 @@ RULES, FIXED BEFORE ANY OF THIS WAS WORKED OUT (2026-12-27).
   M4 The clean hours with the mean must give the AUROC of round 25 again (within 0.005), else the run counts for nothing (rule 55).
 One run. No setting is changed after it.
 
+NOTICED AFTERWARDS. The rules say "its first twelve", but S5 lost its queen after two. With K = 2 all of its healthy hours are noisy, and beyond that it adds
+scored hours and no wrong lamp, so the shares of K > 2 stand a little low. The run is kept as it was. ``by_hive`` works the same thing out hive by hive and
+for the three hives that have all twelve, and adds what leaving K clean hours out does with no noise at all. Nothing is decided by it.
+
     python scripts/experiments/round35_few_noisy_hours.py
 """
 
@@ -105,6 +109,28 @@ def main() -> None:
     verdict.append({"rule": "M2 the median is kept in mind for the next model", "found": float(better)})
     pd.DataFrame(verdict).to_csv(TABLES / "round35_verdict.csv", index=False, float_format="%.4f", lineterminator="\n")
     print(pd.DataFrame(verdict).round(4).to_string(index=False))
+
+    # looked at afterwards: hive by hive, and what the choice of hours does by itself
+    seen_later = []
+    for k, at in enumerate(who):
+        healthy = at[mark[at]]
+        for name, (table, _) in {**NOISES, "left out, no noise": NOISES["engine"]}.items():
+            z, heard = clean[table][healthy], day[table][at][np.isfinite(day[table][at])]
+            for how, middle in MARKS.items():
+                first = lamp(heard, middle(z))
+                for hours in (h for h in HOURS if h < len(healthy)):
+                    other = []
+                    for s in range(len(healthy) - hours + 1):
+                        some = np.arange(s, s + hours)
+                        own = middle(np.delete(z, some)) if name not in NOISES else middle(np.where(np.isin(np.arange(len(z)), some), noisy[name][healthy], z))
+                        other.append(np.mean(lamp(heard, own) != first))
+                    seen_later.append({"mark": how, "noise": name, "hive": rec["hive"][at[0]], "healthy_hours": len(healthy), "hours": hours, "scored": len(heard), "other_colour": np.mean(other)})
+    each = pd.DataFrame(seen_later)
+    full = each[each["healthy_hours"] == each["healthy_hours"].max()]
+    three = full.assign(w=full["other_colour"] * full["scored"]).groupby(["mark", "noise", "hours"], sort=False)[["w", "scored"]].sum().reset_index()
+    three = three.assign(hive="the three with twelve", healthy_hours=12, other_colour=three["w"] / three["scored"])
+    pd.concat([each, three[each.columns]]).to_csv(TABLES / "round35_by_hive.csv", index=False, float_format="%.4f", lineterminator="\n")
+    print(three.pivot_table(index=["mark", "noise"], columns="hours", values="other_colour", sort=False).round(3).to_string())
 
 
 if __name__ == "__main__":

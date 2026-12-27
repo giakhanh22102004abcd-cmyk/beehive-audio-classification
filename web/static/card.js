@@ -501,7 +501,7 @@ export function start(app) {
       'check',
       `${top(n ? `${dots(n)} bản ghi của ${list.length} tổ` : lost ? `${lost} bản ghi` : 'Không có bản ghi mới')}
       ${lost ? `<p class="fd-card__ask"><b>${lost} bản chưa rõ của tổ nào.</b> Tên thư mục và tên tệp không nói. Chọn tổ ở dưới.</p>` : ''}
-      ${need.length ? `<p class="fd-card__ask"><b>Tổ nào khỏe lúc bắt đầu ghi?</b> Đánh dấu khi đủ hai điều: đã mở ra thấy chúa và trứng mới; lúc đó trời khô, không có máy nổ hay loa chạy gần. Máy lấy ${R.mark_hours} giờ đầu làm tiếng lúc khỏe để so. Chưa chắc thì để trống.${need.length > 2 ? ` <button type="button" class="fd-link" data-card-all>${need.every((g) => g.well) ? 'Bỏ hết dấu' : 'Đánh dấu cả trại'}</button>` : ''}</p>` : ''}
+      ${need.length ? `<p class="fd-card__ask"><b>Tổ nào khỏe lúc bắt đầu ghi?</b> Đánh dấu khi đủ hai điều: đã mở ra thấy chúa và trứng mới; suốt ${R.mark_hours} giờ đầu trời khô, không có máy nổ hay loa chạy gần. Máy lấy ${R.mark_hours} giờ ấy làm tiếng lúc khỏe để so. Chưa chắc thì để trống.${need.length > 2 ? ` <button type="button" class="fd-link" data-card-all>${need.every((g) => g.well) ? 'Bỏ hết dấu' : 'Đánh dấu cả trại'}</button>` : ''}</p>` : ''}
       ${late ? `<p class="hv-msg" data-kind="warn">${late} bản ghi có giờ ở tương lai. Xem lại đồng hồ của máy ghi.</p>` : ''}
       <ul>${plan.groups.map(row).join('')}</ul>
       ${filed ? `<p class="hv-hint">${filed} tệp không có giờ trong tên: lấy giờ của tệp.</p>` : ''}

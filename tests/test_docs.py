@@ -612,6 +612,30 @@ def test_noises_that_people_make_are_told_as_measured():
         assert re.search(r"[Tt]ắt máy nổ", text(path)), path
 
 
+def test_a_noisy_hour_in_the_healthy_sound_and_the_median_are_told_as_measured():
+    """Question 39, the log, the guide and the station quote round 35, and the slip in its rule is owned up to."""
+    found = {(r["mark"], r["noise"], r["hours"]): 100 * float(r["other_colour"]) for r in rows("round35_few_noisy_hours.csv")}
+    later = {(r["mark"], r["noise"], r["hours"]): 100 * float(r["other_colour"]) for r in rows("round35_by_hive.csv") if r["hive"] == "the three with twelve"}
+    verdict = {r["rule"]: float(r["found"]) for r in rows("round35_verdict.csv")}
+    answer, log = text("docs/phan_bien.md").split("### 39. ")[1], text("reports/chung_cat/nhat_ky_chung_cat.md").split("## Vòng 35 ")[1].split("\n## Vòng 34 ")[0]
+    cells = lambda body, name: [c.strip("* %") for c in re.search(rf"^\| {re.escape(name)} \| (.+) \|$", body, re.M)[1].split(" | ")]  # noqa: E731
+    noises, marks = {"engine": "máy nổ", "road": "xe chạy", "voices": "người nói, loa", "rain": "mưa to", "wind": "gió lớn"}, {"mean": "Trung bình", "median": "Trung vị"}
+    for how, name in marks.items():
+        for noise, said in noises.items():
+            assert all(abs(float(c.replace(",", ".")) - found[how, noise, h]) < 0.06 for c, h in zip(cells(log, f"{name}, {said}"), "12346", strict=True)), (how, noise)
+    span = lambda by, how, h: [f(by[how, n, h] for n in noises) for f in (min, max)]  # noqa: E731
+    for told, h in (("Lẫn một giờ ồn", "1"), ("Lẫn ba giờ ồn", "3"), ("Lẫn sáu giờ ồn", "6")):
+        assert cells(answer, told) == [" đến ".join(f"{x:.0f}" for x in span(found, how, h)) for how in marks], told
+    assert sum(found["mean", n, "1"] > 10 for n in noises) == 3 and "Ba trong năm thứ tiếng" in answer
+    assert not any(v for r, v in verdict.items() if r.startswith("M1") or "kept in mind" in r)
+    mean, median = (verdict[f"M2 AUROC on clean recordings, {how}"] for how in marks)
+    assert f"AUROC {median:.2f} thay vì {mean:.2f}".replace("0.", "0,") in answer
+    assert " đến ".join(f"{x:.0f}" for x in span(later, "mean", "1")) + " trong 100 giờ: kết luận không đổi" in answer
+    assert f"đổi màu ở {later['mean', 'left out, no noise', '1']:.0f} trong 100 giờ" in answer
+    assert {r["healthy_hours"] for r in rows("round35_by_hive.csv") if r["hive"] == "S5"} == {"2"} and "tổ S5 mất chúa sau hai giờ" in answer
+    assert "dù chỉ một giờ" in text("docs/huong_dan_nguoi_nuoi.md") and "dù chỉ một giờ" in text("src/beehive/station.py") and "Lỡ lẫn một giờ ồn cũng ghi lại" in text("web/static/index.html")
+
+
 def test_program_and_model_each_carry_one_version_everywhere():
     """The program moves on while the model stays: both numbers stand in several files, and a new one must reach them all."""
     program = re.search(r'^version = "([\d.]+)"', text("pyproject.toml"), re.M)[1]

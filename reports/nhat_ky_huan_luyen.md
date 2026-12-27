@@ -1,11 +1,11 @@
 # Nhật ký huấn luyện Nghe Tổ
 
 > **Mục tiêu:** ghi lại mọi lần thử, kể cả lần thua, để không ai phải thử lại thứ đã biết kết quả.\
-> **Điểm nhấn:** 58 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
+> **Điểm nhấn:** 59 lần thử, một bản phát hành. Mô hình phát hành được chọn ở lần 11; từ đó chưa thay đổi nào đủ điều kiện thay nó.
 
 *Trong các mục trước chiều 26/12/2026, "loại máy ghi" là hai chiếc máy cùng một thiết kế ([câu 10 phần phản biện](../docs/phan_bien.md#10-có-khi-nào-mô-hình-học-chiếc-micro)).*
 
-## Đọc nhanh: 58 lần thử trả lời mười ba câu hỏi
+## Đọc nhanh: 59 lần thử trả lời mười ba câu hỏi
 
 > **Mục tiêu:** nắm cả nhật ký trong một phút.\
 > **Điểm nhấn:** thứ giúp nhiều nhất không phải mô hình to hơn mà là *so tổ với chính nó* và *gộp cả ngày* (lần 7).
@@ -15,7 +15,7 @@
 | Chấm thế nào cho đúng? | 1, 2, 9, 35, 37, 50 | Giữ riêng cả tổ, cả máy ghi, cả đợt thay chúa. Chia ngẫu nhiên cho 0,97–1,00 mà không nói lên gì. Nhãn do người định cũng phải dời thử: giờ nhận chúa muộn một ngày thì 0,81 còn 0,76 |
 | Nghe đặc trưng nào? | 3, 4, 5, 6, 8, 23, 24, 26, 32, 39 | Độ dao động của âm thanh. Màu âm phụ thuộc micro, cảm biến nhớ lịch, mạng sâu cần nhiều tổ hơn |
 | Dùng mô hình nào? | 10, 11, 12, 25, 27, 40, 51, 52, 53 | Hồi quy logistic và rừng ngẫu nhiên cùng bỏ phiếu. Tìm thêm trên bốn tổ chỉ là chọn theo may rủi. Một con số đơn giản, chọn mà không nhìn, kém mô hình ở tổ lạ (0,67) và ngang ở máy ghi lạ (0,69) |
-| Gộp thành kết luận ra sao? | 7, 14, 15, 28, 29, 47 | Trừ mốc của chính tổ rồi lấy trung bình 24 giờ: từ 0,60 lên 0,81 trên tổ lạ. Giữ mốc ban đầu; đổi mốc sau mỗi lần mở tổ thì bỏ sót nhiều hơn |
+| Gộp thành kết luận ra sao? | 7, 14, 15, 28, 29, 47, 59 | Trừ mốc của chính tổ rồi lấy trung bình 24 giờ: từ 0,60 lên 0,81 trên tổ lạ. Giữ mốc ban đầu; đổi mốc sau mỗi lần mở tổ thì bỏ sót nhiều hơn. Mốc lấy trung bình, không lấy trung vị; lẫn một giờ ồn thì ghi lại |
 | Thêm dữ liệu có giúp không? | 13, 19, 20, 21, 22, 33, 34, 36 | Chỉ giúp rõ khi tổ thêm vào giống tổ đem chấm. Tổ mới có ích nhất khi làm trọng tài |
 | Chưng cất, ghép mô hình có hơn không? | 30, 31, 34 | Chưa. Mô hình "thầy" cũng không biết nhiều hơn trên tổ lạ |
 | Đem sang trại khác thì sao? | 18, 38, 41, 42 | Chưa chứng minh được: 0,56 ở Montréal. Mô hình đẹp nhất trên bốn tổ còn rơi về 0,47; bỏ các phút lỗi rồi học lại vẫn 0,57 |
@@ -102,6 +102,7 @@
 | 56 | Một máy ghi đi vòng nhiều tổ (vòng 32), mỗi tổ một ngày: chỉ giữ điểm từng giờ của những ngày máy có mặt, cho qua đúng luật của trạm, thử mọi giờ bắt đầu; luật đẩy lên GitHub trước. Lần không có tin tính là 168 giờ | Một hộp cho 1, 2, 3, 4 tổ: trung bình 27, 46, 68, 83 giờ mới biết (luật cho phép 84); 0, 6, 20, 29% số lần không có tin; nhắc nhầm mỗi tổ mỗi tháng 5,6 xuống 1,6 lần | Chia máy thì rẻ, nhưng phải trả bằng thời gian biết và bằng công dời hộp: chia hai tổ là dở nhất | Đạt tới bốn tổ. Trang và câu 30 nêu giá kèm độ chậm và số lần không có tin; không đổi mô hình; quy tắc 56 |
 | 57 | Ong trét keo bịt lưới micro (vòng 33): lưới còn 97, 10, 1 trong 1.950 lỗ thành bộ lọc bỏ tiếng cao trên 1,9 kHz, 600 Hz, 190 Hz, cộng nhiễu của micro; tiếng lúc khỏe lấy khi lưới còn mới. Thử luôn một dấu hiệu: tiếng cao nhỏ đi 10 dB so với tiếng rì. Luật đẩy lên GitHub trước | Đèn đổi màu 47%, 64%, 37% số giờ (luật cho phép 10%). Dấu hiệu chưa báo nhầm lần nào trên bảy đàn, nhưng chỉ bắt được 3%, 97%, 11% số giờ (luật đòi 80% ở mọi mức) | Mô hình so tổ với tiếng lúc khỏe của chính nó, nên micro đổi thì cũng như tổ đổi. Bịt ít mà đã sai nhiều, trước khi tai người nghe ra | Theo luật: không đưa dấu hiệu vào sản phẩm; hướng dẫn, trang và tờ treo ở lán thêm việc cạo lưới vào động tác cuối. Mô hình giữ nguyên; quy tắc 57 |
 | 58 | Tiếng ồn do người làm ra (vòng 34): máy nổ, xe máy chạy qua, người nói và loa, dựng bằng máy tính, đi qua vách thùng, phủ lên phút đầu của mọi bản ghi SBCM ở ba mức; luật đẩy lên GitHub trước | Sáu giờ to ngang tiếng ong: 21,3%, 27,0%, 21,9% số giờ đổi màu (luật cho phép 10%); nhỏ hơn 10 dB: 9,6%, 14,1%, 16,7%; nhỏ hơn 20 dB: dưới 5% cả ba. Chỉ lúc ghi tiếng khỏe: 73,8%, 66,2%, 60,0%. Suốt ngày đêm: 29,2%, 55,9%, 39,6% | Một ngày ồn chỉ hỏng ngày đó; tiếng khỏe mà lẫn tiếng ồn thì hỏng mọi ngày sau. Tiếng ồn có mặt đều cũng không tự trừ đi được | Theo luật: hướng dẫn nói phải đặt xa bao nhiêu, chỗ ồn suốt thì đừng đặt máy, lúc ghi tiếng khỏe phải tắt máy nổ và loa. Mô hình giữ nguyên; quy tắc 58 |
+| 59 | Vài giờ ồn lẫn vào tiếng lúc khỏe, và trung vị thay trung bình (vòng 35): một tới sáu giờ liền trong mười hai giờ mốc đổi thành giờ có máy nổ, xe chạy, người nói, mưa to hay gió lớn; đọc lại điểm đã lưu của vòng 22 và 34. Luật đẩy lên GitHub trước | Lẫn một giờ, đèn đổi màu ở 12,3% (máy nổ), 9,2%, 10,8%, 13,0% (mưa), 4,5% số giờ; luật cho phép 10%, nên không giờ nào được bỏ qua. Trung vị: AUROC 0,576 thay vì 0,700 trên bản sạch, và cũng hỏng ngay từ một giờ (mưa 16,7%) | Mốc lấy từ mười hai giờ là một con số mỏng: bỏ một giờ sạch cũng làm 9,3% số giờ đổi màu. Trung vị vứt đi chênh lệch giữa giờ này với giờ kia mà trung bình còn giữ | Theo luật: lẫn dù một giờ ồn cũng ghi lại; trạm, trang và hướng dẫn nói rõ. Trung vị không để dành cho mô hình kế tiếp. Mô hình giữ nguyên; quy tắc 59 |
 
 ## Đính chính ngày 25/12/2026
 

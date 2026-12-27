@@ -76,7 +76,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu, nên má
 4. [Đưa cả thẻ nhớ vào](#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), đánh dấu **Tổ này khỏe lúc bắt đầu ghi**. Máy sẽ so mọi ngày sau với tiếng này.
 
 ✅ *Đúng khi:* Trong sổ, dòng "Tiếng lúc khỏe" đã đủ 3 bản.\
-❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ; ghi khi máy nổ đang chạy thì tới 74.
+❌ *Hay sai:* Ghi khi chưa chắc tổ còn chúa: máy lấy tiếng lúc có vấn đề làm chuẩn, về sau không báo nữa. Ghi trong mưa gió cũng hỏng: đèn về sau ra màu khác ở chừng 40 trong 100 giờ; ghi khi máy nổ đang chạy thì tới 74. **Lỡ lẫn dù chỉ một giờ mưa to hay ồn cũng ghi lại** ([câu 39 phần phản biện](phan_bien.md#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền)).
 
 **Tiếng này dùng được bao lâu?** Nhóm mới thử tới 30 ngày, và tới đó vẫn dùng được. Lâu hơn, hay sang mùa khác, thì chưa ai biết. Vì vậy cứ giữ lịch mở định kỳ, và đừng tự ý thay tiếng mới sau mỗi lần mở tổ: thay thì máy bỏ sót nhiều hơn ([câu 28 phần phản biện](phan_bien.md#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không)).
 

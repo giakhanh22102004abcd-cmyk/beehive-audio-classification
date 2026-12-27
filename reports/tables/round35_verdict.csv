@@ -1,0 +1,6 @@
+rule,found
+"M1 noisy hours in twelve that can be borne, mean",0.0000
+"M1 noisy hours in twelve that can be borne, median",0.0000
+"M2 AUROC on clean recordings, mean",0.6999
+"M2 AUROC on clean recordings, median",0.5765
+M2 the median is kept in mind for the next model,0.0000

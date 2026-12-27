@@ -192,7 +192,7 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 
 | Tin | Khi nào |
 | --- | --- |
-| **Tổ 1, khu A: đã có tiếng lúc khỏe** | Vừa đủ tiếng để so, mỗi tổ một lần. Tin hỏi lại: lúc ấy có mưa to, máy nổ hay loa chạy gần không. Có thì ghi lại, vì mọi ngày sau đều so với tiếng này |
+| **Tổ 1, khu A: đã có tiếng lúc khỏe** | Vừa đủ tiếng để so, mỗi tổ một lần. Tin hỏi lại: lúc ấy có mưa to, máy nổ hay loa chạy gần không. Có, dù chỉ một giờ, thì xóa bản ấy rồi ghi lại, vì mọi ngày sau đều so với tiếng này |
 | **Tổ 3, khu B: tổ gần như im tiếng** | Máy vẫn ghi đều mà ba bản liền, tiếng ong chưa bằng một phần mười lúc khỏe: đàn có thể đã bỏ đi hoặc chết, micro có thể bị rơi, bị bít |
 | **Tổ 4, khu A: ong chúa có vấn đề** | Đèn đỏ ba bản ghi liền |
 | **Tổ 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |

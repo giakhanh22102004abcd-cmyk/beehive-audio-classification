@@ -1,0 +1,253 @@
+mark,noise,hive,healthy_hours,hours,scored,other_colour
+mean,engine,S1,12,1,454,0.1250
+mean,engine,S1,12,2,454,0.3132
+mean,engine,S1,12,3,454,0.4839
+mean,engine,S1,12,4,454,0.6167
+mean,engine,S1,12,6,454,0.7945
+median,engine,S1,12,1,454,0.0575
+median,engine,S1,12,2,454,0.1648
+median,engine,S1,12,3,454,0.3086
+median,engine,S1,12,4,454,0.4809
+median,engine,S1,12,6,454,0.7530
+mean,road,S1,12,1,454,0.0870
+mean,road,S1,12,2,454,0.2199
+mean,road,S1,12,3,454,0.3637
+mean,road,S1,12,4,454,0.4829
+mean,road,S1,12,6,454,0.6576
+median,road,S1,12,1,454,0.0575
+median,road,S1,12,2,454,0.1670
+median,road,S1,12,3,454,0.3077
+median,road,S1,12,4,454,0.4635
+median,road,S1,12,6,454,0.6576
+mean,voices,S1,12,1,454,0.0756
+mean,voices,S1,12,2,454,0.1592
+mean,voices,S1,12,3,454,0.2048
+mean,voices,S1,12,4,454,0.2384
+mean,voices,S1,12,6,454,0.3741
+median,voices,S1,12,1,454,0.0848
+median,voices,S1,12,2,454,0.1872
+median,voices,S1,12,3,454,0.3134
+median,voices,S1,12,4,454,0.4104
+median,voices,S1,12,6,454,0.4475
+mean,rain,S1,12,1,454,0.0819
+mean,rain,S1,12,2,454,0.1296
+mean,rain,S1,12,3,454,0.1388
+mean,rain,S1,12,4,454,0.1442
+mean,rain,S1,12,6,454,0.1476
+median,rain,S1,12,1,454,0.2551
+median,rain,S1,12,2,454,0.3857
+median,rain,S1,12,3,454,0.4855
+median,rain,S1,12,4,454,0.5110
+median,rain,S1,12,6,454,0.5148
+mean,wind,S1,12,1,454,0.0389
+mean,wind,S1,12,2,454,0.1111
+mean,wind,S1,12,3,454,0.2007
+mean,wind,S1,12,4,454,0.2942
+mean,wind,S1,12,6,454,0.4528
+median,wind,S1,12,1,454,0.0222
+median,wind,S1,12,2,454,0.0591
+median,wind,S1,12,3,454,0.1205
+median,wind,S1,12,4,454,0.2127
+median,wind,S1,12,6,454,0.4201
+mean,"left out, no noise",S1,12,1,454,0.0507
+mean,"left out, no noise",S1,12,2,454,0.0773
+mean,"left out, no noise",S1,12,3,454,0.0870
+mean,"left out, no noise",S1,12,4,454,0.0675
+mean,"left out, no noise",S1,12,6,454,0.0843
+median,"left out, no noise",S1,12,1,454,0.0507
+median,"left out, no noise",S1,12,2,454,0.1926
+median,"left out, no noise",S1,12,3,454,0.1604
+median,"left out, no noise",S1,12,4,454,0.2430
+median,"left out, no noise",S1,12,6,454,0.3373
+mean,engine,S3,12,1,170,0.1603
+mean,engine,S3,12,2,170,0.2417
+mean,engine,S3,12,3,170,0.3541
+mean,engine,S3,12,4,170,0.3654
+mean,engine,S3,12,6,170,0.3420
+median,engine,S3,12,1,170,0.1623
+median,engine,S3,12,2,170,0.2754
+median,engine,S3,12,3,170,0.3735
+median,engine,S3,12,4,170,0.4288
+median,engine,S3,12,6,170,0.5059
+mean,road,S3,12,1,170,0.2074
+mean,road,S3,12,2,170,0.2396
+mean,road,S3,12,3,170,0.2306
+mean,road,S3,12,4,170,0.1967
+mean,road,S3,12,6,170,0.2681
+median,road,S3,12,1,170,0.2123
+median,road,S3,12,2,170,0.2540
+median,road,S3,12,3,170,0.2259
+median,road,S3,12,4,170,0.2170
+median,road,S3,12,6,170,0.2714
+mean,voices,S3,12,1,170,0.3578
+mean,voices,S3,12,2,170,0.6337
+mean,voices,S3,12,3,170,0.7018
+mean,voices,S3,12,4,170,0.7059
+mean,voices,S3,12,6,170,0.7059
+median,voices,S3,12,1,170,0.3235
+median,voices,S3,12,2,170,0.5626
+median,voices,S3,12,3,170,0.7259
+median,voices,S3,12,4,170,0.8784
+median,voices,S3,12,6,170,0.9950
+mean,rain,S3,12,1,170,0.2289
+mean,rain,S3,12,2,170,0.2957
+mean,rain,S3,12,3,170,0.2718
+mean,rain,S3,12,4,170,0.2320
+mean,rain,S3,12,6,170,0.3723
+median,rain,S3,12,1,170,0.3147
+median,rain,S3,12,2,170,0.5583
+median,rain,S3,12,3,170,0.5694
+median,rain,S3,12,4,170,0.5778
+median,rain,S3,12,6,170,0.7597
+mean,wind,S3,12,1,170,0.1054
+mean,wind,S3,12,2,170,0.1032
+mean,wind,S3,12,3,170,0.1129
+mean,wind,S3,12,4,170,0.1118
+mean,wind,S3,12,6,170,0.1437
+median,wind,S3,12,1,170,0.1417
+median,wind,S3,12,2,170,0.1989
+median,wind,S3,12,3,170,0.2094
+median,wind,S3,12,4,170,0.2647
+median,wind,S3,12,6,170,0.3420
+mean,"left out, no noise",S3,12,1,170,0.2167
+mean,"left out, no noise",S3,12,2,170,0.2829
+mean,"left out, no noise",S3,12,3,170,0.3224
+mean,"left out, no noise",S3,12,4,170,0.3098
+mean,"left out, no noise",S3,12,6,170,0.4101
+median,"left out, no noise",S3,12,1,170,0.0765
+median,"left out, no noise",S3,12,2,170,0.2107
+median,"left out, no noise",S3,12,3,170,0.0871
+median,"left out, no noise",S3,12,4,170,0.1856
+median,"left out, no noise",S3,12,6,170,0.2017
+mean,engine,S4,12,1,418,0.0855
+mean,engine,S4,12,2,418,0.1596
+mean,engine,S4,12,3,418,0.2335
+mean,engine,S4,12,4,418,0.2927
+mean,engine,S4,12,6,418,0.4272
+median,engine,S4,12,1,418,0.0229
+median,engine,S4,12,2,418,0.0544
+median,engine,S4,12,3,418,0.0856
+median,engine,S4,12,4,418,0.1047
+median,engine,S4,12,6,418,0.3250
+mean,road,S4,12,1,418,0.0672
+mean,road,S4,12,2,418,0.1122
+mean,road,S4,12,3,418,0.1598
+mean,road,S4,12,4,418,0.2055
+mean,road,S4,12,6,418,0.3110
+median,road,S4,12,1,418,0.0142
+median,road,S4,12,2,418,0.0907
+median,road,S4,12,3,418,0.1352
+median,road,S4,12,4,418,0.2055
+median,road,S4,12,6,418,0.3630
+mean,voices,S4,12,1,418,0.0590
+mean,voices,S4,12,2,418,0.0968
+mean,voices,S4,12,3,418,0.1423
+mean,voices,S4,12,4,418,0.1784
+mean,voices,S4,12,6,418,0.2512
+median,voices,S4,12,1,418,0.0183
+median,voices,S4,12,2,418,0.0685
+median,voices,S4,12,3,418,0.1220
+median,voices,S4,12,4,418,0.1398
+median,voices,S4,12,6,418,0.2478
+mean,rain,S4,12,1,418,0.1651
+mean,rain,S4,12,2,418,0.3038
+mean,rain,S4,12,3,418,0.4519
+mean,rain,S4,12,4,418,0.5774
+mean,rain,S4,12,6,418,0.6165
+median,rain,S4,12,1,418,0.0413
+median,rain,S4,12,2,418,0.1983
+median,rain,S4,12,3,418,0.3081
+median,rain,S4,12,4,418,0.3464
+median,rain,S4,12,6,418,0.4932
+mean,wind,S4,12,1,418,0.0341
+mean,wind,S4,12,2,418,0.0478
+mean,wind,S4,12,3,418,0.0421
+mean,wind,S4,12,4,418,0.0457
+mean,wind,S4,12,6,418,0.0677
+median,wind,S4,12,1,418,0.0126
+median,wind,S4,12,2,418,0.0274
+median,wind,S4,12,3,418,0.0388
+median,wind,S4,12,4,418,0.0526
+median,wind,S4,12,6,418,0.1148
+mean,"left out, no noise",S4,12,1,418,0.0887
+mean,"left out, no noise",S4,12,2,418,0.1242
+mean,"left out, no noise",S4,12,3,418,0.1043
+mean,"left out, no noise",S4,12,4,418,0.1441
+mean,"left out, no noise",S4,12,6,418,0.1856
+median,"left out, no noise",S4,12,1,418,0.0239
+median,"left out, no noise",S4,12,2,418,0.0387
+median,"left out, no noise",S4,12,3,418,0.0486
+median,"left out, no noise",S4,12,4,418,0.0962
+median,"left out, no noise",S4,12,6,418,0.2225
+mean,engine,S5,2,1,81,0.2222
+median,engine,S5,2,1,81,0.2222
+mean,road,S5,2,1,81,0.0123
+median,road,S5,2,1,81,0.0123
+mean,voices,S5,2,1,81,0.0123
+median,voices,S5,2,1,81,0.0123
+mean,rain,S5,2,1,81,0.0123
+median,rain,S5,2,1,81,0.0123
+mean,wind,S5,2,1,81,0.0123
+median,wind,S5,2,1,81,0.0123
+mean,"left out, no noise",S5,2,1,81,0.1852
+median,"left out, no noise",S5,2,1,81,0.1852
+mean,engine,the three with twelve,12,1,1042,0.1149
+mean,engine,the three with twelve,12,2,1042,0.2399
+mean,engine,the three with twelve,12,3,1042,0.3623
+mean,engine,the three with twelve,12,4,1042,0.4457
+mean,engine,the three with twelve,12,6,1042,0.5733
+median,engine,the three with twelve,12,1,1042,0.0607
+median,engine,the three with twelve,12,2,1042,0.1385
+median,engine,the three with twelve,12,3,1042,0.2298
+median,engine,the three with twelve,12,4,1042,0.3215
+median,engine,the three with twelve,12,6,1042,0.5410
+mean,road,the three with twelve,12,1,1042,0.0987
+mean,road,the three with twelve,12,2,1042,0.1799
+mean,road,the three with twelve,12,3,1042,0.2602
+mean,road,the three with twelve,12,4,1042,0.3249
+mean,road,the three with twelve,12,6,1042,0.4550
+median,road,the three with twelve,12,1,1042,0.0653
+median,road,the three with twelve,12,2,1042,0.1506
+median,road,the three with twelve,12,3,1042,0.2251
+median,road,the three with twelve,12,4,1042,0.3198
+median,road,the three with twelve,12,6,1042,0.4764
+mean,voices,the three with twelve,12,1,1042,0.1150
+mean,voices,the three with twelve,12,2,1042,0.2116
+mean,voices,the three with twelve,12,3,1042,0.2608
+mean,voices,the three with twelve,12,4,1042,0.2906
+mean,voices,the three with twelve,12,6,1042,0.3789
+median,voices,the three with twelve,12,1,1042,0.0971
+median,voices,the three with twelve,12,2,1042,0.2008
+median,voices,the three with twelve,12,3,1042,0.3039
+median,voices,the three with twelve,12,4,1042,0.3782
+median,voices,the three with twelve,12,6,1042,0.4567
+mean,rain,the three with twelve,12,1,1042,0.1392
+mean,rain,the three with twelve,12,2,1042,0.2266
+mean,rain,the three with twelve,12,3,1042,0.2861
+mean,rain,the three with twelve,12,4,1042,0.3323
+mean,rain,the three with twelve,12,6,1042,0.3724
+median,rain,the three with twelve,12,1,1042,0.1791
+median,rain,the three with twelve,12,2,1042,0.3387
+median,rain,the three with twelve,12,3,1042,0.4280
+median,rain,the three with twelve,12,4,1042,0.4559
+median,rain,the three with twelve,12,6,1042,0.5461
+mean,wind,the three with twelve,12,1,1042,0.0478
+mean,wind,the three with twelve,12,2,1042,0.0845
+mean,wind,the three with twelve,12,3,1042,0.1227
+mean,wind,the three with twelve,12,4,1042,0.1647
+mean,wind,the three with twelve,12,6,1042,0.2479
+median,wind,the three with twelve,12,1,1042,0.0378
+median,wind,the three with twelve,12,2,1042,0.0692
+median,wind,the three with twelve,12,3,1042,0.1022
+median,wind,the three with twelve,12,4,1042,0.1570
+median,wind,the three with twelve,12,6,1042,0.2849
+mean,"left out, no noise",the three with twelve,12,1,1042,0.0930
+mean,"left out, no noise",the three with twelve,12,2,1042,0.1296
+mean,"left out, no noise",the three with twelve,12,3,1042,0.1323
+mean,"left out, no noise",the three with twelve,12,4,1042,0.1378
+mean,"left out, no noise",the three with twelve,12,6,1042,0.1781
+median,"left out, no noise",the three with twelve,12,1,1042,0.0441
+median,"left out, no noise",the three with twelve,12,2,1042,0.1338
+median,"left out, no noise",the three with twelve,12,3,1042,0.1036
+median,"left out, no noise",the three with twelve,12,4,1042,0.1748
+median,"left out, no noise",the three with twelve,12,6,1042,0.2691
