@@ -31,6 +31,7 @@ import {
 import { GLOW, LAMP, Swarm, TAU, beeMaterials, clamp, hiveMaterials, lerp, loadKit, seeded, smooth } from './kit.js';
 import { openStage } from './stage.js';
 import { glowPicture } from './hive.js';
+import { hedge } from './bushes.js';
 
 const M = new Matrix4(),
   Q = new Quaternion(),
@@ -507,6 +508,34 @@ export async function mountYard(
       [0.3, 1.16, 0.55],
     ].forEach(([x, y, w], i) => crowns[i].set(x * reach, y * reach, w * reach));
   }
+  // ---- bushes behind the yard and on both sides of it: they frame it, and leave the paths and the painted boards free
+  const green = hedge({ cards: touchy ? 70 : 130 }),
+    foot = add(new InstancedMesh(flatQuad, under.material, 40)); // the ground is dark under a bush as well
+  foot.renderOrder = -1;
+  green.parts.forEach(add);
+  function border() {
+    const r = seeded(29),
+      list_ = [],
+      put = (x, z) => {
+        const wide = 0.5 + 0.32 * r();
+        if (r() < 0.22) return; // a gap to go through
+        list_.push({ x: x + 0.3 * (r() - 0.5), z: z + 0.3 * (r() - 0.5), r: wide, h: wide * (1.25 + 0.35 * r()) });
+      },
+      [x0, x1, z0, z1] = [area.x0 - 1.5, area.x1 + 1.35, area.z0 - 1.75, area.z1 + (list.length > 8 ? 0.4 : -0.6)]; // a small yard is looked at from close by
+    for (let x = x0; x <= x1; x += 1.05) put(x, z0);
+    for (let z = z0 + 1.1; z <= z1; z += 1.15) {
+      put(x0, z);
+      put(x1, z);
+    }
+    green.grow(list_);
+    list_
+      .slice(0, 40)
+      .forEach((b, i) =>
+        foot.setMatrixAt(i, M.compose(P.set(b.x, 0.004, b.z), Q.identity(), S.set(b.r * 3.1, 1, b.r * 3.1))),
+      );
+    foot.count = Math.min(40, list_.length);
+    foot.instanceMatrix.needsUpdate = true;
+  }
   /** How much sun reaches a blade of grass at (x, y): 1 all of it, 0 none. */
   const sunAt = (x, y) =>
     1 -
@@ -866,6 +895,7 @@ export async function mountYard(
       sow();
       raise();
       plant();
+      border();
       ground.scale.setScalar(reach * 6.2);
       land.uReach.value = reach;
       land.uN.value = plots.length;
@@ -971,7 +1001,9 @@ export async function mountYard(
       spill.instanceMatrix.needsUpdate =
       spill.instanceColor.needsUpdate =
         true;
-    if (blades) blades.userData.time.uTime.value = stage?.still ? 0 : now / 1000;
+    const seconds = stage?.still ? 0 : now / 1000;
+    if (blades) blades.userData.time.uTime.value = seconds;
+    green.sway(seconds);
     swarm.begin();
     const few = Math.min(list.length, 12);
     for (let i = 0; i < few * bees; i++) {

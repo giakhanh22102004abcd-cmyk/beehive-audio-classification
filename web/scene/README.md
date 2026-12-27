@@ -17,6 +17,7 @@
 | `src/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |
 | `src/hive.js` | Một thùng: ghép các phần trên, ong chúa và đàn vây quanh, đèn, vòng sóng chạy theo tiếng đang phát. Cầu có năm dáng: khỏe, mất chúa, ấu trùng bệnh, có ve, ong chết trước cửa |
 | `src/yard.js` | Cả trại chia khu, trên cỏ và đất thật mắt: cỏ mọc thành bụi, trong khu thì cắt ngắn, lối đi trơ đất, bóng lá chỉ rơi ngoài khu, gầm thùng tối. Biển tên từng khu, mỗi thùng một đèn, vòng đỏ quanh tổ cần mở, vạch chỉ lượt đi; tên tổ không đè lên nhau và không bị mép hình cắt; bay tới một khu hay một tổ |
+| `src/bushes.js` | Bụi cây phía sau và hai bên trại: mỗi bụi là một khối tối phủ nhiều cành lá nhỏ. Chỗ gần vẽ trước, chỗ khuất không vẽ, nên khung hình không chậm đi; lá vẽ ngay trong trình duyệt, không phải tải thêm |
 | `src/engine.js` | Máy nổ nhỏ dài 62 cm cạnh một thùng, chỗ quá gần và chỗ xa gấp ba. Chỉ để chụp ảnh `place.webp`, không nằm trong tệp mà trang phải tải |
 | `pictures.py`, `stills.py`, `icons.py` | Thu nhỏ ảnh, chụp ảnh tĩnh, vẽ biểu tượng ứng dụng |
 
@@ -43,7 +44,7 @@ Chạy lại từ một bản sao sạch cho ra mô hình và ảnh nền giốn
 
 | Thật | Minh họa |
 | --- | --- |
-| Kích thước thùng và khung | Màu gỗ, chân thùng, cỏ, máy nổ trong ảnh thử chỗ ồn |
+| Kích thước thùng và khung | Màu gỗ, chân thùng, cỏ, bụi cây, máy nổ trong ảnh thử chỗ ồn |
 | Màu đèn theo điểm ngày của tổ S4 từng giờ | Hình dáng micro và hộp đèn: nhóm chưa có thiết bị riêng. Khung gỗ và lưới thép thì đúng cỡ [hướng dẫn](../../docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) khuyên dùng |
 | Lúc nào còn chúa, mất chúa, có chúa mới: theo sổ nuôi | Số ong, đường bay, đường đi trên bánh tổ |
 | Chỗ đặt máy: giữa khung cầu ở giữa thùng, như [một nghiên cứu đã làm](https://arxiv.org/abs/2105.10536) | Mức xáo động của ong khi mất chúa: đổi theo điểm ngày để dễ thấy, không phải số đo chuyển động |
