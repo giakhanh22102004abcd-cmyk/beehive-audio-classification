@@ -76,7 +76,7 @@ jobs:
       matrix:
         include:
           - { engine: webkit, name: "nhân của Safari, iPhone" }
-          - { engine: firefox, name: "Firefox" }
+          - { engine: firefox, name: "Firefox", screen: 'xvfb-run -a -s "-screen 0 2000x1200x24"', more: "xvfb libegl1 libgl1-mesa-dri" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -87,6 +87,7 @@ jobs:
           python -m pip install --upgrade pip
           pip install pytest==9.2.0 playwright==1.63.0 numpy==2.3.5 soundfile==0.13.1 fastapi==0.138.0 uvicorn==0.47.0 python-multipart==0.0.37
           python -m playwright install --with-deps ${{ matrix.engine }}
+          [ -z "${{ matrix.more }}" ] || sudo apt-get install -y ${{ matrix.more }}   # a screen and a 3D card, both in software
           echo "127.0.0.1 trai.test" | sudo tee -a /etc/hosts   # an address other phones could reach, as a station's is
           cd web && npm install --no-audit --no-fund
       - name: Cùng những phép thử như trên Chrome
@@ -95,7 +96,7 @@ jobs:
           TRINH_DUYET: ${{ matrix.engine }}
         shell: bash
         run: |
-          python -m pytest --noconftest -q -rf --maxfail=12 tests/test_in_browser.py | tee ket-qua.txt \
+          ${{ matrix.screen }} python -m pytest --noconftest -q -rf --maxfail=12 tests/test_in_browser.py | tee ket-qua.txt \
             || { grep -E '^(FAILED|ERROR)' ket-qua.txt | cut -c1-600 | sed 's/^/::error::/'; exit 1; }
 
   windows:

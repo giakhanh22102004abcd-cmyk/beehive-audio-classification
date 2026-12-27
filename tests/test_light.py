@@ -50,12 +50,14 @@ def test_the_light_station_says_what_the_training_libraries_say(model):
 
 @needs_all
 def test_the_kept_answers_are_those_of_today(model):
+    """Same lamp and same labels on any processor. The score itself moves in the second decimal from one kind of processor to
+    another (up to 0.023 with every instruction set tried): one of the numbers the trees read is nothing but torch's rounding."""
     from beehive.inference import HiveAnalyzer
 
     kept, whole = json.loads(KEPT.read_text(encoding="utf-8")), HiveAnalyzer.load(device="cpu")
     for name in list(kept)[::4]:
-        now = answer(whole, name)
-        assert now["counts"] == kept[name]["counts"] and abs(now["score_raw"] - kept[name]["score_raw"]) < 1e-3, name
+        now, was = answer(whole, name), kept[name]
+        assert (now["status"], now["counts"]) == (was["status"], was["counts"]) and abs(now["score_raw"] - was["score_raw"]) < 0.05, f"{name}: {now} / {was}"
 
 
 @needs_all

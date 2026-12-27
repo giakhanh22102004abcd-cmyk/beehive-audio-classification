@@ -75,7 +75,8 @@ def address():
 @pytest.fixture(scope="session")
 def engine():
     own = {"chromium": {"args": ["--host-resolver-rules=MAP trai.test 127.0.0.1", "--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--lang=vi-VN"]},
-           "firefox": {"firefox_user_prefs": {"webgl.force-enabled": True, "webgl.disable-fail-if-major-performance-caveat": True}}}.get(ENGINE, {})
+           # on a machine without a card Firefox draws in 3D only where it has a screen to draw on: under xvfb-run it has one
+           "firefox": {"headless": not os.environ.get("DISPLAY"), "firefox_user_prefs": {"webgl.force-enabled": True}}}.get(ENGINE, {})
     with sync_playwright() as p:
         try:
             browser = getattr(p, ENGINE).launch(**own)
@@ -624,7 +625,7 @@ def test_a_label_on_the_box_opens_that_very_hive(visitor, tmp_path, address):
     assert [to.removeprefix(yard) for to, _ in codes] == ["?to=khua/to1#mo-to", "?to=khua/to2#mo-to", "?to=khub/to3#mo-to"] and all(n == 2 for _, n in codes)
     assert page.locator(".fd-label__name b").all_inner_texts() == ["1", "2", "3"]
     expect(page.locator("[data-today-msg]")).to_contain_text("3 nhãn lên 1 tờ A4")
-    assert pages(page, tmp_path / "nhan.pdf") == 1
+    assert ENGINE != "chromium" or pages(page, tmp_path / "nhan.pdf") == 1   # the other two cannot print to a file
     page.goto(codes[1][0])
     expect(page.locator("[data-visit-who]")).to_contain_text("Tổ 2, khu A", timeout=20_000)
     expect(page.locator("[data-visit-miss]")).to_be_hidden()
@@ -724,7 +725,16 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
     assert [m["title"] for m in sent] == ["Tổ 2, khu B: ong chúa có vấn đề"]
     monkeypatch.setenv("NGHE_TO_TRAI", str(tmp_path))
     model = SimpleNamespace(card=json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8")))   # nothing is heard here, only read
-    app = uvicorn.Server(uvicorn.Config(server.create_app(lambda: model, STATIC, Tracer(tmp_path / "vet")), port=port, log_level="error"))
+    inner, served = server.create_app(lambda: model, STATIC, Tracer(tmp_path / "vet")), []
+
+    async def watched(scope, receive, send):   # what the station gave out, seen at the station: not every browser reports the sounds it asks for
+        async def note(message):
+            if message["type"] == "http.response.start":
+                served.append((scope["path"], message["status"]))
+            await send(message)
+        await inner(scope, receive, note if scope["type"] == "http" else send)
+
+    app = uvicorn.Server(uvicorn.Config(watched, port=port, log_level="error"))
     thread = threading.Thread(target=app.run, daemon=True)
     thread.start()
     while not app.started:
@@ -735,9 +745,13 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         visit = page.locator("[data-visit]")
         expect(visit).to_contain_text("Tổ 2, khu B", timeout=20_000)
         expect(visit).to_contain_text("Ong chúa có vấn đề")
-        with page.expect_response(lambda r: "/api/yard/" in r.url and r.url.endswith(".wav")) as sound:   # and its recording can be heard there
-            visit.locator("[data-voice='now'] button").click()
-        assert sound.value.status == 200
+        visit.locator("[data-voice='now'] button").click()   # and its recording can be heard there
+        for _ in range(300):
+            sounds = [status for path, status in served if path.startswith("/api/yard/") and path.endswith(".wav")]
+            if sounds:
+                break
+            page.wait_for_timeout(100)
+        assert sounds and set(sounds) <= {200, 206}, served
         page.click("[data-farm='own']")
         assert "Tổ 1" not in page.locator("[data-today-rows]").inner_text()
     finally:
