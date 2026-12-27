@@ -229,7 +229,7 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 | **Trạm không nghe được trại** | Ba lượt liền không đọc được thư mục: ổ rời ra, mất đường mạng, ổ đầy. Có lại thì nhắn tiếp một tin và tự nghe bù |
 | **Tổ 7, khu B: không thấy thư mục** | Thư mục của tổ không còn trong ba lượt liền |
 
-**Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Tin mỗi sáng thôi giục tổ đó; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù.
+**Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Trạm thôi giục tổ đó, cả trong tin mỗi sáng lẫn khi đèn xanh rồi đỏ lại; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù.
 
 **Quay mật, dời trại, chia đàn cũng ghi trên điện thoại,** một lần cho cả trại: [Ghi việc vừa làm](huong_dan_nguoi_nuoi.md#9-quay-mật-dời-trại-chia-đàn-ghi-một-lần-cho-máy-biết). Trạm cho đèn nghỉ hoặc bỏ tiếng khỏe cũ theo từng việc, và trong lúc đó không gửi tin đèn đỏ. Tổ gần như im tiếng thì vẫn gửi ngay.
 

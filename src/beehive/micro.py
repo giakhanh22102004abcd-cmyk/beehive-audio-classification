@@ -27,13 +27,14 @@ import wave
 from array import array
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
 from statistics import median
 
 from .keeper import key_of, named, nice
+from .openings import whole
 
 PIECE = 300          # seconds of every hour: what the lamps were measured on (docs/phan_bien.md, question 24)
 RATE = 16_000        # Hz: the model hears below 4 kHz; a microphone that knows no such rate records at its own
@@ -231,7 +232,8 @@ def record(sd, micro: Micro, seconds: float, path: Path, stop: threading.Event |
     except OSError as e:
         raise MicroError(f"Không ghi được tệp ({e.strerror or e}). Xem ổ đĩa còn chỗ không.") from None
     finally:
-        part.unlink(missing_ok=True)
+        with suppress(OSError):   # a share that is away takes this too; the hour is lost, the recorder is not
+            part.unlink(missing_ok=True)
     return take
 
 
@@ -308,13 +310,8 @@ class Recorder:
             hives[home(self.yard, key).relative_to(self.yard).as_posix()] = {"missed": self.missed[key], "fault": fault}
         computer = platform.node() or "không tên"
         note = {"computer": computer, "t": self.now().isoformat(timespec="minutes"), "stopped": took is None, "hives": hives}
-        path = self.yard / f"so-ghi-{re.sub(r'[^A-Za-z0-9-]+', '-', computer).strip('-') or 'may'}.json"
-        part = path.with_suffix(".tam")
-        try:
-            part.write_text(json.dumps(note, ensure_ascii=False, indent=1), encoding="utf-8")
-            part.replace(path)
-        except OSError:   # the shared folder is away: the station finds out by the note's age
-            part.unlink(missing_ok=True)
+        with suppress(OSError):   # the shared folder is away: the station finds out by the note's age
+            whole(self.yard / f"so-ghi-{re.sub(r'[^A-Za-z0-9-]+', '-', computer).strip('-') or 'may'}.json", json.dumps(note, ensure_ascii=False, indent=1))
 
 
 def next_hour(now: datetime) -> datetime:

@@ -14,8 +14,12 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
+from collections.abc import Callable
+from contextlib import suppress
 from datetime import date, datetime, timedelta
 from pathlib import Path
+from typing import TypeVar
 
 from .keeper import FOUND, REST, WORKS
 
@@ -26,7 +30,29 @@ MOST = 200        # openings kept for one hive: years of them, even with one eve
 FARTHEST = 60     # days: no finding of the page asks for another look later than in a month
 SETTLED = timedelta(hours=1)   # the bees are left to calm down before the healthy sound begins
 HEALTHY = 12      # recordings of it: ``mark_hours`` of the model's card
+TRIES, PAUSE = 10, 0.1   # a second in all for a file that another program holds
 _one = threading.Lock()   # two phones may write at the same moment
+T = TypeVar("T")
+
+
+def patiently(do: Callable[[], T]) -> T:
+    """On Windows a virus scanner, a backup or the station's own page may hold a file for a moment, and whoever wants it then is refused: that is waited for, and then told."""
+    for left in range(TRIES, 0, -1):
+        try:
+            return do()
+        except PermissionError:
+            if left == 1:
+                raise
+            time.sleep(PAUSE)
+    raise AssertionError
+
+
+def text_of(path: Path) -> str | None:
+    """A file of the yard; None only where there is none. One that cannot be read raises ``OSError``: it must not pass for one that was never written."""
+    try:
+        return patiently(lambda: path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        return None
 
 
 def whole(path: Path, text: str) -> None:
@@ -37,17 +63,24 @@ def whole(path: Path, text: str) -> None:
             f.write(text)
             f.flush()
             os.fsync(f.fileno())   # on the disk itself before it takes the old one's place
-        part.replace(path)
+        patiently(lambda: part.replace(path))
     finally:
-        part.unlink(missing_ok=True)
+        with suppress(OSError):   # what went wrong above is what counts
+            part.unlink(missing_ok=True)
 
 
-def read(yard: Path) -> dict[str, list[dict]]:
+def read(yard: Path, aside: bool = False) -> dict[str, list[dict]]:
+    """Every opening of the yard. ``aside``, for whoever is about to write the file anew: one that is spoiled is put aside under another name, not written over."""
+    path = Path(yard) / FILE
     try:
-        book = json.loads((Path(yard) / FILE).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        book = json.loads(text_of(path) or "{}")
+        if not isinstance(book, dict):
+            raise ValueError(f"{FILE} holds no openings")
+    except ValueError:
+        if aside:
+            path.replace(path.with_name(f"{path.stem}.hong-{datetime.now():%Y%m%d-%H%M%S}.json"))
         return {}
-    kept = {key: [c for c in map(opening, them) if c] for key, them in book.items() if isinstance(them, list)} if isinstance(book, dict) else {}
+    kept = {key: [c for c in map(opening, them) if c] for key, them in book.items() if isinstance(them, list)}
     return {key: them for key, them in kept.items() if them}
 
 
@@ -76,7 +109,7 @@ def opening(c: object) -> dict | None:
 def add(yard: Path, key: str, c: dict) -> bool:
     """Write one opening down. False where it was written before: a phone that got no answer sends it again."""
     with _one:
-        book = read(yard)
+        book = read(yard, aside=True)
         mine = book.setdefault(key, [])
         if any((x["t"], x["found"]) == (c["t"], c["found"]) for x in mine):
             return False
@@ -90,7 +123,7 @@ def add(yard: Path, key: str, c: dict) -> bool:
 def moved(yard: Path, old: str, new: str) -> None:
     """The hive's folder stands in another zone now: what was found in it goes along."""
     with _one:
-        book = read(yard)
+        book = read(yard, aside=True)
         if old in book and new not in book:
             book[new] = book.pop(old)
             whole(Path(yard) / FILE, json.dumps(book, ensure_ascii=False, indent=1) + "\n")

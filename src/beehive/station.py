@@ -169,7 +169,7 @@ def clip(places: list[tuple[Path, float]], alike: bool = True) -> bytes | None:
 # ---------------------------------------------------------------- the notebook of the yard
 def book_in(path: Path) -> dict | None:
     try:
-        book = json.loads(path.read_text(encoding="utf-8"))
+        book = json.loads(openings.text_of(path) or "")
     except (OSError, ValueError):
         return None
     return book if isinstance(book, dict) and isinstance(book.get("hives"), dict) else None
@@ -367,7 +367,7 @@ class Station:
             return
         target, spare = self.yard / BOOK, self.yard / SPARE
         if self.sound and target.is_file() and not (spare.is_file() and datetime.fromtimestamp(spare.stat().st_mtime).date() == self.now().date()):
-            self.put(spare, target.read_text(encoding="utf-8"))
+            self.put(spare, openings.text_of(target) or "")
         self.put(target, written(self.book))
         self.kept, self.heard, self.sound = state, False, True
 
@@ -394,8 +394,8 @@ class Station:
         for key in [k for k in folders if k not in hives]:
             left = [k for k in hives if k not in folders and place(k)[0] == place(key)[0]]
             if len(left) == 1:
+                openings.moved(self.yard, left[0], key)   # first: should it fail, the next pass does both
                 hives[key] = hives.pop(left[0])
-                openings.moved(self.yard, left[0], key)
 
     def unheard(self, hive: Path, entries: list[dict]) -> list[tuple[Path, bool]]:
         """The sound files that the notebook does not have, or has with another size: one that was still on its way from a
@@ -534,8 +534,8 @@ class Station:
                 news.append((key, "blind", state))
             hive["blind"] = state["blind"]
             colour, was, last = state["steady"], hive["told"], openings.agreed(them)
-            if last and last["found"] in keeper.WORKS and openings.waits(last, "hush" if state["hush"] else state["lamp"], day):
-                colour = None   # a new queen, not accepted yet: the lamp is red as it must be, and nobody is sent there before the day agreed
+            if openings.waits(last, "hush" if state["hush"] else state["lamp"], day):
+                colour = None   # queen cells that need four weeks of peace, a new queen not accepted yet: the lamp is red as it must be, and nobody is sent there before the day agreed
             if colour and not silent and colour != was:
                 if RANK[colour] > RANK[was] or colour == "ok" or was == "hush":   # from red to amber says nothing new: the hive is still to be watched
                     news.append((key, colour, state))
@@ -679,7 +679,7 @@ class Station:
         out = {}
         for path in sorted(self.yard.glob(RECORDER)):
             try:
-                note = json.loads(path.read_text(encoding="utf-8"))
+                note = json.loads(openings.text_of(path) or "")
                 out[path.name] = {**note, "t": datetime.fromisoformat(note["t"]), "hives": dict(note["hives"])}
             except (OSError, ValueError, KeyError, TypeError):
                 continue

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import base64
+import errno
 import io
 import json
 import os
@@ -884,3 +885,102 @@ def test_the_morning_message_leaves_a_hive_alone_until_its_day(yard):
     s.scan()
     assert list(openings.read(yard)) == ["Khu B/Tổ 4"] and stamp_of(yard) != before
     assert [h.get("checks", []) for h in for_page(yard)] == [[found(-1)], []]
+
+
+def test_a_lamp_that_comes_and_goes_calls_nobody_before_the_day(yard):
+    """Queen cells want four weeks of peace. The page puts the hive among those that wait for their day, and the phone must not be told otherwise."""
+    sent: list = []
+    openings.add(yard, "Tổ 4", found(27))
+    s = station(yard, sent)
+    s.scan()
+    assert s.book["hives"]["Tổ 4"]["now"]["lamp"] == "alarm" and not [m for m in sent if "Tổ 4" in m["title"]]
+    (yard / openings.FILE).unlink()
+    openings.add(yard, "Tổ 4", found(0))   # its day has come, and it is still red
+    s.scan()
+    assert [m["title"] for m in sent if "Tổ 4" in m["title"]] == ["Tổ 4: ong chúa có vấn đề"]
+
+
+# ---------------------------------------------------------------- a file that another program holds, as Windows allows it
+@pytest.fixture
+def held(monkeypatch):
+    """``held["so-mo-to.json"] = 3``: the next three who want to read or replace that file are refused."""
+    times: dict[str, int] = {}
+    read, replace = Path.read_text, Path.replace
+
+    def refused(name: str) -> bool:
+        times[name] = times.get(name, 0) - 1
+        return times[name] >= 0
+
+    def read_text(self, *a, **k):
+        if refused(self.name):
+            raise PermissionError(errno.EACCES, "another program holds it", str(self))
+        return read(self, *a, **k)
+
+    def replace_(self, target):
+        if refused(Path(target).name):
+            raise PermissionError(errno.EACCES, "another program holds it", str(target))
+        return replace(self, target)
+
+    monkeypatch.setattr(openings, "PAUSE", 0)
+    monkeypatch.setattr(Path, "read_text", read_text)
+    monkeypatch.setattr(Path, "replace", replace_)
+    return times
+
+
+def test_a_file_that_is_held_is_not_a_file_that_is_not_there(yard, held):
+    """A virus scanner had the openings of the yard open while a phone sent one more: that one took the place of them all."""
+    from beehive import door
+
+    first, second = found(27), {**found(27), "t": f"{NOW:%Y-%m-%dT%H:%M}"}
+    openings.add(yard, "Tổ 4", first)
+    held[openings.FILE] = 3
+    assert openings.add(yard, "Tổ 1", second) and openings.read(yard) == {"Tổ 4": [first], "Tổ 1": [second]}
+    held[openings.FILE] = 99
+    with pytest.raises(PermissionError):   # the phone is told that it was not written down, and sends it again
+        openings.add(yard, "Tổ 1", first)
+    held[openings.FILE] = 0
+    assert openings.read(yard) == {"Tổ 4": [first], "Tổ 1": [second]}
+
+    code = door.keys(yard)
+    held[door.FILE] = 3
+    assert door.keys(yard) == code
+    held[door.FILE] = 99
+    with pytest.raises(PermissionError):   # a new code would shut out every phone of the yard
+        door.keys(yard)
+    held[door.FILE] = 0
+    assert door.keys(yard) == code
+
+
+def test_nobody_is_called_while_the_openings_cannot_be_read(yard, held):
+    """Hive 4 is red, has been opened and waits for its day; without the openings it would be called for again."""
+    sent: list = []
+    openings.add(yard, "Tổ 4", found(27))
+    held[openings.FILE] = 99
+    s = station(yard, sent)
+    assert s.turn() == [] and s.stuck == 1 and not sent
+    held[openings.FILE] = 0
+    s.turn()
+    assert s.stuck == 0 and [m["title"] for m in sent if "Tổ 4" in m["title"]] == []
+
+
+def test_a_hive_that_moves_takes_its_openings_along_even_when_the_first_try_fails(yard, held):
+    openings.add(yard, "Tổ 4", found(27))
+    s = station(yard, [])
+    s.scan()
+    (yard / "Khu B").mkdir()
+    (yard / "Tổ 4").rename(yard / "Khu B" / "Tổ 4")
+    held[openings.FILE] = 99
+    s.turn()
+    assert s.stuck == 1
+    held[openings.FILE] = 0
+    s.turn()
+    assert list(openings.read(yard)) == ["Khu B/Tổ 4"] and "Tổ 4" not in s.book["hives"] and s.book["hives"]["Khu B/Tổ 4"]["entries"]
+
+
+def test_a_spoiled_file_of_openings_is_put_aside(yard):
+    """Never written over: somebody may still read by eye what was in it."""
+    (yard / openings.FILE).write_text('{"Tổ 4": [{"t": "2026-07-0', encoding="utf-8")
+    assert openings.read(yard) == {} and openings.add(yard, "Tổ 1", found(27))
+    (old,) = yard.glob("so-mo-to.hong-*.json")
+    assert old.read_text(encoding="utf-8").startswith('{"Tổ 4"') and openings.read(yard) == {"Tổ 1": [found(27)]}
+

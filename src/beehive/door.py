@@ -18,7 +18,7 @@ from collections import deque
 from collections.abc import Callable
 from pathlib import Path
 
-from .openings import whole
+from .openings import text_of, whole
 
 FILE = "so-khoa.json"
 DIGITS = 6
@@ -26,14 +26,15 @@ TRIES, WINDOW = 10, 600.0   # wrong codes in so many seconds, from all visitors 
 
 
 def keys(yard: Path, fresh: bool = False) -> dict[str, str]:
-    """The yard's code and ticket, made at the first call. ``fresh``: new ones, so that every phone is asked again."""
+    """The yard's code and ticket, made at the first call. ``fresh``: new ones, so that every phone is asked again. A file that is there and
+    cannot be read raises ``OSError``: a new code would shut out every phone."""
     path = Path(yard) / FILE
     if not fresh:
         try:
-            kept = json.loads(path.read_text(encoding="utf-8"))
+            kept = json.loads(text_of(path) or "{}")
             if str(kept["ma"]).isdigit() and len(kept["ma"]) == DIGITS and len(kept["the"]) >= 32:
                 return {"ma": kept["ma"], "the": kept["the"]}
-        except (OSError, ValueError, KeyError, TypeError):
+        except (ValueError, KeyError, TypeError):
             pass
     made = {"ma": f"{secrets.randbelow(10 ** DIGITS):0{DIGITS}d}", "the": secrets.token_urlsafe(32)}
     whole(path, json.dumps(made, indent=1) + "\n")
