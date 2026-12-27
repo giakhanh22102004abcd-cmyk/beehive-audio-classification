@@ -1749,15 +1749,20 @@ function fromStation(list) {
   let news = false;
   const first = !book.hives.length;
   const listed = new Set(list.map((s) => s.id));
-  for (const s of list) {
+  for (const { checks = [], ...s } of list) {
     // a hive whose folder has moved to another zone comes under another id: what the keeper found in it goes along
     const h =
       book.hives.find((x) => x.id === s.id) ||
       book.hives.find((x) => x.id.startsWith('tram:') && x.name === s.name && !listed.has(x.id));
     if (!h) {
-      book.hives.push({ ...s, checks: [] });
+      book.hives.push({ ...s, checks: B.joined([], checks) || [] });
       news = true;
       continue;
+    }
+    const all = B.joined(h.checks, checks); // opened by somebody with another phone
+    if (all) {
+      h.checks = all;
+      news = true;
     }
     if (
       h.id === s.id &&

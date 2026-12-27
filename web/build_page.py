@@ -28,7 +28,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
-from beehive.keeper import FAR, WORDS, named, reason  # noqa: E402  the same words as the station's messages
+from beehive.keeper import FAR, FOUND, WORDS, named, reason  # noqa: E402  the same words as the station's messages
 
 TEMPLATE = ROOT / "web" / "page" / "index.template.html"
 PRICES = TEMPLATE.parent / "prices.json"
@@ -413,7 +413,7 @@ def main(check: bool = False) -> int:
     rows = yard(samples, hives, rules)
     data = {
         "yard": {"zones": ZONES, "hives": rows},
-        "keeper": {**WORDS, "far": FAR},
+        "keeper": {**WORDS, "far": FAR, "found": FOUND},
         "rules": rules,
         "states": index["states"],
         "monitor": index["monitor"],

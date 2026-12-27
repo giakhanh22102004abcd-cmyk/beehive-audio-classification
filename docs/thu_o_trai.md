@@ -60,7 +60,7 @@ Nếu đèn chẳng nói lên gì, luật với 40 lần mỗi nhóm kết luậ
 python scripts/field_report.py so-trai-nghe-to-2027-03-01.json --tu 2027-01-10
 ```
 
-`--tu` là ngày bắt đầu đã chốt. Chưa đủ số thì lệnh chỉ nói còn thiếu bao nhiêu. Đủ rồi thì nó in ba dòng: đèn đỏ đúng bao nhiêu, đèn xanh sót bao nhiêu (kèm khoảng 95%), và phép kiểm. Nhiều trại thì đưa nhiều tệp cùng lúc.
+`--tu` là ngày bắt đầu đã chốt. Chưa đủ số thì lệnh chỉ nói còn thiếu bao nhiêu. Đủ rồi thì nó in ba dòng: đèn đỏ đúng bao nhiêu, đèn xanh sót bao nhiêu (kèm khoảng 95%), và phép kiểm. Nhiều trại thì đưa nhiều tệp cùng lúc. Hai điện thoại dùng chung một trạm thì hai sổ ghi giống nhau: đưa cả hai, mỗi lần mở vẫn chỉ tính một lần.
 
 ## 5. Những chỗ dễ tự lừa mình
 

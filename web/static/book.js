@@ -168,7 +168,7 @@ export function pack(hives, { made, model }) {
 }
 
 const TIME = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/;
-const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'unsure']; // as field.js names them
+const FOUND = ['queen', 'none', 'cells', 'laying', 'brood', 'mite', 'dead', 'unsure']; // as src/beehive/keeper.py names them
 const LAMPS = ['alarm', 'watch', 'ok', 'none'];
 const number = (x) => typeof x === 'number' && Number.isFinite(x);
 /** One opening of a hive as the file tells it, or null: what was found, the lamp of that moment, the day agreed for another look. */
@@ -187,6 +187,11 @@ function opening(c) {
       ? { yard: Object.fromEntries(LAMPS.map((k) => [k, c.yard[k]])) }
       : {}),
   };
+}
+/** What other phones of the yard have written of a hive joins what this one has. Null where nothing is new. */
+export function joined(mine = [], theirs = []) {
+  const fresh = theirs.map(opening).filter((c) => c && !mine.some((x) => x.t === c.t && x.found === c.found));
+  return fresh.length ? [...mine, ...fresh].sort((a, b) => (a.t < b.t ? -1 : 1)) : null;
 }
 /** The hives of such a file, or of a station's own notebook; an Error in the keeper's words when it is neither. */
 export function unpack(text) {

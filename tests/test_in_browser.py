@@ -396,8 +396,11 @@ def notebook(name: str, now: datetime = NOW, older: int = 0) -> tuple[dict, dict
     return {"app": "Nghe Tổ", "form": 1, "made": now.isoformat(timespec="minutes"), "model": name, "hives": hives}, lamps
 
 
-def open_notebook(page, tmp_path, older: int = 0) -> dict:
+def open_notebook(page, tmp_path, older: int = 0, checks: dict | None = None) -> dict:
+    """``checks``: what the keeper wrote at the last opening of every hive under a red lamp."""
     book, lamps = notebook("thử", older=older)
+    for key, lamp in lamps.items():
+        book["hives"][key]["checks"] = [checks] if checks and lamp["lamp"] == "alarm" else []
     (tmp_path / "so-trai-thu.json").write_text(json.dumps(book, ensure_ascii=False), encoding="utf-8")
     page.click("[data-farm='own']")
     with page.expect_file_chooser() as chooser:
@@ -423,6 +426,29 @@ def test_the_page_lights_the_lamps_that_python_lights(visitor, tmp_path):
         mine = [r for r in rows if key.split("/")[1] in r and "Mở ra xem" in r]
         assert len(mine) == (lamp["lamp"] == "alarm")
         assert all(lamp["why"].split(" so với")[0] in r for r in mine)   # and why, in the station's own words
+
+
+@pytest.mark.parametrize("lamp_then, days, says", [("alarm", 27, "chờ ngày hẹn"), ("ok", 27, "cần mở ra xem"), ("alarm", 0, "tới hẹn xem lại")],
+                         ids=["đã mở, chưa tới ngày", "đèn đỏ sau lần mở", "tới ngày"])
+def test_a_hive_that_waits_for_its_day_is_not_called_every_morning(visitor, tmp_path, lamp_then, days, says):
+    """Opened yesterday for its red lamp, queen cells found, to be left alone for four weeks: nobody is sent there before that day, and on that
+    day somebody is. A lamp that has turned red since the opening is news, and calls all the same."""
+    page = visitor((1366, 768), extra="navigator.clipboard.writeText = async (text) => { window.sent = text; };")
+    day = NOW + timedelta(days=days)
+    lamps = open_notebook(page, tmp_path, checks={"t": f"{NOW - timedelta(days=1):%Y-%m-%dT%H:%M}", "found": "cells", "st": lamp_then, "way": 0,
+                                                  "again": f"{day:%Y-%m-%d}", "ask": "tìm trứng mới"})
+    red, quiet = sum(s["lamp"] == "alarm" for s in lamps.values()), says == "chờ ngày hẹn"
+    expect(page.locator("[data-today-sum]")).to_contain_text(f"{red} tổ")
+    expect(page.locator("[data-today-sum]")).to_contain_text(says)
+    expect(page.locator(".fd-mine b")).to_contain_text(says)             # the first line of the page says the same
+    assert page.title().startswith("(") != quiet
+    assert page.locator("[data-today-rows] [data-visit-go]", has_text="Mở ra xem").count() == (0 if quiet else red)
+    assert page.locator("[data-today-rows] [data-wait]").count() == (red if quiet else 0)
+    expect(page.locator("[data-today-walk]")).to_be_visible(visible=not quiet)     # no round for a day on which nothing is to be opened
+    page.click("[data-today-send]")
+    page.wait_for_function("window.sent")
+    sent = page.evaluate("window.sent")
+    assert ("MỞ TỔ hôm nay" in sent, "ĐÃ MỞ, CHỜ NGÀY HẸN" in sent, "TỚI HẸN XEM LẠI" in sent) == (says == "cần mở ra xem", quiet, says == "tới hẹn xem lại")
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844), (320, 568)], ids=["máy tính", "điện thoại", "điện thoại nhỏ"])
@@ -712,6 +738,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
 
     sys.path[:0] = [str(ROOT), str(ROOT / "web")]
     import server
+    from beehive import openings
     from beehive.station import Station
     from beehive.trace import Tracer
     from tests import test_station
@@ -765,6 +792,18 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         page.locator("[data-print='labels']:visible").click()
         page.wait_for_function("window.printed === 1")
         assert page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => c.dataset.to)") == [f"http://192.168.1.23:8000/?to={k}#mo-to" for k in ("khua/to1", "khub/to2")]
+
+        # what is found in the hive goes to the station, and from there to every other phone: nobody opens it a second time
+        page.locator("[data-visit] h3 [data-step-go='4']").click()
+        page.locator("[data-find='cells']:visible").click()
+        page.locator("[data-find-save]").click()
+        expect(page.locator("[data-today-sum]")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
+        page.wait_for_function("async () => (await (await fetch('api/yard')).json()).hives.some((h) => h.checks?.length)")
+        [seen] = openings.read(tmp_path)["Khu B/To 2"]
+        assert (seen["found"], seen["st"], seen["again"]) == ("cells", "alarm", f"{NOW + timedelta(days=28):%Y-%m-%d}")
+        other = visitor((390, 844), start=start)
+        expect(other.locator(".fd-mine b")).to_contain_text("1 tổ đã mở, chờ ngày hẹn")
+        expect(other.locator("[data-today-rows] [data-wait]")).to_contain_text("có mũ chúa")
     finally:
         app.should_exit = True
         thread.join(10)

@@ -204,7 +204,7 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 > **Mục tiêu:** biết việc phải làm ngay, và cho máy biết nó đúng hay sai.\
 > **Điểm nhấn:** mỗi điều bạn thấy có một phiếu việc: làm gì theo thứ tự, nhớ điều gì, hẹn ngày nào mở xem lại để nhìn cái gì.
 
-Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tới ngày hẹn, tổ đó nằm trên cùng ở *Trại hôm nay*; muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
+Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tổ đó chuyển sang mục *Đã mở, chờ ngày hẹn*, trang thôi giục; tới ngày thì nằm trên cùng ở *Trại hôm nay*. Đèn xấu đi sau lần mở thì trang vẫn giục như thường. Muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
 
 | Bạn thấy | Nghĩa là | Làm ngay | Mở xem lại |
 | --- | --- | --- | --- |

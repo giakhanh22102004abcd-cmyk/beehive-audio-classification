@@ -44,7 +44,7 @@ import traceback
 import urllib.error
 import urllib.request
 from collections.abc import Callable, Iterable, Mapping
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from functools import lru_cache, partial
 from pathlib import Path
 from urllib.parse import quote
@@ -52,7 +52,7 @@ from uuid import uuid4
 
 import numpy as np
 
-from . import keeper
+from . import keeper, openings
 from .audio import resample
 from .config import WINDOW_SECONDS
 from .explain import leading, sentence
@@ -245,12 +245,15 @@ def _seen(yard: Path, stamp: str) -> dict:
 
 
 def stamp_of(yard: Path) -> str:
-    """Changes whenever the notebook does: a page that has this one already need not be sent it again."""
-    try:
-        about = (Path(yard) / BOOK).stat()
-    except OSError:
-        return ""
-    return f'"{about.st_mtime_ns:x}-{about.st_size:x}"'
+    """Changes whenever the notebook does, or what was found in a hive: a page that has this one already need not be sent it again."""
+    out = []
+    for name in (BOOK, openings.FILE):
+        try:
+            about = (Path(yard) / name).stat()
+        except OSError:
+            continue
+        out.append(f"{about.st_mtime_ns:x}-{about.st_size:x}")
+    return f'"{"-".join(out)}"' if out else ""
 
 
 def written(book: dict) -> str:
@@ -384,15 +387,7 @@ class Station:
 
     @staticmethod
     def put(path: Path, text: str) -> None:
-        part = path.with_suffix(".tam")
-        try:
-            with part.open("w", encoding="utf-8") as f:
-                f.write(text)
-                f.flush()
-                os.fsync(f.fileno())   # on the disk itself before it takes the old one's place
-            part.replace(path)
-        finally:
-            part.unlink(missing_ok=True)
+        openings.whole(path, text)
 
     # ------------------------------------------------------------ the folders of the yard
     def folders(self) -> dict[str, Path]:
@@ -414,6 +409,7 @@ class Station:
             left = [k for k in hives if k not in folders and place(k)[0] == place(key)[0]]
             if len(left) == 1:
                 hives[key] = hives.pop(left[0])
+                openings.moved(self.yard, left[0], key)
 
     def unheard(self, hive: Path, entries: list[dict]) -> list[tuple[Path, bool]]:
         """The sound files that the notebook does not have, or has with another size: one that was still on its way from a
@@ -530,7 +526,8 @@ class Station:
         messages = [*self.messages(news + self.microphones(), now), *self.recorders(now), *self.room(now)]
         if self.morning is not None and now.hour >= self.morning and hives and self.book.get("morning") != now.date().isoformat():
             self.book["morning"] = now.date().isoformat()
-            red = [k for k, h in hives.items() if h.get("now", {}).get("lamp") == "alarm"]
+            today = self.today()
+            red = [*today["due"], *today["alarm"]]
             title = f"Trại hôm nay, {now:%d/%m}: " + (told_together(red).replace("tổ", "tổ cần mở", 1) if red else "chưa tổ nào phải mở")
             messages.append(self.yard_message(title, self.letter(), self.worst(), now))
         self.book["waiting"] = self.deliver(self.book["waiting"] + messages)
@@ -661,15 +658,35 @@ class Station:
     def whole(days: float) -> str:
         return f"khoảng {int(days)} ngày" if days >= 1 else "chưa tới một ngày"
 
+    def today(self) -> dict[str, list[str]]:
+        """Every hive once, under what is to be done with it: looked into again as agreed, opened, recorded for longer, left
+        alone until its day, or nothing."""
+        day, opened = self.now().date().isoformat(), openings.read(self.yard)
+        out: dict[str, list[str]] = {k: [] for k in ("due", "alarm", "watch", "wait", "none", "ok")}
+        for key, h in self.book["hives"].items():
+            if "now" in h:
+                last, lamp = opened[key][-1] if key in opened else None, h["now"]["lamp"]
+                out["due" if openings.due(last, day) is not None else "wait" if openings.waits(last, lamp, day) else lamp].append(key)
+        return out
+
     def worst(self) -> str:
-        return max((h["now"]["lamp"] for h in self.book["hives"].values() if "now" in h), key=RANK.__getitem__, default="none")
+        today = self.today()
+        return next((lamp for lamp, them in (("alarm", ["due", "alarm"]), ("watch", ["watch"]), ("ok", ["ok"])) if any(today[k] for k in them)), "none")
 
     def letter(self) -> str:
         """The whole yard in a few lines: the hives to open first, each with its zone and its reason."""
         here = {key: h for key, h in self.book["hives"].items() if "now" in h}
-        by = {k: [(key, h["now"]) for key, h in here.items() if h["now"]["lamp"] == k] for k in ("alarm", "watch", "none", "ok")}
+        by = {k: [(key, here[key]["now"]) for key in them] for k, them in self.today().items()}
+        last = {key: them[-1] for key, them in openings.read(self.yard).items()}
         names = lambda k: listed(place(key)[0] for key, _ in by[k])  # noqa: E731
         lines = []
+        if by["due"]:
+            lines.append("TỚI HẸN XEM LẠI:")
+            for key, _ in by["due"][:LONGEST]:
+                late = openings.due(last[key], self.now().date().isoformat())
+                lines.append(f"- {keeper.named(*place(key))}: {last[key]['ask']}" + (f" Quá hẹn {late} ngày." if late else ""))
+            if len(by["due"]) > LONGEST:
+                lines.append(f"Và {len(by['due']) - LONGEST} tổ nữa.")
         if by["alarm"]:
             lines.append("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:")
             lines += [f"- {keeper.named(*place(key))}: {n['why']}" for key, n in sorted(by["alarm"], key=lambda x: -x[1]["score"])[:LONGEST]]
@@ -678,6 +695,9 @@ class Station:
             lines.append("Tìm ong chúa, trứng mới, mũ chúa.")
         if by["watch"]:
             lines.append(f"GHI ÂM THÊM 1–2 ngày: {listed((keeper.named(*place(key)) for key, _ in by['watch']), '; ')}.")
+        if by["wait"]:
+            lines.append("ĐÃ MỞ, CHỜ NGÀY HẸN:")
+            lines += [f"- {keeper.named(*place(key))}: {keeper.FOUND[last[key]['found']]}, xem lại {date.fromisoformat(last[key]['again']):%d/%m}." for key, _ in by["wait"][:LONGEST]]
         if by["none"]:
             lines.append(f"Chưa đủ bản ghi: {names('none')}.")
         if by["ok"]:
@@ -757,11 +777,19 @@ def flash(series: list[dict], least: int) -> list[tuple[str, str]]:
 
 def for_page(yard: Path) -> list[dict]:
     """The yard as the web page keeps a notebook: name and zone; time, score, mark and shares of every recording of the last
-    weeks, and the second at which each band spoke loudest; ``from`` is where in a long file that piece begins."""
-    return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], "entries": [
+    weeks, and the second at which each band spoke loudest; ``from`` is where in a long file that piece begins. ``checks``: what was
+    found when the hive was opened, by whoever wrote it on his phone."""
+    opened = openings.read(yard)
+    return [{"id": f"tram:{key}", "name": place(key)[0], "zone": place(key)[1], **({"checks": opened[key]} if key in opened else {}), "entries": [
         {"id": f"{key}/{e['file']}" + (f"@{e['from']}" if "from" in e else "") + (f"~{e['closed']}" if "closed" in e else ""), "t": e["t"], "score_raw": e["score_raw"], "mark": bool(e["mark"]), "file": e["file"],
          **{k: e[k] for k in ("size", "dur", "parts", "at", "from") if e.get(k) is not None}}
         for e in lately(h["entries"]) if e["score_raw"] is not None]} for key, h in sorted(_seen(Path(yard), stamp_of(yard))["hives"].items()) if h.get("away", 0) < STANDS]
+
+
+def heard_there(yard: Path, hive: str) -> bool:
+    """Is this one of the hives that the yard's station hears?"""
+    found = _seen(Path(yard), stamp_of(yard))["hives"].get(hive)
+    return found is not None and found.get("away", 0) < STANDS
 
 
 def sound_of(yard: Path, hive: str, file: str) -> Path | None:

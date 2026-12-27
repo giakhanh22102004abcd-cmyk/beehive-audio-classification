@@ -166,7 +166,7 @@ Chạy kèm `--web` thì bấm vào tin là trang mở đúng tổ đó: hình 3
 | **Tổ 7, khu B: tiếng hơi lạ** | Đèn vàng ba bản ghi liền, trước đó đang xanh |
 | **Tổ 4, khu A: đèn đã xanh lại** | Đèn xanh ba bản ghi liền sau khi đã nhắc |
 | **5 tổ (khu A, khu B): tiếng hơi lạ** | Hơn ba tổ cùng có một chuyện trong một lượt thì gộp một tin, mỗi tổ một dòng |
-| **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do. Tổ nào ghi bằng tệp nén mạnh quá, micro nào hỏng, ổ đĩa còn dưới mười ngày thì có thêm một dòng |
+| **Trại hôm nay, 26/12: 2 tổ cần mở (khu A)** | Mỗi sáng một lần, 6 giờ. Mỗi tổ cần mở một dòng, kèm khu và lý do. Tổ đã mở, đang chờ ngày hẹn thì nằm mục riêng. Tổ nào ghi bằng tệp nén mạnh quá, micro nào hỏng, ổ đĩa còn dưới mười ngày thì có thêm một dòng |
 
 Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, để máy hỏng không trông giống tổ yên ổn:
 
@@ -179,6 +179,8 @@ Máy móc có chuyện thì trạm cũng nhắn, mỗi chuyện một lần, đ�
 | **Ổ đĩa của trạm sắp đầy** | Chỉ còn chỗ cho dưới ba ngày ghi âm |
 | **Trạm không nghe được trại** | Ba lượt liền không đọc được thư mục: ổ rời ra, mất đường mạng, ổ đầy. Có lại thì nhắn tiếp một tin và tự nghe bù |
 | **Tổ 7, khu B: không thấy thư mục** | Thư mục của tổ không còn trong ba lượt liền |
+
+**Mở tổ xong, bấm *Lưu vào sổ* trên trang là trạm biết.** Mọi điện thoại trong trại đều thấy tổ đó đã mở, thấy gì, hẹn ngày nào, nên không ai mở lại lần nữa. Tin mỗi sáng thôi giục tổ đó; tới ngày hẹn thì nhắc xem lại. Đèn xấu đi sau lần mở thì trạm vẫn giục như thường. Lúc ghi mà điện thoại ở ngoài sóng Wi-Fi thì về tới nơi, mở trang là tự gửi bù. Các lần mở nằm trong tệp `so-mo-to.json` ở thư mục của trại.
 
 Còn một chuyện trạm không tự nhắn được: chính nó tắt. **Sáng nào quá 6 giờ mà không có tin của trại thì ra xem máy trạm.**
 

@@ -80,3 +80,13 @@ def test_the_first_openings_decide_and_later_ones_change_nothing(tmp_path):
     assert told(tmp_path, yard(red + ["queen"] * 30, green + ["none"] * 30), "--tu", "2027-01-10").split("Chấm 40")[1] == out.split("Chấm 40")[1]
     out = told(tmp_path, yard(["none"] * 5 + ["queen"] * 35, green))
     assert "CHƯA THẤY CÓ ÍCH ở trại này" in out
+
+
+def test_two_phones_of_one_yard_count_an_opening_once(tmp_path):
+    """Phones that share a station hold the same openings (web/server.py, /api/mo); a yard told twice is no second yard."""
+    one = {"t": "2027-01-12T08:00", "found": "none", "st": "alarm"}
+    late, else_ = {**one, "t": "2027-03-01T08:00"}, {**one, "t": "2027-01-12T09:30"}
+    for name, checks in (("a", [one]), ("b", [one, late]), ("c", [else_])):   # c is another yard, whose hive has the same name
+        (tmp_path / f"{name}.json").write_text(json.dumps({"hives": {"Khu A/Tổ 1": {"checks": checks}}}), encoding="utf-8")
+    rows = F.once([r for name in "abc" for r in F.openings(tmp_path / f"{name}.json")])
+    assert [(r["hive"], r["t"].month) for r in rows] == [("a.json: Khu A/Tổ 1", 1), ("a.json: Khu A/Tổ 1", 3), ("c.json: Khu A/Tổ 1", 1)]

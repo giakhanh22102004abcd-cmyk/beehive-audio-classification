@@ -118,6 +118,23 @@ def openings(path: Path) -> list[dict]:
             for key, h in book["hives"].items() for c in h.get("checks") or []]
 
 
+def once(rows: list[dict]) -> list[dict]:
+    """The phones of a yard with a station all hold the same openings. Two notebooks with one in common are of one yard: its hives are
+    one yard's hives, and each opening counts once."""
+    first: dict[tuple, str] = {}   # an opening: the notebook it was met in first
+    yard: dict[str, str] = {}      # a notebook: the first one of the same yard
+    parts = [r["hive"].split(": ", 1) for r in rows]
+    for r, (book, hive) in zip(rows, parts):
+        yard.setdefault(book, book)
+        met = first.setdefault((hive, r["t"], r["found"]), book)
+        if met != book:
+            yard[book] = yard[met]
+    out: dict[tuple, dict] = {}
+    for r, (book, hive) in zip(rows, parts):
+        out.setdefault((yard[book], hive, r["t"], r["found"]), {**r, "hive": f"{yard[book]}: {hive}"})
+    return list(out.values())
+
+
 def groups(rows: list[dict], start: datetime | None = None) -> tuple[dict[str, list[dict]], dict[str, int]]:
     """The openings that count, in time order, under red and under green; and how many do not, by the reason."""
     kept: dict[str, list[dict]] = {"red": [], "green": []}
@@ -182,9 +199,13 @@ def main() -> int:
         return 0
     if not a.so:
         ap.error("cần ít nhất một tệp sổ trại, hoặc --can-mo-bao-nhieu")
-    kept, out = groups([r for p in a.so for r in openings(p)], a.tu)
+    every = [r for p in a.so for r in openings(p)]
+    rows = once(every)
+    kept, out = groups(rows, a.tu)
     red, green, n = len(kept["red"]), len(kept["green"]), a.can_moi_nhom
     print(f"Tính được: {red} lần mở tổ đèn đỏ, {green} lần mở tổ đèn xanh bốc thăm. Cần mỗi nhóm {n}.")
+    if len(rows) < len(every):
+        print(f"  Bỏ {len(every) - len(rows)} lần ghi trùng: nhiều sổ của cùng một trại.")
     for why, k in out.items():
         if k:
             print(f"  Không tính {k} lần: {why}.")

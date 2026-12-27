@@ -950,6 +950,13 @@ html[data-sun="on"] .fd-play {
 .fd-row[data-st="alarm"] {
   background: rgb(var(--st-alarm-n) / 13%);
 }
+/* opened, and left alone until its day: the lamp is told, but nothing presses */
+.fd-row[data-wait] {
+  background: none;
+}
+.fd-row[data-wait] > .fd-lamp {
+  box-shadow: none;
+}
 .fd-row > .fd-lamp {
   margin: 0 3px;
   font-size: 17px;

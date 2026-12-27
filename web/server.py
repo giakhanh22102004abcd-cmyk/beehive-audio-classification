@@ -43,10 +43,10 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles  # noqa: E402
 from starlette.requests import ClientDisconnect  # noqa: E402
 
-from beehive import light  # noqa: E402
+from beehive import light, openings  # noqa: E402
 from beehive.inference import SENSOR_FIELDS, AudioError, HiveAnalyzer, decode, monitor  # noqa: E402
 from beehive.micro import MicroError, mailbox  # noqa: E402
-from beehive.station import for_page, piece_of, sound_of, stamp_of  # noqa: E402
+from beehive.station import for_page, heard_there, piece_of, sound_of, stamp_of  # noqa: E402
 from beehive.trace import Tracer, fingerprint, model_identity, summary  # noqa: E402
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
@@ -214,6 +214,25 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
         out = io.BytesIO()
         soundfile.write(out, y, rate, format="WAV", subtype="PCM_16")
         return Response(out.getvalue(), media_type="audio/wav")
+
+    @app.put("/api/mo/{hive:path}")
+    async def opened(hive: str, request: Request):
+        """What a keeper found in a hive, told by the page he wrote it on: the other phones of the yard and the station's morning
+        message know it from then on. Only JSON is taken, which a page of another website cannot send here."""
+        folder = os.environ.get("NGHE_TO_TRAI")
+        if not folder or not heard_there(Path(folder), hive):
+            raise HTTPException(404, "Trạm không nghe tổ này.")
+        if not request.headers.get("content-type", "").startswith("application/json"):
+            raise HTTPException(415, "Chỉ nhận JSON.")
+        if int(request.headers.get("content-length") or 0) > 2_000 or len(body := await request.body()) > 2_000:
+            raise HTTPException(413, "Dài quá.")
+        try:
+            told = openings.opening(json.loads(body))
+        except ValueError:
+            told = None
+        if told is None:
+            raise HTTPException(400, "Không đọc được lần mở tổ này.")
+        return {"moi": openings.add(Path(folder), hive, told)}
 
     def door(request: Request) -> Path:
         """The folder of the yard, for a recorder that knows the yard's key."""

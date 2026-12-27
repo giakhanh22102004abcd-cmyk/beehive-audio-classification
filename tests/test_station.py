@@ -20,7 +20,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from beehive import keeper
+from beehive import keeper, openings
 from beehive.inference import monitor
 from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, ntfy, recorded_at, senders, sound_of, stamp_of, telegram, written
 
@@ -624,3 +624,44 @@ def test_the_messages_told_in_the_guide():
         all_warned, all_wrong = all_warned + len(warned), all_wrong + len(wrong)
         waits.append(wait)
     assert f"chậm nhất sau {max(waits)} giờ" in guide and f"{all_wrong} trong {all_warned} lời nhắc là nhầm" in guide
+
+
+# ---------------------------------------------------------------- what was found when a hive was opened
+def found(days: int, lamp: str = "alarm") -> dict:
+    """Queen cells, seen yesterday under that lamp; to be looked at again so many days from today."""
+    c = openings.opening({"t": f"{NOW - timedelta(days=1):%Y-%m-%dT%H:%M}", "found": "cells", "st": lamp, "score": 3.1, "way": 0,
+                          "again": f"{NOW + timedelta(days=days):%Y-%m-%d}", "ask": "Tìm trứng mới."})
+    assert c
+    return c
+
+
+def test_the_morning_message_leaves_a_hive_alone_until_its_day(yard):
+    """Queen cells want four weeks of peace: until then the message names the hive and its day, and sends nobody there. On that day it
+    does; and a lamp that has turned red since the opening calls all the same."""
+    sent: list = []
+    s = station(yard, sent, morning=6)
+
+    def morning(c: dict) -> tuple[str, str]:
+        (yard / openings.FILE).unlink(missing_ok=True)
+        assert openings.add(yard, "Tổ 4", c) and not openings.add(yard, "Tổ 4", c)   # a phone that got no answer sends it twice
+        s.book["morning"] = ""
+        s.scan()
+        return sent[-1]["title"], sent[-1]["text"]
+
+    s.scan()
+    assert sent[-1]["title"] == "Trại hôm nay, 10/07: 1 tổ cần mở" and "MỞ TỔ hôm nay" in sent[-1]["text"]
+    title, text = morning(found(27))
+    assert title == "Trại hôm nay, 10/07: chưa tổ nào phải mở" and "MỞ TỔ hôm nay" not in text and s.worst() == "ok"
+    assert "ĐÃ MỞ, CHỜ NGÀY HẸN:\n- Tổ 4: có mũ chúa, xem lại 06/08." in text and "Chưa cần mở: Tổ 1." in text
+    title, text = morning(found(27, lamp="ok"))
+    assert title == "Trại hôm nay, 10/07: 1 tổ cần mở" and "MỞ TỔ hôm nay" in text and "CHỜ NGÀY HẸN" not in text
+    title, text = morning(found(0))
+    assert title == "Trại hôm nay, 10/07: 1 tổ cần mở" and "TỚI HẸN XEM LẠI:\n- Tổ 4: Tìm trứng mới.\n" in text and "MỞ TỔ hôm nay" not in text
+    assert "Tìm trứng mới. Quá hẹn 1 ngày." in morning(found(-1))[1]
+
+    before = stamp_of(yard)
+    (yard / "Khu B").mkdir()
+    (yard / "Tổ 4").rename(yard / "Khu B" / "Tổ 4")   # what was found in it goes along
+    s.scan()
+    assert list(openings.read(yard)) == ["Khu B/Tổ 4"] and stamp_of(yard) != before
+    assert [h.get("checks", []) for h in for_page(yard)] == [[found(-1)], []]

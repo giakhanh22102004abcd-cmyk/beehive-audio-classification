@@ -19,7 +19,7 @@ import numpy as np
 import pytest
 import soundfile as sf
 
-from beehive import keeper
+from beehive import keeper, openings
 from beehive.inference import monitor
 from beehive.station import ENOUGH, MARK_FOLDER, Station, clock_of, place, pressed, pressed_now, recorded_at
 
@@ -232,6 +232,43 @@ def test_the_server_plays_the_very_piece_that_was_heard(tmp_path, monkeypatch):
     Station(yard, Ear(), now=lambda: datetime(2026, 12, 26, 1, 0)).scan()
     newer = ask("/api/yard", headers={"If-None-Match": first.headers["etag"]})
     assert newer.status_code == 200 and len(newer.json()["hives"][0]["entries"]) == 3
+
+
+# ---------------------------------------------------------------- what was found in a hive, told to the station
+OPENING = {"t": "2026-12-26T07:40", "found": "cells", "st": "alarm", "score": 3.2, "way": 1, "again": "2027-01-02", "ask": "Tìm trứng mới.", "yard": {"alarm": 1, "watch": 0, "ok": 3, "none": 0}}
+
+
+def test_an_opening_is_read_alike_by_the_page_and_the_station(js):
+    """Whatever comes from another phone or out of a file: the same shape is kept, and the same nonsense is thrown away."""
+    odd = [{**OPENING, **more} for more in ({}, {"pick": 1, "ask": "x" * 300}, {"again": ""}, {"score": "3"}, {"found": "ma"}, {"st": "tím"}, {"t": "hôm qua"}, {"yard": {"alarm": 1}})]
+    page = js("return job.map((c) => (B.joined([], [c]) || [null])[0]);", odd)
+    assert page == [openings.opening(c) for c in odd] and [c is None for c in page] == [False] * 4 + [True] * 3 + [False]
+    assert all(openings.opening(x) is None for x in (None, [], {"found": []}, {**OPENING, "again": "2028-01-01"}))   # nobody quiets a hive for a year
+    assert js("return [B.joined([job], [job]), B.joined([job], [{ ...job, t: '2026-12-20T08:00' }]).map((c) => c.t)];", OPENING) == [None, ["2026-12-20T08:00", OPENING["t"]]]
+
+
+def test_what_one_phone_finds_every_phone_of_the_yard_sees(tmp_path, monkeypatch):
+    for needed in ("fastapi", "httpx", "soundfile"):
+        pytest.importorskip(needed)
+    from fastapi.testclient import TestClient
+
+    sys.path[:0] = [str(ROOT), str(ROOT / "web")]
+    import server
+    from tests import test_station
+
+    test_station.fill(tmp_path, "Khu B/To 2", [0.2] * 2 + [0.9] * 12)
+    Station(tmp_path, test_station.Ear(), now=lambda: test_station.NOW).scan()
+    monkeypatch.setenv("NGHE_TO_TRAI", str(tmp_path))
+    client = TestClient(server.create_app(lambda: None, STATIC, None))
+    seen = client.get("/api/yard")
+    assert "checks" not in seen.json()["hives"][0]
+    tell = lambda hive, body, kind="application/json": client.put(f"/api/mo/{hive}", content=body, headers={"content-type": kind}).status_code  # noqa: E731
+    good = json.dumps(OPENING)
+    assert [tell("Khu B/To 2", good), tell("Khu B/To 2", good)] == [200, 200]
+    assert [tell("Khu B/To 9", good), tell("To 2", good), tell("Khu B/To 2", good, "text/plain"), tell("Khu B/To 2", "{"), tell("Khu B/To 2", '{"t": 1}'), tell("Khu B/To 2", good + " " * 3000)] == [404, 404, 415, 400, 400, 413]
+    then = client.get("/api/yard", headers={"If-None-Match": seen.headers["etag"]})
+    assert then.status_code == 200 and then.json()["hives"][0]["checks"] == [OPENING]
+    assert client.get("/api/yard", headers={"If-None-Match": then.headers["etag"]}).status_code == 304
 
 
 # ---------------------------------------------------------------- files that were pressed
