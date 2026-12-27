@@ -634,7 +634,8 @@ export function start(app) {
       const s = stateOf(h),
         all = h.entries.slice().sort((a, b) => wall(b.t) - wall(a.t)),
         marks = all.filter((e) => e.mark).length,
-        age = marks ? Math.floor((wall(all[0].t) - wall(all.find((e) => e.mark).t)) / DAY) : 0, // of the healthy sound
+        since = marks ? wall(all.find((e) => e.mark).t) : Infinity, // the healthy sound that the lamps of now are held against
+        age = marks ? Math.floor((wall(all[0].t) - since) / DAY) : 0,
         fromStation = h.id.startsWith('tram:'), // its notebook is the station's: what is changed here would be gone with the next recording
         // without a healthy sound the rule counts nothing yet; the keeper still wants to see what he has brought
         lately = marks
@@ -642,7 +643,7 @@ export function start(app) {
           : all.filter((e) => e.score_raw != null && wall(e.t) > wall(all[0].t) - R.monitor_hours * HOUR).length,
         c = h.checks || [],
         score = kept(c),
-        reds = c.filter((x) => x.st === 'alarm').slice(-2),
+        reds = c.filter((x) => x.st === 'alarm' && wall(x.t) > since).slice(-2),
         twice = reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
         unfolded = (shown === h.id && $('.fd-one__recs', rest)?.open) || !!sure; // painting again must not fold what the keeper has opened, nor hide a question
       shown = h.id;
