@@ -613,9 +613,14 @@ OLD_IPHONE = """{
 }"""
 
 
-def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(visitor, tmp_path):
-    """No .ogg file plays there: the page reads it itself and plays a WAV. And Safari clears what a tab keeps, so the page says so beside the notebook."""
-    page = visitor(extra=OLD_IPHONE)
+WAV_SECONDS = """async () => {
+  const D = JSON.parse(document.querySelector('#hv-data').textContent), S = await import(new URL(D.files.sound, document.baseURI));
+  const b = new DataView(await (await fetch(await S.playable(new URL(D.samples[0].file, document.baseURI).href))).arrayBuffer());
+  return b.getUint32(0) === 0x52494646 ? b.getUint32(40, true) / b.getUint32(28, true) : 'no WAV file';
+}"""
+
+
+def play_every_way(page) -> None:
     page.locator("[data-play-sound]").click()
     note, first = page.locator(".fd-play__note"), "Đang phát tiếng thật của tổ"
     expect(note).to_contain_text(first, timeout=30_000)
@@ -633,6 +638,15 @@ def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(
     # a machine without a sound card may never begin to play, and what is asked in the page is waited for without an end
     assert player.evaluate("""(a) => Promise.race([a.play().then(() => { a.pause(); return a.duration; }),
                               new Promise((tell) => setTimeout(tell, 30000, 'no sound within half a minute'))])""") == pytest.approx(60, abs=0.1)
+
+
+def test_an_old_iphone_hears_every_sound_and_is_told_where_to_keep_the_notebook(visitor, tmp_path):
+    """No .ogg file plays there: the page reads it itself and plays a WAV. And Safari clears what a tab keeps, so the page says so beside the notebook."""
+    page = visitor(extra=OLD_IPHONE)
+    if ENGINE == "webkit":   # on Linux it plays through another library than an iPhone does, and on GitHub's machine, which has no loudspeaker,
+        assert page.evaluate(WAV_SECONDS) == pytest.approx(60, abs=0.1)   # that one stopped the whole page for good: here the sound is measured, not played
+    else:
+        play_every_way(page)
     page.goto(f"{page.address}#hom-nay")
     page.reload()
     warning = page.locator("[data-ios]")

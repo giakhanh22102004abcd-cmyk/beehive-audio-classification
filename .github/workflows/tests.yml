@@ -96,8 +96,8 @@ jobs:
           TRINH_DUYET: ${{ matrix.engine }}
         shell: bash
         run: |
-          # Safari's engine on this machine now and then stops answering, not always in the same test and for no reason found yet: after four
-          # minutes the test it stood in is named (-vv, for pyproject.toml asks for quiet) and all of them are tried once more
+          # a browser that has not answered for four minutes is stopped, the test it stood in is named (-vv, for pyproject.toml asks for
+          # quiet), and all of them are tried once more
           thu() { ${{ matrix.first }} python -m pytest --noconftest -vv --tb=short --maxfail=12 -o faulthandler_timeout=240 -o faulthandler_exit_on_timeout=true tests/test_in_browser.py 2>&1 | tee ket-qua.txt; }
           ke() { grep -E '::test_|Timeout|^(ERROR|E  )' ket-qua.txt | grep -vE 'PASSED|SKIPPED' | cut -c1-600 | head -9 | sed "s/^/::$1::/"; }
           thu || { grep -q 'Timeout (' ket-qua.txt && { ke warning; thu; }; } || { ke error; exit 1; }
