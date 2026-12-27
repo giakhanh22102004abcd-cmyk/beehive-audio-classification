@@ -1216,6 +1216,8 @@ def test_whoever_has_no_recordings_borrows_a_yard(visitor, tmp_path, size):
     shown, real = lamps()
     colour = {"alarm": "đèn đỏ", "watch": "đèn vàng", "ok": "đèn xanh", "none": "đèn chưa sáng"}
     assert len(shown) == 12 and all(shown[id] == colour[real[of]] for id, of, _ in trials())            # each the lamp that Python gave that very hour
+    told = page.locator("[data-today-zones] span").evaluate_all("(all) => all.map((s) => s.textContent)")
+    assert sum(int(t.split()[0]) for t in told if "cần mở" in t or "tới hẹn" in t) == page.locator("[data-today-rows] .hv-btn--go").count() == 4   # the cards of the zones count what the list asks to open
     page.locator("[data-today-rows] [data-id='thu:1'] [data-visit-go]").evaluate("(b) => b.click()")
     expect(page.locator("[data-visit-why] [data-voice]")).to_have_count(2)                                 # both sounds are there to hear
     page.clock.set_fixed_time(NOW + timedelta(days=9, hours=5))

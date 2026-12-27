@@ -199,6 +199,7 @@ export function start(app, K) {
     $('[data-trial]', box).hidden = !own || !trying();
     sum.textContent = dayOfYard(rows);
     tellMine();
+    const goes = (r) => (r.state === 'alarm' && !r.wait) || !!r.due; // red, or its day has come
     html(
       zoneBox,
       zones
@@ -208,13 +209,13 @@ export function start(app, K) {
             green = n('ok', z),
             later = waiting.filter((r) => r.zone === z).length,
             called = due.filter((r) => r.zone === z).length,
+            open = rows.filter((r) => r.zone === z && goes(r)).length,
             some = (is) => rows.some((r) => r.zone === z && r[is]);
-          return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${red} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
+          return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${open} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
         })
         .join(''),
     );
     zoneBox.hidden = !zones.length;
-    const goes = (r) => (r.state === 'alarm' && !r.wait) || !!r.due;
     const line = (r) =>
       `<li class="fd-row"${r.wait ? ' data-wait' : ''} data-st="${r.state}" data-id="${esc(r.id)}"><i class="fd-lamp" role="img" aria-label="Đèn ${LAMP[r.state].toLowerCase()}"></i><div>
           <p class="fd-row__name"><b>${esc(r.name)}</b>${r.zone ? ` · ${esc(r.zone)}` : ''}</p><p class="fd-row__how">${r.due ? `<b>${r.due.late ? `Quá hẹn ${r.due.late} ngày` : 'Hẹn hôm nay'}:</b> ${esc(r.due.ask)}${r.reason ? '<br>' : ''}` : ''}${esc(r.reason.replace(/ so với lúc khỏe\.$/, '.'))}</p>${r.checked ? `<p class="fd-row__truth">${app.B.isWork(r.checked) ? '' : 'Mở lần cuối '}${stamp(r.checked.t)}: <b>${FOUND[r.checked.found]}</b>.${r.checked.again && !r.due ? ` Hẹn xem lại ${dayOf(r.checked.again)}.` : ''}</p>` : ''}</div>
