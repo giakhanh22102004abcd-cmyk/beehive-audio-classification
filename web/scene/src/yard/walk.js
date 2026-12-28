@@ -36,25 +36,42 @@ export function chevrons() {
   t.anisotropy = 16;
   return t;
 }
-/** The same way, kept to the right of itself: where the keeper comes back along a row, the arrows of both directions stand side by side. */
-export function rightHand(way, off) {
-  const sides = way.slice(1).map(([x, z], i) => {
-    const dx = x - way[i][0],
-      dz = z - way[i][1],
-      l = Math.hypot(dx, dz) || 1;
-    return [(-dz / l) * off, (dx / l) * off];
-  });
+/**
+ * The same way, kept to the right of itself: where the keeper comes back along a row, the arrows of both directions stand side by side, and where he
+ * takes the same stretch a second time, that lane lies beside the first. ``lane``: from the middle of the way to the first lane, half of what is
+ * between two of them.
+ */
+export function rightHand(way, lane) {
+  const legs = [];
+  for (let i = 1; i < way.length; i++) {
+    const [x0, z0] = way[i - 1],
+      [x1, z1] = way[i],
+      l = Math.hypot(x1 - x0, z1 - z0) || 1,
+      dx = (x1 - x0) / l,
+      dz = (z1 - z0) / l,
+      from = x0 * dx + z0 * dz,
+      beside = z0 * dx - x0 * dz, // how far the leg's line lies from the middle of the yard: the same for all legs on that line
+      taken = legs.filter(
+        (q) =>
+          q.dx * dx + q.dz * dz > 0.99 &&
+          Math.abs(q.beside - beside) < 0.1 &&
+          Math.min(q.from + q.l, from + l) - Math.max(q.from, from) > 0.1,
+      ).length;
+    legs.push({ dx, dz, l, from, beside, off: lane * (1 + 2 * taken) });
+  }
+  const aside = ({ dx, dz, off }) => [-dz * off, dx * off];
   return way.flatMap(([x, z], i) => {
-    const a = sides[i - 1] || sides[i],
-      b = sides[i] || a;
+    const [a, b] = [legs[i - 1] || legs[i], legs[i] || legs[i - 1]];
     if (!a) return [[x, z]];
-    const with_ = (a[0] * b[0] + a[1] * b[1]) / (off * off); // 1 straight on, 0 round a corner, -1 back again
-    return with_ < -0.5
-      ? [
-          [x + a[0], z + a[1]],
-          [x + b[0], z + b[1]],
-        ]
-      : [[x + (a[0] + b[0]) / (1 + with_), z + (a[1] + b[1]) / (1 + with_)]];
+    const [ax, az] = aside(a),
+      [bx, bz] = aside(b);
+    if (Math.abs(a.dx * b.dx + a.dz * b.dz) < 0.2) return [[x + ax + bx, z + az + bz]]; // round a corner
+    return a === b || (ax === bx && az === bz)
+      ? [[x + ax, z + az]]
+      : [
+          [x + ax, z + az], // back again, or from one lane into the next
+          [x + bx, z + bz],
+        ];
   });
 }
 /** ``yard``: layout.js; ``spread``: how far the hives stand from each other; ``group``: where the line is drawn. */

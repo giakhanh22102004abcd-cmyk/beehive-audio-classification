@@ -92,7 +92,10 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         'none',
         '–',
         'Xám',
-        ['chưa đủ bản ghi', `Cần ít nhất ${least} bản trong ${day} giờ. Xem pin, thẻ nhớ, dây micro.`],
+        [
+          'chưa đủ bản ghi, hoặc máy không nghe được tổ',
+          `Cần ít nhất ${least} bản trong ${day} giờ. Xem pin, thẻ nhớ, dây micro.`,
+        ],
       ],
     ];
     return put(

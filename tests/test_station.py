@@ -13,6 +13,7 @@ import shutil
 import socket
 import threading
 import time
+import urllib.error
 from collections import namedtuple
 from contextlib import suppress
 from datetime import datetime, timedelta
@@ -25,7 +26,7 @@ import soundfile as sf
 
 from beehive import keeper, openings
 from beehive.inference import monitor
-from beehive.station import BOOK, SPARE, STANDS, Station, flash, for_page, lamp_of, lately, recorded_at, sound_of, stamp_of, written
+from beehive.station import BOOK, SPARE, STANDS, Station, clip, flash, for_page, lamp_of, lately, recorded_at, sound_of, stamp_of, written
 from beehive.ways import ntfy, senders, telegram
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -540,6 +541,81 @@ def test_the_healthy_sound_is_what_lies_in_its_folder(yard):
     assert len(s.book["hives"]["Tổ 4"]["entries"]) == 20   # what was heard before stays in the notebook
 
 
+@pytest.mark.parametrize("signed, told", [("08:59", "20:59"), ("09:00", "06:15"), ("18:10", "06:15"), ("18:16", "06:16"), ("23:30", "11:30")])
+def test_nobody_is_woken_because_the_station_is_silent(tmp_path, signed, told):
+    """Twelve hours without a sign, and the phone tells of it by itself; what would fall into the night waits for a quarter past six."""
+    (tmp_path / "Tổ 1").mkdir()
+    left: list = []
+    way = lambda m: None  # noqa: E731
+    way.leave = lambda name, m, minutes: left.append((m["title"], minutes))
+    now = datetime.combine(NOW.date(), datetime.strptime(signed, "%H:%M").time())
+    Station(tmp_path, Ear(), {"phone": way}, now=lambda: now, morning=None).turn()
+    [(title, minutes)] = left
+    assert title == f"Trạm im từ {signed} ngày 10/07" and (now + timedelta(minutes=minutes)).strftime("%H:%M") == told and 720 <= minutes < 720 + 10 * 60
+
+
+@pytest.mark.parametrize("code, again", [(400, False), (410, False), (413, False), (422, False), (423, False), (401, True), (403, True), (404, True), (429, True), (500, True), (503, True)])
+def test_a_message_that_is_refused_is_no_service_that_is_away(yard, code, again):
+    """Wrong, too long, or for a phone that is gone: not tried for ever. A key that has run out, a server that is down: the message waits for it."""
+    def phone(message):
+        raise urllib.error.HTTPError("https://dien-thoai.test", code, "không", {}, None)
+
+    s = Station(yard, Ear(), {"phone": phone}, now=lambda: NOW, morning=None)
+    s.scan()
+    assert [m["title"] for m in s.book["waiting"]] == ["Tổ 4: ong chúa có vấn đề"] * again
+
+
+def test_a_file_without_a_date_in_its_name_is_heard_once(tmp_path):
+    """Its day is that of the file. A later pass leaves it alone, and hears it again only when another recording has taken its place."""
+    heard: list = []
+
+    class Counting(Ear):
+        def analyze(self, y, sr, with_picture=False):
+            heard.append(round(float(np.abs(y).mean()), 2))
+            return super().analyze(y, sr)
+
+    file = tmp_path / "Tổ 1" / "tiếng ong.wav"
+    record(file, 0.2)
+    for _ in range(3):
+        s = Station(tmp_path, Counting(), {}, now=lambda: NOW, morning=None)
+        s.scan()
+    assert heard == [0.02]
+    record(file, 0.9, NOW + timedelta(hours=1))
+    s = Station(tmp_path, Counting(), {}, now=lambda: NOW + timedelta(hours=1), morning=None)
+    s.scan()
+    assert heard == [0.02, 0.09]
+
+
+def test_since_when_is_said_in_hours_then_in_days():
+    assert [keeper.since(h) for h in (0, 1, 2, 47, 48, 71, 72, 240)] == ["hôm nay", "hôm nay", "2 giờ nay", "47 giờ nay", "2 ngày nay", "2 ngày nay", "3 ngày nay", "10 ngày nay"]
+
+
+def test_the_two_sounds_of_a_message_are_made_to_be_compared(tmp_path):
+    """Of a red hive both are equally loud, so that the ear compares the manner; of a silent one both are raised alike, so that it hears how little is left."""
+    t = np.arange(8000 * 6) / 8000
+    for name, loud in (("khỏe.wav", 0.05), ("nay.wav", 0.03)):
+        sf.write(tmp_path / name, (loud * np.sin(2 * np.pi * 250 * t)).astype(np.float32), 8000)
+
+    def levels(alike: bool) -> list[float]:
+        y, rate = sf.read(io.BytesIO(clip([(tmp_path / "khỏe.wav", 0.5), (tmp_path / "nay.wav", 0.5)], alike)))
+        half = int((5 + 0.25) * rate)
+        return [float(np.sqrt(np.mean(part[rate:4 * rate] ** 2))) for part in (y[:half], y[half + rate // 4:])]
+
+    assert levels(True) == pytest.approx([0.12, 0.12], rel=0.05)
+    assert levels(False) == pytest.approx([0.12, 0.12 * 0.03 / 0.05], rel=0.05)
+
+
+def test_folders_put_aside_are_no_hives(yard):
+    """What a system or a keeper puts out of the way begins with a dot or an underline: it is not heard, at the top or inside a zone, nor is a file taken for a hive."""
+    for aside in (".Trash-1000", "_cu", "Khu A/_hong"):
+        record(yard / aside / f"{NOW - timedelta(minutes=10):%Y%m%d_%H%M%S}.wav", 0.9)
+    record(yard / "Khu A" / "Tổ 7" / f"{NOW - timedelta(minutes=10):%Y%m%d_%H%M%S}.wav", 0.2)
+    (yard / "ghi chú.txt").write_text("khu A dời ngày 5", encoding="utf-8")
+    s = station(yard, [])
+    s.scan()
+    assert set(s.book["hives"]) == {"Tổ 1", "Tổ 4", "Khu A/Tổ 7"} == set(s.folders())
+
+
 def test_without_news_nothing_is_written(yard):
     s = station(yard, [], morning=6)
     s.scan()
@@ -558,6 +634,7 @@ def test_a_spoiled_notebook_is_replaced_by_the_day_before(yard):
     assert (yard / SPARE).is_file()
     (yard / BOOK).write_text('{"hives": {"Tổ 4": {"entr', encoding="utf-8")
     s = station(yard, sent, tomorrow)
+    assert s.book["hives"]["Tổ 4"]["told"] == "alarm" and len(s.book["hives"]["Tổ 4"]["entries"]) == 17   # what has been told is known at once
     s.scan()
     assert len(sent) == 1 and len(s.book["hives"]["Tổ 4"]["entries"]) == 18   # nothing lost, nothing told twice
     assert json.loads(written(s.book)) == s.book == json.loads((yard / BOOK).read_text(encoding="utf-8"))
