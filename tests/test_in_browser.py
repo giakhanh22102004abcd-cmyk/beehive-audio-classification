@@ -1898,7 +1898,7 @@ def test_a_picture_of_the_work_can_be_pressed(visitor):
 
 
 def test_hands_do_all_the_work_of_the_sheets(visitor):
-    """Each of the six scenes stands up by itself, with the hands that the work takes."""
+    """Each of the six scenes stands up by itself, with the hands that the work takes, and gives its part of the graphics card back at once."""
     page = visitor((1024, 700), card=ENGINE == "webkit")
     seen = page.evaluate("""async (all) => {
       const D = JSON.parse(document.querySelector('#hv-data').textContent), said = {},
@@ -1911,10 +1911,11 @@ def test_hands_do_all_the_work_of_the_sheets(visitor):
         await work.ready;
         await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
         said[what] = [work.hands().sort().join(' '), here.querySelectorAll('canvas').length];
+        const context = work.renderer.getContext();
         work.close();
-        said[what].push(here.querySelectorAll('canvas').length);
+        said[what].push(here.querySelectorAll('canvas').length, context.isContextLost());
         here.remove();
       }
       return said;
     }""", list(WORK))
-    assert seen == {what: [hands, 1, 0] for what, hands in WORK.items()}
+    assert seen == {what: [hands, 1, 0, True] for what, hands in WORK.items()}

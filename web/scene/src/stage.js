@@ -388,6 +388,7 @@ export function openStage(
     });
   document.addEventListener('visibilitychange', shown);
   canvas.addEventListener('webglcontextlost', (e) => {
+    if (dead) return; // given back on purpose
     e.preventDefault();
     for (const f of on.lost || []) f();
   });
@@ -458,8 +459,10 @@ export function openStage(
       io.disconnect();
       ro.disconnect();
       document.removeEventListener('visibilitychange', shown);
+      const g = renderer.getContext();
       renderer.dispose();
       canvas.remove();
+      g.getExtension('WEBGL_lose_context')?.loseContext(); // now, not some time later: a phone has room for a few, and for one too many it drops the oldest
     },
   };
 }
