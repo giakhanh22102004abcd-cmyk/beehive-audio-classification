@@ -47,7 +47,7 @@
 | <img src="../web/static/hive/fit-2.webp" width="300" alt="Ngón tay ấn sợi dây đen nằm dọc mặt thanh trên của cầu, dây buông xuống ở đầu thanh"> | **2. Ghim dây dọc thanh trên**<br>Cho dây chui lên mặt thanh trên, chạy thẳng ra đầu thanh. Ghim hai ba chỗ cho khỏi vướng tay, đừng siết chặt. |
 | <img src="../web/static/hive/fit-3.webp" width="300" alt="Hai tay hạ cầu có micro thẳng xuống giữa thùng đang mở, mũi tên chỉ xuống"> | **3. Hạ cầu vào giữa thùng**<br>Chọn ngày ấm, đàn đông ong. Mở tổ theo [tám động tác](#6-mở-tổ-tám-động-tác), đẩy các cầu ra, hạ cầu có micro vào giữa chỗ ong nuôi con. |
 | <img src="../web/static/hive/fit-4.webp" width="300" alt="Ngón tay ấn dây nằm lọt vào rãnh ở mép thùng"> | **4. Khía một rãnh cho dây**<br>Khía rãnh nông ở mép thùng, ấn dây nằm lọt trong đó. Nắp đậy xuống không đè dây, ong không chui ra được. |
-| <img src="../web/static/hive/fit-5.webp" width="300" alt="Tay kéo dây võng xuống dưới hộp máy treo ngoài vách; dây đi lên vào đáy hộp"> | **5. Để dây võng dưới hộp**<br>Treo hộp sát dưới mép nắp cho khỏi mưa. Dây võng xuống rồi mới vòng lên đáy hộp: nước mưa nhỏ ở chỗ võng, không chảy vào máy. |
+| <img src="../web/static/hive/fit-5.webp" width="300" alt="Tay kéo dây võng xuống dưới hộp máy treo ngoài vách; dây đi lên vào đáy hộp"> | **5. Để dây võng dưới hộp**<br>Treo hộp ở vách khuất nắng trưa, sát dưới mép nắp cho khỏi mưa. Dây võng xuống rồi mới vòng lên đáy hộp: nước mưa nhỏ ở chỗ võng, không chảy vào máy. |
 
 Xong thì đậy nắp, ghi thử một phút rồi nghe lại. Trời lạnh hay đàn yếu thì để dịp khác: cầu trống chen vào giữa làm con non bị lạnh. Vài hôm sau, khi ong đã phủ kín cầu này, hãy ghi tiếng lúc khỏe.
 

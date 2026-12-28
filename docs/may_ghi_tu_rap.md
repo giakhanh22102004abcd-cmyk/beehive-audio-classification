@@ -133,6 +133,8 @@ Mỗi giờ máy thức chừng sáu phút, ngủ năm mươi bốn phút. Cắm
 
 **Ví dụ cách tính, không phải số đo:** lúc thức 60 mA, lúc ngủ 10 mA thì trung bình 15 mA. Pin dự phòng 10.000 mAh đưa ra cổng USB được chừng 6.000 mAh, vậy là 400 giờ, khoảng 17 ngày. Con số lúc ngủ quyết định gần hết: bo phổ thông có đèn nguồn và mạch USB vẫn ăn điện khi máy ngủ. Nhiều pin dự phòng còn tự tắt khi thấy máy ăn quá ít điện; chọn loại có chế độ dòng nhỏ.
 
+**Đừng để pin phơi nắng.** Pin lithium, loại nằm trong pin dự phòng, làm việc tốt ở chừng 20 đến 45 °C; quá 80 °C thì có thể tự cháy ([Yang và cộng sự 2026](https://doi.org/10.3390/nano16161030), theo PubMed). Hộp kín phơi nắng trưa hè nóng tới đâu thì nhóm chưa đo, nên treo hộp ở vách khuất nắng. Thấy pin phồng, nóng lạ thường hay có mùi hắc thì bỏ, đừng sạc lại.
+
 ## 8. Đã thử gì, chưa thử gì
 
 > **Mục tiêu:** biết tin được tới đâu trước khi bỏ tiền.\
