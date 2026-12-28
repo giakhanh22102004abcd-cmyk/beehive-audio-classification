@@ -10,6 +10,7 @@ import {
   Skeleton,
   SkinnedMesh,
   Vector3,
+  Vector4,
 } from 'three';
 import { ease, lerp, smooth } from '../kit.js';
 
@@ -75,18 +76,29 @@ export const aim = (fingers, thumb, q = new Quaternion()) => {
   return q.setFromRotationMatrix(M.makeBasis(X, Y, Z));
 };
 
-/** Leather that has seen a season, canvas on the arm: a fine relief drawn by the shader, no picture. */
-function glove() {
-  const m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.74, transparent: true });
+/** Leather that has seen a season, canvas on the arm. The shader draws all of it, no picture: the grain, the seam with its thread, the creases where a finger bends, wax and glue. */
+function glove(skin) {
+  // the file keeps its places as whole numbers; what makes metres of them is hidden in the joints
+  const bone = skin.skeleton.bones[0],
+    [scale, , , , , , , , , , , , ...from] = M.compose(bone.position, bone.quaternion, bone.scale).multiply(
+      skin.skeleton.boneInverses[0],
+    ).elements,
+    real = new Vector4(from[0], from[1], from[2], scale),
+    m = new MeshStandardMaterial({ vertexColors: true, roughness: 0.7, transparent: true });
   m.onBeforeCompile = (s) => {
+    s.uniforms.uReal = { value: real };
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nvarying vec3 vRest;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvRest = position;');
+      .replace('#include <common>', '#include <common>\nuniform vec4 uReal;\nvarying vec3 vRest;\nvarying vec2 vSewn;')
+      .replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvRest = position * uReal.w + uReal.xyz;\nvSewn = uv;',
+      );
     s.fragmentShader = s.fragmentShader
       .replace(
         '#include <common>',
         `#include <common>
         varying vec3 vRest;
+        varying vec2 vSewn; // above or below the seam, away from a bend: model/hands.py
         float h1(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
         float n3(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
           return mix(mix(mix(h1(i), h1(i + vec3(1,0,0)), f.x), mix(h1(i + vec3(0,1,0)), h1(i + vec3(1,1,0)), f.x), f.y),
@@ -94,15 +106,25 @@ function glove() {
       )
       .replace(
         '#include <color_fragment>',
-        '#include <color_fragment>\n diffuseColor.a = opacity * smoothstep(0.12, 0.95, vColor.a);', // the sleeve is gone before it ends
+        `#include <color_fragment>
+        float cloth = smoothstep(0.041, 0.045, vRest.y), px = max(length(dFdx(vRest)), length(dFdy(vRest))), // of the glove, under one dot of the picture
+          above = (vSewn.x - 0.5) * 0.04, bend = vSewn.y * 0.01, wild = n3(vRest * 1000.0), broad = n3(vRest * 120.0),
+          near = (1.0 - cloth) * smoothstep(0.0004, 0.00015, px),
+          groove = near * exp(-pow(above / 0.0004, 2.0));
+        vec3 run = abs(dFdx(above) * dFdy(vRest) - dFdy(above) * dFdx(vRest)); // which way the seam goes here: along a finger, or around its end
+        float thread = near * exp(-pow((abs(above) - 0.0014) / 0.0003, 2.0)) * smoothstep(0.14, 0.2, abs(fract((run.y > run.z ? vRest.y : vRest.z) * 400.0) - 0.5)),
+          crease = (1.0 - cloth) * smoothstep(0.0006, 0.0002, px) * exp(-pow(bend / 0.0046, 2.0)) * smoothstep(0.35, 0.95, 0.5 + 0.5 * sin(bend * 2600.0 + 5.0 * wild));
+        diffuseColor.rgb *= mix(0.84 + 0.32 * broad, 1.0, cloth) * (1.0 - 0.5 * groove) * (1.0 - 0.34 * crease);
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.075, 0.02), (1.0 - cloth) * 0.45 * smoothstep(0.6, 0.85, n3(vRest * 330.0 + 9.0)) * smoothstep(0.45, 0.75, broad)); // glue of the bees
+        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.52, 0.36), 0.85 * thread);
+        diffuseColor.a = opacity * smoothstep(0.12, 0.95, vColor.a); // the sleeve is gone before it ends`,
       )
       .replace(
         '#include <normal_fragment_maps>',
         `#include <normal_fragment_maps>
-        { float cloth = smoothstep(0.041, 0.045, vRest.y), px = max(length(dFdx(vRest)), length(dFdy(vRest))); // of the glove, under one dot of the picture
-          float weave = 0.5 * (sin(vRest.y * 5200.0) + sin(atan(vRest.x - 0.036, vRest.z - 0.012) * 190.0));
-          float grain = mix(n3(vRest * 900.0) * 0.6 * smoothstep(0.0007, 0.0003, px) + n3(vRest * 330.0) * smoothstep(0.0018, 0.0008, px),
-            weave * smoothstep(0.0005, 0.00022, px), cloth);
+        { float weave = 0.5 * (sin(vRest.y * 9000.0) + sin(atan(vRest.x - 0.036, vRest.z - 0.012) * 250.0));
+          float grain = mix(n3(vRest * 2600.0) * 0.4 * smoothstep(0.00022, 0.0001, px) + wild * 0.6 * smoothstep(0.0006, 0.00025, px),
+            weave * smoothstep(0.0003, 0.00014, px), cloth) - 2.6 * groove + 1.1 * thread - 1.7 * crease;
           vec3 a = dFdx(vViewPosition), b = dFdy(vViewPosition), r1 = cross(b, normal), r2 = cross(normal, a); float det = dot(a, r1);
           vec3 g = sign(det) * (dFdx(grain) * r1 + dFdy(grain) * r2) * mix(0.00016, 0.00007, cloth);
           normal = normalize(abs(det) * normal + g); }`,
@@ -125,7 +147,7 @@ function build(model, side) {
       c.quaternion.copy(b.quaternion);
       return (joint[b.name] = c);
     }),
-    mesh = new SkinnedMesh(skin.geometry, glove());
+    mesh = new SkinnedMesh(skin.geometry, glove(skin));
   palm.add(...bones);
   palm.updateMatrixWorld(true);
   // in the file every joint stands by itself; here each one carries those that come after it

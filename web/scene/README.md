@@ -9,7 +9,7 @@
 | `model/hive.py` | Thùng Langstroth 10 cầu theo mét: 505 × 413 × 244 mm, khung 482 × 232 mm, cách nhau 35 mm; khung gỗ 100 × 100 × 20 mm bọc lưới thép mắt 3,2 mm có micro bên trong, hộp đèn, nắp, chân |
 | `model/bee.py` | Ong thợ và ong chúa theo milimét: ba mức chi tiết, sáu chân, cánh có gân |
 | `model/export.py` | Tính bóng khuất bằng Blender Cycles, xuất hai tệp glTF và danh sách ô của bánh tổ |
-| `model/hands.py` | Bàn tay đeo găng: lấy bàn tay trần có khớp trong `model/hand/` (bộ mẫu WebXR, giấy phép MIT), phủ thêm lớp da 1,3–2,4 mm, may tay áo vải bạt mờ dần về phía khuỷu; 34 kB |
+| `model/hands.py` | Bàn tay đeo găng: lấy bàn tay trần có khớp trong `model/hand/` (bộ mẫu WebXR, giấy phép MIT), phủ thêm lớp da 1,3–2,4 mm, ghi sẵn chỗ có đường may và nếp gấp cho mã vẽ, may tay áo vải bạt mờ dần về phía khuỷu; 89 kB |
 | `src/kit.js` | Vật liệu, ánh sáng, đàn ong nhiều bản; vân mịn của gỗ, vẽ ngay trong trình duyệt nên không phải tải thêm |
 | `src/stage.js` | Máy quay, xoay bằng chuột hay ngón tay, tự nghỉ khi không ai nhìn. Máy còn sức thì tự tăng nét tới khoảng gấp đôi màn hình; máy chậm thì tự giảm nét, rồi bớt bóng đổ và lông ong. Máy không có card đồ họa, hay đường mạng tính tiền, thì trang để ảnh tĩnh, bấm *Xem mô hình 3D* mới vẽ |
 | `src/bench.js` | Việc làm ở nhà ngày đặt máy: khung lưới vào cầu trống, dây dọc thanh trên. Chỉ để chụp `fit-1.webp` và `fit-2.webp`, không nằm trong tệp mà trang phải tải |
@@ -22,7 +22,7 @@
 | `src/hive/lead.js` | Dây từ micro ra hộp đèn: qua rãnh ở mép thùng nên nắp không đè, võng xuống dưới hộp nên nước mưa không theo dây vào máy; vòng sóng chạy theo tiếng đang phát |
 | `src/hive/views.js` | Máy quay đứng đâu: nhìn bánh tổ, cửa tổ, micro, và từng động tác |
 | `src/hive/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
-| `src/hive/hands.js` | Hai bàn tay: từng khớp ngón, sáu kiểu cầm, vân da và vải. Tay trái là tay phải soi gương |
+| `src/hive/hands.js` | Hai bàn tay: từng khớp ngón, sáu kiểu cầm; vân da, đường may, nếp gấp, vết keo và vải đều do mã vẽ. Tay trái là tay phải soi gương |
 | `src/hive/holds.js` | Tay nào cầm cái gì, cầm vào đâu, ở từng động tác. Người đứng bên hông thùng, không đứng trước cửa tổ; chưa cầm được thì chưa có gì nhúc nhích |
 | `src/hive/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
 | `src/hive/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |

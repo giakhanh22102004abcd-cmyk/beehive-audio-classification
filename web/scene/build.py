@@ -36,7 +36,7 @@ def hands() -> None:
     """The gloved hand, made from a bare one that comes with the kit of the WebXR profiles (model/hand/), and packed like the rest."""
     python("model/hands.py")
     npx("gltf-transform", "meshopt", str(OUT / "hands_raw.glb"), str(SITE / "hands.glb"), "--level", "high",
-        "--quantize-position", "14", "--quantize-normal", "8", "--quantize-color", "8", "--quantize-weight", "8")
+        "--quantize-position", "14", "--quantize-normal", "8", "--quantize-texcoord", "12", "--quantize-color", "8", "--quantize-weight", "8")
 
 
 def code() -> None:

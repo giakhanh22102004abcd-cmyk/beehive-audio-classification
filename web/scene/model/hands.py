@@ -1,7 +1,8 @@
 """The keeper's hands: a gloved right hand with its canvas sleeve, on the same twenty-five joints as the model it is made from.
 
 The bare hand is the generic hand of the WebXR input profiles (hand/LICENSE.txt, MIT). Here it is put into leather: a skin of its own thickness over it, a sleeve
-from the wrist on with its elastic and its folds, colours, and soft shadows between the fingers. The left hand is the same one in the mirror (src/hive/hands.js).
+from the wrist on with its elastic and its folds, colours, and soft shadows between the fingers. Where the glove is sewn and where it creases is written beside
+every vertex, for the shader to draw. The left hand is the same one in the mirror (src/hive/hands.js).
 """
 
 import json
@@ -46,6 +47,50 @@ def normals(p: np.ndarray, f: np.ndarray) -> np.ndarray:
     for k in range(3):
         np.add.at(n, f[:, k], c)
     return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+
+
+def finer(p: np.ndarray, f: np.ndarray, *rest: np.ndarray):
+    """One step of Loop's subdivision: four faces for each, so that a finger seen from close by is round. What else is known of the vertices goes along."""
+    n = len(p)
+    e = np.sort(np.vstack([f[:, [0, 1]], f[:, [1, 2]], f[:, [2, 0]]]), axis=1)
+    far = np.concatenate([f[:, 2], f[:, 0], f[:, 1]])   # the corner across from each edge
+    edges, back, sides = np.unique(e, axis=0, return_inverse=True, return_counts=True)
+    back = back.reshape(-1)
+    beside, ends = np.zeros((n, n), bool), np.zeros(n, bool)
+    beside[edges[:, 0], edges[:, 1]] = beside[edges[:, 1], edges[:, 0]] = True
+    ends[edges[sides == 1]] = True   # where the skin is open, at the wrist
+    k = beside.sum(axis=1)
+    pull = np.where(k == 3, 3 / 16, 3 / (8 * np.maximum(k, 1)))
+
+    def step(a: np.ndarray) -> np.ndarray:
+        old = np.where(ends[:, None], a, (1 - k * pull)[:, None] * a + pull[:, None] * (beside.astype(float) @ a))
+        across = np.zeros((len(edges), a.shape[1]))
+        np.add.at(across, back, a[far])
+        mid = a[edges].sum(axis=1)
+        return np.vstack([old, np.where((sides == 2)[:, None], 3 / 8 * mid + across / 8, mid / 2)])
+    held = p.copy()
+    for _ in range(3):   # the step draws everything in a little: begin that much further out, so that the glove keeps its size
+        held += 0.8 * (p - step(held)[:n])
+    m = n + back.reshape(3, -1)
+    a, b, c = f.T
+    g = np.vstack([np.column_stack(t) for t in ((a, m[0], m[2]), (b, m[1], m[0]), (c, m[2], m[1]), (m[0], m[1], m[2]))])
+    return step(held), g, *(step(x) for x in rest)
+
+
+def sewn(p: np.ndarray, w: np.ndarray, doc: dict, names: list[str]) -> np.ndarray:
+    """Beside each vertex: how far it lies above the seam that runs around the hand between its back and its palm, and how far from the nearest bend of a finger.
+    Both 0 to 1: twenty millimetres either side of the seam, ten from the bend."""
+    height, bend = np.zeros(len(p)), np.full(len(p), 1.0)
+    for j, i in enumerate(doc["skins"][0]["joints"]):
+        a, b, c, d = doc["nodes"][i].get("rotation", [0, 0, 0, 1])
+        up = np.array([2 * (a * b - c * d), 1 - 2 * (a * a + c * c), 2 * (b * c + a * d)])
+        along = np.array([2 * (a * c + b * d), 2 * (b * c - a * d), 1 - 2 * (a * a + b * b)])
+        q = p - np.array(doc["nodes"][i].get("translation", [0, 0, 0]))
+        height += w[:, j] * (q @ up)
+        if names[j].endswith(("intermediate", "distal")):
+            near = np.linalg.norm(q - np.outer(q @ along, along), axis=1) < 0.017   # of this finger, not of the next one
+            bend = np.where(near, np.minimum(bend, np.abs(q @ along)), bend)
+    return np.column_stack([np.clip(0.5 + height / 0.04, 0, 1), np.clip(bend / 0.01, 0, 1)])
 
 
 def sleeve(rings: int = 26, sides: int = 40):
@@ -115,24 +160,33 @@ def main() -> None:
     colour = colour * (1 - 0.28 * palm[:, None]) + WORN * (0.28 * palm[:, None])
 
     sv, sf, sc, sa = sleeve()
+    sky = shade(np.vstack([p, sv]), np.vstack([normals(p, f), normals(sv, sf)]), np.vstack([f, sf + len(p)]))
+    dense = np.zeros((len(p), len(names)))
+    np.add.at(dense, (np.repeat(np.arange(len(p)), 4), joints.reshape(-1)), weights.reshape(-1))
+    p, f, colour, light, dense = finer(p, f, colour, sky[: len(p), None], dense)
+    joints = np.argsort(-dense, axis=1)[:, :4]
+    weights = np.take_along_axis(dense, joints, axis=1)
+    weights /= weights.sum(axis=1, keepdims=True)
+    seam = sewn(p, dense / dense.sum(axis=1, keepdims=True), doc, names)
+
     under = p[:, 1] > 0.05   # what the sleeve hides is left out
-    keep = ~under[f].all(axis=1)
-    f = f[keep]
+    f = f[~under[f].all(axis=1)]
     at = len(p)
+    n = np.vstack([normals(p, f), normals(sv, sf)])
     p, f = np.vstack([p, sv]), np.vstack([f, sf + at])
-    n = np.vstack([normals(p[:at], f[: len(f) - len(sf)]), normals(sv, sf)])
     colour, alpha = np.vstack([colour, sc]), np.concatenate([np.ones(at), sa])
+    seam = np.vstack([seam, np.ones((len(sv), 2))])
     joints = np.vstack([joints, np.tile([wrist, 0, 0, 0], (len(sv), 1))]).astype(np.uint8)
     weights = np.vstack([weights, np.tile([1.0, 0, 0, 0], (len(sv), 1))])
-    colour = colour * (0.25 + 0.75 * shade(p, n, f))[:, None]
+    colour = colour * (0.25 + 0.75 * np.concatenate([light[:, 0], sky[-len(sv):]]))[:, None]
     used = np.unique(f)
     new = np.full(len(p), -1)
     new[used] = np.arange(len(used))
-    write(OUT / "hands_raw.glb", doc, p[used], n[used], np.hstack([colour, alpha[:, None]])[used], joints[used], weights[used], new[f], names)
+    write(OUT / "hands_raw.glb", doc, p[used], n[used], np.hstack([colour, alpha[:, None]])[used], seam[used], joints[used], weights[used], new[f], names)
     print(f"hand: {len(used)} vertices, {len(f)} triangles")
 
 
-def write(path: Path, doc: dict, p, n, colour, joints, weights, f, names) -> None:
+def write(path: Path, doc: dict, p, n, colour, seam, joints, weights, f, names) -> None:
     """A glTF file of its own: the joints stand where they stood, each on its own, as in the file they come from."""
     nodes = [{"name": x, **{k: doc["nodes"][i][k] for k in ("translation", "rotation") if k in doc["nodes"][i]}} for x, i in zip(names, doc["skins"][0]["joints"])]
     inverse = []
@@ -144,7 +198,7 @@ def write(path: Path, doc: dict, p, n, colour, joints, weights, f, names) -> Non
         m[:3, :3], m[:3, 3] = r.T, -r.T @ np.array(x.get("translation", [0, 0, 0]))
         inverse.append(m.T)
     parts = [(p.astype("<f4"), 5126, "VEC3", 34962), (n.astype("<f4"), 5126, "VEC3", 34962), ((np.clip(colour, 0, 1) * 65535).round().astype("<u2"), 5123, "VEC4", 34962),
-             (joints.astype("u1"), 5121, "VEC4", 34962), ((weights / weights.sum(axis=1, keepdims=True)).astype("<f4"), 5126, "VEC4", 34962),
+             (seam.astype("<f4"), 5126, "VEC2", 34962), (joints.astype("u1"), 5121, "VEC4", 34962), ((weights / weights.sum(axis=1, keepdims=True)).astype("<f4"), 5126, "VEC4", 34962),
              (f.astype("<u2").reshape(-1, 1), 5123, "SCALAR", 34963), (np.array(inverse, "<f4").reshape(-1, 16), 5126, "MAT4", None)]
     blob, views, accessors = b"", [], []
     for a, kind, shape, target in parts:
@@ -157,8 +211,8 @@ def write(path: Path, doc: dict, p, n, colour, joints, weights, f, names) -> Non
     gltf = {"asset": {"version": "2.0", "generator": "web/scene/model/hands.py", "copyright": "hand: Amazon (WebXR input profiles), MIT"}, "scene": 0,
             "scenes": [{"nodes": [k + 1]}], "nodes": [*nodes, {"name": "hand", "mesh": 0, "skin": 0}, {"name": "arm", "children": list(range(k + 1))}],
             "materials": [{"name": "glove", "alphaMode": "BLEND", "pbrMetallicRoughness": {"metallicFactor": 0, "roughnessFactor": 0.8}}],
-            "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "JOINTS_0": 3, "WEIGHTS_0": 4}, "indices": 5, "material": 0}]}],
-            "skins": [{"joints": list(range(k)), "inverseBindMatrices": 6}], "buffers": [{"byteLength": len(blob)}], "bufferViews": views, "accessors": accessors}
+            "meshes": [{"primitives": [{"attributes": {"POSITION": 0, "NORMAL": 1, "COLOR_0": 2, "TEXCOORD_0": 3, "JOINTS_0": 4, "WEIGHTS_0": 5}, "indices": 6, "material": 0}]}],
+            "skins": [{"joints": list(range(k)), "inverseBindMatrices": 7}], "buffers": [{"byteLength": len(blob)}], "bufferViews": views, "accessors": accessors}
     text = json.dumps(gltf, separators=(",", ":")).encode()
     text += b" " * (-len(text) % 4)
     blob += b"\0" * (-len(blob) % 4)
