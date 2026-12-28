@@ -74,19 +74,24 @@ export function start(app, K) {
         ...pick('hush').map((r) => `- ${inZone(r)}: ${small(r.reason)}`),
         'Xem ong còn ra vào cửa không. Hết ong là đàn đã bỏ đi hoặc đã chết; còn ong thì xem micro.',
       );
-    if (pick('alarm').length) {
-      l.push('MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề. Đi theo thứ tự:');
-      way
-        .filter((r) => pick('alarm').includes(r))
-        .forEach((r, i) =>
-          l.push(
-            `${i + 1}. ${inZone(r)}: ${small(r.reason)}${sickLast(r) ? ' Lần trước nghi bệnh, mở sau cùng.' : ''}`,
-          ),
-        );
-      l.push('Tìm ong chúa, trứng mới, mũ chúa.');
-    }
     const again = rows.filter((r) => r.due);
-    if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
+    if (pick('alarm').length) {
+      // one walk through the yard, the hives whose day has come among the others: nobody goes to a zone twice
+      l.push(
+        again.length
+          ? 'MỞ TỔ hôm nay, đi theo thứ tự:'
+          : 'MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề. Đi theo thứ tự:',
+        ...way
+          .filter((r) => r.due || pick('alarm').includes(r))
+          .map(
+            (r, i) =>
+              `${i + 1}. ${inZone(r)}: ${r.due ? `TỚI HẸN XEM LẠI. ${r.due.ask}` : small(r.reason)}${sickLast(r) ? ' Lần trước nghi bệnh, mở sau cùng.' : ''}`,
+          ),
+        again.length
+          ? 'Tổ kêu khác lúc khỏe là nghi ong chúa có vấn đề: tìm ong chúa, trứng mới, mũ chúa.'
+          : 'Tìm ong chúa, trứng mới, mũ chúa.',
+      );
+    } else if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
     if (pick('deaf').length)
       l.push(
         'MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:',

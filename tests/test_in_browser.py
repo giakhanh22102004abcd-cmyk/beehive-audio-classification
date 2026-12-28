@@ -497,7 +497,7 @@ def test_a_healthy_sound_is_never_dated_after_the_alarm(visitor, farm):
 def test_a_hive_is_spoken_of_in_one_way(visitor):
     """What the list says of a hive, the panel that opens it says too: whoever has seen queen cells yesterday is not told to open the hive today,
     and a hive whose day has come is not one that need not be opened, whatever their lamps."""
-    page = visitor()
+    page = visitor(extra="navigator.clipboard.writeText = async (text) => { window.sent = text; };")
     page.locator("[data-farm='own']").click()
     page.locator("[data-trial-on]").click()
     said = {}
@@ -508,6 +508,12 @@ def test_a_hive_is_spoken_of_in_one_way(visitor):
     assert "không thấy chúa" in due and "Hẹn hôm nay, mở ra xem: Trên cầu đã đánh dấu" in due and "Chưa cần mở" not in due
     assert "có mũ chúa" in wait and "Khoan mở lại. Hẹn " in wait and "Mở tổ hôm nay" not in wait
     assert all("Mở tổ hôm nay hoặc ngày mai" in why for why in said["Ong chúa có vấn đề"])
+    page.click("[data-today-send]")                                  # the message to somebody else is one walk through the yard: the same hives, in the order of the round
+    page.wait_for_function("window.sent")
+    walk = re.findall(r"^\d+\. (Tổ \d+), khu [A-Z]: (TỚI HẸN XEM LẠI|\d+ (?:giờ|ngày) nay)", page.evaluate("window.sent"), re.M)
+    page.click("[data-today-walk]")
+    assert [n for n, _ in walk] == page.locator("[data-today-rows] .fd-row__name b").all_inner_texts() and dict(walk)["Tổ 8"] == "TỚI HẸN XEM LẠI"
+    page.click("[data-today-walk]")
     for hive, title, how in (("thu:8", "Tới hẹn xem lại", "Hẹn hôm nay, mở ra xem: Trên cầu"), ("thu:4", "Chờ ngày hẹn", "Khoan mở lại. Hẹn ")):      # and so does its own notebook
         page.evaluate("(id) => document.querySelector(`[data-open-book='${id}']`).click()", hive)
         expect(page.locator("[data-one-say]")).to_contain_text(title)
