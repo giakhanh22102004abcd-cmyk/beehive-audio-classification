@@ -3363,7 +3363,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 @media (max-width: 385px) {
   .fd-play__say b {
-    font-size: min(19px, 5.3vw);
+    font-size: min(19px, 4.9vw);
   }
   .fd-pin.fd-pin--move span {
     padding: 6px 8px;

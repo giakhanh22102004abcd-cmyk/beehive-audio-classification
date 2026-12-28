@@ -4,15 +4,17 @@ A made-up PortAudio stands in for the sound card, so these tests need no microph
 
 from __future__ import annotations
 
+import errno
 import json
 import os
+import random
 import re
 import subprocess
 import sys
 import threading
 import wave
 from array import array
-from datetime import datetime
+from datetime import datetime, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -246,6 +248,40 @@ def test_the_station_is_told_what_became_of_every_microphone(tmp_path):
     assert station.Station(tmp_path, SimpleNamespace(card={"rules": RULES}), {}, now=lambda: NOW).microphones()[0][:2] == ("Khu A/To 2", "micro")
     r.tell()
     assert notes(tmp_path)["stopped"] is True
+
+
+def test_a_folder_that_is_away_costs_its_hour_and_no_more(tmp_path, monkeypatch):
+    """The folder of the yard lies on another computer. Forty hours with a line that fails at any step: the recorder goes on, a hive whose folder is there is
+    recorded, and the first good hour has everything."""
+    rng, storm = random.Random(5), {"share": 0.05, "hit": 0}
+
+    def shaken(real):
+        def f(self, *a, **k):
+            if tmp_path in self.parents and rng.random() < storm["share"]:
+                storm["hit"] += 1
+                raise rng.choice((OSError(errno.EHOSTDOWN, "Host is down"), OSError(errno.EIO, "Input/output error"), PermissionError(errno.EACCES, "held")))
+            return real(self, *a, **k)
+        return f
+
+    card = Card({"name": "one: Mono (hw:1,0)"}, {"name": "two: Mono (hw:2,0)"})
+    clock = {"now": NOW}
+    r = Recorder(tmp_path / "trai", {"To 1": "one", "Khu A/To 2": "two"}, card, lambda: clock["now"], seconds=0.1, system=tmp_path)
+    (tmp_path / "trai").mkdir()
+    monkeypatch.setattr("beehive.openings.PAUSE", 0)
+    whole = half = 0
+    with monkeypatch.context() as m:
+        for name in ("stat", "iterdir", "mkdir", "replace", "unlink", "open"):
+            m.setattr(Path, name, shaken(getattr(Path, name)))
+        for h in range(40):
+            clock["now"] = NOW + timedelta(hours=h)
+            got = [path for path, _ in r.hour().values() if path]
+            whole, half = whole + (len(got) == 2), half + (len(got) == 1)
+        storm["share"] = 0
+        assert storm["hit"] > 15 and whole and half, (storm, whole, half)
+        clock["now"] = NOW + timedelta(hours=41)
+        assert all(path and path.is_file() and not fault for path, fault in r.hour().values())
+    note = notes(tmp_path / "trai")
+    assert note["t"] == f"{clock['now']:%Y-%m-%dT%H:%M}" and [h["missed"] for h in note["hives"].values()] == [0, 0]
 
 
 def test_an_hour_without_a_sound_system_is_not_the_last_one(tmp_path):

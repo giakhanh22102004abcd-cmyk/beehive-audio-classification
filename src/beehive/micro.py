@@ -271,12 +271,14 @@ class Recorder:
     def one(self, key: str, micro: Micro | MicroError, began: datetime) -> tuple[Path | None, str]:
         if isinstance(micro, MicroError):
             return None, str(micro)
-        path = self.place(key, began)
-        last = max((p.stem for p in path.parent.glob("*.wav") if re.fullmatch(r"\d{8}_\d{6}", p.stem)), default="")
         try:
+            path = self.place(key, began)
+            last = max((p.stem for p in path.parent.glob("*.wav") if re.fullmatch(r"\d{8}_\d{6}", p.stem)), default="")
             fault = record(self.sd, micro, self.seconds, path, self.stop).fault()
         except MicroError as e:
             return None, str(e)
+        except OSError as e:   # the folder of this hive, or the way to it: the others go on
+            return None, f"Không mở được thư mục của tổ ({e.strerror or e}). Xem lại ổ đĩa hoặc đường mạng."
         if last > path.stem:
             fault = f"{fault} Đồng hồ của máy tính đang chậm hơn bản ghi trước ({last}): chỉnh lại giờ.".strip()
         return path, fault
@@ -304,13 +306,12 @@ class Recorder:
 
     def tell(self, took: dict[str, tuple[Path | None, str]] | None = None) -> None:
         """What became of every microphone, for the station to read. Without ``took``: this recorder was stopped by hand."""
-        hives = {}
-        for key, (_, fault) in (took or {}).items():
+        took_, computer = took or {}, platform.node() or "không tên"
+        for key, (_, fault) in took_.items():
             self.missed[key] = self.missed.get(key, 0) + 1 if fault else 0
-            hives[home(self.yard, key).relative_to(self.yard).as_posix()] = {"missed": self.missed[key], "fault": fault}
-        computer = platform.node() or "không tên"
-        note = {"computer": computer, "t": self.now().isoformat(timespec="minutes"), "stopped": took is None, "hives": hives}
         with suppress(OSError):   # the shared folder is away: the station finds out by the note's age
+            hives = {home(self.yard, key).relative_to(self.yard).as_posix(): {"missed": self.missed[key], "fault": fault} for key, (_, fault) in took_.items()}
+            note = {"computer": computer, "t": self.now().isoformat(timespec="minutes"), "stopped": took is None, "hives": hives}
             whole(self.yard / f"so-ghi-{re.sub(r'[^A-Za-z0-9-]+', '-', computer).strip('-') or 'may'}.json", json.dumps(note, ensure_ascii=False, indent=1))
 
 
