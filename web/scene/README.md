@@ -1,7 +1,7 @@
 # Mô hình 3D của thùng ong
 
-> **Mục tiêu:** dựng lại được mọi tệp trong `web/static/hive/` từ mã nguồn, không cần tệp nào vẽ tay.\
-> **Điểm nhấn:** thùng, khung cầu và ong được dựng bằng mã theo kích thước thật; không dùng ảnh chụp hay mô hình tải về.
+> **Mục tiêu:** dựng lại được mọi tệp trong `web/static/hive/` từ những gì có trong kho, không cần tệp nào vẽ tay.\
+> **Điểm nhấn:** thùng, khung cầu và ong được dựng bằng mã theo kích thước thật, không dùng ảnh chụp. Chỉ hình bàn tay trần là lấy từ một bộ mẫu mở; găng và tay áo do nhóm may.
 
 | Tệp | Làm gì |
 | --- | --- |
@@ -9,6 +9,7 @@
 | `model/hive.py` | Thùng Langstroth 10 cầu theo mét: 505 × 413 × 244 mm, khung 482 × 232 mm, cách nhau 35 mm; khung gỗ 100 × 100 × 20 mm bọc lưới thép mắt 3,2 mm có micro bên trong, hộp đèn, nắp, chân |
 | `model/bee.py` | Ong thợ và ong chúa theo milimét: ba mức chi tiết, sáu chân, cánh có gân |
 | `model/export.py` | Tính bóng khuất bằng Blender Cycles, xuất hai tệp glTF và danh sách ô của bánh tổ |
+| `model/hands.py` | Bàn tay đeo găng: lấy bàn tay trần có khớp trong `model/hand/` (bộ mẫu WebXR, giấy phép MIT), phủ thêm lớp da 1,3–2,4 mm, may tay áo vải bạt mờ dần về phía khuỷu; 34 kB |
 | `src/kit.js` | Vật liệu, ánh sáng, đàn ong nhiều bản; vân mịn của gỗ, vẽ ngay trong trình duyệt nên không phải tải thêm |
 | `src/stage.js` | Máy quay, xoay bằng chuột hay ngón tay, tự nghỉ khi không ai nhìn. Máy còn sức thì tự tăng nét tới khoảng gấp đôi màn hình; máy chậm thì tự giảm nét, rồi bớt bóng đổ và lông ong. Máy không có card đồ họa, hay đường mạng tính tiền, thì trang để ảnh tĩnh, bấm *Xem mô hình 3D* mới vẽ |
 | `src/engine.js` | Máy nổ nhỏ dài 62 cm cạnh một thùng, chỗ quá gần và chỗ xa gấp ba. Chỉ để chụp ảnh `place.webp`, không nằm trong tệp mà trang phải tải |
@@ -20,6 +21,8 @@
 | `src/hive/lead.js` | Dây từ micro ra hộp đèn; vòng sóng chạy theo tiếng đang phát |
 | `src/hive/views.js` | Máy quay đứng đâu: nhìn bánh tổ, cửa tổ, micro, và từng động tác |
 | `src/hive/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
+| `src/hive/hands.js` | Hai bàn tay: từng khớp ngón, sáu kiểu cầm, vân da và vải. Tay trái là tay phải soi gương |
+| `src/hive/holds.js` | Tay nào cầm cái gì, cầm vào đâu, ở từng động tác. Người đứng bên hông thùng, không đứng trước cửa tổ; chưa cầm được thì chưa có gì nhúc nhích |
 | `src/hive/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
 | `src/hive/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |
 | `src/yard/yard.js` | Cả trại, ghép từ các tệp dưới đây: đổi màu đèn, bay tới một khu hay một tổ, bấm trúng thùng nào |
@@ -73,9 +76,9 @@ Chín cảnh, mỗi cảnh một tệp trong `work/film/`: sửa cảnh nào th�
 | Màu đèn theo điểm ngày của tổ S4 từng giờ | Hình dáng micro và hộp đèn: nhóm chưa có thiết bị riêng. Khung gỗ và lưới thép thì đúng cỡ [hướng dẫn](../../docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi) khuyên dùng |
 | Lúc nào còn chúa, mất chúa, có chúa mới: theo sổ nuôi | Số ong, đường bay, đường đi trên bánh tổ |
 | Chỗ đặt máy: giữa khung cầu ở giữa thùng, như [một nghiên cứu đã làm](https://arxiv.org/abs/2105.10536) | Mức xáo động của ong khi mất chúa: đổi theo điểm ngày để dễ thấy, không phải số đo chuyển động |
-| Kích thước bình khói, dao, trứng (dài 1,55 mm), lỗ tổ (rộng 5,35 mm) | Tám động tác: dựng theo sách hướng dẫn, tay người được bỏ đi cho dễ thấy |
+| Kích thước bình khói, dao, trứng (dài 1,55 mm), lỗ tổ (rộng 5,35 mm) | Tám động tác: dựng theo sách hướng dẫn. Ngón tay nào ở đâu là nhóm tự đặt, chưa có người nuôi nào xem lại |
 | Tiếng làm vòng sóng chạy: bản ghi thật đang phát | Các dáng của cầu ong: vẽ theo [mô tả trong tài liệu thú y](../../reports/chung_cat/tai_lieu.md#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y), chưa có cán bộ thú y nào xem lại |
 | Màu đèn trong trại mẫu: 29 bản ghi thật, mỗi bản đứng thay một tổ | Trại mẫu có ba khu và chỗ đứng của từng thùng |
 | Chấm vàng trên lưng chúa: màu quốc tế của chúa sinh năm 2022, năm ghi dữ liệu | |
 
-Thư viện nằm trong `hive3d.js`: [three.js](https://threejs.org) để vẽ và bộ giải nén của [meshoptimizer](https://github.com/zeux/meshoptimizer), cả hai theo giấy phép MIT, văn bản ở [LICENSE-3d.txt](../static/hive/LICENSE-3d.txt). Blender chỉ là công cụ dựng, không nằm trong kho. Các tệp còn lại trong `web/static/hive/` do nhóm dựng, theo giấy phép MIT của kho này.
+Thư viện nằm trong `hive3d.js`: [three.js](https://threejs.org) để vẽ và bộ giải nén của [meshoptimizer](https://github.com/zeux/meshoptimizer), cả hai theo giấy phép MIT, văn bản ở [LICENSE-3d.txt](../static/hive/LICENSE-3d.txt). Bàn tay trong `hands.glb` làm từ bàn tay mẫu của [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), cũng theo giấy phép MIT. Blender chỉ là công cụ dựng, không nằm trong kho. Các tệp còn lại trong `web/static/hive/` do nhóm dựng, theo giấy phép MIT của kho này.

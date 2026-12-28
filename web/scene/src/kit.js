@@ -149,7 +149,8 @@ const grain = () =>
 // ---------------------------------------------------------------- loading, once for the whole page
 const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 let kit = null,
-  bees = null;
+  bees = null,
+  hands = null;
 export const loadKit = (base, tag = '') =>
   (kit ??= openKit(base, tag).catch((e) => {
     kit = null;
@@ -160,6 +161,12 @@ export const loadBees = (base, tag = '') =>
     bees = null;
     throw e;
   })); // the two bees with every hair: only for a close look
+
+export const loadHands = (base, tag = '') =>
+  (hands ??= loader.loadAsync(`${base}hands.glb${tag}`).catch((e) => {
+    hands = null;
+    throw e;
+  })); // a gloved hand on its joints: only where a hive is opened
 
 async function openKit(base, tag) {
   const picture = async (name, colour, repeat) => {

@@ -24,12 +24,14 @@ import {
   glowPicture,
   hiveMaterials,
   loadBees,
+  loadHands,
   loadKit,
   newHole,
   piece,
   seeded,
   smooth,
 } from '../kit.js';
+import { mountHands } from './hands.js';
 import { lead, rings } from './lead.js';
 import { middleFrame } from './middle.js';
 import { MOVES, mountOpening } from './opening.js';
@@ -144,6 +146,7 @@ export async function mountHive(
 
   const { views, LOOK } = hiveViews({ z, middle, slotX, closeUp, face, REST });
   let opening = null, // the movements, once the scene is up
+    handsHere = null, // and the hands that do them
     fallen = [], // dead bees before the door
     beesOnFirst = []; // and those on the frame that is taken out first
   const stage = openStage(host, { views, view, safe, pointer, update, lasts: (v) => opening?.lasts(v) || 0 }),
@@ -175,7 +178,7 @@ export async function mountHive(
       // ---- where the hands and the tools go while a hive is opened
       entrance: [hive, new Vector3(0.03, z.boxZ + 0.004, z.L / 2 + 0.03)],
       corner: [hive, new Vector3(z.W / 2 - 0.004, z.topZ + 0.012, z.L / 2 - 0.05)],
-      cover: [cover, new Vector3(-0.16, z.topZ - 0.03, -0.2)],
+      cover: [cover, new Vector3(0.16, z.topZ - 0.03, 0.2)],
       second: [first, new Vector3(0, 0.002, 0.232)],
       left: [mid, new Vector3(0, -0.004, 0.234)],
       right: [mid, new Vector3(0, -0.004, -0.234)],
@@ -262,10 +265,19 @@ export async function mountHive(
       firstX: (FIRST - 4.5) * z.gap,
       sunFrom: stage.sun,
       nest: NEST,
-      at: middle.inHand,
-      parts: { cover, inner, first, slide: push, middle: middle.hold },
+      parts: { cover, inner, first, slide: push },
+      middle,
+      neighbour: () => A.set((7 - 4.5) * z.gap + slide(7, slid), z.hang, 0),
     });
     hive.add(...opening.things);
+    handsHere = loadHands(base, tag)
+      .then((model) => {
+        const two = mountHands(model);
+        hive.add(two.group);
+        opening.bring(two);
+        stage.wake();
+      })
+      .catch(() => {}); // without them the parts move by themselves, as they did before
     stage.on('view', (v, quick) => opening.go(v, quick, still));
     opening.go(view, true, still);
   }
@@ -322,11 +334,13 @@ export async function mountHive(
     },
     /** What is moving now: a part, a tool at work, or nothing. */
     doing: () => opening?.doing || '',
+    /** Whose hand is at it: 'left', 'right', both or none. */
+    hands: () => opening?.hands || [],
     /** The sound the page is playing now: how loud (0 to 1), and whether it is the marked place. */
     hear(level, hot = false, lamp = 'ok') {
       sound.hear(level, hot, lamp);
       stage.wake();
     },
-    ready: loadBees(base, tag),
+    ready: Promise.all([loadBees(base, tag), handsHere]),
   });
 }

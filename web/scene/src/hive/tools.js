@@ -140,6 +140,7 @@ function smoker() {
     folds.forEach((f, i) => (f.rotation.x = -open * (0.1 + 0.18 * i)));
   };
   g.userData.squeeze(0);
+  g.userData.board = loose;
   g.userData.tip = new Vector3(0, 0.263, 0.083);
   return g;
 }
@@ -473,6 +474,7 @@ export function mountTools(places, kit) {
   let step = '';
   return {
     group,
+    all,
     to(name, quick) {
       if (name === step && !quick) return;
       step = name;

@@ -46,6 +46,7 @@ Bạn được dùng, sao chép, sửa, gộp, phát hành, phân phối và bá
 | Trọng số ImageNet tải qua `timm`, chỉ dùng trong các phép so sánh | timm, Hugging Face | Theo từng trọng số | Không, tải về khi chạy |
 | Vài biến màu và khoảng cách trong `web/static/css/base.css` (phần giao diện còn lại do nhóm viết) | tasteskill (Leonxlnx) | MIT, xem [LICENSE-tasteskill.txt](web/static/css/LICENSE-tasteskill.txt) | Có |
 | Thư viện vẽ 3D trong `hive3d.js` | [three.js](https://threejs.org), three.js authors; bộ giải nén của [meshoptimizer](https://github.com/zeux/meshoptimizer), Arseny Kapoulkine | MIT, xem [LICENSE-3d.txt](web/static/hive/LICENSE-3d.txt) | Có |
+| Bàn tay trong `hands.glb`: hình bàn tay trần `web/scene/model/hand/`, nhóm phủ da găng và tay áo lên | [WebXR Input Profiles](https://github.com/immersive-web/webxr-input-profiles), Amazon | MIT, xem [LICENSE-3d.txt](web/static/hive/LICENSE-3d.txt) | Có |
 | Bộ đọc tệp OGG cho iPhone cũ, `web/static/vorbis.wasm` | [stb_vorbis](https://github.com/nothings/stb), Sean Barrett | MIT, xem [LICENSE-vorbis.txt](web/static/LICENSE-vorbis.txt) | Có |
 | Phông chữ Epilogue và JetBrains Mono | Etcetera Type Co; JetBrains | SIL Open Font License 1.1, tệp giấy phép nằm cạnh phông chữ | Có |
 

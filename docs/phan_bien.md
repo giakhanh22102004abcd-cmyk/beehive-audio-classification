@@ -386,6 +386,7 @@ Vì vậy tin nhắn viết "nghi" và "máy có thể nhầm", và trang có n�
 | Mức 3 con ve trên 100 có dùng cho ong nội được không? | Chưa biết. Đó là mức của Hoa Kỳ cho ong ngoại, phiếu ghi rõ điều này và không nói tới tên thuốc |
 | Tôi nuôi thùng một tầng có ván ngăn thì sao? | Động tác 4 và phiếu nhập đàn có cách làm riêng, theo tài liệu của Lạng Sơn |
 | Mở theo đèn đỏ mà vẫn thấy trứng? | Phiếu nói thẳng là máy báo nhầm, và sổ đếm lần đó là một lần nhầm |
+| Hai bàn tay trong hình 3D cầm như vậy có đúng không? | Tài liệu bảo cầm hai đầu thanh trên, nhấc thẳng, dựng đứng rồi mới xoay: hình làm đúng như thế. Ngón nào ở đâu là nhóm tự đặt theo cách cầm thường thấy, chưa có người nuôi nào xem lại |
 
 *Tự kiểm:* con số nào lấy từ nguồn nào, đọc tới đâu, chỗ nào nhóm tự đặt: [mục 25 của phần tài liệu](../reports/chung_cat/tai_lieu.md#25-mở-tổ-nhìn-gì-tài-liệu-cho-người-nuôi-và-thú-y). Trang và [bản đọc trên giấy](huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác) phải khớp từng câu, [`test_page.py`](../tests/test_page.py) giữ điều đó.
 

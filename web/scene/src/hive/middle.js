@@ -11,8 +11,9 @@ const A = new Vector3(),
   C = new Vector3(),
   UP = new Vector3(0, 1, 0),
   Q1 = new Quaternion(),
-  Q2 = new Quaternion();
-export const OUT = { turn: -0.98, side: 0.03, up: 0.285, back: 0.035 }; // how the middle frame hangs above the open box
+  Q2 = new Quaternion(),
+  QUARTER = Math.PI / 2;
+export const OUT = { turn: -0.98, side: 0.03, up: 0.285, back: 0.035, high: 0.165 }; // how the middle frame hangs above the open box, and how much higher it is turned round
 
 /** ``slotX``: where it hangs in the box; ``comb``: one of COMBS, comb.js; ``closeUp``: it is looked at from near all the time. */
 export function middleFrame({ kit, mat, slotX, comb, closeUp }) {
@@ -66,22 +67,39 @@ export function middleFrame({ kit, mat, slotX, comb, closeUp }) {
   }
   wear(comb);
 
+  // whoever holds it stands where its face looks, with the top bar between two hands that go along when it leans or is raised at one end
+  const grip = { face: new Vector3(1, 0, 0), up: new Vector3(0, 1, 0) };
   function hold({ up, show, tilt = 0, flip = 0 }) {
-    // it turns about its own middle: round the upright, then back towards the sun; and to see its other side, top bar upright, round like a page, level again
-    const [a, b, c] = turning(flip);
+    // it leans back towards the sun about its own middle; and to see its other side the top bar is set upright, the frame turned round it like a page and laid
+    // level again: so it ends with the top bar below, and both hands are where they were
+    const [a, b, c] = turning(flip),
+      own = -z.combZ, // from the middle of the comb up to the top bar
+      lean = (a - c) * QUARTER;
     Q1.setFromAxisAngle(UP, OUT.turn * show);
     A.set(1, 0, 0).applyQuaternion(Q1); // where the face looks
     B.crossVectors(A, UP);
+    grip.face.copy(A);
+    grip.up.copy(UP);
     if (flip) {
-      Q1.premultiply(Q2.setFromAxisAngle(A, (a * Math.PI) / 2));
+      Q1.premultiply(Q2.setFromAxisAngle(A, a * QUARTER));
       Q1.premultiply(Q2.setFromAxisAngle(UP, b * Math.PI));
-      Q1.premultiply(Q2.setFromAxisAngle(A, (c * Math.PI) / 2));
+      Q1.premultiply(Q2.setFromAxisAngle(A, -c * QUARTER));
+      grip.up.applyAxisAngle(A, lean);
     }
-    if (tilt) Q1.premultiply(Q2.setFromAxisAngle(B, TILT * tilt));
+    mid.position.set(
+      slotX + OUT.side * show,
+      z.hang + z.combZ + OUT.up * up + own * (1 - a - c) + OUT.high * (a - c),
+      OUT.back * show,
+    );
+    if (tilt) {
+      Q2.setFromAxisAngle(B, TILT * tilt);
+      Q1.premultiply(Q2);
+      grip.face.applyQuaternion(Q2);
+      grip.up.applyQuaternion(Q2);
+      mid.position.y -= own;
+      mid.position.add(C.set(0, own, 0).applyQuaternion(Q2));
+    }
     mid.quaternion.copy(Q1);
-    mid.position
-      .set(slotX + OUT.side * show, z.hang + z.combZ + OUT.up * up + 0.1 * (a - c), OUT.back * show)
-      .sub(C.set(0, z.combZ, 0).applyQuaternion(Q1));
     mid.updateMatrixWorld(true);
   }
   const out = (open) => {
@@ -125,6 +143,7 @@ export function middleFrame({ kit, mat, slotX, comb, closeUp }) {
   return {
     mid,
     hold,
+    grip,
     out,
     inHand,
     facing,

@@ -47,7 +47,7 @@ def test_everything_the_page_opens_with_is_kept():
     asked = {u for u in re.findall(r'(?:src|href)="([^"#:]+\.(?:css|js|webp|png|svg|woff2|webmanifest)(?:\?v=\w+)?)"', PAGE)}
     asked |= {v for k, v in DATA["files"].items() if k != "hive"}
     asked |= {f"fonts/{n}" for n in re.findall(r"url\(\.\./fonts/([\w.-]+\.woff2)\)", STYLE)}
-    asked |= {f"hive/{n}{DATA['files']['hive']}" for n in ("hive.glb", "bees.glb", "hive.json", "wood.webp", "wood_n.webp", "end.webp", "comb.webp", "comb_n.webp", "wing.webp", "light.webp")}
+    asked |= {f"hive/{n}{DATA['files']['hive']}" for n in ("hive.glb", "bees.glb", "hands.glb", "hive.json", "wood.webp", "wood_n.webp", "end.webp", "comb.webp", "comb_n.webp", "wing.webp", "light.webp")}
     assert asked <= kept, sorted(asked - kept)
 
 

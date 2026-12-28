@@ -1,8 +1,9 @@
 // Opening a hive the way a keeper does it: what moves, in which order, by which way, and what the tools do meanwhile.
 // The order is that of the beekeeping guides named in reports/chung_cat/tai_lieu.md: smoke, lid upside down on the ground, inner cover corner by corner,
 // one frame out first to make room, then the middle frame straight up; held over the open box, tilted to the sun, turned round its upright top bar;
-// and everything back the same way. The sizes are those of the hive in hive.json.
+// and everything back the same way. The sizes are those of the hive in hive.json. The keeper stands beside the hive, on the side of +x (holds.js).
 import { Euler, Quaternion, Vector3 } from 'three';
+import { holds } from './holds.js';
 import { arrow, mountTools, ray } from './tools.js';
 import { clamp, ease, smooth } from '../kit.js';
 
@@ -30,7 +31,7 @@ const pose = (...open) => Object.fromEntries(ORDER.map((k) => [k, open.includes(
   },
   // where nothing moves (a reader who asked for stillness, a printed picture), each movement is caught half way
   HALF = {
-    lid: { ...pose('lid'), inner: 0.36 },
+    lid: { ...pose('lid'), inner: 0.48 },
     first: { ...pose('lid', 'inner'), first: 0.42 },
     lift: { ...POSES.lift, up: 0.7 },
     flip: { ...POSES.flip, flip: 0.42 },
@@ -80,11 +81,12 @@ function track(keys) {
 }
 
 /**
- * ``parts``: cover and inner (groups that sit at rest where they were built), first (the frame that leaves first), middle(q) which places the middle frame.
- * ``at(pose, x, y, u)`` gives a place on the middle frame as it is held in that pose.
+ * ``parts``: cover and inner (groups that sit at rest where they were built), first (the frame that leaves first); ``middle``: middle.js, whose
+ * ``inHand(pose, x, y, u)`` gives a place on the middle frame as it is held in that pose; ``neighbour()``: where the frame beside it hangs.
  */
-export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
-  const z = kit.size;
+export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neighbour, nest }) {
+  const z = kit.size,
+    at = middle.inHand;
   const cur = pose(),
     want = pose(),
     waited = {},
@@ -94,17 +96,19 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
     // the heavy parts turn about their own middles, not about the middle of the hive
     lidAt = new Vector3(0, 0.439, 0),
     innerAt = new Vector3(0, 0.4475, 0),
+    // both are held at the two short ends by a keeper who steps aside with them, and turned between the hands with the near edge up and away
     lidWay = track([
       [0, [0, lidAt.y, 0]],
-      [0.28, [0, lidAt.y + 0.17, -0.02], [-0.1, 0, 0]],
-      [0.66, [0.03, 0.56, -0.56], [-1.7, 0.12, 0]],
-      [1, [0.05, 0.034, -0.74], [-Math.PI, 0.3, 0]],
+      [0.24, [0, lidAt.y + 0.16, -0.02], [0, 0, 0.04]],
+      [0.5, [0.02, 0.62, -0.57], [0, 0.05, 0.6]],
+      [0.76, [0.04, 0.36, -0.73], [0, 0.2, 2.3]],
+      [1, [0.05, 0.034, -0.74], [0, 0.3, Math.PI]],
     ]),
     innerWay = track([
       [0, [0, innerAt.y, 0]],
-      [0.2, [0, innerAt.y + 0.05, 0], [0.05, 0, 0.09]],
-      [0.42, [0, innerAt.y + 0.23, -0.1], [-0.75, 0, 0]], // its underside is looked at: the queen may sit there
-      [0.75, [0.05, 0.42, -0.6], [-0.35, 0.5, 0]],
+      [0.2, [0.01, innerAt.y + 0.06, 0], [-0.03, 0, 0.07]],
+      [0.45, [0.02, innerAt.y + 0.25, -0.06], [0, 0, 0.95]], // its underside is looked at: the queen may sit there
+      [0.72, [0.05, 0.56, -0.68], [0, 0.3, 0.35]],
       [1, [0.06, 0.077, -0.735], [0, 0.95, 0]],
     ]),
     lean = 0.17,
@@ -116,6 +120,7 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
     ]);
   const end = z.L / 2 - 0.028,
     top = z.topZ,
+    between = (x) => ({ at: [x + 0.05, top + 0.09, end - 0.03], to: [x, top - 0.02, end - 0.03], rock: 1 }),
     ground = {
       bar: { at: [0.42, 0.003, 0.16], turn: [0, 0.75, 0] },
       smoker: { at: [0.5, 0, 0.34], turn: [0, -1.05, 0], puff: 0.3 },
@@ -138,14 +143,9 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
             rock: 1,
           },
         },
-        loosen: {
-          ...ground,
-          bar: { at: [firstX + 0.05, top + 0.075, end + 0.1], to: [firstX + 0.013, top - 0.006, end - 0.012], rock: 1 },
-        },
-        loosen2: {
-          ...ground,
-          bar: { at: [slotX + 0.055, top + 0.075, end + 0.1], to: [slotX + 0.013, top - 0.006, end - 0.012], rock: 1 },
-        },
+        // its blade goes down between two top bars, and the fist above it is turned
+        loosen: { ...ground, bar: between(firstX + z.gap / 2) },
+        loosen2: { ...ground, bar: between(slotX + z.gap / 2) },
         first: ground,
         lift: ground,
         sun: ground,
@@ -179,16 +179,6 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
         [0.32, 0.84, 0.04],
         [0.43, 0.6, 0.1],
       ]),
-      liftA: arrow([
-        [slotX, 0.47, end + 0.07],
-        [slotX, 0.56, end + 0.07],
-        [slotX, 0.65, end + 0.07],
-      ]),
-      liftB: arrow([
-        [slotX, 0.47, -end - 0.07],
-        [slotX, 0.56, -end - 0.07],
-        [slotX, 0.65, -end - 0.07],
-      ]),
       tilt: arrow(
         [
           held({}, 0.05, k - 0.125, 0.16),
@@ -201,30 +191,62 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
       flip: arrow(
         Array.from({ length: 9 }, (_, i) => {
           const a = -0.5 + (i / 8) * 4.4,
-            c = at({ ...POSES.sun, tilt: 0, flip: 0.5 }, 0, k, 0);
+            c = at({ ...POSES.sun, tilt: 0, flip: 0.5 }, 0, 0, 0);
           return [c.x + 0.15 * Math.sin(a), c.y + 0.275, c.z + 0.15 * Math.cos(a)];
         }),
         0.0046,
       ),
+    },
+    // these two go up and down with the middle frame, above its top bar where they cover nothing
+    own = {
+      up: arrow([
+        [0, 0.045, 0],
+        [0, 0.105, 0],
+        [0, 0.165, 0],
+      ]),
       down: arrow([
-        [slotX, 0.86, 0],
-        [slotX, 0.72, 0],
-        [slotX, 0.56, 0],
+        [0, 0.185, 0],
+        [0, 0.125, 0],
+        [0, 0.065, 0],
       ]),
     },
     egg = at(POSES.eggs, z.combT / 2, k + nest.v, nest.u),
     beam = ray(egg.clone().addScaledVector(V.copy(sunFrom).normalize(), 1.1).toArray(), egg.toArray(), 0.034, 0.11);
+  middle.mid.add(...Object.values(own));
+  const hold = holds({ kit, parts, middle, neighbour, tools, cur }),
+    // what the hands are at while a part moves or a tool is at work; a frame that is out stays in them
+    HANDS = {
+      lid: hold.lid,
+      inner: hold.inner,
+      first: hold.first,
+      gap: hold.gap,
+      pry: hold.tool,
+      loosen: hold.tool,
+      loosen2: hold.tool,
+      smoke: hold.smoker,
+      calm: hold.smoker,
+    },
+    FREE = {};
   let view = 'ready',
     hurry = 1,
     doing = '',
-    busy = false;
+    busy = false,
+    hands = null, // hands.js, once its file is there
+    inHand = FREE, // what they were asked to hold, and whether they do
+    held_ = false;
+  const handsAt = (act, still) => {
+    if (!MOVES.includes(view)) return cur.up > 0.6 ? hold.mid : FREE;
+    if (/^(up|show|tilt|flip)/.test(act) || (cur.up > 0 && !act)) return hold.mid;
+    if (still) return HANDS[{ lid: 'inner', back: 'calm' }[view] || view] || FREE;
+    return HANDS[act.replace('-', '')] || (act ? FREE : HANDS[view === 'smoke' ? view : '']) || FREE;
+  };
 
   /** What a far jump would take at the pace of a keeper; it is then played faster, but in the right order. */
   const length = (goal) =>
     ORDER.reduce((s, n) => {
       const d = Math.abs(goal[n] - cur[n]),
         w = FIRST[goal[n] > cur[n] ? 'open' : 'shut'][n];
-      return s + d * LAST[n] * 0.92 + (d === 1 && w ? w[0] : 0);
+      return s + d * LAST[n] * 0.92 + (d === 1 && w ? w[0] : 0) + (hands && d && HANDS[n] ? 0.6 : 0);
     }, 0);
   function set() {
     lidWay(ease(cur.lid), P, Q);
@@ -235,16 +257,24 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
     parts.inner.position.copy(P).sub(V.copy(innerAt).applyQuaternion(Q));
     firstWay(ease(cur.first), parts.first.position, parts.first.quaternion);
     parts.slide(ease(cur.gap));
-    parts.middle({ up: ease(cur.up), show: ease(cur.show), tilt: ease(cur.tilt), flip: cur.flip });
+    middle.hold({ up: ease(cur.up), show: ease(cur.show), tilt: ease(cur.tilt), flip: cur.flip });
   }
   return {
     cur,
     things: [tools.group, ...Object.values(signs), beam],
+    /** The two hands come when their file is there; until then the parts move by themselves. */
+    bring(two) {
+      hands = two;
+    },
     get doing() {
       return doing;
     },
     get busy() {
       return busy;
+    },
+    /** Which hands are at work, for whoever wants to know: ['left'], both, or none. */
+    get hands() {
+      return hands ? Object.keys(inHand).sort() : [];
     },
     /** How long the way to a view takes, for the camera to arrive with the frame and not before it. */
     lasts: (next) => (MOVES.includes(next) ? 0 : Math.min(3, length(poseOf(next)))),
@@ -256,11 +286,7 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
       hurry = Math.max(1, MOVES.includes(next) ? all / 9 : all / 2.4);
       if (quick || still) Object.assign(cur, want);
       tools.to(
-        still
-          ? { lid: 'pry', back: 'calm' }[next] || (MOVES.includes(next) ? next : 'none')
-          : MOVES.includes(next)
-            ? next
-            : 'none',
+        still ? { back: 'calm' }[next] || (MOVES.includes(next) ? next : 'none') : MOVES.includes(next) ? next : 'none',
         quick || still,
       );
     },
@@ -275,46 +301,59 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, at, parts, nest }) {
       let act = '',
         tool = '';
       busy = false;
+      const moves = MOVES.includes(view);
       if (!still)
-        ORDER.forEach((n, i) => {
-          const d = want[n] - cur[n];
-          if (!d) return;
+        // what is opened first comes first, what is closed first too
+        for (const n of [
+          ...ORDER.filter((n) => want[n] > cur[n]),
+          ...ORDER.filter((n) => want[n] < cur[n]).reverse(),
+        ]) {
+          const d = want[n] - cur[n],
+            i = ORDER.indexOf(n);
           busy = true;
           const free =
             d > 0
               ? ORDER.slice(0, i).every((m) => cur[m] >= want[m] - 0.12)
               : ORDER.slice(i + 1).every((m) => cur[m] <= want[m] + 0.12);
-          if (!free) return;
+          if (!free) continue;
           const w = FIRST[d > 0 ? 'open' : 'shut'][n];
-          if (w && MOVES.includes(view) && cur[n] === (d > 0 ? 0 : 1) && waited[n] < w[0]) {
+          if (w && moves && cur[n] === (d > 0 ? 0 : 1) && waited[n] < w[0]) {
+            if (act) continue; // the hands are still busy with the part before
             waited[n] += dt * hurry;
             tool = act = w[1];
-            return;
+            continue;
           }
-          act ||= d > 0 ? n : `${n}-`;
+          const name = d > 0 ? n : `${n}-`;
+          if (hands && moves && (act ? handsAt(name) !== handsAt(act) : inHand !== handsAt(name) || !held_)) {
+            act ||= name; // nothing moves by itself: first the hands take hold of it
+            continue;
+          }
+          act ||= name;
           cur[n] = clamp(cur[n] + (Math.sign(d) * dt * hurry) / LAST[n], 0, 1);
           if (Math.abs(want[n] - cur[n]) < 1e-6) cur[n] = want[n];
-        });
+        }
       doing = act;
       set();
-      if (!still && MOVES.includes(view)) tools.to(tool || view, false);
+      if (!still && moves) tools.to(tool || view, false);
       tools.run(dt, now, still);
+      if (hands) {
+        inHand = handsAt(act, still);
+        held_ = hands.run(dt * hurry, inHand, still);
+      }
       const show = still
-        ? { lid: ['pry'], first: ['first'], lift: ['liftA', 'liftB'], sun: ['tilt'], flip: ['flip'] }[view] || []
+        ? { first: ['first'], lift: ['up'], sun: ['tilt'], flip: ['flip'] }[view] || []
         : MOVES.includes(view)
           ? {
               lid: ['lid'],
               pry: ['pry'],
               first: ['first'],
-              up: ['liftA', 'liftB'],
-              loosen2: [],
+              up: ['up'],
               tilt: ['tilt'],
               flip: ['flip'],
               'up-': ['down'],
-              'gap-': ['down'],
             }[act] || []
           : [];
-      for (const [n, a] of Object.entries(signs)) a.userData.run(dt, show.includes(n), still);
+      for (const [n, a] of Object.entries({ ...signs, ...own })) a.userData.run(dt, show.includes(n), still);
       beam.userData.run(dt, view === 'sun' && cur.tilt > 0.6, still, now);
     },
   };

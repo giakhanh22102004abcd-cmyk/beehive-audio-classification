@@ -107,6 +107,7 @@ export const MOVES = [
     name: 'Nhấc cầu giữa',
     act: 'Hai tay cầm hai đầu thanh trên, nhấc thẳng lên, thật chậm.',
     how: [
+      'Ngón cái giữ mặt trước, mấy ngón kia giữ mặt sau, ngay đầu thanh: tay không đụng vào bánh tổ.',
       'Đẩy mấy cầu bên cạnh sang chỗ trống cho rộng rồi mới nhấc.',
       'Đây là cầu có gắn micro: để dây chùng, đừng kéo căng.',
     ],
@@ -133,6 +134,7 @@ export const MOVES = [
     name: 'Lật xem mặt kia',
     act: 'Dựng thanh trên thẳng đứng, xoay cầu như lật trang sách, rồi đưa thanh trên về ngang.',
     how: [
+      'Hai tay giữ nguyên chỗ cầm, nên lật xong thì thanh trên nằm ở dưới. Xem xong thì lật ngược lại.',
       'Mỗi mặt nhìn bốn chỗ: trứng, ong chúa, mũ chúa, nắp nhộng. Bước 3 chỉ từng chỗ.',
       'Không thấy gì ở cầu này thì xem tiếp cầu bên, theo đúng thứ tự.',
     ],

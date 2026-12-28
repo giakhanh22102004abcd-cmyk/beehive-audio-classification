@@ -1807,3 +1807,24 @@ def test_every_name_in_the_yard_can_be_read(visitor, size):
     for k, (a, ax0, ay0, ax1, ay1) in enumerate(names):
         for b, bx0, by0, bx1, by1 in names[k + 1:]:
             assert min(ax1, bx1) - max(ax0, bx0) < 1 or min(ay1, by1) - max(ay0, by0) < 1, f"{a} lies over {b}"
+
+
+def test_the_hands_do_every_movement(visitor):
+    """No cover, frame or smoker moves by itself: at each of the movements the hands that do it are there, and none where nothing is to be held."""
+    page = visitor((1024, 700))
+    seen = page.evaluate("""async () => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), here = document.createElement('div');
+      here.style.cssText = 'position:fixed;left:0;top:0;width:60px;height:60px';
+      document.body.append(here);
+      const { mountHive, MOVES } = await import(new URL(`hive/hive3d.js${D.files.hive}`, document.baseURI)), said = {},
+        hive = await mountHive(here, { base: 'hive/', tag: D.files.hive, near: true, view: 'ready' });
+      await hive.ready;
+      for (const view of [...'ready smoke lid first lift sun flip back'.split(' '), 'comb', 'closed']) {
+        hive.go(view);
+        await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+        said[view] = hive.hands().join(' ');
+      }
+      return said;
+    }""")
+    both = "left right"
+    assert seen == {"ready": "", "smoke": "right", "lid": both, "first": both, "lift": both, "sun": both, "flip": both, "back": "right", "comb": both, "closed": ""}
