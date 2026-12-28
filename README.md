@@ -19,7 +19,7 @@
 
 **Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu). **Người chấm** có [đường đi trong bảy phút](docs/xem_trong_7_phut.md) và [một tờ tóm tắt để in](docs/tom-tat-mot-trang.pdf).
 
-**Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.2.0, mô hình 2.0.0
+**Đặng Gia Khánh** · Trưởng nhóm · Đồ án DPL302, Đại học FPT Đà Nẵng · Phiên bản 2.3.0, mô hình 2.0.0
 
 [![Kiểm thử tự động](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml/badge.svg)](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/actions/workflows/tests.yml)
 
@@ -44,11 +44,11 @@
 1. **Ghi tiếng lúc tổ khỏe, một lần.** Mở tổ thấy chúa và trứng mới, trời khô, tắt máy nổ và loa ở gần rồi mới ghi, mỗi giờ một bản, đủ mười hai bản. Mọi ngày sau đều so với tiếng này, nên [nó sai thì đèn sai theo](docs/phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không). Trang có ba tiếng mẫu để tự nghe xem chỗ đặt máy có quá ồn không.
 2. **Đưa cả thẻ nhớ vào một lần.** Micro ở trong tổ, pin và thẻ ở hộp ngoài vách, nên lấy thẻ không phải mở tổ; [năm hình làm mẫu cách đặt](docs/huong_dan_nguoi_nuoi.md#1-đặt-máy-ghi). Trang đọc tên thư mục và tên tệp để biết bản nào của tổ nào, khu nào, ghi lúc nào; nghe ngày mới nhất trước để đèn hôm nay sáng sớm.
 3. **Nhìn cả trại.** Vừa mở trang, [dòng đầu tiên](docs/huong_dan_nguoi_nuoi.md#5-nhận-lời-nhắc) đã ghi mấy tổ cần mở, ở khu nào. Tổ có vấn đề được khoanh đỏ trên hình 3D, danh sách bên cạnh nói vì sao. *Xếp lượt đi* đánh số tổ mở trước, tổ mở sau. Đã thử với sổ dựng sẵn [100 tổ ở tám khu](docs/huong_dan_nguoi_nuoi.md#4-lập-trại-đưa-cả-thẻ-nhớ-vào-một-lần), 216.000 bản ghi. Tổ đèn xanh mà lâu chưa mở thì trang nhắc theo lịch định kỳ của bạn.
-4. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Trong hình 3D, hai bàn tay đeo găng làm mẫu tám động tác; chữ bên cạnh nói thế nào là đúng, chỗ nào hay sai. Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
+4. **Mở tổ, từng động tác.** Nghe hai tiếng của chính tổ đó, lúc khỏe và lúc máy báo. Trong hình 3D, hai bàn tay đeo găng làm mẫu tám động tác; chữ bên cạnh nói thế nào là đúng, chỗ nào hay sai, và [bị ong đốt thì lúc nào phải gọi 115](docs/huong_dan_nguoi_nuoi.md#6-mở-tổ-tám-động-tác). Đang đeo găng thì bật *Đọc to*: bấm *Tiếp* tới đâu, máy đọc tới đó.
 5. **Thấy gì, làm gì.** Tám phiếu việc, [mỗi phiếu có hình để nhận ra](docs/huong_dan_nguoi_nuoi.md#8-thấy-gì-làm-gì-ngày-nào-xem-lại), bước khó bấm vào hình là xem tay làm: cách nhìn lại cho chắc, đồ cần có, từng bước để tích, ngày mở xem lại. Đã hẹn ngày thì trang thôi giục tới ngày đó; trại có trạm thì điện thoại nào cũng thấy tổ nào đã mở, thấy gì.
 6. **Nhận tin trên điện thoại,** qua ứng dụng ntfy hoặc [ngay trong Zalo](docs/tram_o_trai.md#4-chạy-trạm). Mỗi tin nói đủ bốn điều; bấm vào là mở đúng tổ đó. Dùng ntfy thì máy trạm mất điện hay mất mạng điện thoại cũng có tin, để [im lặng không bị nhầm là trại yên](docs/phan_bien.md#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng). Ổ đĩa, mạng hay điện trục trặc giữa chừng thì tin được giữ lại: thử qua 100 cơn bão lỗi, không mất tin nào.
 7. **Quay mật, dời trại, chia đàn thì bấm một lần cho cả trại.** Đèn nghỉ một ngày, hoặc tắt tới khi có tiếng khỏe mới, tùy việc; tới ngày trang nhắc mở xem. Lấy tiếng khỏe mới [chỉ bằng một nút trên điện thoại](docs/huong_dan_nguoi_nuoi.md#9-quay-mật-dời-trại-chia-đàn-ghi-một-lần-cho-máy-biết), không phải chép tệp.
-8. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy, và [một tờ mang theo ngày đặt máy](docs/to-ngay-dat-may.pdf).
+8. **Dán nhãn, treo hướng dẫn.** In nhãn số to cho từng thùng, quét mã trên nhãn là mở đúng sổ của tổ; kèm [một tờ A4 treo ở lán](docs/to-treo-o-trai.pdf) cho người làm chưa quen máy, gửi được qua Zalo thành một ảnh, và [một tờ mang theo ngày đặt máy](docs/to-ngay-dat-may.pdf).
 
 ![Trại của tôi, 14 tổ ở ba khu trên hình 3D: ba tổ có vòng đỏ, hai tổ có vòng vàng; bên cạnh ghi 217 bản ghi đã vào sổ, 3 tổ cần mở ra xem, 2 tổ cần ghi âm thêm, 8 tổ chưa cần mở, 1 tổ chưa sáng đèn](assets/screenshots/trai-cua-toi.jpg)
 

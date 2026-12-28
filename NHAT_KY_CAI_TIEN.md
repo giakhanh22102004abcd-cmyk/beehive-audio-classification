@@ -3,11 +3,11 @@
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
 > **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 62 lần thử, một bản phát hành.
 
-Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md), từ 08/12/2026; phần mềm quanh nó: 2.2.0, từ 28/12/2026.
+Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md), từ 08/12/2026; phần mềm quanh nó: 2.3.0, từ 28/12/2026.
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [28/12/2026](#28122026) | Quay mật, dời trại, chia đàn, thay chúa: bấm một lần cho cả trại, đèn thôi báo nhầm. Lấy tiếng khỏe bằng một nút trên điện thoại. Trạm qua 100 cơn bão lỗi không mất tin nào. Chưa có bản ghi nào thì mượn trại thử. Lời hứa "tiếng ong không gửi đi đâu" nay do chính trình duyệt giữ |
+| [28/12/2026](#28122026) | Quay mật, dời trại, chia đàn, thay chúa: bấm một lần cho cả trại, đèn thôi báo nhầm. Lấy tiếng khỏe bằng một nút trên điện thoại. Trạm qua 100 cơn bão lỗi không mất tin nào. Chưa có bản ghi nào thì mượn trại thử. Lời hứa "tiếng ong không gửi đi đâu" nay do chính trình duyệt giữ. Hai bàn tay 3D làm mẫu từng động tác, mỗi dấu hiệu có một hình; và nói rõ bị ong đốt thì lúc nào phải gọi 115 |
 | [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Máy ghi tự ráp 307.000 đồng, tự gửi về trạm; một lệnh chạy trọn đường từ micro tới tin nhắn, chưa ráp chiếc nào thật. Riêng tiền công chưa đủ bù một máy mua sẵn. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ. Đàn bỏ đi hay chết thì trạm thôi nhắn nhầm là hết pin. Ong nội thì không thắp đèn nữa, vì thử thấy đèn sai |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
@@ -76,7 +76,8 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 - **Thử trước đêm giao thừa.** Trang và tin nhắn ghi ngày không kèm năm, mà dự án sẽ được dùng qua năm mới. Chạy lại cả bộ phép thử của trang như thể hôm nay là chiều 31/12 rồi 0 giờ 20 ngày 1/1: qua hết. Trạm cũng tính đúng ngày hẹn qua năm mới và qua 29/2.
 - **Bộ thử của trạm cũng được đem thử.** Sửa sai mã ở 60 chỗ ngẫu nhiên, mỗi lần một chỗ, thì các phép thử nhận ra 40. Chín chỗ lọt lưới có thể làm hại người dùng nay đã có phép thử riêng ([cách làm](tests/README.md)).
 - **Bốn lượt kiểm trên GitHub báo đỏ, và lượt nào cũng báo đúng.** Bản đẩy lên sáng 28/12 hỏng ở ba chỗ mà máy của nhóm không thử: Firefox không tua được phim quá phần đã tải, khi trang chạy từ máy chủ đơn giản; Safari lúc mất mạng có khi không đưa bộ phân tích cho người phụ thứ hai, và cả thẻ nhớ dừng ở bản đầu tiên; bảng loại tệp của phép thử trên Windows thiếu phim và phụ đề. Nay phim chưa tua được tới cuối thì tải trọn; người phụ nào không làm được thì bản ghi của nó được người khác nghe. Từ nay nhóm chạy cả phần Windows và Firefox thật trước khi đẩy lên. Hai lượt sau đỏ vì máy của nhóm khác máy của GitHub: một phép thử cần thư viện mà máy Windows trống không có; trên Python 3.13, một thư mục không mở được thì trạm lặng lẽ bỏ qua; và bốn phép thử đặt đồng hồ của trang mà quên ghi múi giờ, nên chỉ đúng ở máy chạy giờ Việt Nam. Nay lượt kiểm trước khi đẩy lên cũng chạy như vậy: Windows trống, Python 3.13, giờ quốc tế.
-- **Phiên bản 2.2.0** của phần mềm. Mô hình vẫn là 2.0.0, không con số đánh giá nào đổi.
+- **Phiên bản 2.2.0** của phần mềm, trưa 28/12. Mô hình vẫn là 2.0.0, không con số đánh giá nào đổi.
+- **Phiên bản 2.3.0**, chiều 28/12: hai bàn tay làm mẫu, hình cho từng dấu hiệu, tờ hướng dẫn gửi qua Zalo, bị ong đốt thì làm gì. Mô hình vẫn là 2.0.0, không con số đánh giá nào đổi.
 
 ## 27/12/2026
 

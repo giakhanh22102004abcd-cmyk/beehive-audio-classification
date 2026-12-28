@@ -15,7 +15,7 @@
 
 **Only a minute and a half?** Download [the film](web/static/film/gioi-thieu.mp4?raw=true) (6 MB), in Vietnamese, with the real sound of a hive: from the microphone among the bees, to the message, to the open hive.
 
-**Đặng Gia Khánh** · Team lead · Course project DPL302, FPT University Da Nang · Version 2.2.0, model 2.0.0
+**Đặng Gia Khánh** · Team lead · Course project DPL302, FPT University Da Nang · Version 2.3.0, model 2.0.0
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/screenshots/trai-hom-nay.jpg">

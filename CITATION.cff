@@ -6,7 +6,7 @@ abstract: >-
   Nghe âm thanh tổ ong để biết tổ nào cần kiểm tra trước. Mô hình so tiếng ong trong 24 giờ gần nhất
   với lúc chính tổ đó còn ổn. AUROC 0,81 trên tổ chưa nghe; 0,59 ở đợt thay chúa chưa nghe và 0,56 ở
   trại chưa nghe, chưa phân biệt được với đoán mò.
-version: 2.2.0
+version: 2.3.0
 date-released: "2026-12-28"
 license: MIT
 repository-code: "https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification"
