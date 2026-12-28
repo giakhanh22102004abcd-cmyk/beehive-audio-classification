@@ -17,7 +17,7 @@ python -m pytest tests/test_in_browser.py
 | **Tài liệu và số** | `test_docs.py`, `test_misleads.py`, `test_why.py`, `test_report_summary.py`, `test_film.py` | Mọi liên kết mở được; mọi con số trong trang, tài liệu và phim khớp với bảng đã đo |
 | **Nghe đúng** | `test_browser_engine.py`, `test_light.py`, `test_inference_web.py`, `test_hush.py`, `test_native.py`, `test_place.py` | Trình duyệt, trạm và Python ra cùng một điểm; tổ im tiếng; ong nội không thắp đèn |
 | **Trang** | `test_page.py`, `test_farm.py`, `test_quiz.py`, `test_in_browser.py` | Trang dùng được như người nuôi dùng: bảy cỡ màn hình, mất mạng, sổ hỏng, thẻ nhớ trăm tệp |
-| **Trạm** | `test_station.py`, `test_mo_tram.py`, `test_zalo.py`, `test_ntfy_that.py`, `test_door.py`, `test_shared_recorder.py`, `test_works.py`, `test_storm.py` | Lúc nào nhắn, lúc nào im, kể cả sau khi quay mật hay dời trại; không mất bản ghi hay tin nào, kể cả giữa một cơn bão lỗi; người lạ không vào được sổ |
+| **Trạm** | `test_station.py`, `test_mo_tram.py`, `test_zalo.py`, `test_ntfy_that.py`, `test_door.py`, `test_shared_recorder.py`, `test_works.py`, `test_storm.py`, `test_served.py` | Lúc nào nhắn, lúc nào im, kể cả sau khi quay mật hay dời trại; không mất bản ghi hay tin nào, kể cả giữa một cơn bão lỗi; người lạ không vào được sổ |
 | **Máy ghi** | `test_may_ghi.py`, `test_micro.py` | Bo giả lập chạy cả tuần; tiếng vào đúng thư mục của tổ |
 | **Trên Windows** | `test_launcher.py` | Bấm đúp là mở trang, không đưa ra tệp nào ngoài trang |
 | **Học và chấm** | `test_models.py`, `test_features_env.py`, `test_audio_store.py`, `test_download.py`, `test_protocols_eval.py`, `test_field_report.py` | Tổ đem chấm không lọt vào phần học; luật chấm trại thật |

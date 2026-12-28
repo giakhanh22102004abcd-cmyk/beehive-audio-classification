@@ -414,6 +414,12 @@ def test_the_phone_reads_on_while_the_hands_are_in_the_hive(visitor):
     assert not said()
     say.click()
     assert re.search(r"Động tác 1\. .*Đúng khi: .*Hay sai: ", said())
+    page.locator("[data-visit] h3 [data-step-go='1']").click()      # why the lamp called, with the hive's name before it, as of every hive opened from now on
+    assert re.match(r"Tổ \d+, khu [A-Z]\. Ong chúa có vấn đề\. .*đàn này kêu khác .*Làm gì: Mở tổ hôm nay", said())
+    page.locator("[data-today-rows] [data-visit-go]").nth(1).click()
+    assert re.match(r"Tổ \d+, khu [A-Z]\. Ong chúa có vấn đề\. ", said())
+    page.locator("[data-visit] h3 [data-step-go='2']").click()
+    said()
     page.wait_for_function(f"{height} >= 72")
     next_.click()
     assert said().startswith("Động tác 2. Thổi khói cửa tổ.")      # the voice had finished the first one long ago
@@ -502,6 +508,11 @@ def test_a_hive_is_spoken_of_in_one_way(visitor):
     assert "không thấy chúa" in due and "Hẹn hôm nay, mở ra xem: Trên cầu đã đánh dấu" in due and "Chưa cần mở" not in due
     assert "có mũ chúa" in wait and "Khoan mở lại. Hẹn " in wait and "Mở tổ hôm nay" not in wait
     assert all("Mở tổ hôm nay hoặc ngày mai" in why for why in said["Ong chúa có vấn đề"])
+    for hive, title, how in (("thu:8", "Tới hẹn xem lại", "Hẹn hôm nay, mở ra xem: Trên cầu"), ("thu:4", "Chờ ngày hẹn", "Khoan mở lại. Hẹn ")):      # and so does its own notebook
+        page.evaluate("(id) => document.querySelector(`[data-open-book='${id}']`).click()", hive)
+        expect(page.locator("[data-one-say]")).to_contain_text(title)
+        expect(page.locator("[data-one-say]")).to_contain_text(how)
+        expect(page.locator("#so-to")).to_contain_text(re.compile(r"mở ra xem: |Hẹn \d+/\d+: "))
 
 
 def notebook(name: str, now: datetime = NOW, older: int = 0, gone: str = "", dull: str = "") -> tuple[dict, dict]:
@@ -684,10 +695,10 @@ def test_page_and_station_put_every_hive_into_the_same_group(visitor, tmp_path):
           let group = '';
           for (const li of document.querySelectorAll('[data-today-rows] > li'))
             if (li.classList.contains('fd-group')) group = li.firstChild.textContent.split(':')[0].trim();
-            else if (li.dataset.id) out[li.dataset.id] = group;
+            else if (li.dataset.id) out[li.dataset.id] = li.dataset.id in out ? 'twice' : group;
           for (const d of document.querySelectorAll('[data-today-rest] details:not([data-regular])')) {
             const said = d.querySelector('summary').textContent.replace(/^\\d+ tổ/, '').trim();
-            for (const b of d.querySelectorAll('[data-visit-go]')) out[b.dataset.visitGo] ??= said;
+            for (const b of d.querySelectorAll('[data-visit-go]')) out[b.dataset.visitGo] = b.dataset.visitGo in out ? `${out[b.dataset.visitGo]} + ${said}` : said;
           }
           return (await B.load()).hives.map((h) => out[h.id]);
         }""")

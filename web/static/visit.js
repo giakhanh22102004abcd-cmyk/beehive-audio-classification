@@ -295,6 +295,7 @@ export function start(app) {
     }
   }
   async function listen(kind) {
+    reader.stop(); // one voice at a time
     if (playing === kind) {
       ear.stop();
       return;
@@ -342,9 +343,7 @@ export function start(app) {
       // a day agreed at the last opening goes before what the lamp says: the list says so, and so does this panel
       agreed = (row.due || row.wait) && [
         ['Đã biết gì', `${app.B.isWork(last) ? '' : 'Mở lần cuối '}${stamp(last.t)}: ${app.FOUND[last.found]}.`],
-        row.due
-          ? ['Làm gì', `${row.due.late ? `Quá hẹn ${row.due.late} ngày` : 'Hẹn hôm nay'}, mở ra xem: ${row.due.ask}`]
-          : ['Làm gì', `Khoan mở lại. Hẹn ${app.dayOf(last.again)}: ${last.ask}`],
+        ['Làm gì', row.how],
       ],
       far = row.score != null ? farWord(row.score) : '',
       since = row.since != null ? sinceWord(Math.max(1, row.since)).replace(/^h/, 'H') : '';
@@ -559,7 +558,7 @@ export function start(app) {
     }`;
   }
   function head() {
-    who.innerHTML = `<i class="fd-lamp" data-st="${row.state}"></i><b>${esc(row.name)}${row.zone ? `, ${esc(row.zone.replace(/^Khu /, 'khu '))}` : ''}</b><span>${row.due ? 'Tới hẹn xem lại' : row.wait ? 'Chờ ngày hẹn' : row.title}</span>`;
+    who.innerHTML = `<i class="fd-lamp" data-st="${row.state}"></i><b>${esc(row.name)}${row.zone ? `, ${esc(row.zone.replace(/^Khu /, 'khu '))}` : ''}</b><span>${row.title}</span>`;
     who.dataset.st = row.state;
   }
   function options() {
@@ -624,6 +623,12 @@ export function start(app) {
   }
   /** What the step on the screen says, for a keeper whose hands and eyes are in the hive. */
   function inWords() {
+    if (step === 1)
+      return [
+        `${$('b', who).textContent}. ${row.title}.`,
+        $('.fd-lead', whyBox).textContent,
+        ...$$('.fd-means > div', whyBox).map((el) => [...el.children].map((x) => x.textContent).join(': ')),
+      ].join(' ');
     if (step === 2) {
       const m = MOVES[move];
       return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
@@ -680,6 +685,7 @@ export function start(app) {
     found();
     paintVoices();
     go(same && quiet ? step : to, true);
+    if (!quiet) aloud();
   }
 
   /** A finding is chosen: the comb shows what it looks like, and its sheet opens. */

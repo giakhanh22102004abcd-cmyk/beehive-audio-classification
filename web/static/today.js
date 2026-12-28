@@ -87,7 +87,7 @@ export function start(app, K) {
     `<button type="button" class="fd-chip" data-visit-go="${esc(r.id)}" data-st="${r.state}"><i class="fd-lamp"></i>${esc(r.name)}</button>`;
   /** One group of quiet hives, zone by zone, folded away until somebody asks. One that has a day agreed stands with that day in the list above. */
   const fold = (state, words) => {
-    const here = rows.filter((r) => needOf(r) === state && !(r.state === 'none' && (r.wait || r.due)));
+    const here = rows.filter((r) => needOf(r) === state && !r.wait && !r.due);
     if (!here.length) return '';
     return `<details><summary><i class="fd-lamp" data-st="${state === 'ok' ? 'ok' : 'none'}"></i><b>${here.length} tổ</b> ${words}</summary>${state === 'native' ? `<p><span>${DO.native[1]}</span></p>` : ''}${zones
       .concat('')

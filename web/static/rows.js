@@ -2,7 +2,7 @@
 
 export function start(app, K) {
   const { D, R } = app,
-    { RANK, FACT, trouble, DO, first, reasonOf, needOf, lit, stateOf, dueOf, waits, everyOf, idleOf, today } = K;
+    { RANK, FACT, trouble, DO, first, reasonOf, needOf, lit, stateOf, askOf, everyOf, idleOf, today } = K;
   /** The example yard: every sample recording is one hive, with the lamp its real hive showed at that hour. */
   function sampleRows() {
     return D.yard.hives.map((y) => {
@@ -46,8 +46,7 @@ export function start(app, K) {
       );
     return inOrder.map((h) => {
       const s = stateOf(h),
-        last = app.B.agreed(h.checks),
-        due = s.hush && last?.st !== 'hush' ? null : dueOf(last), // silent since that opening: the day agreed then can wait
+        { last, due, wait, title, how } = askOf(h, s),
         idle = idleOf(h);
       return {
         id: h.id,
@@ -63,8 +62,8 @@ export function start(app, K) {
         score: s.mon.score,
         since: s.since ?? null,
         reason: s.reason || '',
-        title: s.words[0],
-        how: s.words[1],
+        title,
+        how,
         need: s.words[1],
         own: true,
         station: h.id.startsWith('tram:'),
@@ -72,9 +71,9 @@ export function start(app, K) {
         ver: `${h.entries.length}:${h.entries.at(-1)?.id}:${needOf(s)}`, // changes when a recording comes in or the lamp turns: the opened hive is then told anew
         checked: last,
         due,
-        wait: waits(last, s),
+        wait,
         idle,
-        turn: !due && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
+        turn: !due && !wait && s.state !== 'alarm' && idle >= everyOf(h), // not opened for longer than the keeper's own schedule
         lot: h.lot === today(),
       };
     });

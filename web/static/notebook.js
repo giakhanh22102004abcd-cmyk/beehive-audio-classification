@@ -12,6 +12,7 @@ export function start(app, K) {
       DO,
       first,
       needOf,
+      askOf,
       html,
       readAt,
       bars,
@@ -186,7 +187,8 @@ export function start(app, K) {
         twice = calm && !healing && reds.length === 2 && reds.every((x) => x.found === 'queen'), // wrong twice running: then the healthy sound itself is in doubt (rounds 34 to 36)
         unfolded = (shown === h.id && $('.fd-one__recs', rest)?.open) || !!sure; // painting again must not fold what the keeper has opened, nor hide a question
       shown = h.id;
-      html(say, words({ state: s.state, name: inZone(h), title: s.words[0], reason: s.reason || '', how: s.words[1] }));
+      const { title, how, due, wait } = askOf(h, s);
+      html(say, words({ state: s.state, name: inZone(h), title, reason: s.reason || '', how }));
       const lamps = h.bee
         ? []
         : monitorLocal(app.B.counting(h)).series.map((x) => ({
@@ -207,7 +209,7 @@ export function start(app, K) {
         `<dl class="hv-facts"><div><dt>Bản ghi 24 giờ cuối</dt><dd>${lately}<span> bản, cần ${R.monitor_min_recordings}</span></dd></div><div><dt>Tiếng lúc khỏe</dt><dd>${marks}<span> bản, ${marks < R.mark_hours ? `cần đủ ${R.mark_hours}` : 'đủ rồi'}</span></dd></div><div><dt>Bản ghi cuối</dt><dd>${all[0] ? stamp(all[0].t) : '–'}</dd></div></dl>
         ${age > TRIED ? `<p class="hv-hint">Tiếng lúc khỏe đã ${age} ngày. Nhóm mới thử tới ${TRIED} ngày; lâu hơn thì chưa ai biết đèn còn đúng tới đâu, nên vẫn mở tổ theo lịch.</p>` : ''}
         <div class="fd-one__do"><button type="button" class="hv-btn hv-btn--go" data-one-visit="1">Mở tổ ra xem</button><button type="button" class="hv-btn" data-one-visit="4">Đã mở, ghi điều thấy</button><button type="button" class="hv-btn" data-one-work>Ghi việc vừa làm</button></div>
-        ${s.checked?.again ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(s.checked.again)}:</b> ${esc(s.checked.ask)}</p>` : ''}
+        ${s.checked?.again && !due && !wait ? `<p class="hv-hint"><b>Hẹn xem lại ${dayOf(s.checked.again)}:</b> ${esc(s.checked.ask)}</p>` : ''}
         ${
           done.length
             ? `<div class="hv-block"><p class="hv-block__t">Những lần đã mở, những việc đã làm</p><ul class="fd-one__log">${done

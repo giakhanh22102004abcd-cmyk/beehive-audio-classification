@@ -24,6 +24,7 @@ have to give the yard's code once before they see the yard or have anything anal
 from __future__ import annotations
 
 import gzip
+import hashlib
 import hmac
 import io
 import json
@@ -42,6 +43,7 @@ import soundfile  # noqa: E402
 from fastapi import Body, Depends, FastAPI, File, Form, HTTPException, Request, UploadFile  # noqa: E402
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response  # noqa: E402
 from fastapi.staticfiles import StaticFiles  # noqa: E402
+from starlette.datastructures import Headers  # noqa: E402
 from starlette.requests import ClientDisconnect  # noqa: E402
 
 from beehive import light, openings  # noqa: E402
@@ -79,6 +81,29 @@ class Careful:
             await send(message)
 
         await self.app(scope, receive, speak if scope["type"] == "http" else send)
+
+
+class Packed(StaticFiles):
+    """The files of the page, with its words and programs packed: over the weak Wi-Fi of a yard they were more than half of the first visit. Pictures,
+    sounds, letters and films are packed by nature. Each file is packed once, and again when it has changed on the disk."""
+
+    WORDS, MOST = (".js", ".css", ".json", ".svg", ".webmanifest", ".wasm"), 1_000_000   # bytes: what a small computer packs without keeping the others waiting
+
+    def __init__(self, **kw):
+        super().__init__(**kw)
+        self.done: dict[str, tuple[int, bytes]] = {}
+
+    def file_response(self, full_path, stat_result, scope, status_code=200):
+        whole, asked = super().file_response(full_path, stat_result, scope, status_code), Headers(scope=scope)
+        path = str(full_path)
+        if whole.status_code != 200 or not path.endswith(self.WORDS) or stat_result.st_size > self.MOST or "gzip" not in asked.get("accept-encoding", "") or "range" in asked:
+            return whole
+        when, body = self.done.get(path, (0, b""))
+        if when != stat_result.st_mtime_ns:
+            body = gzip.compress(Path(path).read_bytes(), 6, mtime=0)
+            self.done[path] = (stat_result.st_mtime_ns, body)
+        return Response(body, media_type=whole.media_type, headers={"ETag": f"W/{whole.headers['etag']}", "Last-Modified": whole.headers["last-modified"],
+                                                                   "Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
 
 
 def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
@@ -346,16 +371,23 @@ def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, trac
 
     @app.get("/", include_in_schema=False)
     @app.get("/index.html", include_in_schema=False)
-    def page():
-        """The page as it is on disk, told that a server is behind it."""
+    def page(request: Request):
+        """The page as it is on disk, told that a server is behind it. A phone that has this very page already is told so, and sent nothing."""
         try:
             text = (static_dir / "index.html").read_text(encoding="utf-8")
         except FileNotFoundError:
             raise HTTPException(404, "Chưa có trang. Chạy: python web/build_page.py") from None
-        return HTMLResponse(text.replace("<html ", '<html data-server="on" ', 1), headers={"Cache-Control": "no-cache"})
+        body = text.replace("<html ", '<html data-server="on" ', 1).encode()
+        stamp = f'"{hashlib.sha256(body).hexdigest()[:24]}"'
+        headers = {"Cache-Control": "no-cache", "ETag": f"W/{stamp}", "Vary": "Accept-Encoding"}
+        if stamp in request.headers.get("if-none-match", ""):
+            return Response(status_code=304, headers=headers)
+        if "gzip" in request.headers.get("accept-encoding", ""):
+            body, headers = gzip.compress(body, 6, mtime=0), {**headers, "Content-Encoding": "gzip"}
+        return HTMLResponse(body, headers=headers)
 
     if static_dir.is_dir():
-        app.mount("/", StaticFiles(directory=static_dir, html=True), name="static")
+        app.mount("/", Packed(directory=static_dir, html=True), name="static")
     return app
 
 

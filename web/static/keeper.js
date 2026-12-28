@@ -375,6 +375,24 @@ export function start(app) {
     !!last?.again &&
     ((s.hush && last.st !== 'hush') || !dueOf(last)) &&
     (app.B.isWork(last) ? !s.hush : lit(s) && RANK[last.st] <= RANK[needOf(s)]);
+  const dayOf = (date) => `${date.slice(8)}/${date.slice(5, 7)}`;
+  /** What to do with a hive of one's own now, in words: a day agreed at its last opening goes before what the lamp says, wherever the hive is spoken of. */
+  function askOf(h, s = stateOf(h)) {
+    const last = app.B.agreed(h.checks),
+      due = s.hush && last?.st !== 'hush' ? null : dueOf(last), // silent since that opening: the day agreed then can wait
+      wait = waits(last, s);
+    return {
+      last,
+      due,
+      wait,
+      title: due ? 'Tới hẹn xem lại' : wait ? 'Chờ ngày hẹn' : s.words[0],
+      how: due
+        ? `${due.late ? `Quá hẹn ${due.late} ngày` : 'Hẹn hôm nay'}, mở ra xem: ${due.ask}`
+        : wait
+          ? `Khoan mở lại. Hẹn ${dayOf(last.again)}: ${last.ask}`
+          : s.words[1],
+    };
+  }
   // ---- the regular opening, which a green lamp does not replace: the page counts the days, so that nobody has to
   const EVERY = [7, 10, 14, 21, 30, 45, 60],
     SAVED = 'nghe-to:lich';
@@ -392,7 +410,6 @@ export function start(app) {
       noon = (date) => new Date(`${date}T12:00`);
     return t ? Math.round((noon(today()) - noon(t.slice(0, 10))) / DAY) : null;
   };
-  const dayOf = (date) => `${date.slice(8)}/${date.slice(5, 7)}`;
   const lower = (z) => z.replace(/^Khu /, 'khu ');
   const inZone = (r) => `${r.name}${r.zone ? `, ${lower(r.zone)}` : ''}`;
   return {
@@ -429,6 +446,7 @@ export function start(app) {
     BOOK,
     dueOf,
     waits,
+    askOf,
     EVERY,
     everyOf,
     idleOf,

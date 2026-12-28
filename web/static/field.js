@@ -54,7 +54,6 @@ export async function start(app) {
       farWord,
       sinceWord,
       FOUND: K.FOUND,
-      dayOf: K.dayOf,
       rowsNow: () => app.rowsNow(),
       /** The two sounds of a hive: healthy, and the one its lamp rests on, with the second of the marked place. */
       async soundsOf(r) {
