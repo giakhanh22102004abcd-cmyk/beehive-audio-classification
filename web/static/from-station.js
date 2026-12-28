@@ -89,7 +89,7 @@ export function start(app) {
   const pull = async () => {
     try {
       const r = await fetch('api/yard', have ? { headers: { 'If-None-Match': have } } : {});
-      reach(true);
+      reach(r.status < 500); // it answers, but cannot read its own notebook: a disk that is away
       if (r.status === 401) return await shut();
       if (r.status === 304) give();
       if (!r.ok) return;

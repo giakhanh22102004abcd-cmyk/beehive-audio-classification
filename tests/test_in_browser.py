@@ -1454,6 +1454,14 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         assert third.url == wifi and code not in third.evaluate("document.cookie")   # and leaves it behind
         third.faults[:] = [f for f in third.faults if "401" not in f]
         expect(third.locator(".fd-mine [data-cut]")).to_be_hidden()
+        look, reads = "document.dispatchEvent(new Event('visibilitychange'))", server.stamp_of
+        monkeypatch.setattr(server, "stamp_of", lambda *_: 1 / 0)              # the station runs, and its disk is away: the lamps on the page are of then, and it says so
+        third.evaluate(look)
+        expect(third.locator(".fd-mine [data-cut]")).to_contain_text("Đèn trên trang là của lúc đó", timeout=15_000)
+        monkeypatch.setattr(server, "stamp_of", reads)
+        third.evaluate(look)
+        expect(third.locator(".fd-mine [data-cut]")).to_be_hidden()
+        third.faults[:] = [f for f in third.faults if "500" not in f]
         before = [(p, list(p.faults)) for p in (page, other, third)]
         for p in (page, other):
             p.goto("about:blank")
