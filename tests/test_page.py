@@ -338,6 +338,20 @@ def test_every_movement_is_shown_told_and_sourced(acts):
         assert m["pins"] and all(re.search(rf"\n\s+{k}: \[", places) for k in m["pins"]), m["id"]
 
 
+def test_the_way_the_microphone_goes_in_is_the_same_on_the_page_and_on_paper():
+    """Five movements with a picture each; what they rest on, and that nobody has tried them yet, is said in both places."""
+    guide = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8")
+    plain = {name: re.sub(r"\s+", " ", re.sub(r"<[^>]+>|\]\([^)]*\)|[\[*]", "", text)) for name, text in (("page", PAGE), ("guide", guide.replace("<br>", " ")))}
+    part = PAGE[PAGE.index('class="fd-fit"') :]
+    steps = re.findall(r'<li><img src="hive/(fit-\d)\.webp[^>]*alt="([^"]+)"><div><h4>(.*?)</h4><p>(.*?)</p>', part[: part.index("</section>")])
+    assert [s[0] for s in steps] == [f"fit-{n}" for n in range(1, 6)]
+    for name, alt, title, words in steps:
+        words = re.sub(r"<[^>]+>", "", words)
+        assert (STATIC / "hive" / f"{name}.webp").is_file() and alt in guide and f"{title} {words}" in plain["guide"], name
+    for words in ("chưa làm thử trên tổ thật", "Trời lạnh hay đàn yếu thì để dịp khác", "hãy ghi tiếng lúc khỏe"):
+        assert words in plain["page"] and words in plain["guide"], words
+
+
 def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
     """A sheet has steps in order, a day to come back, and for each answer of that day the sheet that follows."""
     guide, found = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8"), acts["findings"]

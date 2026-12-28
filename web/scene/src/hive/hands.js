@@ -24,6 +24,8 @@ const FINGERS = ['index-finger', 'middle-finger', 'ring-finger', 'pinky-finger']
 const grip = (...parts) => parts.flat();
 const CLIP = [-0.52, 0.91, 0.6, 0.8, 0.07, -0.3, 0.09, 0.1, 0.11], // the thumb set against the fingers
   BESIDE = [0.12, -0.82, -0.04, -0.15, -0.04, -0.23, -0.25, -0.02, -0.23], // laid along the side of the hand
+  TIPS = [-0.16, 1.14, 0.13, 0.09, 0.09, 0.3, 0.31, 0.13, -0.07], // its tip against that of the index finger
+  ASIDE = [0.12, 0.11, -0.27, -0.93, -0.02, 0.52, 0.22, 0.2, -0.35], // out of the way, beside a finger that points
   OVER = [-0.04, 0.21, 0.34, 0.23, 0.12, -0.66, -0.48, 0.25, -0.35]; // over the edge of a board
 export const GRIPS = {
   open: grip(
@@ -41,6 +43,10 @@ export const GRIPS = {
   board: grip([0.45, 0.5, 0.3, 0.45, 0.5, 0.3, 0.45, 0.55, 0.3, 0.45, 0.6, 0.3], OVER, [0.012, -0.045, -0.0315]),
   // the handle of the hive tool, in the fist
   tool: grip([1.15, 1.45, 0.75, 1.2, 1.5, 0.75, 1.2, 1.5, 0.75, 1.25, 1.45, 0.75], CLIP, [0.004, -0.028, 0.012]),
+  // a thin lead, between the tips of thumb and index finger
+  pinch: grip([0.75, 0.75, 0.45, 0.85, 0.85, 0.45, 0.95, 0.95, 0.5, 1, 1, 0.5], TIPS, [-0.044, -0.049, -0.013]),
+  // one finger that presses
+  press: grip([0.35, 0.25, 0.15, 1.05, 1.35, 0.7, 1.15, 1.45, 0.7, 1.2, 1.4, 0.7], ASIDE, [-0.024, -0.109, -0.008]),
   // the bellows of the smoker, from behind: the palm on the loose board, the fingers over its upper edge
   bellows: grip([0.1, 1.35, 0.8, 0.1, 1.35, 0.8, 0.1, 1.35, 0.8, 0.12, 1.3, 0.8], BESIDE, [0.014, -0.01, 0]),
 };

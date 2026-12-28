@@ -267,6 +267,7 @@ export async function mountHive(
       nest: NEST,
       parts: { cover, inner, first, slide: push },
       middle,
+      cord,
       neighbour: () => A.set((7 - 4.5) * z.gap + slide(7, slid), z.hang, 0),
     });
     hive.add(...opening.things);

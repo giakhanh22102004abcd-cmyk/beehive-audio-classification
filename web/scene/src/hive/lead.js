@@ -1,8 +1,10 @@
 // What joins the microphone to the world: the lead to the box with the lamp, and rings that go out from it while a sound plays.
 import {
+  BoxGeometry,
   BufferGeometry,
   CatmullRomCurve3,
   Color,
+  CylinderGeometry,
   DoubleSide,
   Matrix4,
   Mesh,
@@ -14,19 +16,36 @@ import {
 } from 'three';
 import { GLOW, LAMP, clamp, lerp, smooth } from '../kit.js';
 
-/** The lead from the comb to the box, drawn anew whenever the frame moves. ``inHands``: the frame is held in the hands, and not hung in the air to be looked at. */
+/**
+ * The lead from the comb to the box, drawn anew whenever the frame moves. It leaves the box of bees through a notch in its rim, so that no lid presses on it,
+ * and hangs in a loop below the small box before it goes up into it: rain that runs along it drips off there. ``inHands``: the frame is held in the hands, and
+ * not hung in the air to be looked at.
+ */
 export function lead({ hive, mid, z, lampAt, inHands }) {
-  const cord = new Mesh(new BufferGeometry(), new MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.45 }));
+  const rubber = new MeshStandardMaterial({ color: '#1b1b1b', roughness: 0.45 }),
+    cord = new Mesh(new BufferGeometry(), rubber),
+    out = z.W / 2,
+    boxAt = lampAt.z + 0.022, // the middle of the small box
+    notch = boxAt - 0.066,
+    cut = new MeshStandardMaterial({ color: '#4a2d17', roughness: 0.9 }),
+    put = (geometry, material, x, y, u) => {
+      const m = new Mesh(geometry, material);
+      m.position.set(x, y, u);
+      m.receiveShadow = true;
+      hive.add(m);
+    };
   cord.castShadow = true;
   hive.add(cord);
+  put(new BoxGeometry(0.0192, 0.0003, 0.0046), cut, out - 0.0095, z.topZ + 0.0001, notch);
+  put(new BoxGeometry(0.0003, 0.0042, 0.0046), cut, out + 0.0001, z.topZ - 0.0021, notch);
+  put(new CylinderGeometry(0.0036, 0.0044, 0.009, 20), rubber, out + 0.0137, lampAt.y - 0.0345, boxAt);
   const drawn = new Matrix4().set(...Array(16).fill(9));
   /** ``open``: how far the frame is out of the box. */
-  return function wire(open) {
+  function wire(open) {
     if (drawn.elements.every((v, i) => Math.abs(v - mid.matrixWorld.elements[i]) < 2e-4)) return;
     drawn.copy(mid.matrixWorld);
     const p = (x, y, u) => mid.localToWorld(new Vector3(x, y, u)),
-      zz = lampAt.z - 0.022 + 0.022,
-      edge = new Vector3(z.W / 2 + 0.0012, z.topZ + 0.0016, zz),
+      edge = new Vector3(out + 0.0012, z.topZ - 0.0012, notch),
       bar = p(0.004, 0.001, -0.232);
     const aside = new Vector3(0, 1, 0).applyQuaternion(mid.quaternion).setY(0).multiplyScalar(0.05), // away from the comb, whichever way the frame is turned
       down = (t, y) =>
@@ -50,14 +69,22 @@ export function lead({ hive, mid, z, lampAt, inHands }) {
           ]),
       edge
         .clone()
-        .add(inHands ? new Vector3(-0.007, 0.002 + 0.003 * open, 0) : new Vector3(-0.03, 0.001 + 0.004 * open, 0)),
+        .add(inHands ? new Vector3(-0.021, 0.001 + 0.003 * open, 0) : new Vector3(-0.03, 0.001 + 0.004 * open, 0)),
       edge,
-      new Vector3(z.W / 2 + 0.006, z.topZ - 0.012, zz),
-      new Vector3(z.W / 2 + 0.0135, lampAt.y + 0.033, zz),
+      new Vector3(out + 0.0042, z.topZ - 0.012, notch),
+      new Vector3(out + 0.0036, lampAt.y + 0.012, notch - 0.001),
+      new Vector3(out + 0.0044, lampAt.y - 0.04, notch + 0.004),
+      new Vector3(out + 0.0085, lampAt.y - 0.071, notch + 0.03),
+      new Vector3(out + 0.0128, lampAt.y - 0.066, boxAt - 0.009),
+      new Vector3(out + 0.0137, lampAt.y - 0.037, boxAt),
     ];
     cord.geometry.dispose();
-    cord.geometry = new TubeGeometry(new CatmullRomCurve3(pts, false, 'centripetal'), 150, 0.0014, 14);
-  };
+    cord.geometry = new TubeGeometry(new CatmullRomCurve3(pts, false, 'centripetal'), 190, 0.0014, 14);
+  }
+  /** Where a hand takes hold of it: in the notch, and at the bottom of the loop. */
+  wire.notch = new Vector3(out - 0.006, z.topZ + 0.0008, notch);
+  wire.loop = new Vector3(out + 0.009, lampAt.y - 0.0712, notch + 0.032);
+  return wire;
 }
 
 /** Rings about the place (x, y) on the frame, as strong as the sound is at that moment. */

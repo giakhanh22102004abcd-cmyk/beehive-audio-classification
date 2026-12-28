@@ -9,8 +9,8 @@ const F = new Vector3(), // where the fingers point
   V = new Vector3(),
   Q = new Quaternion();
 
-/** ``parts``: the groups that move (cover, inner, first), ``middle``: middle.js, ``neighbour()``: where the frame next to it hangs; ``cur``: how far each has gone. */
-export function holds({ kit, parts, middle, neighbour, tools, cur }) {
+/** ``parts``: the groups that move (cover, inner, first), ``middle``: middle.js, ``neighbour()``: where the frame next to it hangs; ``cord``: lead.js; ``cur``: how far each has gone. */
+export function holds({ kit, parts, middle, neighbour, tools, cord, cur }) {
   const z = kit.size,
     LUG = [0, -0.0048, 0.2328], // the middle of the end of a top bar
     pair = (f) => ({ right: (o) => f(o, -1), left: (o) => f(o, 1) }),
@@ -96,6 +96,25 @@ export function holds({ kit, parts, middle, neighbour, tools, cur }) {
         F.addScaledVector(T, -F.dot(T)).normalize();
         aim(F, T, o.q);
         o.arm.set(0.5, 0.8, 0.4);
+      },
+    },
+    // the day the microphone is put in: its lead is pressed into the notch of the rim, and pulled into a loop below the small box
+    notch: {
+      right: (o) => {
+        o.at.copy(cord.notch);
+        o.from = o.to = 'press';
+        o.mix = 0;
+        aim(F.set(-0.55, -0.8, 0.12), T.set(0.1, 0, 1), o.q);
+        o.arm.set(0.6, 0.9, -0.5);
+      },
+    },
+    loop: {
+      right: (o) => {
+        o.at.copy(cord.loop);
+        o.from = o.to = 'pinch';
+        o.mix = 0;
+        aim(F.set(-0.25, 0.9, 0.3), T.set(0, -0.3, 1), o.q);
+        o.arm.set(0.55, -0.9, -0.45);
       },
     },
     smoker: {

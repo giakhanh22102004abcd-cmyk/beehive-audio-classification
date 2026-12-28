@@ -24,7 +24,8 @@ import { TAU, clamp, lerp, seeded, tile } from '../kit.js';
      sick   a brood disease: caps sunken or holed, larvae yellow and brown, gaps everywhere
      mite   the healthy comb with mites on some of the bees
      dead   the healthy comb, and dead bees before the door
-     empty  the colony gone: no bee, no honey, hardly any brood, and the silk and droppings of wax moth larvae */
+     empty  the colony gone: no bee, no honey, hardly any brood, and the silk and droppings of wax moth larvae
+   And one that no hive shows, only the pictures of how the microphone is put in: drawn, a clean comb that nobody has used yet. */
 export const COMBS = ['ok', 'lost', 'sick', 'mite', 'dead', 'empty'];
 export const NEST = { u: -0.056, v: -0.034, r: 0.021 }; // where the queen laid last, from the middle of the comb
 export const CAPS = { u: 0.088, v: -0.058 }; // a patch of caps, clear of the queen and of where she laid last
@@ -71,6 +72,7 @@ function contents(kit, look) {
       else if (k === 'brood')
         k = q < 0.17 ? 'open' : q < 0.31 ? 'rotten' : q < 0.44 ? 'sunken' : q < 0.55 ? 'holed' : 'brood';
     }
+    if (look === 'drawn') k = 'open';
     if (look === 'empty') {
       // a colony that leaves drinks its honey first; a little pollen and a few caps are what stays
       if (k === 'pollen') k = q < 0.4 ? 'pollen' : 'open';

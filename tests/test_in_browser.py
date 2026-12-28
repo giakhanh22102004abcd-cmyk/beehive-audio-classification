@@ -1816,10 +1816,10 @@ def test_the_hands_do_every_movement(visitor):
       const D = JSON.parse(document.querySelector('#hv-data').textContent), here = document.createElement('div');
       here.style.cssText = 'position:fixed;left:0;top:0;width:60px;height:60px';
       document.body.append(here);
-      const { mountHive, MOVES } = await import(new URL(`hive/hive3d.js${D.files.hive}`, document.baseURI)), said = {},
+      const { mountHive } = await import(new URL(`hive/hive3d.js${D.files.hive}`, document.baseURI)), said = {},
         hive = await mountHive(here, { base: 'hive/', tag: D.files.hive, near: true, view: 'ready' });
       await hive.ready;
-      for (const view of [...'ready smoke lid first lift sun flip back'.split(' '), 'comb', 'closed']) {
+      for (const view of 'ready smoke lid first lift sun flip back comb closed put notch box'.split(' ')) {
         hive.go(view);
         await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
         said[view] = hive.hands().join(' ');
@@ -1827,4 +1827,5 @@ def test_the_hands_do_every_movement(visitor):
       return said;
     }""")
     both = "left right"
-    assert seen == {"ready": "", "smoke": "right", "lid": both, "first": both, "lift": both, "sun": both, "flip": both, "back": "right", "comb": both, "closed": ""}
+    assert seen == {"ready": "", "smoke": "right", "lid": both, "first": both, "lift": both, "sun": both, "flip": both, "back": "right", "comb": both, "closed": "",
+                    "put": both, "notch": "right", "box": "right"}

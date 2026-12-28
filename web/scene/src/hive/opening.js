@@ -11,6 +11,8 @@ import { clamp, ease, smooth } from '../kit.js';
 export const ORDER = ['lid', 'inner', 'first', 'gap', 'up', 'show', 'tilt', 'flip'];
 /** The eight movements the page explains, one after the other. */
 export const MOVES = ['ready', 'smoke', 'lid', 'first', 'lift', 'sun', 'flip', 'back'];
+/** The last three of the five on the day the microphone is put in: only pictures are taken of them (stills.py); the first two are in bench.js. */
+export const FIT = ['put', 'notch', 'box'];
 export const TILT = 0.62; // how far the frame leans back for the sun to reach the floor of its cells
 
 const pose = (...open) => Object.fromEntries(ORDER.map((k) => [k, open.includes(k) ? 1 : 0])),
@@ -25,6 +27,9 @@ const pose = (...open) => Object.fromEntries(ORDER.map((k) => [k, open.includes(
     eggs: pose(...OUT, 'tilt'),
     flip: pose(...OUT, 'flip'),
     back: pose(),
+    put: pose('lid', 'inner', 'first', 'gap', 'up'),
+    notch: pose('lid', 'inner'),
+    box: pose(),
     closed: pose(),
     door: pose(),
     porch: pose(),
@@ -36,6 +41,7 @@ const pose = (...open) => Object.fromEntries(ORDER.map((k) => [k, open.includes(
     lift: { ...POSES.lift, up: 0.7 },
     flip: { ...POSES.flip, flip: 0.42 },
     back: pose('lid', 'inner'),
+    put: { ...pose('lid', 'inner', 'first', 'gap'), up: 0.62 },
   },
   LAST = { lid: 1.7, inner: 1.6, first: 2.1, gap: 0.8, up: 1.5, show: 1.1, tilt: 1.1, flip: 3 }, // seconds a movement takes
   // before some parts move, a tool has work to do; [seconds, what the tools do]
@@ -84,7 +90,7 @@ function track(keys) {
  * ``parts``: cover and inner (groups that sit at rest where they were built), first (the frame that leaves first); ``middle``: middle.js, whose
  * ``inHand(pose, x, y, u)`` gives a place on the middle frame as it is held in that pose; ``neighbour()``: where the frame beside it hangs.
  */
-export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neighbour, nest }) {
+export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neighbour, cord, nest }) {
   const z = kit.size,
     at = middle.inHand;
   const cur = pose(),
@@ -213,7 +219,7 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neigh
     egg = at(POSES.eggs, z.combT / 2, k + nest.v, nest.u),
     beam = ray(egg.clone().addScaledVector(V.copy(sunFrom).normalize(), 1.1).toArray(), egg.toArray(), 0.034, 0.11);
   middle.mid.add(...Object.values(own));
-  const hold = holds({ kit, parts, middle, neighbour, tools, cur }),
+  const hold = holds({ kit, parts, middle, neighbour, tools, cord, cur }),
     // what the hands are at while a part moves or a tool is at work; a frame that is out stays in them
     HANDS = {
       lid: hold.lid,
@@ -225,6 +231,9 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neigh
       loosen2: hold.tool,
       smoke: hold.smoker,
       calm: hold.smoker,
+      put: hold.mid,
+      notch: hold.notch,
+      box: hold.loop,
     },
     FREE = {};
   let view = 'ready',
@@ -235,6 +244,7 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neigh
     inHand = FREE, // what they were asked to hold, and whether they do
     held_ = false;
   const handsAt = (act, still) => {
+    if (FIT.includes(view)) return HANDS[view];
     if (!MOVES.includes(view)) return cur.up > 0.6 ? hold.mid : FREE;
     if (/^(up|show|tilt|flip)/.test(act) || (cur.up > 0 && !act)) return hold.mid;
     if (still) return HANDS[{ lid: 'inner', back: 'calm' }[view] || view] || FREE;
@@ -341,7 +351,7 @@ export function mountOpening({ kit, slotX, firstX, sunFrom, parts, middle, neigh
         held_ = hands.run(dt * hurry, inHand, still);
       }
       const show = still
-        ? { first: ['first'], lift: ['up'], sun: ['tilt'], flip: ['flip'] }[view] || []
+        ? { first: ['first'], lift: ['up'], sun: ['tilt'], flip: ['flip'], put: ['down'] }[view] || []
         : MOVES.includes(view)
           ? {
               lid: ['lid'],

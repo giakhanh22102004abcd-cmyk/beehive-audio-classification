@@ -302,6 +302,7 @@ Dùng cho mục *Mở tổ* của trang và mục 6 đến 8 của [hướng d�
 - **Đọc tới đâu.** Książek đọc toàn văn. Terenzi mới đọc phần nói về chỗ đặt micro. Bảng pin của Lapp đọc qua công cụ đọc trang, trên bản thảo đã được nhận đăng.
 - **Phép tính pin và thẻ.** Mỗi giờ năm phút là hai giờ một ngày: 224 giờ chia hai được 112 ngày. Máy vẫn tốn điện lúc nghỉ và trong tổ nóng hơn trong phòng, nên trang nói "chừng ba tháng". WAV 16 kHz, 16 bit, một kênh là 1,92 MB một phút, 230 MB một ngày; thẻ 32 GB chứa 138 ngày.
 - **Với Nghe Tổ.** Trang từng vẽ cả máy ghi nằm trong khung mà không nói lấy thẻ ra sao; làm đúng như thế thì mỗi lần lấy thẻ lại phải mở tổ. Nay phần hướng dẫn nói rõ: micro ở trong, pin và thẻ ở ngoài. Nhóm chưa ráp thử bộ nào.
+- **Phần nhóm tự đặt, không có nguồn:** năm động tác đặt micro trong hướng dẫn (cắt ô trên một cầu trống, ghim dây trên thanh trên, khía rãnh ở mép thùng, để dây võng dưới hộp, chọn ngày ấm và chờ ong phủ kín cầu rồi mới ghi tiếng khỏe). Chưa làm thử trên tổ thật.
 - **Một điều phải để ý.** Cũng bài 2025 thấy hai dải quan trọng nhất để đoán *giờ trong ngày* là quanh 100–150 Hz và 300–500 Hz. Dải thứ hai trùng với dải mà mô hình của Nghe Tổ dựa vào nhiều nhất (300–600 Hz). Đó là thêm một lý do để kết luận theo cả ngày, không theo một giờ.
 
 ### 28. Máy ghi tự chỉnh âm lượng: bảng thông số của MAX9814

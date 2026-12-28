@@ -2637,6 +2637,53 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   text-underline-offset: 3px;
 }
 
+/* the microphone goes in: five pictures, one movement each */
+.fd-fit {
+  margin-top: 40px;
+  padding-top: 28px;
+  border-top: 1px solid var(--line);
+}
+.fd-fit > h3 {
+  margin-bottom: 18px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.fd-fit > ol {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 26px 20px;
+  margin-bottom: 20px;
+  padding: 0;
+  list-style: none;
+  counter-reset: fit;
+}
+.fd-fit li {
+  counter-increment: fit;
+}
+.fd-fit img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 4;
+  object-fit: cover;
+  border-radius: 12px;
+  background: #3b3128;
+}
+.fd-fit h4 {
+  margin: 12px 0 5px;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.fd-fit h4::before {
+  content: counter(fit) ". ";
+  color: var(--muted);
+}
+.fd-fit a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 /* ---- reminders */
 .fd-alert {
   display: grid;
@@ -3105,6 +3152,19 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-steps img {
     aspect-ratio: 2 / 1;
   }
+  .fd-fit > ol {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .fd-fit li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 16px;
+    align-items: center;
+  }
+  .fd-fit h4 {
+    margin-top: 0;
+  }
   .fd-alert {
     grid-template-columns: minmax(0, 1fr);
     gap: 36px;
@@ -3186,6 +3246,20 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   .fd-visit__scene {
     height: 74svh;
     min-height: 0;
+  }
+}
+@media (max-width: 639px) {
+  .fd-fit > ol {
+    gap: 28px;
+  }
+  .fd-fit li {
+    display: block;
+  }
+  .fd-fit img {
+    aspect-ratio: 16 / 9;
+  }
+  .fd-fit h4 {
+    margin-top: 12px;
   }
 }
 @media (max-width: 767px) {
@@ -3672,6 +3746,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 /* large letters, as at the end of base.css */
 :where(html[data-big]) :is(.fd-voice, .fd-bars) p {
   flex-wrap: wrap;
+}
+:where(html[data-big]) .fd-fit li {
+  grid-template-columns: minmax(0, 1fr);
 }
 :where(html[data-big]) .fd-rest summary b {
   flex: none;

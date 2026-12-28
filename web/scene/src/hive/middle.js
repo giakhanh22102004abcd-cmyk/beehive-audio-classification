@@ -19,8 +19,9 @@ export const OUT = { turn: -0.98, side: 0.03, up: 0.285, back: 0.035, high: 0.16
 export function middleFrame({ kit, mat, slotX, comb, closeUp }) {
   const z = kit.size,
     mid = new Group(),
-    part = (n) => piece(kit, mat, n);
-  mid.add(part('frame'), part('recorder'), part('recorder_cloth'), ...brand(z.rec, z.recZ));
+    part = (n) => piece(kit, mat, n),
+    cage = new Group().add(part('recorder'), part('recorder_cloth'), ...brand(z.rec, z.recZ)); // the microphone in its wire cage
+  mid.add(part('frame'), cage);
   // from afar the middle comb is a picture with a window cut for the recorder; close by it is some three thousand cells a side
   const flat = new MeshStandardMaterial({ map: kit.comb, normalMap: kit.combN, roughness: 0.58, vertexColors: true }),
     cut = [z.rec[1] + 0.0022, z.recZ - z.rec[2] - 0.0022].map((x) => x.toFixed(5));
@@ -142,6 +143,7 @@ export function middleFrame({ kit, mat, slotX, comb, closeUp }) {
   }
   return {
     mid,
+    cage,
     hold,
     grip,
     out,

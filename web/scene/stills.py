@@ -44,9 +44,16 @@ def move(name: str) -> tuple:
     return ((900, 920), ROOM, f"mountHive(h,{{near:true,view:'{name}',state:'alarm',comb:'ok',queen:true}})")
 
 
+def fit(step: int) -> tuple:
+    """One of the five on the day the microphone is put in: two at the table (src/bench.js), three at the hive."""
+    if step < 3:
+        return ((800, 640), ROOM, f"mountBench(h,{{step:'{('cage', 'cord')[step - 1]}'}})")
+    return ((800, 640), ROOM, f"mountHive(h,{{near:true,view:'{('put', 'notch', 'box')[step - 3]}',state:'off',comb:'drawn',queen:false}})")
+
+
 ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css
 MOVES = ("ready", "smoke", "lid", "first", "lift", "sun", "flip", "back")
-STILL = {f"move-{k}" for k in MOVES}  # taken as a reader sees them who asked for no motion
+STILL = {f"move-{k}" for k in MOVES} | {f"fit-{n}" for n in range(1, 6)}  # taken as a reader sees them who asked for no motion
 GRASS = ("yard", "yard-zones", "step-3", "lock", "place")  # every blade costs bytes: these are kept smaller, or a phone on a weak line waits for them
 
 
@@ -60,6 +67,7 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     "yard-zones": ((1200, 1300), SKY, f"mountYard(h,{{{zones()},el:.56,az:.18}})"),
     **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite", "dead", "empty")},  # what an opened hive can look like
     **{f"move-{k}": move(k) for k in MOVES},
+    **{f"fit-{n}": fit(n) for n in range(1, 6)},
     "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
     "place": ((1200, 500), SKY, "mountPlace(h,{el:.2,az:.26,fov:14,bees:8,safe:()=>[14,120,1186,486]})"),  # an engine too near, and three times as far

@@ -123,9 +123,9 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
       'sheet fd-paper--mount',
       `<h1>Ngày đặt máy</h1><ol class="fd-mount__where">${[
         [
-          'step-1',
+          'fit-3',
           'Micro giữa thùng, hộp ngoài vách',
-          'Gắn khung lưới có micro vào giữa cầu ở giữa thùng, sát dưới thanh trên. Luồn dây ra, pin và thẻ ở ngoài.',
+          'Gắn khung lưới có micro vào một cầu trống, hạ vào giữa thùng. Dây ra theo rãnh ở mép thùng, võng xuống rồi mới lên hộp.',
         ],
         [
           'place',
@@ -139,7 +139,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         'Trời khô ráo, lặng gió, và còn khô ít nhất nửa ngày nữa.',
         'Đã tắt máy nổ, máy bơm, loa ở gần.',
         'Đã mở tổ, thấy ong chúa và trứng mới.',
-        'Đã đậy nắp, ong đã yên lại.',
+        'Ong đã phủ kín cầu có micro; đã đậy nắp, ong đã yên.',
         'Máy đang ghi, giờ trên máy đúng.',
       ]
         .map((x) => `<li><i></i>${x}</li>`)

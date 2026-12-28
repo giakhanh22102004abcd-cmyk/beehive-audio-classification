@@ -107,6 +107,26 @@ export function hiveViews({ z, middle, slotX, closeUp, face, REST }) {
       light: 0.5,
     }),
     back: () => ({ at: B.set(0.03, 0.42, -0.04).clone(), az: 0.9, el: 0.38, fov: 26, w: 1.0, h: 0.95, light: 0.9 }),
+    // ---- and three of the day the microphone is put in
+    put: () => ({ at: B.set(0.02, 0.56, 0).clone(), az: 0.95, el: 0.27, fov: 25, w: 0.8, h: 0.66, light: 0.62 }),
+    notch: () => ({
+      at: B.set(z.W / 2 - 0.03, z.topZ - 0.012, -0.1).clone(),
+      az: 0.98,
+      el: 0.52,
+      fov: 24,
+      w: 0.34,
+      h: 0.25,
+      light: 0.4,
+    }),
+    box: () => ({
+      at: B.set(z.W / 2, 0.345, -0.085).clone(),
+      az: 1.08,
+      el: 0.16,
+      fov: 24,
+      w: 0.44,
+      h: 0.32,
+      light: 0.5,
+    }),
     porch: () => ({ at: B.set(0.03, 0.09, 0.4).clone(), az: 0.5, el: 0.5, fov: 24, w: 0.5, h: 0.34, light: 0.36 }),
   };
 

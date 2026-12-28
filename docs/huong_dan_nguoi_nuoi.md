@@ -25,11 +25,25 @@
 <img src="../web/static/hive/step-1.webp" width="560" alt="Khung gỗ nhỏ bọc lưới thép gắn sát thanh trên của cầu, micro treo bên trong, ong đi quanh trên bánh tổ">
 
 1. Chỉnh máy ghi trước: mỗi giờ ghi năm phút, lưu tệp WAV. Máy tự chỉnh âm lượng cũng được: đã thử bằng máy tính, không hại.
-2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác). Gắn khung lưới có micro bên trong vào giữa cầu ở giữa thùng, chỗ ong nuôi con, sát dưới thanh trên.
+2. Mở tổ theo [tám động tác ở mục 6](#6-mở-tổ-tám-động-tác). Gắn khung lưới có micro bên trong vào giữa cầu ở giữa thùng, chỗ ong nuôi con, sát dưới thanh trên; năm hình làm mẫu ở ngay dưới.
 3. Luồn dây ra, để hộp pin và thẻ nhớ ngoài vách, chỗ khô. Về sau lấy thẻ, thay pin không phải mở tổ.
 
 ✅ *Đúng khi:* Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
 ❌ *Hay sai:* Micro không bọc lưới, hay lưới lâu không cạo: ong trét keo bịt mất, đèn sai mà máy không tự biết ([câu 37 phần phản biện](phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)). Tháng sau đổi sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
+
+**Đặt micro vào thùng: năm động tác**
+
+| Động tác | Làm thế nào |
+| --- | --- |
+| <img src="../web/static/hive/fit-1.webp" width="300" alt="Hai tay đặt khung gỗ nhỏ bọc lưới, có micro bên trong, vào ô đã cắt trên một cầu trống nằm trên bàn"> | **1. Gắn khung lưới vào cầu**<br>Làm ở nhà. Lấy một cầu đã xây mà đang trống: không ong, không con non. Cắt một ô vừa khung lưới, sát dưới thanh trên, rồi bắt vít giữ lại. |
+| <img src="../web/static/hive/fit-2.webp" width="300" alt="Ngón tay ấn sợi dây đen nằm dọc mặt thanh trên của cầu, dây buông xuống ở đầu thanh"> | **2. Ghim dây dọc thanh trên**<br>Cho dây chui lên mặt thanh trên, chạy thẳng ra đầu thanh. Ghim hai ba chỗ cho khỏi vướng tay, đừng siết chặt. |
+| <img src="../web/static/hive/fit-3.webp" width="300" alt="Hai tay hạ cầu có micro thẳng xuống giữa thùng đang mở, mũi tên chỉ xuống"> | **3. Hạ cầu vào giữa thùng**<br>Chọn ngày ấm, đàn đông ong. Mở tổ theo [tám động tác](#6-mở-tổ-tám-động-tác), đẩy các cầu ra, hạ cầu có micro vào giữa chỗ ong nuôi con. |
+| <img src="../web/static/hive/fit-4.webp" width="300" alt="Ngón tay ấn dây nằm lọt vào rãnh ở mép thùng"> | **4. Khía một rãnh cho dây**<br>Khía rãnh nông ở mép thùng, ấn dây nằm lọt trong đó. Nắp đậy xuống không đè dây, ong không chui ra được. |
+| <img src="../web/static/hive/fit-5.webp" width="300" alt="Tay kéo dây võng xuống dưới hộp máy treo ngoài vách; dây đi lên vào đáy hộp"> | **5. Để dây võng dưới hộp**<br>Treo hộp sát dưới mép nắp cho khỏi mưa. Dây võng xuống rồi mới vòng lên đáy hộp: nước mưa nhỏ ở chỗ võng, không chảy vào máy. |
+
+Xong thì đậy nắp, ghi thử một phút rồi nghe lại. Trời lạnh hay đàn yếu thì để dịp khác: cầu trống chen vào giữa làm con non bị lạnh. Vài hôm sau, khi ong đã phủ kín cầu này, hãy ghi tiếng lúc khỏe.
+
+*Vỏ gỗ bọc lưới giữa khung cầu là theo [một nghiên cứu năm 2025](https://doi.org/10.3390/s25144424); năm động tác do nhóm soạn, chưa làm thử trên tổ thật.*
 
 **Chỗ có ồn không?** Máy nổ, máy bơm, loa hay đường xe sát thùng làm đèn sai mà máy không tự biết ([câu 38 phần phản biện](phan_bien.md#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không)). Trước khi đặt hẳn, ghi thử một phút lúc đang ồn rồi nghe lại. Trên trang, cuối mục **Đặt máy** có ba tiếng mẫu để so: *chỗ yên*, *quá gần*, *vừa đủ xa*. Nghe tiếng mẫu và bản ghi thử trên cùng một điện thoại, vì loa nhỏ nuốt bớt tiếng máy nổ; mất mạng vẫn nghe được.
 

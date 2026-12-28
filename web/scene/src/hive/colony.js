@@ -176,7 +176,7 @@ export function colony({ kit, bee, middle, hasQueen, closeUp, touch, face, REST,
   /** ``eye``: where the camera is, as the frame sees it; ``px``: how long a bee is on the picture at a distance; ``lean``: what a slow machine is spared. */
   function draw(eye, px, lean) {
     for (const s of [many, small, full.worker, full.queen]) s?.begin();
-    const here = middle.look === 'empty' ? [] : walkers, // a box that its bees have left
+    const here = middle.look === 'empty' || middle.look === 'drawn' ? [] : walkers, // a box that its bees have left, a comb that is still to go in
       row = [];
     for (const b of here)
       if (b.f * eye.x > -0.002) row.push([Math.hypot(eye.x - b.f * face, eye.y - b.v, eye.z - b.u), b]);
