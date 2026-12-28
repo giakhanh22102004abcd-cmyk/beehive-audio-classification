@@ -10,6 +10,7 @@ python -m pytest --noconftest tests/test_docs.py         # riêng tài liệu, v
 # trang trong một trình duyệt thật, dùng thử như người nuôi, khoảng một phút rưỡi
 pip install -e ".[web,dev,browser]" && python -m playwright install --with-deps chromium
 python -m pytest tests/test_in_browser.py
+BAM_BUA=1000 python -m pytest tests/test_in_browser.py -k whatever   # bấm bừa một nghìn lần ở mỗi cỡ màn hình, tìm chỗ gãy; mỗi lần đi một đường khác
 ```
 
 | Phần | Tệp | Giữ điều gì |

@@ -396,6 +396,53 @@ def test_a_keeper_goes_from_the_red_hive_to_what_must_be_done(visitor, size):
     expect(box).to_contain_text("mở xem lại")
 
 
+ANYTHING = """async ([seed, presses]) => {   // presses, moves and fills in whatever is in reach, on a way that begins with the seed
+  let x = seed;
+  const dice = () => (x = (x * 48271) % 2147483647) / 2147483647, one = (list) => list[Math.floor(dice() * list.length)], way = [], wrong = [];
+  const note = (what) => wrong.push(`${what}, after: ${way.slice(-6).join(' > ')}`), root = document.documentElement;
+  addEventListener('error', (e) => note(e.message));
+  addEventListener('unhandledrejection', (e) => note(String(e.reason)));
+  window.open = () => null;
+  window.print = () => {};
+  window.confirm = () => true;
+  const reach = (e) => {
+    const s = getComputedStyle(e), r = e.getBoundingClientRect();
+    return !e.disabled && r.width > 1 && r.height > 1 && s.visibility !== 'hidden' && s.pointerEvents !== 'none' && !e.closest('[inert]');
+  };
+  while (way.length < presses && !wrong.length) {
+    const all = [...(document.querySelector('dialog[open]') || document).querySelectorAll('button, summary, select, textarea, a[href^="#"], input:not([type=file])')].filter(reach), e = one(all);
+    way.push(`${e.tagName} ${(e.innerText || e.getAttribute('aria-label') || e.value || e.className).trim().replace(/\\s+/g, ' ').slice(0, 40)}`);
+    if (e.tagName === 'SELECT') e.selectedIndex = Math.floor(dice() * e.options.length);
+    else if (e.type === 'range') e.value = +e.min + dice() * (e.max - e.min);
+    else if (e.tagName === 'TEXTAREA' || /^(text|number|time|search)$/.test(e.type)) e.value = one(['', 'Tổ 5', '-3', '07:30', '99999', '<b>x</b>', 'khu Đồi/1', '0,5']);
+    else e.click();
+    if (/^(SELECT|INPUT|TEXTAREA)$/.test(e.tagName)) for (const kind of ['input', 'change']) e.dispatchEvent(new Event(kind, { bubbles: true }));
+    await new Promise((on) => setTimeout(on, dice() < 0.2 ? 60 : 0));
+    if (way.length % 10) continue;
+    if (root.scrollWidth > root.clientWidth + 1) note('something sticks out at the side');
+    const odd = [...document.querySelectorAll('main *')].find((n) => !n.childElementCount && /undefined|NaN|\\[object/.test(n.textContent) && n.getClientRects().length);
+    if (odd) note(`"${odd.textContent.slice(0, 60)}" is to be read`);
+  }
+  return wrong;
+}"""
+
+
+@pytest.mark.skipif(not os.environ.get("BAM_BUA"), reason="BAM_BUA=1000 presses a thousand times at random; left out on GitHub, because no two walks are quite the same")
+@pytest.mark.parametrize("trial", [True, False], ids=["trại thử", "trại ví dụ"])
+@pytest.mark.parametrize("size", [(360, 640), (820, 1180), (1366, 768)], ids=str)
+def test_whatever_is_pressed_in_whatever_order(visitor, size, trial):
+    """Nothing breaks, nothing sticks out, no word of a program comes to the surface, and the page opens again afterwards. Without a graphics card, for the
+    scenes drawn in software would take ten times as long as all the rest."""
+    page = visitor(size, extra=NO_CARD)
+    if trial:
+        page.locator("[data-farm='own']").click()
+        page.locator("[data-trial-on]").click()
+        expect(page.locator("[data-trial]")).to_be_visible()
+    assert page.evaluate(ANYTHING, [sum(size) + trial, int(os.environ["BAM_BUA"])]) == []
+    page.reload()
+    page.wait_for_function("document.querySelector('[data-today-sum]')?.textContent")
+
+
 VOICE = """(() => {   // a phone with a Vietnamese voice; window.said keeps what it has said, and it has always just finished
   window.said = [];
   window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
@@ -1468,12 +1515,14 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
     monkeypatch.setattr(test_station, "NOW", NOW)
     test_station.fill(tmp_path, "Khu A/To 1", [0.2] * 14, last=NOW)
     test_station.fill(tmp_path, "Khu B/To 2", [0.2] * 2 + [0.9] * 12, last=NOW)
+    test_station.fill(tmp_path, "Khu B/To 3", [0.2] * 12, last=NOW - timedelta(days=2))        # its recorder has stopped
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         port = s.getsockname()[1]
     sent: list = []
     Station(tmp_path, test_station.Reasoning(), {"phone": sent.append}, now=lambda: NOW, morning=None, page=f"http://127.0.0.1:{port}").scan()
-    assert [m["title"] for m in sent] == ["Tổ 2, khu B: ong chúa có vấn đề"]
+    sent.sort(key=lambda m: m["title"])
+    assert [m["title"] for m in sent] == ["Tổ 2, khu B: ong chúa có vấn đề", "Tổ 3, khu B: không có bản ghi"]
     monkeypatch.setenv("NGHE_TO_TRAI", str(tmp_path))
     monkeypatch.setenv("NGHE_TO_DIA_CHI", "http://192.168.1.23:8000")   # as scripts/tram.py learns it from the yard's network
     code, ticket = keys(tmp_path).values()
@@ -1507,7 +1556,8 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
             page.wait_for_timeout(100)
         assert sounds and set(sounds) <= {200, 206}, served
         page.click("[data-farm='own']")
-        assert "Tổ 1" not in page.locator("[data-today-rows]").inner_text()
+        rows = " ".join(page.locator("[data-today-rows]").inner_text().split())
+        assert "Tổ 1" not in rows and rows.index("Ong chúa có vấn đề: 1 tổ") < rows.index("Máy không nghe được tổ: 1 tổ") < rows.index("Tổ 3 · Khu B Không có bản ghi mới từ")
         page.locator("[data-door-go]").click()   # on the station's own computer: the way in for the phones, as a code and on the labels
         door = page.locator("[data-door]")
         expect(door).to_contain_text(f"Hoặc gõ http://192.168.1.23:8000 vào trình duyệt, rồi nhập mã {code[:3]} {code[3:]}")
@@ -1516,7 +1566,7 @@ def test_a_tap_on_the_stations_message_opens_that_very_hive(visitor, tmp_path, m
         page.click("[data-more] summary")
         page.locator("[data-print='labels']:visible").click()
         page.wait_for_function("window.printed === 1")
-        assert page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => c.dataset.to)") == [f"http://192.168.1.23:8000/?to={k}#mo-to" for k in ("khua/to1", "khub/to2")]
+        assert page.eval_on_selector_all(".fd-label__code", "all => all.map((c) => c.dataset.to)") == [f"http://192.168.1.23:8000/?to={k}#mo-to" for k in ("khua/to1", "khub/to2", "khub/to3")]
 
         # what is found in the hive goes to the station, and from there to every other phone: nobody opens it a second time
         page.locator("[data-visit] h3 [data-step-go='4']").click()
