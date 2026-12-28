@@ -151,7 +151,7 @@ def lights(browser, port: int) -> None:
 def sheet(browser, port: int, which: str = "sheet", name: str = "to-treo-o-trai.pdf") -> None:
     """The page's own sheets (web/static/paper.js), for a keeper who has no page open yet. The title ends in a mark of the words on the
     sheet, so that a test can tell a file that has fallen behind the page (tests/test_in_browser.py)."""
-    context = browser.new_context(locale="vi-VN", reduced_motion="reduce")
+    context = browser.new_context(locale="vi-VN", reduced_motion="reduce", bypass_csp=True)   # the page itself forbids code made out of text, by which this waits
     context.add_init_script("window.print = () => { window.printed = true; }")
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{port}/index.html")

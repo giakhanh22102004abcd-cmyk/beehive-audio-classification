@@ -24,3 +24,5 @@ BAM_BUA=1000 python -m pytest tests/test_in_browser.py -k whatever   # bấm b�
 | **Học và chấm** | `test_models.py`, `test_features_env.py`, `test_audio_store.py`, `test_download.py`, `test_protocols_eval.py`, `test_field_report.py` | Tổ đem chấm không lọt vào phần học; luật chấm trại thật |
 
 `conftest.py` dựng dữ liệu giả để chạy nhanh, `broken.py` dựng tệp WAV hỏng đủ kiểu, `mau_nghe.json` giữ câu trả lời đúng cho các bản ghi mẫu.
+
+**Bộ thử cũng được đem thử.** Ngày 28/12/2026, mã của trạm bị sửa sai ở 60 chỗ chọn ngẫu nhiên, mỗi lần một chỗ: đổi dấu so sánh, đổi *và* thành *hoặc*, lệch một con số. Các phép thử của trạm nhận ra 40 chỗ. Trong những chỗ lọt lưới, chín chỗ có thể làm hại người dùng, như sổ dự phòng rỗng hay tin báo đổ chuông lúc nửa đêm; nay chỗ nào cũng có phép thử, và cả chín đều bị nhận ra. Những chỗ còn lại là con số tinh chỉnh, dòng in ra màn hình, hay ranh giới đúng một phút.

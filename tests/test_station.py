@@ -586,6 +586,17 @@ def test_a_file_without_a_date_in_its_name_is_heard_once(tmp_path):
     assert heard == [0.02, 0.09]
 
 
+def test_since_when_counts_back_to_the_last_calm_hour():
+    """Green, then twenty hours in which the day's score climbs over both lines: the reason counts the lit hours, not the calm ones nor the thin ones before."""
+    marks = [{"t": (NOW - timedelta(days=9, hours=k)).isoformat(timespec="minutes"), "score_raw": 0.2, "mark": True} for k in range(12)]
+    day = [{"t": (NOW - timedelta(hours=59 - k)).isoformat(timespec="minutes"), "score_raw": 0.2 if k < 40 else 1.2, "mark": False} for k in range(60)]
+    series, least = monitor(marks + day, RULES)["series"], RULES["monitor_min_recordings"]
+    lit = [s["recordings"] >= least and s["level"] != "queenright" for s in series]
+    first = len(lit) - lit[::-1].index(False)
+    hours = (datetime.fromisoformat(series[-1]["t"]) - datetime.fromisoformat(series[first]["t"])).total_seconds() / 3600
+    assert 10 < hours < 20 and keeper.lit_for(series, least) == round(hours)
+
+
 def test_since_when_is_said_in_hours_then_in_days():
     assert [keeper.since(h) for h in (0, 1, 2, 47, 48, 71, 72, 240)] == ["hôm nay", "hôm nay", "2 giờ nay", "47 giờ nay", "2 ngày nay", "2 ngày nay", "3 ngày nay", "10 ngày nay"]
 
@@ -631,7 +642,11 @@ def test_a_spoiled_notebook_is_replaced_by_the_day_before(yard):
     tomorrow = NOW + timedelta(days=1)
     record(yard / "Tổ 4" / f"{tomorrow - timedelta(minutes=10):%Y%m%d_%H%M%S}.wav", 0.9, tomorrow)
     station(yard, sent, tomorrow).scan()
-    assert (yard / SPARE).is_file()
+    spare = (yard / SPARE).read_bytes()
+    os.utime(yard / SPARE, (tomorrow.timestamp(),) * 2)   # laid aside this morning
+    record(yard / "Tổ 1" / f"{tomorrow - timedelta(minutes=9):%Y%m%d_%H%M%S}.wav", 0.2, tomorrow)
+    station(yard, sent, tomorrow).scan()
+    assert (yard / SPARE).read_bytes() == spare and len(json.loads(spare)["hives"]["Tổ 4"]["entries"]) == 17   # one a day: what goes wrong today does not reach it
     (yard / BOOK).write_text('{"hives": {"Tổ 4": {"entr', encoding="utf-8")
     s = station(yard, sent, tomorrow)
     assert s.book["hives"]["Tổ 4"]["told"] == "alarm" and len(s.book["hives"]["Tổ 4"]["entries"]) == 17   # what has been told is known at once

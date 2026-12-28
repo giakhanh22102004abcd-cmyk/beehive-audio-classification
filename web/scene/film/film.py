@@ -284,7 +284,7 @@ def main(args: list[str]) -> None:
 
 def sheet(browser, port: int) -> None:
     """The page's own sheet of what to do when the comb says that the queen is gone, as a phone shows it."""
-    context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="vi-VN", reduced_motion="reduce", service_workers="block")
+    context = browser.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="vi-VN", reduced_motion="reduce", service_workers="block", bypass_csp=True)
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{port}/index.html#mo-to")
     page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
