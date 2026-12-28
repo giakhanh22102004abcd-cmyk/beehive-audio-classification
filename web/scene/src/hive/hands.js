@@ -114,7 +114,12 @@ function glove(skin) {
         vec3 run = abs(dFdx(above) * dFdy(vRest) - dFdy(above) * dFdx(vRest)); // which way the seam goes here: along a finger, or around its end
         float thread = near * exp(-pow((abs(above) - 0.0014) / 0.0003, 2.0)) * smoothstep(0.14, 0.2, abs(fract((run.y > run.z ? vRest.y : vRest.z) * 400.0) - 0.5)),
           crease = (1.0 - cloth) * smoothstep(0.0006, 0.0002, px) * exp(-pow(bend / 0.0046, 2.0)) * smoothstep(0.35, 0.95, 0.5 + 0.5 * sin(bend * 2600.0 + 5.0 * wild));
-        diffuseColor.rgb *= mix(0.84 + 0.32 * broad, 1.0, cloth) * (1.0 - 0.5 * groove) * (1.0 - 0.34 * crease);
+        // the canvas gathers in rings behind the elastic and hangs in long slanting folds further up; dust stays in between
+        vec3 arm = vRest - vec3(0.036, 0.0, 0.012);
+        float ring = n3(vec3(arm.x * 38.0, arm.y * 150.0 + 2.2 * n3(arm * 45.0), arm.z * 38.0)), hang = n3(vec3(arm.x * 95.0 + arm.y * 40.0, arm.y * 20.0, arm.z * 95.0 - arm.y * 40.0)),
+          fold = 1.0 - abs(2.0 * mix(ring, hang, smoothstep(0.075, 0.125, arm.y)) - 1.0);
+        fold *= fold * smoothstep(0.052, 0.06, arm.y);
+        diffuseColor.rgb *= mix(0.84 + 0.32 * broad, 0.8 + 0.2 * fold + 0.1 * n3(vRest * 60.0), cloth) * (1.0 - 0.5 * groove) * (1.0 - 0.34 * crease);
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.17, 0.075, 0.02), (1.0 - cloth) * 0.45 * smoothstep(0.6, 0.85, n3(vRest * 330.0 + 9.0)) * smoothstep(0.45, 0.75, broad)); // glue of the bees
         diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.52, 0.36), 0.85 * thread);
         diffuseColor.a = opacity * smoothstep(0.12, 0.95, vColor.a); // the sleeve is gone before it ends`,
@@ -124,9 +129,9 @@ function glove(skin) {
         `#include <normal_fragment_maps>
         { float weave = 0.5 * (sin(vRest.y * 9000.0) + sin(atan(vRest.x - 0.036, vRest.z - 0.012) * 250.0));
           float grain = mix(n3(vRest * 2600.0) * 0.4 * smoothstep(0.00022, 0.0001, px) + wild * 0.6 * smoothstep(0.0006, 0.00025, px),
-            weave * smoothstep(0.0003, 0.00014, px), cloth) - 2.6 * groove + 1.1 * thread - 1.7 * crease;
+            weave * smoothstep(0.0003, 0.00014, px), cloth) - 2.6 * groove + 1.1 * thread - 1.7 * crease + 15.0 * cloth * fold;
           vec3 a = dFdx(vViewPosition), b = dFdy(vViewPosition), r1 = cross(b, normal), r2 = cross(normal, a); float det = dot(a, r1);
-          vec3 g = sign(det) * (dFdx(grain) * r1 + dFdy(grain) * r2) * mix(0.00016, 0.00007, cloth);
+          vec3 g = sign(det) * (dFdx(grain) * r1 + dFdy(grain) * r2) * mix(0.00016, 0.00007 * smoothstep(0.05, 0.5, dot(normal, normalize(vViewPosition))), cloth); // no fold turns away from the eye at the rim
           normal = normalize(abs(det) * normal + g); }`,
       );
   };

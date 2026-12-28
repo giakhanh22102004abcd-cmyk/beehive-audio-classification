@@ -22,7 +22,7 @@
 | `src/hive/lead.js` | Dây từ micro ra hộp đèn: qua rãnh ở mép thùng nên nắp không đè, võng xuống dưới hộp nên nước mưa không theo dây vào máy; vòng sóng chạy theo tiếng đang phát |
 | `src/hive/views.js` | Máy quay đứng đâu: nhìn bánh tổ, cửa tổ, micro, và từng động tác |
 | `src/hive/opening.js` | Tám động tác mở tổ: cái gì đi trước, theo đường nào, dao và bình khói làm gì lúc đó. Nhảy cóc động tác thì các phần vẫn mở và đóng đúng thứ tự |
-| `src/hive/hands.js` | Hai bàn tay: từng khớp ngón, sáu kiểu cầm; vân da, đường may, nếp gấp, vết keo và vải đều do mã vẽ. Tay trái là tay phải soi gương |
+| `src/hive/hands.js` | Hai bàn tay: từng khớp ngón, sáu kiểu cầm; vân da, đường may, nếp gấp, vết keo và nếp nhăn của tay áo đều do mã vẽ. Tay trái là tay phải soi gương |
 | `src/hive/holds.js` | Tay nào cầm cái gì, cầm vào đâu, ở từng động tác. Người đứng bên hông thùng, không đứng trước cửa tổ; chưa cầm được thì chưa có gì nhúc nhích |
 | `src/hive/tools.js` | Bình khói phì phò, dao mở thùng, chổi, mũ lưới; khói, mũi tên chỉ đường, vệt nắng |
 | `src/hive/print.js` | Tên tổ sơn trên thùng, chữ khắc trên khung của micro |
