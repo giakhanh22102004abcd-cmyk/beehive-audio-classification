@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -29,6 +30,9 @@ def test_the_page_comes_packed_and_only_once():
     assert page.headers["content-encoding"] == "gzip" and 'data-server="on"' in page.text and int(page.headers["content-length"]) < len(page.content) / 3
     again = app.get("/", headers={"If-None-Match": page.headers["etag"]})
     assert again.status_code == 304 and not again.content
+    asked = re.findall(r'(?:src|href)="((?!https?:)[^"#?]+\?v=\w+)"', page.text)
+    assert len(asked) > 5 and all("immutable" in app.get(f"/{a}").headers["cache-control"] for a in asked)      # called by its content: never asked for again
+    assert "cache-control" not in app.get("/app.js").headers and page.headers["cache-control"] == "no-cache"
     plain = {"Accept-Encoding": "identity"}
     assert app.get("/", headers=plain).content == page.content and "content-encoding" not in app.get("/app.js", headers=plain).headers
     film = app.get("/film/gioi-thieu.mp4", headers={"Range": "bytes=0-99"})

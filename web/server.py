@@ -85,7 +85,8 @@ class Careful:
 
 class Packed(StaticFiles):
     """The files of the page, with its words and programs packed: over the weak Wi-Fi of a yard they were more than half of the first visit. Pictures,
-    sounds, letters and films are packed by nature. Each file is packed once, and again when it has changed on the disk."""
+    sounds, letters and films are packed by nature. Each file is packed once, and again when it has changed on the disk. A file asked for by the
+    print of its content (``?v=``, web/build_page.py) can never be another one: the phone keeps it, and does not ask again."""
 
     WORDS, MOST = (".js", ".css", ".json", ".svg", ".webmanifest", ".wasm"), 1_000_000   # bytes: what a small computer packs without keeping the others waiting
 
@@ -95,7 +96,8 @@ class Packed(StaticFiles):
 
     def file_response(self, full_path, stat_result, scope, status_code=200):
         whole, asked = super().file_response(full_path, stat_result, scope, status_code), Headers(scope=scope)
-        path = str(full_path)
+        path, kept = str(full_path), {"Cache-Control": "public, max-age=31536000, immutable"} if scope["query_string"].startswith(b"v=") else {}
+        whole.headers.update(kept)
         if whole.status_code != 200 or not path.endswith(self.WORDS) or stat_result.st_size > self.MOST or "gzip" not in asked.get("accept-encoding", "") or "range" in asked:
             return whole
         when, body = self.done.get(path, (0, b""))
@@ -103,7 +105,7 @@ class Packed(StaticFiles):
             body = gzip.compress(Path(path).read_bytes(), 6, mtime=0)
             self.done[path] = (stat_result.st_mtime_ns, body)
         return Response(body, media_type=whole.media_type, headers={"ETag": f"W/{whole.headers['etag']}", "Last-Modified": whole.headers["last-modified"],
-                                                                   "Content-Encoding": "gzip", "Vary": "Accept-Encoding"})
+                                                                   "Content-Encoding": "gzip", "Vary": "Accept-Encoding", **kept})
 
 
 def create_app(load_analyzer=light.analyzer, static_dir: Path = STATIC_DIR, tracer: Tracer | None = None, now: Callable[[], datetime] = datetime.now) -> FastAPI:
