@@ -391,8 +391,8 @@ class Station:
         for p in inside(self.yard):
             try:
                 below = inside(p)
-            except OSError:   # what is known of it stays; ``look`` tells that it cannot be opened
-                out |= {key: self.yard / key for key in self.book["hives"] if key == p.name or key.startswith(f"{p.name}/")}
+            except OSError:   # what is known of it stays, and one that was never open counts as a hive; ``look`` tells that it cannot be opened
+                out |= {key: self.yard / key for key in self.book["hives"] if key == p.name or key.startswith(f"{p.name}/")} or {p.name: p}
                 continue
             bare = MARK_FOLDER not in {q.name for q in below} and not any(q.suffix.lower() in SOUNDS for q in p.iterdir())
             zone = bare and (below or keeper.nice(p.name).startswith("Khu "))
@@ -588,6 +588,10 @@ class Station:
         if shut and len(shut) == len(folders):   # the disk, or the way to it
             raise next(iter(shut.values())).__cause__ or OSError(errno.EIO, "Không mở được thư mục nào")
         for key in [k for k in hives if k not in folders]:   # sold, thrown away, or on a disk that is not there
+            if hives[key].get("shut") and not hives[key]["entries"]:   # it can be opened now, and was a zone all along
+                if hives.pop(key)["shut"] >= STANDS:
+                    news.append((key, "open", {"how": "Đó là một khu; các tổ trong khu nay đã được nghe."}))
+                continue
             hives[key]["away"] = hives[key].get("away", 0) + 1
             if hives[key]["away"] == STANDS:
                 hives[key].pop("now", None)

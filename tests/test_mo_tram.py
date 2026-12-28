@@ -222,6 +222,7 @@ def test_a_yard_has_one_station(phone, tmp_path, monkeypatch, capsys):
 
 def test_whatever_stands_at_the_door_is_said_in_words(tmp_path, monkeypatch, capsys):
     """Another program may hold the port, and it may not even speak HTTP."""
+    pytest.importorskip("numpy")   # the station's own program needs its libraries; the double click fetches them (above), this test does not
     import tram
 
     for name in ("NO_PROXY", "no_proxy"):

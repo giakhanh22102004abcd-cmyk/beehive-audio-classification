@@ -1026,18 +1026,36 @@ def test_a_lamp_that_comes_and_goes_calls_nobody_before_the_day(yard):
     assert [m["title"] for m in sent if "Tổ 4" in m["title"]] == ["Tổ 4: ong chúa có vấn đề"]
 
 
+def broken(monkeypatch, bad: set[str]) -> None:
+    """The folders of these names cannot be read, by whichever way this version of Python lists a folder."""
+    for way in ("scandir", "listdir"):
+        def refuse(path=".", real=getattr(os, way)):
+            if Path(os.fsdecode(path)).name in bad:
+                raise OSError(errno.EIO, "Input/output error")
+            return real(path)
+        monkeypatch.setattr(os, way, refuse)
+
+
+def test_a_zone_that_could_not_be_opened_at_first_is_no_hive_that_has_gone(yard, monkeypatch):
+    """What a folder is, a hive or a zone, only its inside tells. Once it can be read its hives are heard, and nobody is told that something is missing."""
+    sent: list = []
+    fill(yard, "Khu Đồi/Tổ 7", [0.2] * 12)
+    s, bad = station(yard, sent), {"Khu Đồi"}
+    broken(monkeypatch, bad)
+    for _ in range(STANDS):
+        s.turn()
+    assert [m["title"] for m in sent] == ["Tổ 4: ong chúa có vấn đề", "Khu Đồi: không mở được thư mục"]
+    bad.clear()
+    for _ in range(STANDS + 1):
+        s.turn()
+    assert [m["title"] for m in sent[2:]] == ["Khu Đồi: đã mở lại được thư mục"] and "Khu Đồi" not in s.book["hives"] and "Khu Đồi/Tổ 7" in s.book["hives"]
+
+
 def test_one_folder_that_cannot_be_opened_silences_no_other_hive(yard, monkeypatch):
     """A card with one bad sector: the others are heard, and after three passes the keeper is told which one is not; when all fail it is the disk."""
     sent: list = []
     s, bad = station(yard, sent), {"Tổ 1"}
-    real = os.scandir
-
-    def scandir(path):
-        if Path(path).name in bad:
-            raise OSError(errno.EIO, "Input/output error")
-        return real(path)
-
-    monkeypatch.setattr("beehive.station.os.scandir", scandir)
+    broken(monkeypatch, bad)   # from the very first pass on: the station has never seen what is in it
     for _ in range(STANDS + 2):
         s.turn()
     assert s.stuck == 0 and [m["title"] for m in sent] == ["Tổ 4: ong chúa có vấn đề", "Tổ 1: không mở được thư mục"] and "Các tổ khác vẫn được nghe" in sent[1]["text"]
