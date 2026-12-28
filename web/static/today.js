@@ -264,7 +264,7 @@ export function start(app, K) {
         t,
         !r || !(walking ? way.includes(r) : asks(r))
           ? ''
-          : `<span data-st="${r.state}">${walking ? `<b>${way.indexOf(r) + 1}</b>` : ''}<i>${/^Tổ \S/.test(r.name) ? `<em>Tổ </em>${esc(r.name.slice(3))}` : esc(r.name)}</i></span>`,
+          : `<span data-st="${r.state}">${walking ? `<b>${way.indexOf(r) + 1}</b>` : ''}<i><em>${esc(kindOf(r.name))}</em>${esc(r.name.slice(kindOf(r.name).length))}</i></span>`,
       );
     });
     signs.forEach((t, k) => html(t, zones[k] ? `<span>${esc(zones[k])}</span>` : ''));
@@ -282,6 +282,8 @@ export function start(app, K) {
     walking = true;
     app.save(r.hive);
   }
+  /** What stands before the number or the word that tells a hive from the next: "Tổ 12", "thùng số 7", "Đàn 3". Where room is short only the rest is shown. */
+  const kindOf = (name) => /^(?:(?:tổ|thùng|đàn|hộp|số)\s+)+(?=\S)/i.exec(name)?.[0] ?? '';
   /** The ring round a hive says what to do, not what its sound is like: one whose day has come is to be opened, whatever its lamp. */
   const ring = (r) => (r.wait ? 'none' : r.due ? 'alarm' : r.deaf ? 'watch' : r.state);
   /** One's own yard from above, drawn flat: it stands where the 3D yard is not here yet, or cannot be. */
@@ -290,7 +292,7 @@ export function start(app, K) {
     if (plan.hidden) return;
     plan.toggleAttribute('data-few', rows.length <= 24); // room for larger squares
     const hive_ = (r) =>
-      `<button type="button" data-visit-go="${esc(r.id)}" data-st="${ring(r)}" aria-label="${esc(r.name)}, đèn ${LAMP[r.state].toLowerCase()}${r.wait ? ', chờ ngày hẹn' : r.due ? ', tới hẹn xem lại' : ''}">${esc(r.name.replace(/^Tổ (?=\S)/, '').slice(0, 5))}</button>`;
+      `<button type="button" data-visit-go="${esc(r.id)}" data-st="${ring(r)}" aria-label="${esc(r.name)}, đèn ${LAMP[r.state].toLowerCase()}${r.wait ? ', chờ ngày hẹn' : r.due ? ', tới hẹn xem lại' : ''}">${esc(r.name.slice(kindOf(r.name).length).slice(0, 5))}</button>`;
     html(
       plan,
       rows.length

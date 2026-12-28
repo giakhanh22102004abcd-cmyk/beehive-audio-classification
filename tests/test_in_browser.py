@@ -304,6 +304,24 @@ def test_large_letters_cut_nothing_off(visitor, width, times):
     assert not cut
 
 
+def test_each_square_of_the_yard_shows_what_tells_its_hive_from_the_next(visitor):
+    """Keepers call them "Thùng 12" or "đàn số 7" as well as "Tổ 5"; with the first five letters alone every square of such a yard read "Thùng"."""
+    page = visitor((1366, 768), "#hom-nay")
+    page.click("[data-farm='own']")
+    page.click("[data-trial-on]")
+    page.locator("[data-trial]").wait_for()
+    names = ["Thùng 11", "Thùng 12", "đàn số 7", "tổ 3", "Tổ số 5", "Cạnh gốc xoài", "<b>8</b>"]
+    page.evaluate("""async (names) => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI)), book = await B.load();
+      names.forEach((name, i) => { book.hives[i].name = name; });
+      await B.store(book);
+    }""", names)
+    page.reload()
+    page.locator(".fd-plan button").first.wait_for(state="attached")
+    shown = page.evaluate("Object.fromEntries([...document.querySelectorAll('.fd-plan button')].map((b) => [b.getAttribute('aria-label').split(', đèn')[0], b.textContent]))")
+    assert [shown[name] for name in names] == ["11", "12", "7", "3", "5", "Cạnh ", "<b>8<"]
+
+
 @pytest.mark.skipif(ENGINE != "chromium", reason="only this engine can be told to use the high-contrast colours of Windows")
 def test_high_contrast_keeps_lamps_and_buttons(visitor):
     """Windows can paint every page in four colours of the reader's own; it drops grounds and shadows, and with them the lamps and the edges of the buttons."""
