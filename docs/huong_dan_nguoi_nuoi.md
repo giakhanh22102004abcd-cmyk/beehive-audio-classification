@@ -9,6 +9,7 @@
 | 🟡 Vàng, *theo dõi* | Tiếng hơi lạ | Ghi âm thêm 1–2 ngày. Chuyển sang đỏ thì mở |
 | 🔴 Đỏ, *báo động* | Nghi ong chúa có vấn đề | Mở tổ hôm nay hoặc ngày mai: tìm ong chúa, trứng mới, mũ chúa |
 | ⚪ Chưa sáng | Chưa đủ bản ghi | Ghi cho đủ 8 bản trong 24 giờ |
+| ⚪ Máy không nghe được | Máy ghi ngừng, hoặc vẫn ghi mà không ra tiếng ong | Ra xem ong còn ra vào cửa tổ không, rồi xem micro và máy ghi |
 
 **Máy chỉ nhắc, mở tổ mới biết chắc.** Cứ 100 giờ tổ có vấn đề, máy nhắc được 65 giờ và để sót 35 giờ. Vì vậy đèn xanh không thay được lịch mở định kỳ.
 
@@ -127,7 +128,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
    Viết *To 1*, *Tổ 01* hay *to_1* đều được. Tên tệp cứ để như máy ghi đặt, miễn có ngày giờ. Máy ghi một mạch cả ngày thành một tệp WAV dài thì trang tự lấy năm phút của mỗi giờ.
 3. **Đưa cả thẻ vào.** Bấm **Đưa bản ghi vào** rồi chọn thư mục của thẻ, hoặc kéo thả vào trang. Trang cho xem nó hiểu thế nào: tổ nào, mấy bản, từ lúc nào đến lúc nào. Lần đầu thì đánh dấu những **tổ khỏe lúc bắt đầu ghi**.
 4. **Bấm Nghe.** Trang nghe ngày mới nhất trước, nên đèn hôm nay của cả trại sáng lên sớm. Những ngày trước nghe sau, để biết tổ kêu lạ từ bao giờ; bận thì bấm Dừng. Lần sau cứ đưa lại cả thẻ, bản nào có trong sổ rồi thì trang bỏ qua. Trước khi nghe, trang báo mất chừng bao lâu: trên máy tính hai nhân, một bản năm phút mất 1,2 giây, nên 40 tổ ghi cả ngày mất chừng 20 phút. Điện thoại chậm hơn nhiều; trại vài chục tổ thì dùng máy tính, hoặc [lắp trạm](tram_o_trai.md) để máy tự nghe.
-5. **Nhiều tổ cùng đỏ thì bấm Xếp lượt đi.** Trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác.
+5. **Nhiều tổ cùng đỏ thì bấm Xếp lượt đi.** Trang đánh số tổ nào trước, tổ nào sau, vẽ đường đi trên mặt đất, tính giờ và nhắc mang theo những gì. Tổ lần trước nghi bệnh xếp sau cùng, để không mang bệnh sang tổ khác. Mắt kém hay đang bận tay thì bấm **Đọc to**: điện thoại đọc đúng danh sách đang hiện.
 
 ✅ *Đúng khi:* Trang ghi đúng số bản của từng tổ, tổ nào cũng sáng đèn.\
 ❌ *Hay sai:* Chép tệp sang chỗ khác rồi mới đưa vào, mà tên tệp lại không có ngày giờ. Giờ của tệp lúc đó là giờ chép, nên trang để riêng ra và báo cho bạn.

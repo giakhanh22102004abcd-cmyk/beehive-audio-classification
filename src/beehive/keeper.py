@@ -22,6 +22,8 @@ WORDS = {   # colour of the lamp: (what is suspected, what to do)
     "ok": ("chưa cần mở", "Đàn vẫn kêu như lúc khỏe. Giữ lịch mở định kỳ."),
     # not a colour of its own: the lamp is red, but it is not the queen that is suspected (hush.py)
     "hush": ("tổ gần như im tiếng", "Ra xem ngay hôm nay: ong còn ra vào cửa tổ không? Hết ong là đàn đã bỏ đi hoặc đã chết. Còn ong thì xem micro có bị rơi, bị bít keo không."),
+    # no lamp either, and not for want of time: the recorder has stopped, or nothing of the bees gets through to it
+    "deaf": ("máy không nghe được tổ", "Ra xem ong còn ra vào cửa tổ không, rồi xem micro có bị rơi, bị bít keo không, máy ghi còn điện, còn chỗ không."),
     # no lamp at all: the model has only heard Apis mellifera, and a hum as high as the native bee's misleads it (round 31)
     "native": ("ong nội: mở theo lịch", "Đèn xanh, vàng, đỏ học từ ong ngoại, chưa dùng được cho ong nội. Mở theo lịch định kỳ; máy vẫn báo khi tổ gần như im tiếng."),
 }

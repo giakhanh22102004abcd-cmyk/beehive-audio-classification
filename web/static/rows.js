@@ -57,6 +57,7 @@ export function start(app, K) {
         hush: !!s.hush,
         native: !!s.native,
         rest: !!s.rest,
+        deaf: !!s.deaf,
         bee: h.bee || '',
         softer: s.softer,
         score: s.mon.score,
@@ -91,7 +92,8 @@ export function start(app, K) {
       red = some(false),
       native = rows.filter((r) => r.native && !r.wait).length,
       rest = rows.filter((r) => r.rest && !r.wait && !r.due).length, // disturbed within the last day
-      dark = n('none') - native - rows.filter((r) => r.rest && !r.wait).length; // too few recordings
+      deaf = rows.filter((r) => r.deaf && !r.wait && !r.due).length, // nothing of the bees gets through to the machine
+      dark = n('none') - native - rows.filter((r) => (r.rest || r.deaf) && !r.wait).length; // too few recordings
     if (!rows.length) return 'Trại của bạn chưa có tổ nào.';
     return [
       still ? `${still} tổ gần như im tiếng, ra xem ngay.` : '',
@@ -104,11 +106,12 @@ export function start(app, K) {
             ? `Ong nội: không tổ nào im tiếng${late ? '' : ', chưa tổ nào tới lịch mở'}.`
             : (rest || wait) && rest + wait === rows.length
               ? ''
-              : dark === rows.length
+              : dark + deaf === rows.length
                 ? 'Chưa tổ nào sáng đèn.' // an unlit lamp is not a calm hive
                 : n('watch')
                   ? `Chưa tổ nào phải mở. ${n('watch')} tổ cần ghi âm thêm.`
                   : `${late ? 'Hôm nay không tổ nào kêu lạ' : 'Hôm nay chưa tổ nào phải mở'}${dark ? `; ${dark} tổ chưa biết, vì chưa đủ bản ghi` : ''}.`,
+      deaf ? `${deaf} tổ máy không nghe được, ra xem.` : '',
       late && !red && !due && !still ? `${late} tổ tới lịch mở định kỳ.` : '',
       rest ? `${rest} tổ vừa bị xáo động, đèn nghỉ một ngày.` : '',
       wait ? `${wait} tổ chờ ngày hẹn.` : '',

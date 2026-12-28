@@ -690,7 +690,7 @@ Sau hai năm, tiền công trả được 56 đến 98% tiền bốn mạch tự
 | Hỏng ở đâu | Ai báo | Sau bao lâu |
 | --- | --- | --- |
 | Máy ghi hết pin, thẻ đầy hay rời ra | Trạm: không có bản ghi | 36 giờ |
-| Tệp vẫn tới mà không nghe ra tiếng ong | Trạm: không nghe rõ ong | 36 giờ |
+| Tệp vẫn tới mà không nghe ra tiếng ong | Trạm: không nghe rõ ong | 36 giờ. Cả hai dòng này còn nằm trong danh sách mỗi sáng tới khi máy nghe lại được |
 | Micro cắm máy tính bị tuột, hỏng, tiếng vỡ | Trạm: cần xem lại micro | Hai bản ghi, chừng 2 giờ |
 | Đồng hồ máy ghi chạy sai | Trạm: ngày giờ bị sai | Ngay bản ghi đầu tiên |
 | Ổ đĩa của trạm sắp đầy | Trạm | Trước ba ngày |

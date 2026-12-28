@@ -897,6 +897,13 @@ export function start(app) {
         work();
       } else pick();
     },
+    /** The yard behind the open card has changed: the hives it speaks of may be gone. */
+    refresh() {
+      if (stage !== 'work' || theirs().length) return;
+      whose = '';
+      if (app.hives().length) work();
+      else show('');
+    },
     take: (list, to) => take(withPath(list), to),
     save,
     unpack,

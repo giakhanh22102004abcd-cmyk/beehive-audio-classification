@@ -87,6 +87,11 @@ export function start(app, K) {
     }
     const again = rows.filter((r) => r.due);
     if (again.length) l.push('TỚI HẸN XEM LẠI:', ...again.map((r) => `- ${inZone(r)}: ${r.due.ask}`));
+    if (pick('deaf').length)
+      l.push(
+        'MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:',
+        ...pick('deaf').map((r) => `- ${inZone(r)}: ${small(r.reason)}`),
+      );
     if (pick('watch').length) l.push(`GHI ÂM THÊM 1–2 ngày: ${pick('watch').map(inZone).join('; ')}.`);
     const wait = rows.filter((r) => r.wait);
     if (wait.length)

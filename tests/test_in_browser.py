@@ -432,6 +432,78 @@ def test_the_phone_reads_on_while_the_hands_are_in_the_hive(visitor):
     page.wait_for_function(f"{height} < 72")
 
 
+def test_the_day_is_read_aloud_as_it_stands_on_the_page(visitor):
+    """The same hives in the same order, on the list and on the round, and every instruction once; never "no need to open" of a hive whose day has come."""
+    page = visitor(extra=VOICE)
+    page.locator("[data-farm='own']").click()
+    page.locator("[data-trial-on]").click()
+    shown = lambda: page.locator("[data-today-rows] .fd-row__name b").all_inner_texts()  # noqa: E731
+
+    def said() -> str:
+        page.locator("[data-today-say]").click()
+        return page.evaluate("window.said.splice(0).join(' ')")
+
+    words = said()
+    assert words.startswith(page.locator("[data-today-sum]").inner_text())
+    assert re.findall(r"(Tổ \d+), Khu", words) == shown() and len(shown()) == 6
+    assert words.count("Tìm ong chúa, trứng mới, mũ chúa.") == 1 and "Chưa cần mở" not in words and "đủ bản ghi" not in words
+    assert re.search(r"Mở lần cuối ngày \d+ tháng \d+, \d+ giờ \d+: ", words)      # not "25/12 08:20", which a voice reads as it likes
+    page.locator("[data-today-walk]").click()
+    words = said()
+    assert words.startswith("Lượt đi: 4 tổ") and "Bắt đầu lúc 8 giờ 30. Mang theo " in words
+    assert re.findall(r"(Tổ \d+), khoảng \d+ giờ", words) == shown() and len(shown()) == 4
+
+
+def walk_through(page) -> list[dict]:
+    """Every hive of the yard on show, opened one after the other: its title, the days of its two sounds and what the panel says of it."""
+    page.wait_for_function("document.querySelectorAll('[data-today] [data-visit-go]').length > 11")
+    return page.evaluate("""async () => {
+      const box = document.querySelector('[data-visit]'), text = (q) => box.querySelector(q)?.innerText.trim() || '', out = [];
+      const ids = new Set([...document.querySelectorAll('[data-today] [data-visit-go]')].map((b) => b.dataset.visitGo));
+      for (const id of ids) {
+        document.querySelector(`[data-today] [data-visit-go="${CSS.escape(id)}"]`).click();
+        await new Promise((done) => setTimeout(done, 40));
+        out.push({ id, title: text('[data-visit-who] span'),
+                   well: text("[data-voice='well'] span"), now: text("[data-voice='now'] span"), why: box.querySelector('[data-visit-why]').textContent });
+      }
+      return out;
+    }""")
+
+
+@pytest.mark.parametrize("farm", ["sample", "own"])
+def test_a_healthy_sound_is_never_dated_after_the_alarm(visitor, farm):
+    """Some hives have only one healthy recording that is not the one on show, and it is of a later day: it is heard, without a day. While a hive is being learned it has none."""
+    page = visitor()
+    if farm == "own":
+        page.locator("[data-farm='own']").click()
+        page.locator("[data-trial-on]").click()
+    at = lambda said: datetime.strptime(f"2000/{said}", "%Y/%d/%m %H:%M")  # noqa: E731
+    seen = walk_through(page)
+    assert len(seen) == (12 if farm == "own" else 29)
+    for hive in seen:
+        assert hive["now"], hive
+        if hive["well"] not in ("", "hôm khác"):
+            before, then = at(hive["well"]), at(hive["now"])
+            assert before < then or before.month - then.month > 6, hive     # over the turn of the year
+    assert any(hive["well"] == "hôm khác" for hive in seen)
+
+
+def test_a_hive_is_spoken_of_in_one_way(visitor):
+    """What the list says of a hive, the panel that opens it says too: whoever has seen queen cells yesterday is not told to open the hive today,
+    and a hive whose day has come is not one that need not be opened, whatever their lamps."""
+    page = visitor()
+    page.locator("[data-farm='own']").click()
+    page.locator("[data-trial-on]").click()
+    said = {}
+    for hive in walk_through(page):
+        said.setdefault(hive["title"], []).append(hive["why"])
+    assert {k: len(v) for k, v in said.items()} == {"Ong chúa có vấn đề": 3, "Tiếng hơi lạ": 1, "Tới hẹn xem lại": 1, "Chờ ngày hẹn": 1, "Chưa cần mở": 5, "Ghi tiếng hôm nay": 1}
+    due, wait = said["Tới hẹn xem lại"][0], said["Chờ ngày hẹn"][0]
+    assert "không thấy chúa" in due and "Hẹn hôm nay, mở ra xem: Trên cầu đã đánh dấu" in due and "Chưa cần mở" not in due
+    assert "có mũ chúa" in wait and "Khoan mở lại. Hẹn " in wait and "Mở tổ hôm nay" not in wait
+    assert all("Mở tổ hôm nay hoặc ngày mai" in why for why in said["Ong chúa có vấn đề"])
+
+
 def notebook(name: str, now: datetime = NOW, older: int = 0, gone: str = "", dull: str = "") -> tuple[dict, dict]:
     """Three real hives as a saved notebook whose last recording is an hour old, and the lamp that Python gives each of them.
     ``older``: days by which their healthy sound is moved back. ``gone``: a hive whose bees have left six recordings ago; ``dull``: one
@@ -584,7 +656,7 @@ def test_page_and_station_put_every_hive_into_the_same_group(visitor, tmp_path):
     from beehive import openings
     from beehive.station import BOOK, Station, lamp_of, lately
 
-    groups = {"Tổ gần như im tiếng": "hush", "Tới hẹn xem lại": "due", "Ong chúa có vấn đề": "alarm", "Tiếng hơi lạ": "watch", "Chờ ngày hẹn": "wait", "vừa bị xáo động, đèn nghỉ một ngày": "rest",
+    groups = {"Tổ gần như im tiếng": "hush", "Tới hẹn xem lại": "due", "Ong chúa có vấn đề": "alarm", "Máy không nghe được tổ": "deaf", "Tiếng hơi lạ": "watch", "Chờ ngày hẹn": "wait", "vừa bị xáo động, đèn nghỉ một ngày": "rest",
               "chưa đủ bản ghi": "none", "ong nội, mở theo lịch": "native", "chưa cần mở": "ok"}
     for seed in range(6):
         book, there, yard = odd_yard(seed), {}, tmp_path / f"trai{seed}"
@@ -621,8 +693,9 @@ def test_page_and_station_put_every_hive_into_the_same_group(visitor, tmp_path):
         }""")
         assert len(seen) == len(station) == len(book["hives"])
         for (key, group), words in zip(station.items(), (dict(zip(book["hives"], seen))[k] for k in station)):
-            stopped = book["hives"][key].get("bee") and there[key]["now"]["do"] == "không có bản ghi"   # native bees whose recorder has stopped: the page keeps them with the others of their kind, and says so there
-            assert groups.get(words) == ("native" if stopped and group == "none" else group), (seed, key, words, there[key]["now"]["do"], book["hives"][key]["checks"][-3:])
+            if group == "deaf" and there[key]["now"]["do"] == "không có bản ghi":   # a notebook brought by hand: the card is not here yet. At a station the recorder has stopped
+                group = "native" if book["hives"][key].get("bee") else "none"
+            assert groups.get(words) == group, (seed, key, words, there[key]["now"]["do"], book["hives"][key]["checks"][-3:])
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])
@@ -727,7 +800,8 @@ def test_a_hive_whose_bees_have_left_is_called_first_and_for_that_reason(visitor
     page.click("[data-today-send]")
     page.wait_for_function("window.sent")
     sent = page.evaluate("window.sent")
-    assert f"RA XEM NGAY HÔM NAY, tổ gần như im tiếng:\n- Tổ 3, khu B: {silent}" in sent and "Chưa đủ bản ghi: Tổ 1." in sent
+    assert f"RA XEM NGAY HÔM NAY, tổ gần như im tiếng:\n- Tổ 3, khu B: {silent}" in sent
+    assert "MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:\n- Tổ 1, khu A: máy vẫn ghi, mà từ" in sent and "Chưa đủ bản ghi" not in sent
     rows.locator("li", has_text="tiếng ong chưa bằng").locator("[data-visit-go]").click()
     why = page.locator("[data-visit-why]")
     for words in ("chưa bằng một phần mười", "Đàn đã bỏ đi hoặc đã chết", "chưa đo được"):
@@ -746,10 +820,14 @@ def test_a_hive_whose_bees_have_left_is_called_first_and_for_that_reason(visitor
     kept = page.evaluate("""async () => { const D = JSON.parse(document.querySelector('#hv-data').textContent), B = await import(new URL(D.files.book, document.baseURI));
       return (await B.load()).hives.find((h) => h.name === 'Tổ 3').checks.at(-1); }""")
     assert (kept["found"], kept["st"], kept["way"]) == ("empty", "hush", 1)
-    rest = page.locator("[data-today-rest]")
-    rest.locator("summary", has_text="chưa đủ bản ghi").click()
-    rest.locator("[data-visit-go]", has_text="Tổ 1").click()
+    # the machine does not hear the third one: no lamp, and still a hive to go and see, not one of those that wait for more recordings
+    expect(page.locator("[data-today-sum]")).to_contain_text("1 tổ máy không nghe được, ra xem.")
+    assert text().index("Ong chúa có vấn đề: 1 tổ") < text().index("Máy không nghe được tổ: 1 tổ") and lamps["Khu A/Tổ 1"]["why"] in text()
+    expect(page.locator("[data-zone]", has_text="Khu A")).to_have_attribute("data-st", "alarm")
+    expect(page.locator(".fd-plan [data-st='watch']", has_text="1")).to_have_count(1)
+    rows.locator("li", has_text="không bản nào nghe rõ").locator("[data-visit-go]").click()
     expect(why).to_contain_text("không bản nào nghe rõ tiếng ong")
+    expect(why).to_contain_text("Ra xem ong còn ra vào cửa tổ không")
 
 
 @pytest.mark.parametrize("size", [(1366, 768), (390, 844)], ids=["máy tính", "điện thoại"])

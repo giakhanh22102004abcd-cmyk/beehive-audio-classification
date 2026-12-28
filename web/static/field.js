@@ -53,6 +53,8 @@ export async function start(app) {
       lazy3d,
       farWord,
       sinceWord,
+      FOUND: K.FOUND,
+      dayOf: K.dayOf,
       rowsNow: () => app.rowsNow(),
       /** The two sounds of a hive: healthy, and the one its lamp rests on, with the second of the marked place. */
       async soundsOf(r) {
@@ -60,10 +62,12 @@ export async function start(app) {
         if (r.own && !trial) return app.soundsFor(r.hive);
         const s = trial ? D.samples.find((x) => x.id === trial.of) : r.sample,
           when = (t) => (trial ? new Date(app.wall(t) + trial.by).toISOString().slice(0, 16) : t), // a yard to try things in lives today
-          well = D.samples.find((x) => x.hive === s.hive && x.notes.status === 0 && x.id !== s.id);
+          other = D.samples.find((x) => x.hive === s.hive && x.notes.status === 0 && x.id !== s.id),
+          after = other?.time > s.time, // healthy too, but of a later day: good for the ear, and no day to put under it
+          well = after && r.state === 'none' ? null : other; // a hive that is still being learned has no healthy sound yet
         return {
           now: { url: at(s.file), when: when(s.time), at: trial ? D.yard.hives.find((y) => y.id === s.id).at : r.at },
-          ...(well ? { well: { url: at(well.file), when: when(well.time), at: null } } : {}),
+          ...(well ? { well: { url: at(well.file), when: after ? '' : when(well.time), at: null } } : {}),
         };
       },
       /** What the keeper saw goes into the notebook. */

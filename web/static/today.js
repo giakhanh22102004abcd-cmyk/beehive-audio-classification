@@ -4,7 +4,6 @@ export function start(app, K) {
   const { D, $, $$, esc, stamp, wall, pad2, at } = app,
     {
       DAY,
-      RANK,
       LAMP,
       reduced,
       touch,
@@ -148,7 +147,7 @@ export function start(app, K) {
       some = (test) => mine.filter(test).sort(byNeed),
       calls = (hush) => some((r) => r.state === 'alarm' && r.hush === hush && !r.due && !r.wait),
       must = [...calls(true), ...mine.filter((r) => r.due), ...calls(false)],
-      say = must.length ? must : some((r) => r.state === 'watch' && !r.wait),
+      say = must.length ? must : some((r) => (r.state === 'watch' || r.deaf) && !r.wait),
       where = new Map(),
       last = Math.max(0, ...mine.map((r) => (r.hive.entries.length ? wall(r.hive.entries.at(-1).t) : 0)));
     for (const r of say.slice(0, 6)) where.set(r.zone, [...(where.get(r.zone) || []), r.name]);
@@ -173,7 +172,7 @@ export function start(app, K) {
     zones = farm === 'own' ? named : D.yard.zones.slice();
     if (zones.length) for (const r of rows) r.zone ||= farm === 'own' ? 'Chưa chia khu' : '';
     if (rows.some((r) => r.zone === 'Chưa chia khu')) zones.push('Chưa chia khu');
-    const asks = (r) => lit(r) && !r.wait,
+    const asks = (r) => (lit(r) || r.deaf) && !r.wait,
       must = (r) => calls(r, regular) || asks(r); // whatever else is left out of the picture, not a hive that needs somebody
     let room = most - rows.filter(must).length;
     drawn = rows.length <= most ? rows : rows.filter((r) => must(r) || room-- > 0);
@@ -191,6 +190,9 @@ export function start(app, K) {
     key.textContent = own
       ? `${rows.length && rows.every((r) => r.bee) ? 'Ong nội không có đèn xanh, vàng, đỏ: mở theo lịch. Tổ gần như im tiếng thì trang báo ngay.' : 'Mở tổ đèn đỏ trước. Đèn xanh vẫn có thể sót, nên giữ lịch mở định kỳ.'}${drawn.length < rows.length ? ` Hình vẽ ${drawn.length} tổ, đủ mọi tổ đỏ và vàng; ${rows.length - drawn.length} tổ khác xem ở danh sách.` : ''}`
       : keyText;
+    $('[data-key-watch]', box).textContent = rows.some((r) => r.deaf && !r.wait && !r.due)
+      ? 'Vàng: ghi thêm, hoặc xem máy'
+      : 'Vàng: ghi âm thêm';
     for (const el of $$('[data-own]', box)) el.hidden = !own || !rows.length;
     const ios = $('[data-ios]', box);
     ios.hidden = !own || !iosTab;
@@ -206,12 +208,13 @@ export function start(app, K) {
         .map((z, k) => {
           const red = n('alarm', z),
             amber = n('watch', z),
+            deaf = rows.filter((r) => r.zone === z && r.deaf && !r.wait && !r.due).length,
             green = n('ok', z),
             later = waiting.filter((r) => r.zone === z).length,
             called = due.filter((r) => r.zone === z).length,
             open = rows.filter((r) => r.zone === z && goes(r)).length,
             some = (is) => rows.some((r) => r.zone === z && r[is]);
-          return `<li><button type="button" data-zone="${k}" data-st="${open ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${open} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
+          return `<li><button type="button" data-zone="${k}" data-st="${open ? 'alarm' : amber || deaf ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${open} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : deaf ? `${deaf} tổ<i> không nghe được</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
         })
         .join(''),
     );
@@ -240,7 +243,7 @@ export function start(app, K) {
       walking
         ? walkList(way, leaves, forLot(rows).length > 0)
         : rows.length
-          ? `${group('hush')}${due.length ? `<li class="fd-group">Tới hẹn xem lại: ${due.length} tổ<span>Đã hẹn từ lần trước.</span></li>${due.map(line).join('')}` : ''}${group('alarm')}${group('watch')}${waiting.length ? `<li class="fd-group">Chờ ngày hẹn: ${waiting.length} tổ<span>Tới ngày, trang sẽ nhắc.</span></li>${waiting.map(line).join('')}` : ''}`
+          ? `${group('hush')}${due.length ? `<li class="fd-group">Tới hẹn xem lại: ${due.length} tổ<span>Đã hẹn từ lần trước.</span></li>${due.map(line).join('')}` : ''}${group('alarm')}${group('deaf')}${group('watch')}${waiting.length ? `<li class="fd-group">Chờ ngày hẹn: ${waiting.length} tổ<span>Tới ngày, trang sẽ nhắc.</span></li>${waiting.map(line).join('')}` : ''}`
           : `<li class="fd-none"><p>Sổ nằm ngay trong máy này, không cần tài khoản. Bắt đầu bằng một trong bốn cách:</p><ul class="fd-begin"><li><button type="button" class="hv-btn hv-btn--go" data-card-go="setup">Lập trại</button><span>Khai mấy khu, mỗi khu mấy tổ.</span></li><li><button type="button" class="hv-btn" data-card-go="pick">Đưa bản ghi vào</button><span>Đã có thẻ nhớ: chọn cả thư mục, trang tự nhận tổ và giờ ghi.</span></li><li><button type="button" class="hv-btn" data-book-open>Mở sổ đã lưu</button><span>Chuyển từ máy khác sang.</span></li>${app.server ? '' : '<li><button type="button" class="hv-btn" data-trial-on>Mượn trại thử</button><span>Chưa có gì để đưa vào: mười hai tổ có số đo thật, bấm nút nào cũng được.</span></li>'}</ul></li>`,
     );
     if (own) {
@@ -269,6 +272,7 @@ export function start(app, K) {
     yard.with(paint);
     tellScore();
     K.visit?.refresh();
+    K.card?.refresh();
   }
   function drawLot() {
     const some = forLot(rows),
@@ -279,7 +283,7 @@ export function start(app, K) {
     app.save(r.hive);
   }
   /** The ring round a hive says what to do, not what its sound is like: one whose day has come is to be opened, whatever its lamp. */
-  const ring = (r) => (r.wait ? 'none' : r.due ? 'alarm' : r.state);
+  const ring = (r) => (r.wait ? 'none' : r.due ? 'alarm' : r.deaf ? 'watch' : r.state);
   /** One's own yard from above, drawn flat: it stands where the 3D yard is not here yet, or cannot be. */
   function ground() {
     plan.hidden = farm !== 'own';
@@ -435,24 +439,26 @@ export function start(app, K) {
     if (ev.target.closest('[data-own-go]')) K.card?.open('pick'); // "put the whole card in", from anywhere on the page
     if (ev.target.closest('[data-visit-miss] [data-book-open]')) K.card?.unpack((t) => (msg.textContent = t));
   });
+  /** Read aloud is what stands on the page, in the page's own order: the line of the day, then the list, every instruction once. */
+  function inWords() {
+    const parts =
+      '.fd-walk__top label, .fd-group:not(.fd-walk__top), .fd-group span, .fd-walk__zone, .fd-row p:not(.fd-row__more)';
+    return [sum, ...$$(parts, list)]
+      .map((el) => {
+        const own = el.matches('.fd-group, label')
+            ? el.firstChild.textContent + (el.control?.value ?? '')
+            : el.textContent,
+          t = own.trim().replace(/\s*·\s*/g, ', ');
+        return /[.?!]$/.test(t) ? t : `${t}.`;
+      })
+      .join(' ');
+  }
   reader.ready(() => {
     speak.hidden = !reader.can();
   });
   speak.addEventListener('click', () => {
     if (reader.talking()) reader.stop();
-    else
-      reader.say(
-        rows
-          .slice()
-          .sort((a, b) => RANK[a.state] - RANK[b.state])
-          .filter((r) => r.state !== 'ok' || r.due)
-          .map((r) =>
-            r.wait
-              ? `${inZone(r)}. ${first(FOUND[r.checked.found])}, hẹn xem lại ${dayOf(r.checked.again)}.`
-              : `${inZone(r)}. ${r.due ? `Tới hẹn xem lại: ${r.due.ask}` : ''} ${r.title}. ${r.state === 'alarm' ? `${r.reason} ${r.how}` : ''}`,
-          )
-          .join(' '),
-      );
+    else reader.say(inWords());
   });
   const host = $('[data-yard3d]', box),
     yard = lazy3d(host, (S) =>

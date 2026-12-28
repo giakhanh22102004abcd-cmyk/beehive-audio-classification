@@ -3,7 +3,7 @@
 
 const DAY = 24 * 3600e3,
   HOUR = 3600e3;
-const RANK = { hush: -1, alarm: 0, watch: 1, none: 2, native: 2, rest: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
+const RANK = { hush: -1, alarm: 0, deaf: 0.5, watch: 1, none: 2, native: 2, rest: 2, ok: 3 }; // hush: the lamp is red as well, for another reason (src/beehive/hush.py)
 const LAMP = { alarm: 'Đỏ', watch: 'Vàng', ok: 'Xanh', none: 'Chưa sáng' };
 const FACT = {
   0: 'chúa còn trong tổ',
@@ -24,7 +24,7 @@ const thin =
   !!navigator.connection && (navigator.connection.saveData || /2g/.test(navigator.connection.effectiveType || ''));
 
 export function start(app) {
-  const { D, R, $$, stamp, wall, KEY, demos, monitorLocal } = app;
+  const { D, R, $$, wall, KEY, demos, monitorLocal } = app;
   // what a lamp means and what to do about it, in words without a measure (src/beehive/keeper.py, as the station says it)
   const DO = D.keeper;
   const first = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -43,8 +43,8 @@ export function start(app) {
   /** Why a hive is called silent, as the station says it (keeper.silence): ten decibels are a tenth of the power. */
   const silenceOf = (softer, since) =>
     `${first(sinceWord(since))} tiếng ong chưa bằng một phần ${softer >= 20 ? 'trăm' : 'mười'} lúc khỏe, dù máy vẫn ghi đều.`;
-  /** What a hive asks for: the colour of its lamp, or that it has fallen silent, or that its lamp rests for a day. */
-  const needOf = (s) => (s.hush ? 'hush' : s.native ? 'native' : s.rest ? 'rest' : s.state);
+  /** What a hive asks for: the colour of its lamp, or that it has fallen silent, that its lamp rests for a day, that the machine does not hear it. */
+  const needOf = (s) => ['hush', 'native', 'rest', 'deaf'].find((k) => s[k]) || s.state;
   const html = (el, s) => {
     if (el && el.dataset.was !== s) {
       el.innerHTML = s;
@@ -225,6 +225,17 @@ export function start(app) {
           `Chọn ngày khô ráo, tắt máy nổ và loa ở gần. Mở tổ, thấy chúa hoặc trứng mới thì ghi vào sổ rồi bấm “Lưu, lấy tiếng khỏe từ giờ”: ${R.mark_hours} bản ghi sau đó là tiếng để so.`,
         ],
       };
+    if (old > 1.5 && h.id.startsWith('tram:')) {
+      // at a station recordings come by themselves: none for so long, and the recorder has stopped. A card is simply not here yet
+      return {
+        state: 'none',
+        deaf: true,
+        mon,
+        checked,
+        reason: `Không có bản ghi mới từ ${momentOf(new Date(last).toISOString())}.`,
+        words: ['Không có bản ghi mới', DO.deaf[1]],
+      };
+    }
     if (hush && old <= 1.5) {
       const hours = Math.round((last - wall(hush.since)) / HOUR);
       return {
@@ -252,11 +263,11 @@ export function start(app) {
     if (old <= 1.5 && last - clear > 1.5 * DAY)
       return {
         state: 'none',
+        deaf: true,
         mon,
-        words: [
-          'Không nghe rõ ong',
-          `Vẫn có bản ghi mới, mà từ ${stamp(clear)} không bản nào nghe rõ tiếng ong. Ra xem ong còn ra vào cửa tổ không, micro có bị rơi, bị bít không.`,
-        ],
+        checked,
+        reason: `Máy vẫn ghi, mà từ ${momentOf(new Date(clear).toISOString())} không bản nào nghe rõ tiếng ong.`,
+        words: ['Không nghe rõ ong', DO.deaf[1]],
       };
     if (h.bee === 'noi')
       return {
@@ -306,10 +317,15 @@ export function start(app) {
       words: [first(DO[state][0]), doubt ? `${DO[state][1]} Chưa chắc lắm: ${doubt}` : DO[state][1]],
     };
   }
-  /** Words as they are said: "3-4 cm" is "3 đến 4 xăng ti mét". */
+  /** Words as they are said: "3-4 cm" is "3 đến 4 xăng ti mét", "24/01 08:30" is "ngày 24 tháng 1, 8 giờ 30". */
   const said = (t) =>
     t
       .replace(/<[^>]+>/g, '')
+      .replace(
+        /(?:ngày )?\b(\d{1,2})\/(\d{1,2})\b( (?=\d))?/g,
+        (_, d, m, on) => `ngày ${+d} tháng ${+m}${on ? ', ' : ''}`,
+      )
+      .replace(/\b(\d{1,2}):(\d\d)\b/g, (_, h, m) => `${+h} giờ${+m ? ` ${+m}` : ''}`)
       .replace(/(\d) ?[-–] ?(?=\d)/g, '$1 đến ')
       .replace(/(\d) (cm|mm|ml)\b/g, (_, n, u) => `${n} ${{ cm: 'xăng ti mét', mm: 'mi li mét', ml: 'mi li lít' }[u]}`);
   /** The phone reads aloud where it has a Vietnamese voice: for wet hands and tired eyes. */
@@ -345,6 +361,7 @@ export function start(app) {
     hush: ['Hẹn giờ ra xem', (n) => `Ra xem ${n}: còn ong không, micro có rơi không`],
     alarm: ['Hẹn giờ mở', (n) => `Mở ${n}: tìm ong chúa, trứng mới, mũ chúa`],
     watch: ['Hẹn giờ ghi', (n) => `Ghi âm thêm ${n}`],
+    deaf: ['Hẹn giờ ra xem', (n) => `Ra xem ${n}: ong còn ra vào không, micro và máy ghi còn tốt không`],
   };
   /** A day agreed at the last opening: due once it has come. */
   const dueOf = (c) => {
