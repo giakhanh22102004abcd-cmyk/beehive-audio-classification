@@ -3,11 +3,11 @@
 > **Mục tiêu:** mỗi ngày làm việc để lại một mục: đã thử gì, đo được gì, sản phẩm đổi gì.\
 > **Điểm nhấn:** lần thua cũng ghi, vì nó cho biết hướng nào đã đóng. 62 lần thử, một bản phát hành.
 
-Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md), từ 08/12/2026; phần mềm quanh nó: 2.1.0, từ 27/12/2026.
+Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports/nhat_ky_huan_luyen.md#bảng-tổng), nơi có đủ con số và lý do. Thước đo xuyên suốt là AUROC trên tổ, máy ghi và đợt thay chúa mà mô hình chưa từng nghe; 0,5 là đoán mò. Mô hình đang phát hành: [2.0.0](models/nghe_to/README.md), từ 08/12/2026; phần mềm quanh nó: 2.2.0, từ 28/12/2026.
 
 | Ngày | Điểm nhấn của ngày |
 | --- | --- |
-| [28/12/2026](#28122026) | Quay mật, dời trại, chia đàn, thay chúa: bấm một lần cho cả trại, đèn thôi báo nhầm. Lấy tiếng khỏe bằng một nút trên điện thoại. Chưa có bản ghi nào thì mượn trại thử. Lời hứa "tiếng ong không gửi đi đâu" nay do chính trình duyệt giữ |
+| [28/12/2026](#28122026) | Quay mật, dời trại, chia đàn, thay chúa: bấm một lần cho cả trại, đèn thôi báo nhầm. Lấy tiếng khỏe bằng một nút trên điện thoại. Trạm qua 100 cơn bão lỗi không mất tin nào. Chưa có bản ghi nào thì mượn trại thử. Lời hứa "tiếng ong không gửi đi đâu" nay do chính trình duyệt giữ |
 | [27/12/2026](#27122026) | Trên Windows bấm đúp là mở trang. Máy ghi tự ráp 307.000 đồng, tự gửi về trạm; một lệnh chạy trọn đường từ micro tới tin nhắn, chưa ráp chiếc nào thật. Riêng tiền công chưa đủ bù một máy mua sẵn. Đem một con số đơn giản ra so với cả mô hình: mô hình hơn ở tổ lạ, chỉ ngang ở máy ghi lạ. Đàn bỏ đi hay chết thì trạm thôi nhắn nhầm là hết pin. Ong nội thì không thắp đèn nữa, vì thử thấy đèn sai |
 | [26/12/2026](#26122026) | Trang tách hai phần, cho người nuôi và cho người kỹ thuật. Biết máy báo vì tiếng nào. Đưa cả thẻ nhớ vào một lần; viết sẵn luật chấm ở trại thật. Sửa lời khuyên ghi âm: mỗi giờ năm phút, tệp WAV, chờ khô ráo đủ 24 giờ. Gỡ một lời mời của trang vì nó hại. Trạm chạy được cả năm không cần ai. Không đổi mô hình |
 | [25/12/2026](#25122026) | Đo ở trại mới: 0,56, chưa kết luận được. Bảng bảy mục tiêu, nói thẳng đạt hay chưa |
@@ -20,32 +20,43 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 ## 28/12/2026
 
-> **Mục tiêu:** máy hợp với cả năm nuôi ong, và những điều trang hứa thì có thứ khác đứng ra giữ.\
-> **Điểm nhấn:** quay mật, dời trại, chia đàn: bấm một lần cho cả trại, đèn thôi báo nhầm. Lấy tiếng khỏe bằng một nút trên điện thoại. Không đổi mô hình.
+> **Mục tiêu:** máy hợp với cả năm nuôi ong, và không quên báo điều gì khi ổ đĩa, mạng hay điện trục trặc.\
+> **Điểm nhấn:** quay mật, dời trại, chia đàn: bấm một lần cho cả trại, đèn thôi báo nhầm. Trạm qua 100 cơn bão lỗi không mất tin nào; trước khi sửa, 9 trong 12 cơn làm mất. Không đổi mô hình.
+
+**Cả năm nuôi ong**
 
 - **Cả năm nuôi ong, không chỉ lúc mất chúa.** Người nuôi quay mật mười ngày một lần, dời trại theo mùa hoa, chia đàn, thay chúa, đặt thuốc trị ve; việc nào cũng làm tiếng của tổ đổi. Trước hôm nay trang không có chỗ nào để nói với máy, nên đèn cứ thế mà sai. Nay bấm **Ghi việc vừa làm** một lần cho cả trại: đèn nghỉ một ngày, hoặc bỏ tiếng khỏe cũ, tùy việc; tới ngày trang nhắc mở xem ([câu 43](docs/phan_bien.md#43-quay-mật-dời-trại-chia-đàn-thay-chúa-thì-đèn-có-còn-dùng-được-không)). Chưa đo được xáo động bao lâu, nên chọn cách chắc nhất.
 - **Lấy tiếng khỏe chỉ bằng điện thoại.** Trước đây dùng trạm thì phải tới máy tính, chép mười hai tệp vào thư mục `khoe`; dời trại lần nào là làm lại lần đó. Nay mở tổ thấy chúa, bấm một nút, mười hai bản sau đó tự thành tiếng khỏe.
-- **Trang và trạm được so từng tổ một.** 480 tổ có đủ kiểu sổ và đủ mọi việc: hai bên phải xếp mỗi tổ vào cùng một nhóm. Phép so này tìm ra trang chưa bỏ bản ghi mang ngày của tương lai như trạm vẫn làm; nay đã bỏ.
+- **Đang chờ ngày hẹn thì trạm im.** Tổ có mũ chúa cần bốn tuần yên, nhưng đèn xanh rồi đỏ lại trong bốn tuần đó thì trạm vẫn gọi ra mở, trong khi trang ghi "chờ ngày hẹn". Thông báo của chính trang trên điện thoại cũng vậy. Nay cả ba theo một luật.
+- **Hẹn tới ngày thì điện thoại thôi đổ chuông lúc nửa đêm.** Danh sách mỗi sáng đã nhắc tổ tới hẹn, nên trạm không gọi thêm lúc 0 giờ của ngày đó.
+- **Mở tổ mà đèn không đỏ thì phiếu việc thôi nói "lần này máy báo nhầm"**, và không hẹn mở lại sau ba ngày.
+- **Một lỗi của trại ong nội.** Lần mở tổ ghi trên điện thoại không tới được trạm, và mất khi mở lại sổ đã lưu, vì trang ghi màu đèn bằng một chữ mà trạm không nhận. Đã sửa.
+
+**Trạm không quên gì**
+
+- **Một lỗi có thể làm mất tin "ong chúa có vấn đề".** Nhóm cho một trại giả sống sáu ngày hai lần, một lần yên, một lần ổ đĩa, mạng và điện hỏng ngẫu nhiên hơn hai trăm lần, rồi so hai cuốn sổ và hai điện thoại. 9 trong 12 cơn bão làm mất tin: trạm ghi vào sổ là đã báo trước khi báo, nên lượt nghe nào đứt ngang là tin ấy mất luôn. Nay lượt đứt ngang thì chỉ giữ bản ghi đã nghe, tin để lượt sau báo; 100 cơn bão sau đó không mất tin nào ([câu 36](docs/phan_bien.md#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng)).
+- **Một lỗi có thể làm mất hết các lần mở tổ.** Trên Windows, phần mềm diệt vi-rút hay sao lưu có lúc giữ riêng một tệp vài giây. Đúng lúc ấy mà điện thoại gửi về một lần mở tổ thì trạm tưởng tệp chưa có, và ghi một tệp mới chỉ có lần mở đó. Nay trạm chờ; chờ một giây chưa được thì báo cho điện thoại gửi lại. Mã sáu số cũng vậy: trước đây có thể bị đổi, và mọi điện thoại phải nhập lại.
+- **Một lỗi làm trạm câm hẳn.** Khóa bot chép tay hay dính một dấu cách ở cuối; mạng của quán, của nhà nghỉ hay trả về trang đăng nhập thay cho câu trả lời. Gặp một trong hai, trạm bỏ cả lượt nghe, lượt nào cũng vậy, và không nơi nào nhận được tin nữa; khóa bot còn hiện ra màn hình. Nay dấu cách được bỏ, câu trả lời lạ được coi như mất mạng: tin giữ lại, nơi khác vẫn nhận, và cửa sổ của trạm nói nơi nào chưa gửi được. Tìm ra lúc viết [trang nói trại được giữ kín tới đâu](SECURITY.md).
+- **Một tổ hỏng thư mục không còn kéo cả trại theo.** Trước đây thẻ nhớ hỏng một chỗ là không tổ nào được nghe. Nay các tổ khác vẫn nghe, và điện thoại được báo tổ nào không đọc được.
+- **Mỗi trại một trạm.** Lỡ chạy hai trạm trên cùng một thư mục thì tin nào cũng tới hai lần và hai bên ghi đè sổ của nhau. Nay trạm thứ hai tự dừng và nói vì sao. Cổng của trang đã có chương trình khác dùng thì trạm cũng nói ngay, thay vì chạy tiếp mà không có trang.
+- **Máy thu tiếng cũng qua bão.** Khi thư mục của trại nằm ở máy khác, đường mạng khựng một nhịp là chương trình ghi từ micro tắt hẳn, và không ai ngồi đó để mở lại. Nay giờ ấy mất thì chịu, giờ sau vẫn ghi; tổ nào mở được thư mục thì vẫn được ghi.
+- **Một lỗi chờ sẵn trên Windows.** Windows có danh sách riêng về loại tệp, và chương trình khác có thể đã sửa nó: khi đó tệp `.js` bị gọi là văn bản thường, trình duyệt không chịu chạy, trang của trạm trắng trơn. Nay máy chủ tự gọi tên mười lăm loại tệp của trang, và phép thử đòi loại nào cũng có tên.
+
+**Trang**
+
 - **Mượn trại thử.** Ai chưa có bản ghi nào thì mục *Trại của tôi* trống trơn, không thử được nút nào. Nay bấm một cái là có mười hai tổ: giờ ghi thật của bốn tổ, dời về hôm nay, đèn đúng bằng đèn mà bản Python đã chấm cho chính giờ đó. Trại thử luôn ghi rõ là trại thử, và tự biến mất khi bản ghi thật vào sổ.
 - **Danh sách tổ có đủ chỗ.** Ở màn hình máy tính xách tay, danh sách *Trại của tôi* bị các dòng phụ ép còn chừng một trăm điểm ảnh, xem được một tổ. Nay cả danh sách cuộn chung, việc hiếm dùng gập vào *Việc khác*.
-- **Một lỗi có thể làm mất tin "ong chúa có vấn đề".** Nhóm cho một trại giả sống sáu ngày hai lần, một lần yên, một lần ổ đĩa, mạng và điện hỏng ngẫu nhiên hơn hai trăm lần, rồi so hai cuốn sổ và hai điện thoại. 9 trong 12 cơn bão làm mất tin: trạm ghi vào sổ là đã báo trước khi báo, nên lượt nghe nào đứt ngang là tin ấy mất luôn. Nay lượt đứt ngang thì chỉ giữ bản ghi đã nghe, tin để lượt sau báo; 100 cơn bão sau đó không mất tin nào ([câu 36](docs/phan_bien.md#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng)).
-- **Một tổ hỏng thư mục không còn kéo cả trại theo.** Trước đây thẻ nhớ hỏng một chỗ là không tổ nào được nghe. Nay các tổ khác vẫn nghe, và điện thoại được báo tổ nào không đọc được.
-- **Máy thu tiếng cũng qua bão.** Khi thư mục của trại nằm ở máy khác, đường mạng khựng một nhịp là chương trình ghi từ micro tắt hẳn, và không ai ngồi đó để mở lại. Nay giờ ấy mất thì chịu, giờ sau vẫn ghi; tổ nào mở được thư mục thì vẫn được ghi.
-- **Hẹn tới ngày thì điện thoại thôi đổ chuông lúc nửa đêm.** Danh sách mỗi sáng đã nhắc tổ tới hẹn, nên trạm không gọi thêm lúc 0 giờ của ngày đó.
-- **Một lỗi làm trạm câm hẳn.** Khóa bot chép tay hay dính một dấu cách ở cuối; mạng của quán, của nhà nghỉ hay trả về trang đăng nhập thay cho câu trả lời. Gặp một trong hai, trạm bỏ cả lượt nghe, lượt nào cũng vậy, và không nơi nào nhận được tin nữa; khóa bot còn hiện ra màn hình. Nay dấu cách được bỏ, câu trả lời lạ được coi như mất mạng: tin giữ lại, nơi khác vẫn nhận, và cửa sổ của trạm nói nơi nào chưa gửi được. Tìm ra lúc viết [trang nói trại được giữ kín tới đâu](SECURITY.md).
-- **Một lỗi có thể làm mất hết các lần mở tổ.** Trên Windows, phần mềm diệt vi-rút hay sao lưu có lúc giữ riêng một tệp vài giây. Đúng lúc ấy mà điện thoại gửi về một lần mở tổ thì trạm tưởng tệp chưa có, và ghi một tệp mới chỉ có lần mở đó. Nay trạm chờ; chờ một giây chưa được thì báo cho điện thoại gửi lại. Mã sáu số cũng vậy: trước đây có thể bị đổi, và mọi điện thoại phải nhập lại.
-- **Đang chờ ngày hẹn thì trạm im.** Tổ có mũ chúa cần bốn tuần yên, nhưng đèn xanh rồi đỏ lại trong bốn tuần đó thì trạm vẫn gọi ra mở, trong khi trang ghi "chờ ngày hẹn". Thông báo của chính trang trên điện thoại cũng vậy. Nay cả ba theo một luật.
-- **Mỗi trại một trạm.** Lỡ chạy hai trạm trên cùng một thư mục thì tin nào cũng tới hai lần và hai bên ghi đè sổ của nhau. Nay trạm thứ hai tự dừng và nói vì sao. Cổng của trang đã có chương trình khác dùng thì trạm cũng nói ngay, thay vì chạy tiếp mà không có trang.
-- **Có chỗ để kể lại kết quả ở trại thật.** Thứ dự án thiếu nhất là một lần mất chúa có ghi ngày. Nay kho có ba mẫu điền sẵn: chốt một phép thử trước khi mở tổ, kể lại kết quả, báo lỗi; kèm [trang góp sức](CONTRIBUTING.md). Lệnh chấm trại thật cũng biết quay mật hay dời trại không phải một lần mở tổ.
-- **Hai lượt kiểm trên GitHub báo đỏ, và báo đúng.** Bản đẩy lên sáng 28/12 hỏng ở ba chỗ mà máy của nhóm không thử: Firefox không tua được phim quá phần đã tải, khi trang chạy từ máy chủ đơn giản; Safari lúc mất mạng có khi không đưa bộ phân tích cho người phụ thứ hai, và cả thẻ nhớ dừng ở bản đầu tiên; bảng loại tệp của phép thử trên Windows thiếu phim và phụ đề. Nay phim chưa tua được tới cuối thì tải trọn; người phụ nào không làm được thì bản ghi của nó được người khác nghe. Từ nay nhóm chạy cả phần Windows và Firefox thật trước khi đẩy lên.
 - **Màn hình đầu tiên thôi nhảy.** Chín ngày của một tổ thật chạy qua thanh đèn, mỗi lần đổi chữ là cả khung cao thấp khác đi. Nay khung đứng yên ở mọi cỡ màn hình, và màu nào cũng có dòng *Vì sao*, kể cả xanh.
-- **Một lỗi của trại ong nội.** Lần mở tổ ghi trên điện thoại không tới được trạm, và mất khi mở lại sổ đã lưu, vì trang ghi màu đèn bằng một chữ mà trạm không nhận. Đã sửa.
-- **Mở tổ mà đèn không đỏ thì phiếu việc thôi nói "lần này máy báo nhầm"**, và không hẹn mở lại sau ba ngày.
-
 - **Trang tự khóa đường ra.** Trang vẫn nói không gửi âm thanh đi đâu, và đúng là không gửi. Nhưng một thư viện bị cài mã xấu, hay một lần sửa nhầm, là lời ấy sai mà không ai biết. Nay ngay đầu trang có một dòng dặn trình duyệt chỉ nói chuyện với chính nơi đã mở trang. Phép thử mở trang thật rồi thử gửi ra ngoài bằng sáu đường, cả sáu bị chặn. Hai đường mà không dòng dặn nào chặn được thì ghi rõ, và mã của trang không dùng tới ([câu 35](docs/phan_bien.md#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại)).
 - **Máy chủ của trạm cũng dặn thêm ba điều.** Tệp là gì thì trình duyệt chỉ được hiểu đúng như vậy, không trang nào khác được lồng trang này vào khung của mình, và không nơi nào khác biết người xem từ đâu tới.
-- **Một lỗi chờ sẵn trên Windows.** Windows có danh sách riêng về loại tệp, và chương trình khác có thể đã sửa nó: khi đó tệp `.js` bị gọi là văn bản thường, trình duyệt không chịu chạy, trang của trạm trắng trơn. Nay máy chủ tự gọi tên mười lăm loại tệp của trang, và phép thử đòi loại nào cũng có tên.
 - **Ảnh trong README chụp lại theo trại mới**, có bụi cây quanh; ảnh *trại của tôi* nay là một thẻ nhớ mười bốn tổ. Phim *mở tổ* nhẹ bớt một MB.
+
+**Cho người muốn kiểm**
+
+- **Có chỗ để kể lại kết quả ở trại thật.** Thứ dự án thiếu nhất là một lần mất chúa có ghi ngày. Nay kho có ba mẫu điền sẵn: chốt một phép thử trước khi mở tổ, kể lại kết quả, báo lỗi; kèm [trang góp sức](CONTRIBUTING.md). Lệnh chấm trại thật cũng biết quay mật hay dời trại không phải một lần mở tổ.
+- **Trang và trạm được so từng tổ một.** 480 tổ có đủ kiểu sổ và đủ mọi việc: hai bên phải xếp mỗi tổ vào cùng một nhóm. Phép so này tìm ra trang chưa bỏ bản ghi mang ngày của tương lai như trạm vẫn làm; nay đã bỏ.
+- **Hai lượt kiểm trên GitHub báo đỏ, và báo đúng.** Bản đẩy lên sáng 28/12 hỏng ở ba chỗ mà máy của nhóm không thử: Firefox không tua được phim quá phần đã tải, khi trang chạy từ máy chủ đơn giản; Safari lúc mất mạng có khi không đưa bộ phân tích cho người phụ thứ hai, và cả thẻ nhớ dừng ở bản đầu tiên; bảng loại tệp của phép thử trên Windows thiếu phim và phụ đề. Nay phim chưa tua được tới cuối thì tải trọn; người phụ nào không làm được thì bản ghi của nó được người khác nghe. Từ nay nhóm chạy cả phần Windows và Firefox thật trước khi đẩy lên.
+- **Phiên bản 2.2.0** của phần mềm. Mô hình vẫn là 2.0.0, không con số đánh giá nào đổi.
 
 ## 27/12/2026
 
