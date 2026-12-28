@@ -56,10 +56,16 @@ def find(kind: str, size: tuple[int, int] = (400, 250)) -> tuple:
     return (size, ROOM, f"mountFind(h,{{find:'{kind}',high:{size[1] / size[0]:.3f}}})")
 
 
+def do(what: str) -> tuple:
+    """The work that follows a finding, two hands at it: the pictures in the sheets of web/static/acts.js (src/doing.js)."""
+    return ((640, 400), ROOM, f"mountDoing(h,{{what:'{what}'}})")
+
+
 ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css
 MOVES = ("ready", "smoke", "lid", "first", "lift", "sun", "flip", "back")
 FINDS = ("queen", "none", "cells", "laying", "brood", "mite", "dead", "empty")
-STILL = {f"move-{k}" for k in MOVES} | {f"fit-{n}" for n in range(1, 6)} | {f"find-{k}" for k in FINDS}  # taken as a reader sees them who asked for no motion
+DOING = ("eggs", "cage", "paper", "rope", "jar", "swarm")
+STILL = {f"move-{k}" for k in MOVES} | {f"fit-{n}" for n in range(1, 6)} | {f"find-{k}" for k in FINDS} | {f"do-{k}" for k in DOING}  # taken as a reader sees them who asked for no motion
 GRASS = ("yard", "yard-zones", "step-3", "lock", "place")  # every blade costs bytes: these are kept smaller, or a phone on a weak line waits for them
 
 
@@ -75,6 +81,7 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     **{f"move-{k}": move(k) for k in MOVES},
     **{f"fit-{n}": fit(n) for n in range(1, 6)},
     **{f"find-{k}": find(k) for k in FINDS},
+    **{f"do-{k}": do(k) for k in DOING},
     "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
     "place": ((1200, 500), SKY, "mountPlace(h,{el:.2,az:.26,fov:14,bees:8,safe:()=>[14,120,1186,486]})"),  # an engine too near, and three times as far
@@ -209,7 +216,7 @@ def main(names: list[str]) -> None:
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"
             if name in GRASS and size[0] == 1200:
                 picture = picture.resize((960, size[1] * 4 // 5), Image.LANCZOS)
-            picture.save(target, quality=62 if name in GRASS else 80 if name[:4] in ("comb", "move") else 84, method=6)
+            picture.save(target, quality=62 if name in GRASS else 80 if name[:3] in ("com", "mov", "do-") else 84, method=6)
             print(target.name, target.stat().st_size)
             if name == "poster":  # the first screen of a phone on a weak line: a quarter of the bytes
                 small = SITE / "poster-s.webp"

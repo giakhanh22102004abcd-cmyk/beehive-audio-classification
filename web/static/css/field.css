@@ -2331,6 +2331,12 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-verdict[data-kind="sick"] {
   box-shadow: inset 5px 0 0 var(--st-watch);
 }
+.fd-do {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
 .fd-verdict > p > b {
   display: block;
   font-size: 15px;

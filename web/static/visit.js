@@ -514,7 +514,7 @@ export function start(app) {
       done = (ticks[`${chosen}:${way}`] ??= new Set()),
       a = w.again;
     return `<div class="fd-verdict" data-kind="${chosen === 'queen' ? 'ok' : OTHER_TROUBLE.includes(chosen) ? 'sick' : 'lost'}">
-      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>${row.bee && f.native ? `<p class="fd-native"><b>Ong nội</b>${f.native[0]} <small>Theo ${links(f.native[1])}.</small></p>` : ''}
+      <p class="fd-verdict__t">${f.means}</p><p><b>Cho chắc</b>${f.sure}</p>${shown(f.pic)}${row.bee && f.native ? `<p class="fd-native"><b>Ong nội</b>${f.native[0]} <small>Theo ${links(f.native[1])}.</small></p>` : ''}
       ${
         f.ways.length > 1
           ? `<div class="fd-choice" role="group" aria-label="Chọn cách làm">${f.ways
@@ -525,7 +525,7 @@ export function start(app) {
               .join('')}</div>`
           : ''
       }${w.when ? `<p>${w.when}</p>` : ''}${w.need ? `<p><b>Cần có</b>${cap(w.need.join('; '))}.</p>` : ''}
-      <ol class="fd-todo">${w.steps
+      ${shown(w.pic)}<ol class="fd-todo">${w.steps
         .map(
           (t, i) =>
             `<li><label><input type="checkbox" data-tick="${i}"${done.has(i) ? ' checked' : ''}><i>${i + 1}</i><span>${t}</span></label></li>`,
@@ -545,6 +545,11 @@ export function start(app) {
           : '<p class="hv-hint">Ở tổ của bạn, chỗ này có nút lưu vào sổ và hẹn ngày xem lại trên lịch điện thoại.</p>'
       }</div>`;
   }
+  /** Hands at the work, where words alone leave a doubt. */
+  const shown = (pic) =>
+    pic
+      ? `<img class="fd-do" src="${at(`hive/${pic[0]}.webp${app.kit.tag}`)}" width="640" height="400" alt="${pic[1]}" loading="lazy" decoding="async">`
+      : '';
   /** A sign as it looks in the hand: the eye knows it before the words are read. */
   const seenAs = (k) =>
     `<img src="${at(`hive/find-${k}.webp${app.kit.tag}`)}" width="400" height="250" alt="" loading="lazy" decoding="async">`;

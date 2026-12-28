@@ -289,6 +289,8 @@ Nguồn: [Đại học Florida](https://entnemdept.ufl.edu/media/entnemdeptifasu
 
 **Cho một cầu có trứng.** Có tổ khỏe để san cầu. Cách này vừa cứu, vừa thử xem có đúng là mất chúa. Cần có: một cầu có trứng và con non nhỏ lấy từ tổ khỏe; phấn hay bút để đánh dấu.
 
+<img src="../web/static/hive/do-eggs.webp" width="420" alt="Hai tay hạ một cầu có con non vào giữa thùng; trên thanh trên có dấu chữ X">
+
 1. Ở tổ khỏe, chọn cầu có trứng và con non nhỏ. Giũ nhẹ cho ong rơi lại, nhìn kỹ để không mang nhầm chúa của nó sang.
 2. Đánh dấu lên thanh trên của cầu.
 3. Đặt cầu vào giữa tổ mất chúa, đậy nắp.
@@ -302,6 +304,8 @@ Nguồn: [Đại học Florida](https://entnemdept.ufl.edu/media/entnemdeptifasu
 - *Không có mũ, đã có trứng mới:* Chúa vẫn còn, lần trước chưa tìm ra.
 
 **Thả chúa mới trong lồng.** Có sẵn chúa. Nhanh hơn, nhưng đàn có thể không nhận. Cần có: một con chúa trong lồng.
+
+<img src="../web/static/hive/do-cage.webp" width="420" alt="Lồng gỗ nhỏ bọc lưới, ong chúa ở trong, đang được kẹp vào khe giữa hai cầu">
 
 1. Xem đủ các cầu, bỏ hết mũ chúa: còn mũ thì đàn giữ chúa của nó, bỏ chúa mới.
 2. Kẹp lồng vào giữa hai cầu, mặt lưới hở ra cho ong tới được.
@@ -359,6 +363,8 @@ Nguồn: [Đại học bang Washington](https://cahnrs.wsu.edu/descriptive-trans
 
 **Nhập vào đàn có chúa.** Đàn đã có ong thợ đẻ thường không nhận chúa mới. Cần có: một đàn mạnh đang có chúa; một tờ báo (thùng chồng tầng), hoặc ván ngăn (thùng một tầng).
 
+<img src="../web/static/hive/do-paper.webp" width="420" alt="Thùng chồng tầng: tờ báo có mấy khe rạch phủ kín mặt cầu thùng dưới, hai tay đang đặt thùng kia lên trên">
+
 1. Chờ chiều tối, ong về đủ.
 2. Thùng chồng tầng: phủ một tờ báo lên mặt cầu của đàn có chúa, rạch vài khe nhỏ, đặt thùng của đàn mất chúa lên trên, đậy nắp.
 3. Thùng một tầng: đặt các cầu của đàn mất chúa sang bên kia ván ngăn của đàn có chúa. Sáng hôm sau rút ván, dồn cầu sát lại.
@@ -378,6 +384,8 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 <summary><b>Nắp lõm, thủng; con non vàng, nâu</b>: nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này</summary>
 
 *Cho chắc:* Chọc que nhỏ vào một con chết, khuấy rồi kéo ra thật chậm. Kéo thành sợi dai từ 2,5 cm trở lên: nghi loại nặng (thối ấu trùng châu Mỹ). Con chết đầu nhọn, gắp lên như cái túi nước: nghi ấu trùng túi.
+
+<img src="../web/static/hive/do-rope.webp" width="420" alt="Que nhỏ kéo ra khỏi lỗ, kéo theo một sợi nhớt nâu dài">
 
 Cần có: que nhỏ; điện thoại để chụp ảnh; số của cán bộ thú y.
 
@@ -403,6 +411,8 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 *Cho chắc:* Đếm mới biết nhiều hay ít. Cách dễ làm: lắc ong với đường bột, ong không chết. Mức 3 con ở dưới là của Hoa Kỳ, cho ong ngoại; nuôi ong nội thì hỏi cán bộ thú y.
 
 **Đếm ve bằng đường bột.**  Cần có: lọ có nắp lưới; nửa chén ong (chừng 300 con); một thìa canh đường bột; khay trắng có ít nước.
+
+<img src="../web/static/hive/do-jar.webp" width="420" alt="Lọ úp ngược trên khay trắng, ong phủ đường nằm sau nắp lưới, mấy con ve nâu đỏ đã rơi xuống nước">
 
 1. Chọn một cầu có con non, nhìn thật kỹ để chắc chắn chúa không ở trên đó.
 2. Gạt chừng nửa chén ong vào lọ, đậy nắp lưới, rắc một thìa canh đường bột qua lưới.
@@ -449,6 +459,8 @@ Nguồn: [Sở KHCN Lạng Sơn](https://sokhcn.langson.gov.vn/upload/105367/202
 *Cho chắc:* Mật hết sạch mà không có xác ong: đàn bốc bay. Nhiều xác ong trong thùng: đàn chết, chụp ảnh lại trước khi dọn.
 
 **Đàn còn đậu gần đó.** Thấy một chùm ong treo ở cành cây hay mái nhà gần trại. Cần có: bình phun nước; nón hay thùng không để hứng; một cầu có nhộng và nhiều mật lấy từ tổ khỏe.
+
+<img src="../web/static/hive/do-swarm.webp" width="420" alt="Chùm ong treo ở cành cây, hai tay đưa thùng không vào ngay bên dưới để hứng">
 
 1. Phun nước lên chùm ong cho chúng khỏi bay tiếp.
 2. Đưa nón hay thùng không vào dưới, hứng cả chùm.
