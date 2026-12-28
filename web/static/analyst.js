@@ -11,9 +11,18 @@ export function start({ D, at, S, server }, { AudioError, analyze, faultOf, pars
     ? 2
     : Math.max(1, Math.min(matchMedia('(pointer: coarse)').matches ? 2 : 4, (navigator.hardwareConcurrency || 2) - 1));
   const workers = []; // each { it, jobs }: jobs is what it is busy with
-  let noWorkers = false,
+  let lanes = LANES, // how many helpers may be at work; none: this thread does it all
     jobN = 0,
     own = null;
+  /** A helper that cannot start, or cannot get the engine: Safari without a network may give it to one and not to the next. The others go on, and no more are started. */
+  const drop = (w) => {
+    if (!workers.includes(w)) return;
+    workers.splice(workers.indexOf(w), 1);
+    lanes = workers.length;
+    w.it.terminate();
+    for (const j of w.jobs.values()) j.reject(new Error('worker'));
+    w.jobs.clear();
+  };
   function startWorker() {
     const w = { it: new Worker(at(D.files.worker), { type: 'module' }), jobs: new Map() };
     w.it.onmessage = ({ data }) => {
@@ -23,34 +32,29 @@ export function start({ D, at, S, server }, { AudioError, analyze, faultOf, pars
         job.onStep?.(data.done, data.all);
         return;
       }
+      if (data.error && !data.file) return drop(w); // not the recording's fault
       w.jobs.delete(data.id);
-      if (data.error) job.reject(data.file ? new AudioError(data.error) : new Error(data.error));
+      if (data.error) job.reject(new AudioError(data.error));
       else job.resolve(data.result);
     };
-    w.it.onerror = () => {
-      noWorkers = true;
-      workers.splice(workers.indexOf(w), 1);
-      for (const j of w.jobs.values()) j.reject(new Error('worker'));
-    };
+    w.it.onerror = () => drop(w);
     workers.push(w);
     return w;
   }
   /** The worker with the least to do; one more is started while all are busy and the machine has room. */
   function freeWorker() {
-    if (noWorkers) return null;
     const w = workers.reduce((a, b) => (a && a.jobs.size <= b.jobs.size ? a : b), null);
-    if (w && (!w.jobs.size || workers.length >= LANES)) return w;
+    if (w ? !w.jobs.size || workers.length >= lanes : !lanes) return w;
     try {
       return startWorker();
     } catch {
-      noWorkers = true;
-      return null;
+      lanes = workers.length;
+      return w;
     }
   }
-  /** One recording through the engine: in a worker, or on this thread where a browser has none. */
+  /** One recording through the engine: in a worker, in another one where that breaks, or on this thread where a browser has none. */
   async function engineRun(samples, rate, options, onStep) {
-    const w = freeWorker();
-    if (w) {
+    for (let w = freeWorker(); w; w = freeWorker()) {
       try {
         return await new Promise((resolve, reject) => {
           const id = ++jobN;
@@ -66,7 +70,11 @@ export function start({ D, at, S, server }, { AudioError, analyze, faultOf, pars
         if (!r.ok) throw new Error(`model: ${r.status}`);
         return r.arrayBuffer();
       })
-      .then(readModel);
+      .then(readModel)
+      .catch((e) => {
+        own = null; // asked for again with the next recording
+        throw e;
+      });
     const model = await own;
     try {
       return samples ? analyze(model, samples, rate, options) : null;
@@ -79,9 +87,9 @@ export function start({ D, at, S, server }, { AudioError, analyze, faultOf, pars
   function warmUp() {
     if (server || warmed) return;
     warmed = true;
+    lanes ||= LANES; // the line may be back since the last try
     engineRun(null).catch(() => {
       warmed = false;
-      own = null;
     });
   }
 

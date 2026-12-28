@@ -53,6 +53,7 @@ CARD = """for (const P of [WebGL2RenderingContext, WebGLRenderingContext]) {
   P.prototype.getParameter = function (n) { return n === 37446 ? 'ANGLE (NVIDIA GeForce)' : ask.call(this, n); };
 }"""
 LEFT = "status=2152398850"   # Firefox: a font was still on its way when the test went to another page (NS_BINDING_ABORTED)
+GONE = re.compile(r"/api/yard/\S+\.wav due to access control checks")   # Safari's engine: so was a sound of the station; it says so in the words of another fault
 # Safari never says that a processor draws for want of a card, so on GitHub's machines the scene would slow every test down
 NO_CARD = """{
   const canvas = HTMLCanvasElement.prototype, ask = canvas.getContext;
@@ -121,7 +122,7 @@ def visitor(engine, address):
         page = c.new_page()
         page.wait_for_function = partial(until, page)
         page.faults, page.address = [], start + at
-        page.on("pageerror", lambda e: page.faults.append(f"error: {e}"))
+        page.on("pageerror", lambda e: (ENGINE == "webkit" and GONE.search(str(e))) or page.faults.append(f"error: {e}"))
         page.on("console", lambda m: m.type == "error" and LEFT not in m.text and page.faults.append(f"console: {m.text} {m.location.get('url', '')}"))
         page.on("response", lambda r: r.status >= 400 and page.faults.append(f"{r.status}: {r.url}"))
         page.on("request", lambda r: r.url.startswith(("http:", "https:")) and not r.url.startswith(start) and page.faults.append(f"another site: {r.url}"))
@@ -1281,6 +1282,20 @@ def test_a_whole_memory_card_goes_in_at_once(visitor, tmp_path):
     assert page.locator("[data-card-run]").count() == 0 or page.locator("[data-card-run]").is_disabled()
 
 
+@pytest.mark.parametrize("broken", ["the second", "all"])
+def test_a_helper_that_cannot_start_loses_no_recording(visitor, tmp_path, broken):
+    """Several helpers hear a card at once. Safari's engine without a network once gave the analysis to the first and not to the second: the card stopped after one recording."""
+    page = visitor((1366, 768), extra="""(() => { Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 4 }); const Real = Worker; window.helpers = 0;
+      window.Worker = class extends Real { constructor(...a) { super(...a); this.n = ++window.helpers; }
+        postMessage(m, ...more) { super.postMessage(%s ? { ...m, engineUrl: m.engineUrl.replace('engine.js', 'khong-co.js') } : m, ...more); } }; })()""" % {"the second": "this.n === 2", "all": "true"}[broken])
+    page.click("[data-farm='own']")
+    put_in(page, memory_card(tmp_path))
+    heard(page)
+    assert what_the_notebook_holds(page)[2] == 11
+    assert page.evaluate("window.helpers") >= (2 if broken == "the second" else 1)
+    page.faults[:] = [f for f in page.faults if "khong-co.js" not in f and "Failed to load resource" not in f]
+
+
 def test_a_card_full_of_broken_files_is_heard_to_its_end(visitor, tmp_path):
     """A failing card, a recorder that lost its power: one bad file spoils nothing but itself, and why it was left out is said in words."""
     from .broken import files
@@ -1483,9 +1498,10 @@ def test_a_yard_without_a_network_can_do_all_of_it(visitor, tmp_path):
         expect(near.nth(0)).to_have_attribute("aria-pressed", "false")
         near.nth(1).click()
         expect(page.locator("[data-loud] [aria-pressed='true']")).to_have_count(0)
-    # the sounds of the example yard are not kept for the road. Safari's engine does not say which file is missing, and Firefox complains
-    # of a picture that was still on its way at a reload; on Chrome every other file must be there
-    page.faults[:] = [f for f in page.faults if "/samples/" not in f and (ENGINE == "chromium" or not re.search("service ?worker", f, re.I))]
+    # the sounds of the example yard are not kept for the road. Safari's engine does not say which file is missing, and at times does not give the
+    # kept analysis to the second of two helpers, whose recordings the first then hears; Firefox complains of a picture that was still on its way at a
+    # reload; on Chrome every other file must be there
+    page.faults[:] = [f for f in page.faults if "/samples/" not in f and (ENGINE == "chromium" or not re.search(r"service ?worker|/engine\.js", f, re.I))]
 
 
 def test_the_hive_stands_there_in_three_dimensions(visitor):
