@@ -31,6 +31,14 @@
 ✅ *Đúng khi:* Micro nằm gọn trong khung, không chạm cầu bên cạnh. Nắp đậy kín.\
 ❌ *Hay sai:* Micro không bọc lưới, hay lưới lâu không cạo: ong trét keo bịt mất, đèn sai mà máy không tự biết ([câu 37 phần phản biện](phan_bien.md#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không)). Tháng sau đổi sang khung khác, hay đổi loại tệp: tiếng đổi theo, máy so không còn đúng.
 
+**Thùng nào đặt được?** Xem ong của bạn đang ở trong cái gì đã:
+
+| Ong đang ở | Đặt được không | Vì sao |
+| --- | --- | --- |
+| Thùng có cầu rời, một tầng hay chồng tầng | Được | Rút được một cầu ra gắn micro. Đèn đỏ thì mở từng cầu ra xem được |
+| Đõ: khúc gỗ rỗng, bánh tổ dính liền vách | Chưa được | Không có cầu nào để gắn micro. Đèn có đỏ cũng khó mở ra xem: chỉ mở được từ đầu trên hay từ đáy, nhấc nắp thường làm gãy bánh tổ ([FAO](https://www.fao.org/4/x0083e/x0083e05.htm)). Chuyển đàn sang thùng có cầu rời rồi hãy đặt |
+| Tổ ong khoái ngoài trời, tổ ong dú | Không | Loài ong khác, máy chưa từng nghe |
+
 **Đặt micro vào thùng: năm động tác**
 
 | Động tác | Làm thế nào |
@@ -161,7 +169,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
 
 **Dán nhãn lên thùng.** Ở *Trại của tôi*, mở *Việc khác*, bấm **In nhãn dán thùng**: mỗi tổ một nhãn, số to đứng xa mười bước vẫn đọc được, kèm mã quét. Cắt theo nét đứt, ép nhựa, ghim ở vách ngay dưới nắp. Đứng cạnh thùng, quét mã bằng máy ảnh của điện thoại là mở đúng sổ của tổ đó, khỏi tìm và khỏi ghi nhầm tổ. Mã chỉ mở được trên điện thoại đã có sổ. In ngay trên máy chạy [trạm](tram_o_trai.md#4-chạy-trạm), hoặc lúc trang đang mở bằng địa chỉ mà điện thoại cũng vào được. Địa chỉ của trạm thì phải đứng trong sóng Wi-Fi của trại; trang có địa chỉ `https` thì mất mạng vẫn mở được.
 
-**Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại** trong *Việc khác*.
+**Treo một tờ ở lán.** Tờ A4 cho người làm chưa quen máy: bốn màu đèn, tám động tác, thấy gì thì làm ngay việc gì. [Tải tờ in sẵn](to-treo-o-trai.pdf), hoặc bấm **In tờ treo ở trại** trong *Việc khác*. Không có máy in thì gửi [ảnh của tờ này](../web/static/img/to-treo.jpg) vào nhóm Zalo của trại: nút **Gửi tờ hướng dẫn** ở mục *Nhận báo trên điện thoại*.
 
 **Soát xem máy có bỏ sót không.** Đèn xanh chưa chắc là khỏe. Trong *Xếp lượt đi*, bấm **Bốc thăm thêm một tổ đèn xanh** rồi mở cả tổ đó. Chỉ mở tổ đỏ thì không bao giờ biết máy bỏ sót bao nhiêu. Muốn thử máy cho ra lẽ ở trại mình: [thử máy ở một trại thật](thu_o_trai.md).
 

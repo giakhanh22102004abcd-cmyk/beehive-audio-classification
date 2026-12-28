@@ -348,7 +348,7 @@ def test_the_way_the_microphone_goes_in_is_the_same_on_the_page_and_on_paper():
     for name, alt, title, words in steps:
         words = re.sub(r"<[^>]+>", "", words)
         assert (STATIC / "hive" / f"{name}.webp").is_file() and alt in guide and f"{title} {words}" in plain["guide"], name
-    for words in ("chưa làm thử trên tổ thật", "Trời lạnh hay đàn yếu thì để dịp khác", "hãy ghi tiếng lúc khỏe"):
+    for words in ("chưa làm thử trên tổ thật", "Trời lạnh hay đàn yếu thì để dịp khác", "hãy ghi tiếng lúc khỏe", "bánh tổ dính liền vách"):
         assert words in plain["page"] and words in plain["guide"], words
 
 

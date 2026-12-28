@@ -71,7 +71,7 @@ def story() -> dict:
             [8.4, 12.4, f"Trưa hôm sau, đèn đỏ.<small>Tổ S4 dễ nghe nhất; {n['late']}.</small>"]]),
         "phone": (7.8, 1, [
             [0.3, 7.8, "Điện thoại báo, đủ bốn điều.<ol class=\"four\"><li>Tổ nào, ở khu nào</li><li>Nghi chuyện gì</li><li>Vì sao</li><li>Phải làm gì</li></ol>"]]),
-        "open": (18.6, 1.75, [
+        "open": (18.6, 2.3, [
             [0.3, 3.7, "Đi thẳng tới tổ đó. Tám động tác, hình 3D làm mẫu."],
             [3.9, 8.6, "Phun khói, mở nắp, rút một cầu bìa cho rộng chỗ."],
             [8.8, 13.5, "Nhấc cầu giữa, nghiêng cho nắng rọi vào đáy lỗ tìm trứng."],

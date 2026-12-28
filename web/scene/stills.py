@@ -2,7 +2,7 @@
 
     python web/scene/stills.py            all of them, and the sheet
     python web/scene/stills.py step-3     only the ones named
-    python web/scene/stills.py sheet      the sheet for the wall of the shed as the page prints it: docs/to-treo-o-trai.pdf
+    python web/scene/stills.py sheet      the sheet for the wall of the shed as the page prints it, docs/to-treo-o-trai.pdf, and as a picture for a chat
     python web/scene/stills.py lights     where the two lights are in "poster", for .fd-hero__still in field.css
 """
 
@@ -173,7 +173,7 @@ def lights(browser, port: int) -> None:
 def sheet(browser, port: int, which: str = "sheet", name: str = "to-treo-o-trai.pdf") -> None:
     """The page's own sheets (web/static/paper.js), for a keeper who has no page open yet. The title ends in a mark of the words on the
     sheet, so that a test can tell a file that has fallen behind the page (tests/test_in_browser.py)."""
-    context = browser.new_context(locale="vi-VN", reduced_motion="reduce", bypass_csp=True)   # the page itself forbids code made out of text, by which this waits
+    context = browser.new_context(locale="vi-VN", reduced_motion="reduce", bypass_csp=True, device_scale_factor=2)   # the page itself forbids code made out of text, by which this waits
     context.add_init_script("window.print = () => { window.printed = true; }")
     page = context.new_page()
     page.goto(f"http://127.0.0.1:{port}/index.html")
@@ -185,11 +185,21 @@ def sheet(browser, port: int, which: str = "sheet", name: str = "to-treo-o-trai.
       const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(i, 0, 0, c.width, c.height); i.src = c.toDataURL('image/jpeg', 0.86); return i.decode(); }))""")  # 450 dots an inch are enough
     words = page.evaluate("document.querySelector('.fd-paper').textContent.replace(/\\s+/g, ' ').trim()")
     heading = page.evaluate("document.querySelector('.fd-paper h1').textContent")
-    page.evaluate("(title) => { document.title = title; }", f"Nghe Tổ · {heading} · {hashlib.sha256(words.encode()).hexdigest()[:8]}")
+    mark = hashlib.sha256(words.encode()).hexdigest()[:8]
+    page.evaluate("(title) => { document.title = title; }", f"Nghe Tổ · {heading} · {mark}")
+    if which == "sheet":   # as a picture, to be sent in a chat: the page's button for those who help in the yard
+        page.emulate_media(media="print")
+        page.set_viewport_size({"width": 794, "height": 1123})
+        room = page.add_style_tag(content=".fd-paper{box-sizing:border-box;width:794px;min-height:1123px;padding:44px 53px;background:#fff}")
+        picture = Image.open(io.BytesIO(page.screenshot(clip={"x": 0, "y": 0, "width": 794, "height": 1123}))).convert("RGB").resize((1240, 1754), Image.LANCZOS)
+        target = STATIC / "img" / "to-treo.jpg"
+        picture.save(target, quality=76, optimize=True, comment=mark.encode())
+        print(target.name, target.stat().st_size)
+        room.evaluate("(e) => e.remove()")
     target = HERE.parents[1] / "docs" / name
     page.pdf(path=target, prefer_css_page_size=True)
-    context.close()
     print(target.name, target.stat().st_size)
+    context.close()
 
 
 def main(names: list[str]) -> None:

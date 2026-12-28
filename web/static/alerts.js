@@ -83,6 +83,24 @@ export function start(app, K) {
       return text;
     }
   }
+  /** The sheet for the wall of the shed as one picture: few keepers have a printer, and what goes round in a chat is a picture. */
+  async function pass() {
+    const got = await fetch(at('img/to-treo.jpg')).catch(() => null);
+    if (!got?.ok) return 'Chưa tải được ảnh. Có mạng thì bấm lại.';
+    const file = new File([await got.blob()], 'to-huong-dan-nghe-to.jpg', { type: 'image/jpeg' });
+    if (touch && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file] });
+        return 'Đã mở bảng gửi của điện thoại.';
+      } catch (e) {
+        if (e.name === 'AbortError') return '';
+      }
+    }
+    const l = Object.assign(document.createElement('a'), { href: URL.createObjectURL(file), download: file.name });
+    l.click();
+    setTimeout(() => URL.revokeObjectURL(l.href), 3000);
+    return 'Đã lưu ảnh vào máy. Mở Zalo, chọn ảnh đó rồi gửi.';
+  }
   async function tell(title, body, tag, state, id = '') {
     if (!('Notification' in window) || Notification.permission !== 'granted') return false;
     const o = {
@@ -152,6 +170,9 @@ export function start(app, K) {
     const text = () => (app.letter ? app.letter() : '');
     $('[data-note-share]').addEventListener('click', async () => {
       shareMsg.textContent = await share(text());
+    });
+    $('[data-sheet-share]').addEventListener('click', async () => {
+      shareMsg.textContent = await pass();
     });
     const sms = $('[data-note-sms]');
     sms.addEventListener('click', () => {

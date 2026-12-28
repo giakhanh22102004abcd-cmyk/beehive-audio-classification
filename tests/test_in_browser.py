@@ -602,6 +602,15 @@ def test_the_phone_reads_on_while_the_hands_are_in_the_hive(visitor):
     page.wait_for_function(f"{height} < 72")
 
 
+def test_the_sheet_for_the_helpers_goes_out_as_a_picture(visitor):
+    """Few keepers have a printer; what goes round in a chat is a picture. Where the phone cannot pass it on by itself, it is saved."""
+    page = visitor((1366, 768))
+    with page.expect_download() as got:
+        page.locator("[data-sheet-share]").click()
+    assert got.value.suggested_filename == "to-huong-dan-nghe-to.jpg"
+    expect(page.locator("[data-share-msg]")).to_contain_text("Mở Zalo")
+
+
 def test_a_sign_is_known_by_its_picture(visitor):
     """What he may find, a picture on each button; the one he chose stays beside its sheet, and the comb above shows the same thing."""
     page = visitor()
@@ -1344,8 +1353,9 @@ def pages(page, path: Path) -> int:
 def keeps_up(page, name: str) -> bool:
     """Does the ready-made file in docs/ carry the words that the page prints now? Its title ends in their mark (web/scene/stills.py)."""
     words = page.evaluate("document.querySelector('.fd-paper').textContent.replace(/\\s+/g, ' ').trim()")
-    title = re.search(rb"/Title\s*<([0-9A-Fa-f]+)>", (ROOT / "docs" / name).read_bytes())
-    return bool(title) and bytes.fromhex(title[1].decode()).decode("utf-16").endswith(hashlib.sha256(words.encode()).hexdigest()[:8])
+    title, mark = re.search(rb"/Title\s*<([0-9A-Fa-f]+)>", (ROOT / "docs" / name).read_bytes()), hashlib.sha256(words.encode()).hexdigest()[:8]
+    picture = name != "to-treo-o-trai.pdf" or mark.encode() in (STATIC / "img" / "to-treo.jpg").read_bytes()[:600]   # the same sheet, for a chat
+    return picture and bool(title) and bytes.fromhex(title[1].decode()).decode("utf-16").endswith(mark)
 
 
 # an iPhone before iOS 18.4: no Ogg, a volume that only its own buttons change, and no color-mix() on the oldest
