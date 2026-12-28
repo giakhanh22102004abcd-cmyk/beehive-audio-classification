@@ -55,5 +55,5 @@ Còn 39 câu nữa, câu nào cũng có số: [hỏi và đáp phản biện](ph
 | Bốn máy ghi giả lập gửi tiếng về trạm, trạm nhắn tin, có cả một tổ máy bỏ sót | `python scripts/thu_tron_duong.py`, khoảng một phút |
 | Máy ghi giá rẻ: mua gì, nối dây nào | [Máy ghi tự ráp](may_ghi_tu_rap.md) |
 | Đem ra trại thật thì chấm sao cho công bằng | [Thử máy ở một trại thật](thu_o_trai.md) |
-| Cả câu chuyện trong một phút rưỡi, có tiếng ong thật | Đầu trang, bấm **Phim 95 giây**, hay mở [tệp phim](../web/static/film/gioi-thieu.mp4) |
+| Cả câu chuyện trong một phút rưỡi, có tiếng ong thật | Đầu trang, bấm **Phim 95 giây**, hay tải [tệp phim](../web/static/film/gioi-thieu.mp4?raw=true) (6 MB) |
 | Cả dự án trên một tờ giấy | [Tóm tắt một trang](tom-tat-mot-trang.pdf) |

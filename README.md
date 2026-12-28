@@ -15,7 +15,7 @@
 | **Tự kiểm chứng** | [Một lệnh, 5 giây](#tự-kiểm-chứng): tính lại mọi con số chính từ điểm từng giờ. |
 | **Không dùng để** | Kết luận tổ khỏe, gọi tên bệnh, hoặc thay việc mở tổ. |
 
-**Chỉ có một phút rưỡi?** Xem [phim giới thiệu](web/static/film/gioi-thieu.mp4): từ micro trong tổ, tới tin nhắn, tới lúc mở tổ, có tiếng ong thật.
+**Chỉ có một phút rưỡi?** Tải [phim giới thiệu](web/static/film/gioi-thieu.mp4?raw=true) (6 MB): từ micro trong tổ, tới tin nhắn, tới lúc mở tổ, có tiếng ong thật. Trên trang web thì bấm **Phim 95 giây**.
 
 **Người nuôi ong** đọc [Dùng ở trại](#dùng-ở-trại). **Người làm kỹ thuật** đọc từ [Mục tiêu, và đã tới đâu](#mục-tiêu-và-đã-tới-đâu). **Người chấm** có [đường đi trong bảy phút](docs/xem_trong_7_phut.md) và [một tờ tóm tắt để in](docs/tom-tat-mot-trang.pdf).
 

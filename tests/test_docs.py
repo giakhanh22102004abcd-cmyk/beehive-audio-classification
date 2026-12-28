@@ -64,7 +64,7 @@ def test_links_open(path):
         if m[1].startswith(("http://", "https://", "mailto:")):
             continue
         file, _, fragment = m[1].partition("#")
-        target = (path.parent / urllib.parse.unquote(file)).resolve() if file else path
+        target = (path.parent / urllib.parse.unquote(file).removesuffix("?raw=true")).resolve() if file else path   # raw: GitHub shows no film, it only hands the file out
         if not target.exists() or (fragment and target.suffix == ".md" and urllib.parse.unquote(fragment) not in anchors(target)):
             broken.append(m[1])
     assert not broken
