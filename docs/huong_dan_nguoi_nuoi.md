@@ -100,7 +100,7 @@ Nhóm mới đo trên hai máy ghi cùng kiểu của bộ dữ liệu. Micro lo
 4. Vừa mưa to hay gió lớn thì chờ đủ 24 giờ khô ráo rồi hãy tin đèn. Mưa hết ngày này qua ngày khác thì đừng dựa vào đèn: mở tổ theo lịch định kỳ. Trong phép thử, sáu giờ mưa to đổi màu đèn ở quá nửa số giờ ([câu 27 phần phản biện](phan_bien.md#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)). Máy nổ, loa vừa chạy mấy giờ sát thùng thì cũng chờ như vậy.
 5. **Lịch mở định kỳ thì để trang đếm.** Đèn xanh không thay được lượt này, vì máy không nghe ra bệnh và ve. Tổ nào lâu chưa mở, trang xếp riêng vào mục *Tới lịch mở định kỳ*; bấm **Xếp vào lượt đi hôm nay** là đi luôn cùng các tổ đỏ. Trang tính từ lần mở cuối bạn ghi trong sổ, hoặc từ ngày lấy tiếng lúc khỏe. Lúc đầu lịch là 30 ngày, vì ve cần đếm [mỗi tháng một lần](https://www.ars.usda.gov/pacific-west-area/tucson-az/carl-hayden-bee-research-center/research/varroa/how-to-monitor-sample-and-treat-for-varroa/sugar-shake/); trại bạn mở dày hơn thì chọn lại ngay ở đó.
 
-✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi.\
+✅ *Đúng khi:* Đèn của tổ sáng xanh, vàng hoặc đỏ. Đèn xám là chưa đủ bản ghi, hoặc máy không nghe được tổ.\
 ❌ *Hay sai:* Ghi dồn vào một buổi, hoặc mỗi giờ chỉ một phút: đèn hay đỏ nhầm hơn.
 
 ## 4. Lập trại, đưa cả thẻ nhớ vào một lần
