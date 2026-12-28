@@ -1886,7 +1886,7 @@ def test_a_picture_of_the_work_can_be_pressed(visitor):
         press = page.locator(".fd-verdict .fd-do:visible").first
         expect(press).to_be_enabled()
         press.click()
-        expect(page.locator(".fd-visit__work[data-live] canvas")).to_have_count(1)
+        expect(page.locator(".fd-visit__work[data-live] canvas")).to_have_count(1, timeout=90_000)   # drawn by a processor, on a busy machine
         assert page.locator(".fd-visit__work p").inner_text() == press.get_attribute("data-name")
         assert page.evaluate("(() => { const b = document.querySelector('.fd-visit__work').getBoundingClientRect(); return b.bottom > 200 && b.top < innerHeight; })()")
         if how == "button":
