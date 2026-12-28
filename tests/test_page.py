@@ -365,7 +365,8 @@ def test_every_finding_says_what_to_do_and_when_to_look_again(acts):
         assert f["sure"] in guide and all(url in guide for _, url in f["from"]), name
         assert f["now"].endswith(".") and f"| {f['now']} |" in guide, name   # the one line for the sheet on the wall
         assert (STATIC / "hive" / f"find-{name}.webp").is_file() and f"hive/find-{name}.webp" in guide, name   # known by its look, before a word is read
-        for picture, words in [x["pic"] for x in (f, *f["ways"]) if x.get("pic")]:
+        for picture, words, name in [x["pic"] for x in (f, *f["ways"]) if x.get("pic")]:
+            assert name[0].isupper() and not name.endswith(".") and len(name) < 45, name     # said over the scene when the picture is pressed
             assert (STATIC / "hive" / f"{picture}.webp").is_file() and f'hive/{picture}.webp" width="420" alt="{words}"' in guide, picture   # hands at the one step that words leave in doubt
         for w in f["ways"]:
             again = w["again"]

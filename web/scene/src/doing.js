@@ -1,7 +1,8 @@
-// The work that follows a finding, with two hands at it: one picture for each sheet of web/static/acts.js whose words alone leave a doubt. Only still
-// pictures are made of this (stills.py), so it stays out of the file that the page loads. The keeper stands on the side of +x, as at the hive.
+// The work that follows a finding, with two hands at it: one scene for each step of web/static/acts.js that words alone leave in doubt. The page shows its
+// picture (stills.py) in the sheet, and the scene itself when the picture is pressed. The keeper stands on the side of +x, as at the hive.
 import {
   BoxGeometry,
+  BufferGeometry,
   CanvasTexture,
   CatmullRomCurve3,
   CircleGeometry,
@@ -34,15 +35,19 @@ import {
   Swarm,
   TAU,
   beeMaterials,
+  clamp,
+  ease,
   hiveMaterials,
+  lerp,
   loadBees,
   loadHands,
   loadKit,
   newHole,
   piece,
   seeded,
+  smooth,
 } from './kit.js';
-import { openStage, pool } from './stage.js';
+import { coarse, openStage, pool } from './stage.js';
 
 const V = new Vector3();
 // what only these pictures hold: a hand hold of a box, the fingers curled into it from below
@@ -61,14 +66,21 @@ Object.assign(GRIPS, {
 });
 
 /** A box with its frames, open above. ``legs``: it stands on its floor and its stand; ``bars``: the places that hold a frame; ``aside``: how far one is moved over. */
-function openBox({ kit, legs = true, wired = legs, bars = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], aside = () => 0 }) {
+function openBox({
+  kit,
+  legs = true,
+  floor = legs,
+  wired = legs,
+  bars = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  aside = () => 0,
+}) {
   const z = kit.size,
     hole = newHole(),
     mat = hiveMaterials(kit, hole),
     g = new Group();
   if (legs) hole.uTop.value = z.topZ; // it is dark between the frames
   hole.uHalf.value.set(z.W / 2 - 0.018, z.H / 2 + 0.0005, z.L / 2 - 0.018);
-  for (const n of legs ? ['stand', 'floor', 'box', 'side_box', 'side_lamp'] : ['box'])
+  for (const n of [...(floor ? ['floor'] : []), 'box', ...(legs ? ['stand', 'side_box', 'side_lamp'] : [])])
     g.add(piece(kit, mat, n, n !== 'side_lamp'));
   mat.lamp.emissive.set(LAMP.ok);
   if (wired) {
@@ -158,6 +170,17 @@ function newsprint() {
   return t;
 }
 
+/** How far something has come between two moments of a work, slow at both ends. ``k``: how much of the work is done. */
+const gone = (k, a, b) => ease(clamp((k - a) / (b - a), 0, 1));
+
+/*
+  Each work gives { want, view, pose, rest, lasts, arrows, ready }:
+    want    which hand holds what (hands.js); ``free``: from which moment on both have let go
+    pose    (k, seconds) puts everything where it is when k of the work is done
+    rest    the moment that its picture shows
+    after   where the camera goes when ``turns`` of the work is done
+    lasts   seconds from beginning to end
+*/
 const WORK = {
   /** Two colonies are joined: a newspaper over the frames of the one with a queen, a few cuts in it, and the box of the other set on top. */
   paper({ kit, room }) {
@@ -186,9 +209,7 @@ const WORK = {
     sheet.castShadow = sheet.receiveShadow = true;
     sheet.position.set(0.002, z.topZ + 0.001, 0.003);
     sheet.rotation.y = 0.02;
-    high.position.set(-0.07, z.H + 0.115, 0);
-    high.rotation.set(0, Math.PI, -0.2); // the side that carried a recorder is turned away
-    high.updateMatrixWorld(true);
+    high.rotation.y = Math.PI; // the side that carried a recorder is turned away
     room.add(low, high, sheet, pool(1.9, [1, 0.91, 0.8], 0.16));
     const end = (s) => (o) => {
         o.at.set(-0.01, z.boxZ + z.H * 0.7 - 0.004, -s * (z.L / 2 - 0.004)).applyMatrix4(high.matrixWorld);
@@ -208,7 +229,15 @@ const WORK = {
     room.add(down);
     return {
       want: { right: end(-1), left: end(1) },
+      free: 0.92,
       arrows: [down],
+      lasts: 3.6,
+      pose(k) {
+        const t = gone(k, 0.12, 0.8);
+        high.position.set(lerp(-0.07, 0, t), z.H + lerp(0.115, 0.0035, t), 0);
+        high.rotation.z = lerp(-0.2, 0, gone(k, 0.12, 0.62));
+        high.updateMatrixWorld(true);
+      },
       view: { at: V.set(0, 0.545, 0).clone(), az: 0.98, el: 0.42, fov: 24, w: 1.0, h: 0.63, light: 0.8 },
     };
   },
@@ -227,7 +256,6 @@ const WORK = {
       stroke.rotation.y = a * 0.5;
       given.add(stroke);
     }
-    given.position.set(0.004, z.hang + 0.165, 0);
     room.add(open, given, pool(1.9, [1, 0.91, 0.8], 0.16));
     const face = new Vector3(1, 0, 0),
       up = new Vector3(0, 1, 0),
@@ -245,17 +273,21 @@ const WORK = {
     room.add(down);
     return {
       want: { right: end(-1), left: end(1) },
+      free: 0.9,
       arrows: [down],
+      lasts: 3.4,
+      pose(k) {
+        given.position.set(0.004, z.hang + lerp(0.165, 0, gone(k, 0.12, 0.82)), 0);
+      },
       view: { at: V.set(0.01, 0.535, 0).clone(), az: 1.2, el: 0.56, fov: 24, w: 0.86, h: 0.54, light: 0.7 },
     };
   },
 
   /** A queen in a small cage, wedged between two combs, with its wire cloth towards the bees. */
-  cage({ kit, room }) {
+  cage({ kit, room, base, tag }) {
     const z = kit.size,
       open = openBox({ kit, wired: false, aside: (i) => (i >= 5 ? 0.016 + (i > 5 ? 0.002 : 0) : 0) }),
       cage = new Group(),
-      mat = hiveMaterials(kit, newHole()),
       wood = new MeshStandardMaterial({ map: kit.wood, normalMap: kit.woodN, color: '#e8c79a', roughness: 0.7 }),
       cloth = wireCloth(),
       [w, h, t] = [0.034, 0.086, 0.0165]; // as wide as three fingers are thick, and a match box long
@@ -276,25 +308,29 @@ const WORK = {
       net.position.set(s * (t / 2 - 0.0006), 0.004, 0);
       cage.add(net);
     }
-    cage.position.set(0.5 * z.gap + 0.0005, z.hang + 0.014, 0.03);
+    const hang = z.hang + 0.014;
+    cage.position.set(0.5 * z.gap + 0.0005, hang, 0.03);
     room.add(open, cage, pool(1.9, [1, 0.91, 0.8], 0.16));
-    const queen = new Swarm(kit.parts.worker_mid, beeMaterials(kit), 1).addTo(cage),
-      ready = loadBees(kit.base || 'hive/').then((p) => {
-        const full = new Swarm(p.queen, beeMaterials(kit), 1).addTo(cage);
-        full.begin();
-        full.put(
-          new Matrix4()
-            .makeRotationX(-Math.PI / 2)
-            .multiply(new Matrix4().makeRotationZ(-Math.PI / 2))
-            .scale(V.setScalar(0.00104))
-            .setPosition(-0.002, 0.004, 0),
-        );
-        full.end();
-      });
-    queen.begin();
-    queen.end();
+    const ready = loadBees(base, tag).then((p) => {
+      const full = new Swarm(p.queen, beeMaterials(kit), 1).addTo(cage);
+      full.begin();
+      full.put(
+        new Matrix4()
+          .makeRotationX(-Math.PI / 2)
+          .multiply(new Matrix4().makeRotationZ(-Math.PI / 2))
+          .scale(V.setScalar(0.00104))
+          .setPosition(-0.002, 0.004, 0),
+      );
+      full.end();
+    });
     return {
       ready,
+      free: 0.88,
+      lasts: 3.2,
+      rest: 0.42,
+      pose(k) {
+        cage.position.y = hang + lerp(0.046, -0.05, gone(k, 0.05, 0.8)); // until its top is level with the bars
+      },
       want: {
         right: (o) => {
           o.at.set(0, h / 2 - 0.002, -0.004).add(cage.position);
@@ -303,7 +339,6 @@ const WORK = {
           o.arm.set(0.6, 0.85, -0.5);
         },
       },
-      mat,
       view: {
         at: V.copy(cage.position)
           .add(new Vector3(0, 0.022, 0))
@@ -328,58 +363,72 @@ const WORK = {
     mid.position.set(0, 0.4, 0);
     mid.updateMatrixWorld(true);
     room.add(mid);
-    const from = new Vector3(face - 0.004, 0.4 + z.combZ + CAPS.v - 0.004, CAPS.u + 0.002),
-      tip = from.clone().add(new Vector3(0.042, 0.004, 0.004)),
+    const root = new Vector3(face - 0.004, 0.4 + z.combZ + CAPS.v - 0.004, CAPS.u + 0.002),
+      end = root.clone().add(new Vector3(0.042, 0.004, 0.004)), // as far as the stick is drawn out
+      tip = new Vector3(),
+      hold = new Vector3(),
+      eye = new Vector3(),
+      way = new Vector3(0.86, 0.34, 0.2).normalize(),
       stick = new Mesh(
         new CylinderGeometry(0.0012, 0.0012, 0.1, 12),
         new MeshStandardMaterial({ map: kit.wood, color: '#ffe3b8', roughness: 0.8 }),
       ),
-      way = new Vector3(0.86, 0.34, 0.2).normalize();
-    stick.position.copy(tip).addScaledVector(way, 0.0475);
-    stick.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), way);
-    stick.castShadow = true;
-    const sag = new CatmullRomCurve3([
-        from,
-        from
-          .clone()
-          .lerp(tip, 0.35)
-          .add(new Vector3(0, -0.0016, 0)),
-        from
-          .clone()
-          .lerp(tip, 0.75)
-          .add(new Vector3(0, -0.0012, 0)),
-        tip,
-      ]),
-      thread = new TubeGeometry(sag, 60, 0.0016, 12),
-      p = thread.attributes.position,
-      c = new Vector3();
-    for (let i = 0; i <= 60; i++) {
-      sag.getPointAt(i / 60, c);
-      const k = 0.24 + 1.5 * Math.exp(-i / 5) + 1.15 * Math.exp(-(60 - i) / 5);
-      for (let n = 0; n <= 12; n++) {
-        const q = i * 13 + n;
-        V.fromBufferAttribute(p, q).sub(c).multiplyScalar(k).add(c);
-        p.setXYZ(q, V.x, V.y, V.z);
-      }
-    }
-    thread.computeVertexNormals();
-    const slime = new MeshPhysicalMaterial({
+      slime = new MeshPhysicalMaterial({
         color: '#6b3a14',
         roughness: 0.14,
         clearcoat: 1,
         clearcoatRoughness: 0.1,
         emissive: '#1a0b02',
       }),
-      string = new Mesh(thread, slime),
+      string = new Mesh(new BufferGeometry(), slime),
       drop = new Mesh(new SphereGeometry(0.0017, 20, 14), slime);
-    drop.position.copy(tip);
-    drop.scale.set(1, 1.5, 1);
+    stick.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), way);
     drop.quaternion.copy(stick.quaternion);
-    string.castShadow = drop.castShadow = true;
+    drop.scale.set(1, 1.5, 1);
+    stick.castShadow = string.castShadow = drop.castShadow = true;
+    string.frustumCulled = false;
     room.add(stick, string, drop);
-    const hold = tip.clone().addScaledVector(way, 0.054),
-      eye = new Vector3();
+    /** The thread between the cell and the stick: thick at both ends, hanging a little, thinner the further it is drawn. */
+    function thread(far) {
+      const at = (t, low) =>
+          root
+            .clone()
+            .lerp(tip, t)
+            .add(new Vector3(0, -low * far, 0)),
+        line = new CatmullRomCurve3([root, at(0.35, 0.0016), at(0.75, 0.0012), tip]),
+        g = new TubeGeometry(line, 60, 0.0016, 12),
+        p = g.attributes.position,
+        c = new Vector3();
+      for (let i = 0; i <= 60; i++) {
+        line.getPointAt(i / 60, c);
+        const k = lerp(0.8, 0.24, far) + 1.5 * Math.exp(-i / 5) + 1.15 * Math.exp(-(60 - i) / 5);
+        for (let n = 0; n <= 12; n++) {
+          const q = i * 13 + n;
+          V.fromBufferAttribute(p, q).sub(c).multiplyScalar(k).add(c);
+          p.setXYZ(q, V.x, V.y, V.z);
+        }
+      }
+      g.computeVertexNormals();
+      string.geometry.dispose();
+      string.geometry = g;
+    }
+    let drawn = -1;
     return {
+      lasts: 5.5,
+      rest: 1,
+      pose(k) {
+        // stirred in the cell first, then drawn out as slowly as the text says
+        const far = lerp(0.1, 1, gone(k, 0.28, 1)),
+          stir = 0.0011 * smooth(0.3, 0.22, k);
+        tip.lerpVectors(root, end, far);
+        tip.y += stir * Math.sin(k * 95);
+        tip.z += stir * Math.cos(k * 95);
+        stick.position.copy(tip).addScaledVector(way, 0.0475);
+        drop.position.copy(tip);
+        hold.copy(tip).addScaledVector(way, 0.054);
+        if (k !== drawn) thread(far);
+        drawn = k;
+      },
       want: {
         right: (o) => {
           o.at.copy(hold);
@@ -394,7 +443,7 @@ const WORK = {
         middle.sharpen([CAPS.u, CAPS.v, 0.12], false, [640, 400]);
       },
       view: {
-        at: from.clone().add(new Vector3(0.043, 0.008, 0)),
+        at: root.clone().add(new Vector3(0.043, 0.008, 0)),
         az: 0.2,
         el: 0.17,
         fov: 24,
@@ -470,23 +519,38 @@ const WORK = {
         .setPosition(0.03 + d * Math.cos(a), 0.0419, d * Math.sin(a));
       mites.setMatrixAt(i, m);
     }
-    const jar = new Group();
-    jar.position.set(0.0, 0.168, 0);
+    const jar = new Group(),
+      held = 0.168, // how high
+      mouth = new Vector3();
+    jar.position.y = held;
     jar.rotation.set(0.1, 0, -0.16);
     jar.updateMatrixWorld(true);
-    const mouth = new Vector3(0, -0.06, 0).applyMatrix4(jar.matrixWorld);
-    for (let i = 0; i < 900; i++) {
+    mouth.set(0, -0.06, 0).applyMatrix4(jar.matrixWorld);
+    // a good half of the sugar is still falling, the rest lies on the water
+    const grains = Array.from({ length: 900 }, (_, i) => {
       const falls = i < 520,
         a = r() * TAU,
-        d = (falls ? 0.034 : 0.075) * Math.sqrt(r()),
-        q = 0.00012 + 0.00022 * r();
-      m.makeScale(q, q, q).setPosition(
-        (falls ? mouth.x : 0.012) + d * Math.cos(a) * (falls ? 1.15 : 1),
-        falls ? 0.0425 + (mouth.y - 0.044) * r() : 0.042,
-        (falls ? mouth.z : 0) + d * Math.sin(a) * (falls ? 1.15 : 1),
-      );
-      sugar.setMatrixAt(i, m);
-    }
+        d = (falls ? 0.039 : 0.075) * Math.sqrt(r());
+      return {
+        falls,
+        q: 0.00012 + 0.00022 * r(),
+        x: (falls ? mouth.x : 0.012) + d * Math.cos(a),
+        z: (falls ? mouth.z : 0) + d * Math.sin(a),
+        at: r(),
+      };
+    });
+    const snow = (seconds) => {
+      grains.forEach((g, i) => {
+        if (!g.falls && seconds) return;
+        const down = (g.at + seconds * 1.7) % 1;
+        sugar.setMatrixAt(
+          i,
+          m.makeScale(g.q, g.q, g.q).setPosition(g.x, g.falls ? 0.0425 + (mouth.y - 0.044) * (1 - down) : 0.042, g.z),
+        );
+      });
+      sugar.instanceMatrix.needsUpdate = true;
+    };
+    snow(0);
     mites.castShadow = true;
     room.add(mites, sugar, jar);
     // the jar, upside down: glass, a ring that holds the wire cloth, and half a cup of bees on it
@@ -583,12 +647,22 @@ const WORK = {
         },
       },
       arrows: shake,
+      lasts: 5,
+      rest: 1,
+      pose(k, seconds) {
+        // twice a second up and down, for as long as it takes the mites to come through the wire
+        const hard = smooth(0, 0.08, k) * smooth(1, 0.9, k);
+        jar.position.y = held + 0.013 * hard * Math.sin(seconds * TAU * 2.2);
+        jar.updateMatrixWorld(true);
+        mites.count = Math.round(9 * smooth(0.12, 0.88, k));
+        if (hard) snow(seconds);
+      },
       view: { at: V.set(0.012, 0.133, -0.01).clone(), az: 0.95, el: 0.4, fov: 24, w: 0.42, h: 0.265, light: 0.34 },
     };
   },
 
   /** A colony that has left hangs from a branch near by: an empty box is held under it, and the whole cluster is knocked in. */
-  swarm({ kit, room }) {
+  swarm({ kit, room, touch, fine }) {
     const r = seeded(8),
       z = kit.size,
       bark = new MeshStandardMaterial({ map: kit.wood, normalMap: kit.woodN, color: '#6d5138', roughness: 0.95 }),
@@ -605,34 +679,34 @@ const WORK = {
       },
       main = limb(
         [
-          [-0.62, 0.98, -0.3],
-          [-0.25, 1.0, -0.1],
-          [0.05, 0.985, 0.04],
-          [0.35, 1.03, 0.2],
-          [0.6, 1.08, 0.3],
+          [-0.75, 1.02, -0.42],
+          [-0.4, 1.0, -0.2],
+          [-0.1, 0.985, -0.03],
+          [0.1, 0.99, 0.06],
+          [0.2, 1.02, 0.12],
         ],
         0.017,
       ),
       twigs = [
         [
-          [0.12, 0.99, 0.08],
-          [0.18, 1.06, 0.2],
-          [0.24, 1.09, 0.33],
+          [0.1, 0.99, 0.06],
+          [0.16, 1.06, 0.13],
+          [0.2, 1.1, 0.22],
         ],
         [
-          [-0.2, 1.0, -0.08],
+          [-0.2, 0.99, -0.08],
           [-0.22, 1.07, 0.06],
           [-0.3, 1.1, 0.2],
         ],
         [
-          [0.3, 1.02, 0.17],
-          [0.4, 0.96, 0.14],
-          [0.5, 0.93, 0.12],
+          [-0.05, 0.985, 0],
+          [0, 1.07, -0.1],
+          [0.06, 1.12, -0.2],
         ],
         [
-          [-0.4, 0.99, -0.18],
-          [-0.44, 0.92, -0.06],
-          [-0.5, 0.89, 0.04],
+          [-0.4, 1.0, -0.2],
+          [-0.44, 0.93, -0.08],
+          [-0.5, 0.9, 0.02],
         ],
       ].map((q) => limb(q, 0.006)),
       blade = new SphereGeometry(1, 14, 10).scale(0.013, 0.036, 0.0012),
@@ -650,20 +724,37 @@ const WORK = {
     }
     leaves.castShadow = leaves.receiveShadow = true;
     tree.add(leaves);
-    // the cluster: a drop as long as a forearm, bees hanging head up over one another
-    const many = 3000,
-      bees = new Swarm(kit.parts.worker_mid, beeMaterials(kit), many).addTo(tree),
-      core = new Mesh(new SphereGeometry(1, 32, 24), new MeshStandardMaterial({ color: '#3a2410', roughness: 1 })),
-      wide = (k) => 0.012 + 0.076 * Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * k ** 0.8)) ** 0.8;
-    core.scale.set(0.066, 0.118, 0.066);
-    core.position.set(0.04, 0.855, 0.035);
-    tree.add(core);
+    // the cluster: a drop as long as a forearm, bees hanging head up over one another; for its picture (``fine``) three thousand of them, fewer and plainer ones where they are drawn again and again
+    const many = fine ? 3000 : touch ? 340 : 900,
+      cluster = new Group(),
+      bees = new Swarm(fine ? kit.parts.worker_mid : kit.parts.worker_far, beeMaterials(kit), many, fine).addTo(
+        cluster,
+      ),
+      wide = (k) => 0.012 + 0.076 * Math.sin(Math.PI * Math.min(1, 0.16 + 0.84 * k ** 0.8)) ** 0.8,
+      under = new MeshStandardMaterial({ map: beeCloth(), roughness: 0.9 }), // the bees underneath, painted
+      core = new Mesh(
+        new LatheGeometry(
+          Array.from(
+            { length: 25 },
+            (_, i) => new Vector2(i < 24 ? wide(i / 24) - 0.004 : 0.0001, 0.975 - (0.248 * i) / 24),
+          ).reverse(),
+          36,
+        ),
+        under,
+      ),
+      crown = new Mesh(new CircleGeometry(wide(0) - 0.004, 36).rotateX(-Math.PI / 2), under);
+    for (let i = 0, uv = crown.geometry.attributes.uv; i < uv.count; i++)
+      uv.setXY(i, 0.3 * uv.getX(i), 0.42 * uv.getY(i));
+    core.position.set(0.04, 0, 0.035);
+    crown.position.set(0.04, 0.975, 0.035);
+    core.castShadow = true;
+    cluster.add(core, crown);
     bees.begin();
     for (let i = 0; i < many; i++) {
-      const k = r(),
+      const k = i % 9 ? r() : 0, // some on top, where they hold on to the branch
         a = r() * TAU,
-        d = wide(k) + 0.004 * r(),
-        out = new Vector3(Math.cos(a), k > 0.8 ? -1.6 * (k - 0.8) * 3 : 0.1, Math.sin(a)).normalize(),
+        d = k ? wide(k) + 0.003 * r() : wide(0) * Math.sqrt(r()),
+        out = new Vector3(Math.cos(a), k > 0.8 ? -4.8 * (k - 0.8) : k ? 0.1 : 5, Math.sin(a)).normalize(),
         up = new Vector3(0, 1, 0)
           .addScaledVector(out, -out.y)
           .normalize()
@@ -674,7 +765,7 @@ const WORK = {
       bees.put(m, r() * TAU, 0);
     }
     bees.end();
-    const air = new Swarm(kit.parts.flyer, beeMaterials(kit), 22).addTo(tree);
+    const air = new Swarm(kit.parts.flyer, beeMaterials(kit), 22).addTo(cluster);
     air.begin();
     for (let i = 0; i < 22; i++) {
       const a = r() * TAU,
@@ -685,11 +776,10 @@ const WORK = {
       air.put(m);
     }
     air.end();
-    const box = openBox({ kit, legs: false, bars: [0, 1] });
+    const box = openBox({ kit, legs: false, floor: true, bars: [0, 1] });
     box.position.set(0.02, 0.17, 0.03);
     box.rotation.y = Math.PI + 0.12;
-    box.updateMatrixWorld(true);
-    room.add(tree, box);
+    room.add(tree, cluster, box);
     const end = (s) => (o) => {
         o.at.set(0.0, z.boxZ + z.H * 0.7 - 0.004, -s * (z.L / 2 - 0.004)).applyMatrix4(box.matrixWorld);
         o.from = o.to = 'hold';
@@ -705,10 +795,64 @@ const WORK = {
     return {
       want: { right: end(-1), left: end(1) },
       arrows: [down],
+      lasts: 5,
+      pose(k) {
+        // the box comes close under the cluster, the cluster drops into it in one piece, and the box is carried out from under the branch
+        const away = gone(k, 0.8, 1);
+        box.position.set(0.02 + 0.2 * away, 0.17 + 0.07 * gone(k, 0.05, 0.38) - 0.06 * away, 0.03);
+        box.updateMatrixWorld(true);
+        const fall = clamp((k - 0.52) / 0.24, 0, 1),
+          flat = smooth(0.7, 1, fall), // on the floor of the box it spreads out
+          [wide, high] = [1 + 0.45 * flat, 1 - 0.5 * flat];
+        cluster.scale.set(wide, high, wide);
+        cluster.position.set(
+          0.04 * (1 - wide) + 0.2 * away,
+          lerp(0.725, 0.45, fall * fall) - 0.725 * high - 0.06 * away,
+          0.035 * (1 - wide),
+        );
+      },
       view: { at: V.set(0.02, 0.74, 0.02).clone(), az: 0.95, el: 0.3, fov: 24, w: 1.05, h: 0.66, light: 0.8 },
+      after: { at: V.set(0.2, 0.56, 0.03).clone(), az: 0.95, el: 0.84, fov: 24, w: 0.9, h: 0.62, light: 0.8 }, // to look into the box
+      turns: 0.6,
     };
   },
 };
+
+/** Bees over bees, painted: what shows between the ones that are modelled. */
+function beeCloth() {
+  const c = document.createElement('canvas');
+  [c.width, c.height] = [1024, 640];
+  const g = c.getContext('2d'),
+    r = seeded(29);
+  g.fillStyle = '#2a190b';
+  g.fillRect(0, 0, 1024, 640);
+  const spot = (color, x, y, a, b) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x, y, a, b, 0, 0, TAU);
+    g.fill();
+  };
+  for (let i = 0; i < 1500; i++) {
+    const [x, y, turn] = [1024 * r(), 640 * r(), 1.8 * (r() - 0.5)];
+    for (const wrap of [-1024, 0, 1024]) {
+      if (Math.abs(x + wrap - 512) > 540) continue;
+      g.setTransform(Math.cos(turn), Math.sin(turn), -Math.sin(turn), Math.cos(turn), x + wrap, y);
+      spot('rgb(20 11 4 / 0.55)', 0, 2, 7.5, 16);
+      spot('#c98a3c', 0, 6, 5.4, 9.5);
+      g.fillStyle = '#4a2a10';
+      for (const band of [4, 8, 12]) g.fillRect(-4.6, band, 9.2, 2);
+      spot('#8a5c2b', 0, -5, 5, 5);
+      spot('#2c1a0c', 0, -11, 3.6, 3);
+      spot('rgb(236 222 196 / 0.4)', -4, 3, 2.4, 9);
+      spot('rgb(236 222 196 / 0.4)', 4, 3, 2.4, 9);
+    }
+  }
+  const t = new CanvasTexture(c);
+  t.colorSpace = SRGBColorSpace;
+  t.wrapS = RepeatWrapping;
+  t.anisotropy = 8;
+  return t;
+}
 
 /** Woven wire: a square mesh, two millimetres a hole. ``across``: how wide the piece is that it covers. */
 function wireCloth(across = 0.03) {
@@ -733,24 +877,55 @@ function wireCloth(across = 0.03) {
   });
 }
 
-export async function mountDoing(host, { base = 'hive/', tag = '', what, safe, ...view }) {
+/** ``what``: one of WORK. It is shown once from beginning to end; for who asked for no motion it stands at the moment of its picture. ``fine``: as good as it gets, for one picture. */
+export async function mountDoing(host, { base = 'hive/', tag = '', what, safe, pointer, fine = false, ...view }) {
   const [kit, hand] = await Promise.all([loadKit(base, tag), loadHands(base, tag)]),
     hands = mountHands(hand),
     room = new Group(),
-    scene = WORK[what]({ kit, room }),
-    stage = openStage(host, {
-      views: { own: () => ({ ...scene.view, ...view }) },
-      view: 'own',
-      safe,
-      update(dt) {
-        hands.run(dt, scene.want, true);
-        for (const a of scene.arrows || []) a.userData.run(dt, true, true);
-        scene.run?.(stage);
-      },
-    });
+    {
+      want,
+      pose,
+      arrows = [],
+      rest = 0,
+      free = 2,
+      lasts,
+      ...scene
+    } = WORK[what]({ kit, room, base, tag, touch: coarse(), fine }),
+    none = {};
+  let seconds = 0,
+    k = 0; // how much of the work is done
+  pose(rest, 0);
+  const stage = openStage(host, {
+    views: { own: () => ({ ...scene.view, ...view }), after: () => scene.after },
+    view: 'own',
+    safe,
+    pointer,
+    update(dt) {
+      const still = stage?.still ?? true;
+      if (!still) {
+        seconds = Math.min(seconds + dt, lasts);
+        k = seconds / lasts;
+        pose(k, seconds);
+        if (k > scene.turns && stage.view === 'own') stage.go('after');
+      }
+      hands.run(dt, k > free ? none : want, still);
+      for (const a of arrows) a.userData.run(dt, k < 0.7, still);
+      scene.run?.(stage);
+    },
+  });
   room.add(hands.group);
   stage.scene.add(room);
   stage.resize();
   stage.wake();
-  return Object.assign(stage, { ready: scene.ready || Promise.resolve() });
+  return Object.assign(stage, {
+    /** Once more from the beginning. */
+    again() {
+      seconds = 0;
+      stage.go('own');
+    },
+    /** How much of it is done, 0 to 1, and whose hands are at it. */
+    done: () => k,
+    hands: () => (k > free ? [] : Object.keys(want)),
+    ready: scene.ready || Promise.resolve(),
+  });
 }

@@ -166,7 +166,7 @@ export const MOVES = [
  *   means  what it points to                              sure       how to tell it from its neighbour, before anything is done
  *   calm   the same where no lamp had called him: what is said and done then instead; without ``again`` the regular opening is the next look
  *   ways   one or more ways on: { name, when, need, steps, not, again, pic }
- *   pic    [picture, what it shows]: hands at the one step that words leave in doubt; beside ``sure`` it shows the test
+ *   pic    [picture, what it shows, its name]: hands at the one step that words leave in doubt; beside ``sure`` it shows the test
  *   native what is different where native bees (Apis cerana) live in the box, and who says so: [words, sources]
  *   again  { days, ask, then: [[what is seen, what to do, the finding it leads to]] }: when to look again and what for
  */
@@ -216,7 +216,11 @@ export const FINDINGS = {
         name: 'Cho một cầu có trứng',
         when: 'Có tổ khỏe để san cầu. Cách này vừa cứu, vừa thử xem có đúng là mất chúa.',
         need: ['một cầu có trứng và con non nhỏ lấy từ tổ khỏe', 'phấn hay bút để đánh dấu'],
-        pic: ['do-eggs', 'Hai tay hạ một cầu có con non vào giữa thùng; trên thanh trên có dấu chữ X'],
+        pic: [
+          'do-eggs',
+          'Hai tay hạ một cầu có con non vào giữa thùng; trên thanh trên có dấu chữ X',
+          'Hạ cầu có trứng vào giữa tổ',
+        ],
         steps: [
           'Ở tổ khỏe, chọn cầu có trứng và con non nhỏ. Giũ nhẹ cho ong rơi lại, nhìn kỹ để không mang nhầm chúa của nó sang.',
           'Đánh dấu lên thanh trên của cầu.',
@@ -237,7 +241,11 @@ export const FINDINGS = {
         name: 'Thả chúa mới trong lồng',
         when: 'Có sẵn chúa. Nhanh hơn, nhưng đàn có thể không nhận.',
         need: ['một con chúa trong lồng'],
-        pic: ['do-cage', 'Lồng gỗ nhỏ bọc lưới, ong chúa ở trong, đang được kẹp vào khe giữa hai cầu'],
+        pic: [
+          'do-cage',
+          'Lồng gỗ nhỏ bọc lưới, ong chúa ở trong, đang được kẹp vào khe giữa hai cầu',
+          'Kẹp lồng chúa giữa hai cầu',
+        ],
         steps: [
           'Xem đủ các cầu, bỏ hết mũ chúa: còn mũ thì đàn giữ chúa của nó, bỏ chúa mới.',
           'Kẹp lồng vào giữa hai cầu, mặt lưới hở ra cho ong tới được.',
@@ -322,6 +330,7 @@ export const FINDINGS = {
         pic: [
           'do-paper',
           'Thùng chồng tầng: tờ báo có mấy khe rạch phủ kín mặt cầu thùng dưới, hai tay đang đặt thùng kia lên trên',
+          'Nhập đàn qua tờ báo',
         ],
         steps: [
           'Chờ chiều tối, ong về đủ.',
@@ -347,7 +356,7 @@ export const FINDINGS = {
     look: 'sick',
     at: 'caps',
     means: 'Nghi thối ấu trùng hoặc ấu trùng túi. Máy không nghe ra các bệnh này.',
-    pic: ['do-rope', 'Que nhỏ kéo ra khỏi lỗ, kéo theo một sợi nhớt nâu dài'],
+    pic: ['do-rope', 'Que nhỏ kéo ra khỏi lỗ, kéo theo một sợi nhớt nâu dài', 'Khuấy rồi kéo que ra thật chậm'],
     sure: 'Chọc que nhỏ vào một con chết, khuấy rồi kéo ra thật chậm. Kéo thành sợi dai từ 2,5 cm trở lên: nghi loại nặng (thối ấu trùng châu Mỹ). Con chết đầu nhọn, gắp lên như cái túi nước: nghi ấu trùng túi.',
     native: [
       'Nghĩ tới ấu trùng túi trước: đây là bệnh nặng nhất của ong nội, và chưa có thuốc chữa. Cách làm: bỏ cầu bệnh, thay chúa trẻ, cho ăn thêm, giữ thùng khô và ấm.',
@@ -394,6 +403,7 @@ export const FINDINGS = {
         pic: [
           'do-jar',
           'Lọ úp ngược trên khay trắng, ong phủ đường nằm sau nắp lưới, mấy con ve nâu đỏ đã rơi xuống nước',
+          'Lắc lọ trên khay trắng',
         ],
         steps: [
           'Chọn một cầu có con non, nhìn thật kỹ để chắc chắn chúa không ở trên đó.',
@@ -463,7 +473,11 @@ export const FINDINGS = {
         name: 'Đàn còn đậu gần đó',
         when: 'Thấy một chùm ong treo ở cành cây hay mái nhà gần trại.',
         need: ['bình phun nước', 'nón hay thùng không để hứng', 'một cầu có nhộng và nhiều mật lấy từ tổ khỏe'],
-        pic: ['do-swarm', 'Chùm ong treo ở cành cây, hai tay đưa thùng không vào ngay bên dưới để hứng'],
+        pic: [
+          'do-swarm',
+          'Chùm ong treo ở cành cây, hai tay đưa thùng không vào ngay bên dưới để hứng',
+          'Hứng cả chùm vào thùng',
+        ],
         steps: [
           'Phun nước lên chùm ong cho chúng khỏi bay tiếp.',
           'Đưa nón hay thùng không vào dưới, hứng cả chùm.',

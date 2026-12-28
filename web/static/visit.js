@@ -169,6 +169,7 @@ export function start(app) {
     live = s;
     s.on('lost', () => {
       live = null;
+      putAway();
       show();
     });
     show();
@@ -201,6 +202,7 @@ export function start(app) {
       live.comb(comb);
       if (live.view !== view) live.go(view, act?.id === 'ready' && !MOVES.some((m) => m.id === live.view)); // the first movement begins with a closed hive: cut to it
     }
+    for (const b of $$('[data-do]', foundBox)) b.disabled = !live; // without 3D the picture is all there is
     const src = at(`hive/${act ? `move-${act.id}` : `comb-${comb}`}.webp${app.kit.tag}`);
     if (!live && still.getAttribute('src') !== src && !still.src.endsWith(src)) still.src = src;
     for (const b of $$('[data-place]', lookBox)) {
@@ -545,11 +547,39 @@ export function start(app) {
           : '<p class="hv-hint">Ở tổ của bạn, chỗ này có nút lưu vào sổ và hẹn ngày xem lại trên lịch điện thoại.</p>'
       }</div>`;
   }
-  /** Hands at the work, where words alone leave a doubt. */
+  /** Hands at the work, where words alone leave a doubt: a picture, and the same in motion for who presses it. */
   const shown = (pic) =>
     pic
-      ? `<img class="fd-do" src="${at(`hive/${pic[0]}.webp${app.kit.tag}`)}" width="640" height="400" alt="${pic[1]}" loading="lazy" decoding="async">`
+      ? `<button type="button" class="fd-do" data-do="${pic[0].slice(3)}" data-name="${pic[2]}"><img src="${at(`hive/${pic[0]}.webp${app.kit.tag}`)}" width="640" height="400" alt="${pic[1]}" loading="lazy" decoding="async"><span>${PLAY}Xem tay làm</span></button>`
       : '';
+  let work = null; // the scene of one step, over the comb for as long as it is wanted
+  function putAway() {
+    if (!work) return;
+    work.stage?.close();
+    work.el.remove();
+    work = null;
+    live?.pause(false);
+  }
+  async function showWork(what, name) {
+    putAway();
+    const el = document.createElement('div'),
+      mine = (work = { el, stage: null });
+    el.className = 'fd-visit__work';
+    el.innerHTML = `<p role="status">${name}</p><div class="fd-visit__comb"><button type="button" class="hv-btn" data-work-again>Xem lại</button><button type="button" class="hv-btn" data-work-shut>Về cầu ong</button></div>`;
+    el.addEventListener('pointerdown', (ev) => ev.stopPropagation()); // the finger turns this scene, not the comb behind it
+    host.append(el);
+    live.pause(true); // one scene moves at a time
+    if (host.getBoundingClientRect().bottom < 200) toTop(); // on most screens the picture stays in sight while the sheet is read
+    const S = await import(at(app.D.files.scenes)),
+      stage = await S.mountDoing(el, {
+        ...app.kit,
+        what,
+        safe: () => [0, el.clientHeight < 500 ? 64 : 0, el.clientWidth, el.clientHeight - 62],
+      });
+    if (work !== mine) return stage.close(); // put away while it was being fetched
+    mine.stage = stage;
+    el.dataset.live = '';
+  }
   /** A sign as it looks in the hand: the eye knows it before the words are read. */
   const seenAs = (k) =>
     `<img src="${at(`hive/find-${k}.webp${app.kit.tag}`)}" width="400" height="250" alt="" loading="lazy" decoding="async">`;
@@ -605,6 +635,7 @@ export function start(app) {
     step = n;
     if (n !== 1 && playing) ear.stop();
     reader.stop();
+    putAway();
     place = 'comb';
     if (n === 4 && chosen) ({ look: comb, at: place } = FINDINGS[chosen]);
     else ordinary();
@@ -715,6 +746,7 @@ export function start(app) {
 
   /** A finding is chosen: the comb shows what it looks like, and its sheet opens. */
   function choose(what) {
+    putAway();
     kept = null;
     way = 0;
     chosen = what;
@@ -732,6 +764,9 @@ export function start(app) {
   }
 
   // ================================================================ what the keeper presses
+  box.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') putAway();
+  });
   box.addEventListener('change', (ev) => {
     const t = ev.target.closest('[data-tick]');
     if (!t) return;
@@ -779,9 +814,17 @@ export function start(app) {
       show();
     } else if (d.find) {
       choose(chosen === d.find ? null : d.find);
+    } else if (d.do) {
+      showWork(d.do, d.name).catch(putAway);
+    } else if ('workAgain' in d) {
+      work?.stage?.again();
+    } else if ('workShut' in d) {
+      putAway();
     } else if (d.way) {
       way = Number(d.way);
+      putAway();
       found();
+      show();
       aloud();
     } else if (d.answer) {
       const [, text, to] = promised().then[Number(d.answer)];

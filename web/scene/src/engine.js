@@ -22,7 +22,6 @@ import { mountYard } from './yard/yard.js';
 export * from './index.js';
 export { mountBench } from './bench.js';
 export { mountFind } from './finds.js';
-export { mountDoing } from './doing.js';
 
 /** 62 cm long, 44 cm wide, 47 cm high, standing on the grass with its panel to the front. ``pale``: only where it stood before. */
 function engine(pale = false) {

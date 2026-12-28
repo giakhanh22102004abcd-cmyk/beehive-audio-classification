@@ -58,7 +58,7 @@ def find(kind: str, size: tuple[int, int] = (400, 250)) -> tuple:
 
 def do(what: str) -> tuple:
     """The work that follows a finding, two hands at it: the pictures in the sheets of web/static/acts.js (src/doing.js)."""
-    return ((640, 400), ROOM, f"mountDoing(h,{{what:'{what}'}})")
+    return ((640, 400), ROOM, f"mountDoing(h,{{what:'{what}',fine:true}})")
 
 
 ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css

@@ -627,6 +627,10 @@ def test_a_sign_is_known_by_its_picture(visitor):
         shows[name] = re.search(r"comb-(\w+)", page.locator(".fd-visit__still").get_attribute("src"))[1]
         page.locator(".fd-picked button").click()
     assert shows == {"queen": "ok", "none": "lost", "cells": "lost", "laying": "laying", "brood": "sick", "mite": "mite", "dead": "dead", "empty": "empty"}
+    if ENGINE != "webkit":
+        return   # the others draw by processor here: whether they show the hive in 3D is theirs to say
+    page.locator(".fd-finds [data-find='mite']").click()
+    assert page.locator(".fd-verdict .fd-do").first.is_disabled()    # without 3D the picture stays a picture, with no button on it
 
 
 def test_the_day_is_read_aloud_as_it_stands_on_the_page(visitor):
@@ -1864,3 +1868,54 @@ def test_the_hands_do_every_movement(visitor):
     both = "left right"
     assert seen == {"ready": "", "smoke": "right", "lid": both, "first": both, "lift": both, "sun": both, "flip": both, "back": "right", "comb": both, "closed": "",
                     "put": both, "notch": "right", "box": "right"}
+
+
+BOTH, ONE = "left right", "right"
+WORK = {"eggs": BOTH, "cage": ONE, "paper": BOTH, "rope": ONE, "jar": ONE, "swarm": BOTH}   # the pictures of a sheet that can be pressed, web/scene/src/doing.js
+
+
+def test_a_picture_of_the_work_can_be_pressed(visitor):
+    """The hands do it over the comb, the button there closes it, Escape too; and one scene more never stays behind: a phone allows only a few."""
+    page = visitor(card=True)
+    page.locator("[data-visit] [data-step-go='4']:visible").first.click()
+    page.locator("[data-visit] canvas").wait_for(timeout=90_000)
+    canvases = "document.querySelectorAll('[data-visit] canvas').length"
+    before = page.evaluate(canvases)
+    for find, how in (("mite", "button"), ("none", "Escape")):
+        page.locator(f".fd-finds [data-find='{find}']").click()
+        press = page.locator(".fd-verdict .fd-do:visible").first
+        expect(press).to_be_enabled()
+        press.click()
+        expect(page.locator(".fd-visit__work[data-live] canvas")).to_have_count(1)
+        assert page.locator(".fd-visit__work p").inner_text() == press.get_attribute("data-name")
+        assert page.evaluate("(() => { const b = document.querySelector('.fd-visit__work').getBoundingClientRect(); return b.bottom > 200 && b.top < innerHeight; })()")
+        if how == "button":
+            page.locator("[data-work-shut]").click()
+        else:
+            page.keyboard.press("Escape")
+        expect(page.locator(".fd-visit__work")).to_have_count(0)
+        assert page.evaluate(canvases) == before
+        page.locator(".fd-picked button").click()
+
+
+def test_hands_do_all_the_work_of_the_sheets(visitor):
+    """Each of the six scenes stands up by itself, with the hands that the work takes."""
+    page = visitor((1024, 700), card=ENGINE == "webkit")
+    seen = page.evaluate("""async (all) => {
+      const D = JSON.parse(document.querySelector('#hv-data').textContent), said = {},
+        { mountDoing } = await import(new URL(`hive/hive3d.js${D.files.hive}`, document.baseURI));
+      for (const what of all) {
+        const here = document.createElement('div');
+        here.style.cssText = 'position:fixed;left:0;top:0;width:60px;height:60px';
+        document.body.append(here);
+        const work = await mountDoing(here, { base: 'hive/', tag: D.files.hive, what });
+        await work.ready;
+        await new Promise((done) => { requestAnimationFrame(() => requestAnimationFrame(done)); });
+        said[what] = [work.hands().sort().join(' '), here.querySelectorAll('canvas').length];
+        work.close();
+        said[what].push(here.querySelectorAll('canvas').length);
+        here.remove();
+      }
+      return said;
+    }""", list(WORK))
+    assert seen == {what: [hands, 1, 0] for what, hands in WORK.items()}
