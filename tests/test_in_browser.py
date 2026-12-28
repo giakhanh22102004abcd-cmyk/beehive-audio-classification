@@ -104,6 +104,11 @@ def engine():
         browser.close()
 
 
+def set_clock(page, moment: datetime) -> None:
+    """The page's clock, by the time of Viet Nam: a time without a zone would be read in the zone of the machine, and GitHub's run on another one."""
+    page.clock.set_fixed_time(f"{moment.isoformat()}+07:00")
+
+
 @pytest.fixture
 def visitor(engine, address):
     """Opens the page at a size. Whatever a test does, at its end the page has logged no error, missed no file and called no other site."""
@@ -126,7 +131,7 @@ def visitor(engine, address):
         page.on("console", lambda m: m.type == "error" and LEFT not in m.text and page.faults.append(f"console: {m.text} {m.location.get('url', '')}"))
         page.on("response", lambda r: r.status >= 400 and page.faults.append(f"{r.status}: {r.url}"))
         page.on("request", lambda r: r.url.startswith(("http:", "https:")) and not r.url.startswith(start) and page.faults.append(f"another site: {r.url}"))
-        page.clock.set_fixed_time(f"{NOW.isoformat()}+07:00")
+        set_clock(page, NOW)
         page.goto(start + at)
         page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
         pages.append(page)
@@ -892,7 +897,7 @@ def test_what_else_was_done_is_written_for_the_whole_yard_at_once(visitor, tmp_p
     expect(total).to_have_text("3 tổ vừa bị xáo động, đèn nghỉ một ngày.")
     expect(rows).not_to_contain_text("Mở ra xem")
     assert [(c["found"], "again" in c, n) for c, n in kept()] == [("honey", False, n) for n in before]     # the healthy sound stays
-    page.clock.set_fixed_time(NOW + timedelta(hours=25))
+    set_clock(page, NOW + timedelta(hours=25))
     page.reload()
     expect(total).to_contain_text(f"{red} tổ kêu khác lúc khỏe")
 
@@ -900,7 +905,7 @@ def test_what_else_was_done_is_written_for_the_whole_yard_at_once(visitor, tmp_p
     expect(total).to_have_text("3 tổ chờ ngày hẹn.")
     day = (NOW + timedelta(hours=25, days=WORKS["moved"].days)).date()
     assert [(c["found"], c["again"], n) for c, n in kept()] == [("moved", day.isoformat(), 0)] * 3
-    page.clock.set_fixed_time(NOW + timedelta(hours=25, days=WORKS["moved"].days))
+    set_clock(page, NOW + timedelta(hours=25, days=WORKS["moved"].days))
     page.reload()
     expect(total).to_have_text("3 tổ tới hẹn xem lại.")
     rows.locator("[data-visit-go]").first.click()
@@ -922,7 +927,7 @@ def test_what_else_was_done_is_written_for_the_whole_yard_at_once(visitor, tmp_p
     folder.mkdir(parents=True)
     for minutes in (30, *(70 + 60 * k for k in range(20))):   # one while the bees were still upset, then one an hour
         shutil.copy(STATIC / "samples" / "s4-queenright0-1.ogg", folder / f"{opened + timedelta(minutes=minutes):%Y%m%d_%H%M%S}.ogg")
-    page.clock.set_fixed_time(opened + timedelta(hours=21))
+    set_clock(page, opened + timedelta(hours=21))
     put_in(page, tmp_path / "the nho")
     heard(page)
     expect(day).to_contain_text("Tiếng lúc khỏe12 bản, đủ rồi")
@@ -1496,7 +1501,7 @@ def test_whoever_has_no_recordings_borrows_a_yard(visitor, tmp_path, size):
     assert sum(int(t.split()[0]) for t in told if "cần mở" in t or "tới hẹn" in t) == page.locator("[data-today-rows] .hv-btn--go").count() == 4   # the cards of the zones count what the list asks to open
     page.locator("[data-today-rows] [data-id='thu:1'] [data-visit-go]").evaluate("(b) => b.click()")
     expect(page.locator("[data-visit-why] [data-voice]")).to_have_count(2)                                 # both sounds are there to hear
-    page.clock.set_fixed_time(NOW + timedelta(days=9, hours=5))
+    set_clock(page, NOW + timedelta(days=9, hours=5))
     page.reload()
     expect(total).to_have_text(first)
     page.wait_for_function("document.querySelector('[data-today-rows]').children.length > 5")
@@ -1512,7 +1517,7 @@ def test_whoever_has_no_recordings_borrows_a_yard(visitor, tmp_path, size):
         expect(say).to_be_hidden()
         assert trials() == []
         return
-    page.clock.set_fixed_time(NOW)
+    set_clock(page, NOW)
     put_in(page, memory_card(tmp_path))                                                                    # its hive has a name that the trial has too: 'Tổ 1' of 'Khu A'
     heard(page)
     expect(say).to_be_hidden()
