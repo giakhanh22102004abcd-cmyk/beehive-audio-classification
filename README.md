@@ -169,7 +169,7 @@ Cần API thì chạy `python web/server.py`. Muốn không ai phải đưa tệ
 | Các con số trên trang này | `python scripts/check_report.py` | Chỉ Python 3.8 trở lên | khoảng 5 giây |
 | Huấn luyện lại ba phép thử đầu | `python scripts/check_training.py` | `requirements.txt` | khoảng 3 phút |
 | Vì sao đèn đỏ: dải nào, có thật không | `python scripts/10_why.py` | `requirements.txt` | khoảng 2 phút |
-| Trình duyệt và Python cho cùng kết quả, bảng khớp tài liệu | `python -m pytest` | `requirements.txt`, Node | khoảng 1 phút |
+| Trình duyệt và Python cho cùng kết quả, bảng khớp tài liệu | `python -m pytest` | `requirements.txt`, Node | khoảng 2 phút |
 | Trọn đường từ micro tới tin nhắn, không cần phần cứng | `python scripts/thu_tron_duong.py` | `requirements-tram.txt` | khoảng 1 phút |
 | Toàn bộ, từ âm thanh gốc | [các bước 01 đến 10](docs/quan_ly_van_hanh.md#6-chạy-lại-từ-đầu) | 23 GB âm thanh, GPU nếu chạy cả mạng sâu | nhiều giờ |
 

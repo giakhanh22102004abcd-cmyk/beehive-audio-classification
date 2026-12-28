@@ -4,10 +4,10 @@
 > **Điểm nhấn:** GitHub chạy đủ bộ ở mỗi lần đẩy lên, trên Linux và Windows, bằng cả nhân của Chrome, Safari và Firefox. Không phép thử nào cần âm thanh gốc.
 
 ```bash
-pip install -r requirements.txt && python -m pytest      # khoảng một phút; thiếu trình duyệt thì phần đó tự bỏ qua
+pip install -r requirements.txt && python -m pytest      # khoảng hai phút; thiếu trình duyệt thì phần đó tự bỏ qua
 python -m pytest --noconftest tests/test_docs.py         # riêng tài liệu, vài giây, chỉ cần pytest
 
-# trang trong một trình duyệt thật, dùng thử như người nuôi, khoảng một phút rưỡi
+# trang trong một trình duyệt thật, dùng thử như người nuôi, khoảng bốn phút
 pip install -e ".[web,dev,browser]" && python -m playwright install --with-deps chromium
 python -m pytest tests/test_in_browser.py
 BAM_BUA=1000 python -m pytest tests/test_in_browser.py -k whatever   # bấm bừa một nghìn lần ở mỗi cỡ màn hình, tìm chỗ gãy; mỗi lần đi một đường khác

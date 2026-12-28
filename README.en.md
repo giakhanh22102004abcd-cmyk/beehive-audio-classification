@@ -154,7 +154,7 @@ Open [127.0.0.1:8000](http://127.0.0.1:8000/). An example yard built from 29 rea
 | The numbers on this page | `python scripts/check_report.py` | Python 3.8 or later, nothing else | about 5 seconds |
 | The first three trials, trained again | `python scripts/check_training.py` | `requirements.txt` | about 3 minutes |
 | Why a lamp is red | `python scripts/10_why.py` | `requirements.txt` | about 2 minutes |
-| Browser and Python agree; documents match the tables | `python -m pytest` | `requirements.txt`, Node | about 1 minute |
+| Browser and Python agree; documents match the tables | `python -m pytest` | `requirements.txt`, Node | about 2 minutes |
 | The whole way from microphone to message, no hardware needed | `python scripts/thu_tron_duong.py` | `requirements-tram.txt` (71 MB, no torch) | about 1 minute |
 
 Install once: `pip install -r requirements.txt`, Python 3.11. On Linux without an NVIDIA card, run the line at the top of [`requirements.txt`](requirements.txt) first; without it pip also fetches the NVIDIA libraries and takes 5.6 GB of disk.
