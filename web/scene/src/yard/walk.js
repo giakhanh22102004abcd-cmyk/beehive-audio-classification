@@ -36,6 +36,27 @@ export function chevrons() {
   t.anisotropy = 16;
   return t;
 }
+/** The same way, kept to the right of itself: where the keeper comes back along a row, the arrows of both directions stand side by side. */
+export function rightHand(way, off) {
+  const sides = way.slice(1).map(([x, z], i) => {
+    const dx = x - way[i][0],
+      dz = z - way[i][1],
+      l = Math.hypot(dx, dz) || 1;
+    return [(-dz / l) * off, (dx / l) * off];
+  });
+  return way.flatMap(([x, z], i) => {
+    const a = sides[i - 1] || sides[i],
+      b = sides[i] || a;
+    if (!a) return [[x, z]];
+    const with_ = (a[0] * b[0] + a[1] * b[1]) / (off * off); // 1 straight on, 0 round a corner, -1 back again
+    return with_ < -0.5
+      ? [
+          [x + a[0], z + a[1]],
+          [x + b[0], z + b[1]],
+        ]
+      : [[x + (a[0] + b[0]) / (1 + with_), z + (a[1] + b[1]) / (1 + with_)]];
+  });
+}
 /** ``yard``: layout.js; ``spread``: how far the hives stand from each other; ``group``: where the line is drawn. */
 export function walkway(yard, spread, group) {
   let walk = null, // the line on the ground
@@ -69,7 +90,11 @@ export function walkway(yard, spread, group) {
         }
         way.push([x, to]);
       }
-      let line = way.filter((q, i) => !i || Math.hypot(q[0] - way[i - 1][0], q[1] - way[i - 1][1]) > 0.02);
+      const wide = 0.05 + 0.013 * reach;
+      let line = rightHand(
+        way.filter((q, i) => !i || Math.hypot(q[0] - way[i - 1][0], q[1] - way[i - 1][1]) > 0.02),
+        0.8 * wide,
+      );
       for (let k = 0; k < 3; k++)
         line = line.flatMap((q, i) => {
           const n = line[i + 1];
@@ -82,8 +107,7 @@ export function walkway(yard, spread, group) {
             ...(i === line.length - 2 ? [n] : []),
           ];
         });
-      const wide = 0.05 + 0.013 * reach,
-        pos = [],
+      const pos = [],
         uv = [],
         face = [];
       let long = 0;
