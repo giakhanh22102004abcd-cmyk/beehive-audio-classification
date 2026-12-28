@@ -104,6 +104,8 @@ nhat-ky.txt                       mỗi giờ một dòng: ghi được gì, ti�
 
 Mỗi giờ, ghi xong thì máy bật Wi-Fi, lấy giờ của trạm, gửi những bản trạm chưa có rồi tắt Wi-Fi. Rớt mạng cả tuần thì những bản còn thiếu được gửi bù dần. Có trạm thì mạch đồng hồ DS3231 không bắt buộc nữa, nhưng thiếu nó mà mất điện đúng lúc rớt mạng thì máy phải chờ có mạng mới biết giờ để ghi.
 
+**Sợ sóng Wi-Fi làm hại ong?** Bỏ bốn dòng trên thì máy không bật sóng lần nào. Người ta đã đo gì, nhóm biết tới đâu: [câu 44](phan_bien.md#44-sóng-wi-fi-của-máy-ghi-có-hại-ong-không).
+
 ## 6. Bật máy, nhìn đèn
 
 > **Mục tiêu:** đứng cạnh thùng là biết máy có chạy không.\

@@ -262,6 +262,13 @@ def test_recordings_reach_the_station_by_themselves(tmp_path, yard_station):
     assert "trạm từ chối, mã 401, xem lại dòng khoa" in notes(card) and len(at_station()) == len(names(card)) - 1
 
 
+def test_who_wants_no_radio_has_none(tmp_path):
+    """Some keepers fear for their bees: without the lines of the Wi-Fi the radio is never on, not even to look for a network."""
+    w, card = board(tmp_path, "to = Tổ 1\nphut = 1\n")
+    w.run(PROGRAM, str(card), w.now + 5 * 3600)
+    assert w.radio == 0 and len(names(card)) == 5
+
+
 def test_the_station_takes_nothing_else_from_outside(tmp_path, yard_station):
     import http.client
 

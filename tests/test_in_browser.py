@@ -1895,6 +1895,7 @@ def test_a_picture_of_the_work_can_be_pressed(visitor):
             page.keyboard.press("Escape")
         expect(page.locator(".fd-visit__work")).to_have_count(0)
         assert page.evaluate(canvases) == before
+        expect(press).to_be_focused()    # who goes by the keyboard is back at the picture
         page.locator(".fd-picked button").click()
 
 

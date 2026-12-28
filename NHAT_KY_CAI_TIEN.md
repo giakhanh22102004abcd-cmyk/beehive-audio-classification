@@ -68,6 +68,7 @@ Số trong ngoặc là số thứ tự trong [nhật ký huấn luyện](reports
 
 **Cho người muốn kiểm**
 
+- **Sóng Wi-Fi của máy ghi có hại ong không.** Người nuôi hay sợ sóng, và sợ vậy không phải vô cớ. [Câu 44](docs/phan_bien.md#44-sóng-wi-fi-của-máy-ghi-có-hại-ong-không) kể lại người ta đã đo gì: phát lâu dài thì ong khó tìm đường về hơn, con non và tuổi thọ không đổi. Máy ghi tự ráp bật sóng chừng một phút mỗi giờ; bỏ bốn dòng Wi-Fi thì không bật lần nào, có phép thử giữ điều đó.
 - **Có chỗ để kể lại kết quả ở trại thật.** Thứ dự án thiếu nhất là một lần mất chúa có ghi ngày. Nay kho có ba mẫu điền sẵn: chốt một phép thử trước khi mở tổ, kể lại kết quả, báo lỗi; kèm [trang góp sức](CONTRIBUTING.md). Lệnh chấm trại thật cũng biết quay mật hay dời trại không phải một lần mở tổ.
 - **Trang và trạm được so từng tổ một.** 480 tổ có đủ kiểu sổ và đủ mọi việc: hai bên phải xếp mỗi tổ vào cùng một nhóm. Phép so này tìm ra trang chưa bỏ bản ghi mang ngày của tương lai như trạm vẫn làm; nay đã bỏ.
 - **Bấm bừa mười một nghìn lần.** Một chương trình bấm, kéo, gõ vào mọi thứ trong tầm với, theo đường ngẫu nhiên, ở tám cỡ màn hình. Nó tìm ra một chỗ gãy: thẻ *Ghi việc vừa làm* còn mở sau khi bỏ trại thử, bấm tiếp là hỏng. Đã sửa; chương trình nằm trong bộ thử, gọi bằng tay với `BAM_BUA`.

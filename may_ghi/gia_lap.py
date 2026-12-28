@@ -56,6 +56,7 @@ class World:
         self.heard, self.open, self.stall = 0, [], 0.0
         self.slept = []
         self.wifi = None               # (name, password) of the network that reaches this hive
+        self.radio = 0                 # how many times the board has turned its radio on
         self.viper = viper or slowly   # what stands for MicroPython's fast functions under CPython
 
     # ---- time
@@ -176,6 +177,7 @@ class World:
             def active(self, on):
                 if on and "wifi" not in w.open:
                     w.open.append("wifi")
+                    w.radio += 1
                 elif not on and "wifi" in w.open:
                     w.open.remove("wifi")
 

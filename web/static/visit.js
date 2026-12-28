@@ -560,10 +560,17 @@ export function start(app) {
     work = null;
     live?.pause(false);
   }
+  /** Closed by who watched it: whoever goes by the keyboard stands at the picture again, not at the top of the page. */
+  function leaveWork() {
+    if (!work) return;
+    const { what } = work;
+    putAway();
+    $(`[data-do="${what}"]`, foundBox)?.focus({ preventScroll: true });
+  }
   async function showWork(what, name) {
     putAway();
     const el = document.createElement('div'),
-      mine = (work = { el, stage: null });
+      mine = (work = { el, what, stage: null });
     el.className = 'fd-visit__work';
     el.innerHTML = `<p role="status">${name}</p><div class="fd-visit__comb"><button type="button" class="hv-btn" data-work-again>Xem lại</button><button type="button" class="hv-btn" data-work-shut>Về cầu ong</button></div>`;
     el.addEventListener('pointerdown', (ev) => ev.stopPropagation()); // the finger turns this scene, not the comb behind it
@@ -764,8 +771,8 @@ export function start(app) {
   }
 
   // ================================================================ what the keeper presses
-  box.addEventListener('keydown', (ev) => {
-    if (ev.key === 'Escape') putAway();
+  document.addEventListener('keydown', (ev) => {
+    if (ev.key === 'Escape') leaveWork(); // from anywhere: Safari does not take a pressed button for the one in use
   });
   box.addEventListener('change', (ev) => {
     const t = ev.target.closest('[data-tick]');
@@ -819,7 +826,7 @@ export function start(app) {
     } else if ('workAgain' in d) {
       work?.stage?.again();
     } else if ('workShut' in d) {
-      putAway();
+      leaveWork();
     } else if (d.way) {
       way = Number(d.way);
       putAway();

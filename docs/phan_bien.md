@@ -1,4 +1,4 @@
-# Hỏi và đáp phản biện: 43 câu khó
+# Hỏi và đáp phản biện: 44 câu khó
 
 > **Mục tiêu:** trả lời trước những câu mà người có chuyên môn sẽ hỏi, mỗi câu có số và chỗ để tự kiểm.\
 > **Điểm nhấn:** mô hình nhận ra được vấn đề trên tổ lạ (AUROC 0,81); chưa chắc ở máy ghi lạ (0,69); **chưa có bằng chứng** ở một đợt thay chúa khác (0,59) hay một trại khác (0,56).
@@ -11,7 +11,7 @@ Mọi con số chính ở đây tính lại được bằng một lệnh, chỉ 
 | Mô hình học cái gì | [6. Vì sao tiếng ong đổi](#6-vì-sao-mất-chúa-lại-làm-tiếng-ong-đổi) · [7. Máy nghe thấy gì mà báo](#7-máy-báo-vì-nghe-thấy-gì-lý-do-đó-đã-thử-chưa) · [8. Mốc riêng](#8-lấy-mốc-của-chính-tổ-đem-chấm-có-phải-là-nhìn-trước-đáp-án-không) · [9. Học mùa](#9-có-khi-nào-mô-hình-học-mùa-chứ-không-học-ong-chúa) · [10. Học micro](#10-có-khi-nào-mô-hình-học-chiếc-micro) · [11. Cảm biến](#11-vì-sao-bỏ-nhiệt-độ-và-độ-ẩm) · [12. Học sâu](#12-vì-sao-không-dùng-học-sâu) |
 | So với bên ngoài | [13. Trại khác](#13-đem-sang-trại-khác-thì-sao) · [14. Bài báo 99%](#14-nhiều-bài-báo-đạt-9599-sao-ở-đây-chỉ-081) · [32. Máy đã bán](#32-ngoài-thị-trường-đã-có-máy-theo-dõi-tổ-ong-máy-này-khác-gì) |
 | Có chọn số đẹp không | [15. Mô hình điểm cao hơn](#15-trong-bảng-có-mô-hình-điểm-cao-hơn-sao-không-dùng) · [16. Chọn mô hình](#16-thử-nhiều-lần-thì-có-phải-chỉ-công-bố-lần-đẹp-nhất) · [17. Luật ghi trước](#17-luật-ghi-trước-có-kiểm-chứng-được-không) · [18. Mốc 3 giờ, 8 bản ghi](#18-hình-cho-thấy-mốc-3-giờ-tốt-hơn-12-giờ-sao-không-đổi) · [39. Trung bình hay trung vị](#39-mốc-là-trung-bình-của-mười-hai-giờ-sao-không-lấy-trung-vị-cho-bền) · [40. Lấy mốc lúc khác](#40-ghi-tiếng-khỏe-vào-hôm-khác-thì-đèn-có-còn-như-vậy-không) |
-| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) · [37. Ong trét keo](#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không) · [38. Máy nổ, đường xe, loa](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không) · [42. Đổi micro](#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không) · [43. Quay mật, dời trại, chia đàn](#43-quay-mật-dời-trại-chia-đàn-thay-chúa-thì-đèn-có-còn-dùng-được-không) |
+| Dùng được không | [19. Nhắc nhầm](#19-thực-tế-sẽ-nhắc-nhầm-bao-nhiêu) · [20. Phần dạy mở tổ](#20-phần-dạy-mở-tổ-lấy-ở-đâu-đã-ai-kiểm-chưa) · [21. Không có tiếng ong](#21-bước-nhận-ra-không-có-tiếng-ong-tốt-tới-đâu) · [22. Trình duyệt và Python](#22-trang-web-và-bản-python-có-cho-cùng-kết-quả) · [23. Tái lập](#23-người-khác-chạy-lại-có-ra-đúng-số-không) · [24. Mỗi giờ ghi bao lâu](#24-mỗi-giờ-ghi-bao-lâu-thì-đủ) · [25. Tệp nén](#25-máy-ghi-lưu-tệp-nén-mp3-m4a-thì-đèn-còn-đúng-không) · [26. Bắt đầu muộn vài giây](#26-máy-ghi-bắt-đầu-muộn-vài-giây-thì-đèn-có-đổi-không) · [27. Mưa gió](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không) · [28. Lấy tiếng lúc khỏe mới](#28-mở-tổ-thấy-khỏe-có-nên-lấy-tiếng-mới-làm-chuẩn-không) · [29. Tự chỉnh âm lượng](#29-máy-ghi-tự-chỉnh-âm-lượng-thì-đèn-có-còn-đúng-không) · [30. Đáng tiền không](#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không) · [31. Điều gì đổi kết luận](#31-điều-gì-sẽ-làm-nhóm-đổi-kết-luận) · [33. Đàn bỏ đi](#33-đàn-bỏ-đi-hay-chết-thì-máy-có-biết-không) · [34. Ong nội](#34-nuôi-ong-nội-thì-dùng-được-không) · [35. Ai xem được](#35-ai-xem-được-sổ-và-nghe-được-tiếng-của-trại) · [36. Không có tin là sao](#36-không-có-tin-thì-là-trại-yên-hay-máy-hỏng) · [37. Ong trét keo](#37-ong-trét-keo-bịt-micro-thì-đèn-có-còn-đúng-không) · [38. Máy nổ, đường xe, loa](#38-trại-cạnh-đường-cạnh-máy-nổ-nhà-có-loa-thì-đèn-có-còn-đúng-không) · [42. Đổi micro](#42-đổi-micro-hay-mua-micro-loại-khác-thì-đèn-có-còn-đúng-không) · [43. Quay mật, dời trại, chia đàn](#43-quay-mật-dời-trại-chia-đàn-thay-chúa-thì-đèn-có-còn-dùng-được-không) · [44. Sóng Wi-Fi và ong](#44-sóng-wi-fi-của-máy-ghi-có-hại-ong-không) |
 
 ## Phép đo có đúng không
 
@@ -854,3 +854,23 @@ Trong 100 giờ, số giờ đèn ra màu khác lúc yên (luật cho phép 10):
 - **Chưa biết.** Xáo động bao lâu thì yên: nhóm tìm trên PubMed ngày 28/12/2026 và không thấy ai đo bằng tiếng. 24 giờ là mượn luật sau mưa to ([câu 27](#27-trời-mưa-to-gió-lớn-thì-đèn-có-còn-đúng-không)); ba ngày sau khi dời và bảy ngày sau khi chia là nhóm tự đặt. Từ nay sổ ghi giờ của từng việc, nên trại đầu tiên dùng thật sẽ trả lời được.
 
 *Tự kiểm:* luật ở [`openings.py`](../src/beehive/openings.py) và [`book.js`](../web/static/book.js); [phép thử của trạm](../tests/test_works.py), phép thử hai bên giống nhau trong [`test_in_browser.py`](../tests/test_in_browser.py).
+
+### 44. Sóng Wi-Fi của máy ghi có hại ong không?
+
+**Chưa ai đo với chiếc máy này. Nghiên cứu sát nhất cho thấy phát lâu dài thì có hại một phần. Vì vậy máy chỉ bật sóng chừng một phút mỗi giờ, và không có Wi-Fi vẫn dùng được trọn vẹn.**
+
+| Người ta đã thử gì | Thấy gì |
+| --- | --- |
+| Cho cả đàn sống cạnh nguồn phát 2,4 và 5,8 GHz, đúng dải của Wi-Fi ([Treder và cộng sự 2023](https://doi.org/10.1016/j.scitotenv.2023.165211)) | Ong đi kiếm ăn khó tìm đường về hơn. Con non và tuổi thọ ong thợ không đổi |
+| Phát hai dải đó vào luống hoa, đếm ong ghé hoa, người đếm không biết lúc nào đang phát ([Treder và cộng sự 2025](https://doi.org/10.1016/j.envpol.2025.126836)) | Ong mật ghé như thường, ong nghệ ghé ít hơn |
+| Để điện thoại đang phát, dải 900 MHz, cạnh con non của ong chúa suốt mười bốn ngày ([Odemer và Odemer 2019](https://doi.org/10.1016/j.scitotenv.2019.01.154)) | Chúa nở ít hơn. Con nào giao phối được thì đàn của nó phát triển bình thường |
+| Gom các nghiên cứu trên côn trùng ([Thill và cộng sự 2024](https://doi.org/10.1515/reveh-2023-0072)) | Trong phòng thí nghiệm thì rõ là có tác động, ngoài trời mới thấy một phần |
+
+Bốn bài trên tìm trên PubMed ngày 28/12/2026; nhóm mới đọc phần tóm tắt của chúng.
+
+- **Máy này phát bao nhiêu?** Mỗi bản ghi nặng 9,6 MB, gửi chừng một phút rồi tắt sóng: tính ra, chưa đo trên bo thật. Lúc phát thì mạnh: chừng 7 V/m ở giữa thùng, tính cho mức mạnh nhất của bo là 0,1 W, cách 25 cm, coi như không có vách. Cạnh các trại ong ở Bỉ, sóng có sẵn trung bình chỉ 0,06 V/m ([Thielens và cộng sự 2020](https://doi.org/10.1038/s41598-019-56948-0), theo PubMed).
+- **Ngại thì làm gì?** Bỏ bốn dòng Wi-Fi trong `may-ghi.txt`: máy không bật sóng lần nào. Lấy thẻ bằng tay, đèn vẫn chấm y như vậy.
+- **Còn chiếc micro nằm trong tổ?** Nó chỉ nối dây, không phát sóng.
+- **Chưa biết.** Một phút mỗi giờ có làm ong lạc đường hay không. Muốn biết thì kê hai dãy tổ giống nhau, tắt Wi-Fi của một dãy, rồi đếm ong đã đánh dấu bay về.
+
+*Tự kiểm:* máy giả lập đòi sóng phải tắt trước mỗi lần ngủ, và không có dòng `wifi` thì sóng không bật lần nào: [`test_may_ghi.py`](../tests/test_may_ghi.py).
