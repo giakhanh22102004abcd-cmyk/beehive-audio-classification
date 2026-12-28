@@ -393,6 +393,11 @@ export function start(app) {
           : s.words[1],
     };
   }
+  /** The group of the day's list in which a hive of one's own stands: one, and the same wherever hives are counted. */
+  const groupOf = (h, s = stateOf(h)) => {
+    const { due, wait } = askOf(h, s);
+    return due ? 'due' : wait ? 'wait' : needOf(s);
+  };
   // ---- the regular opening, which a green lamp does not replace: the page counts the days, so that nobody has to
   const EVERY = [7, 10, 14, 21, 30, 45, 60],
     SAVED = 'nghe-to:lich';
@@ -447,6 +452,7 @@ export function start(app) {
     dueOf,
     waits,
     askOf,
+    groupOf,
     EVERY,
     everyOf,
     idleOf,

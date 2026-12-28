@@ -202,6 +202,20 @@ export function sortCard(items, hives, B, to = null) {
   return out.sort((a, b) => a.ask - b.ask || at(a) - at(b) || order(a.zone, b.zone) || order(a.name, b.name));
 }
 
+/** The end of a card, hive by hive as the list of the day has them: [group, lamp, words]. */
+const SUM = [
+  ['hush', 'alarm', 'gần như im tiếng, ra xem ngay'],
+  ['due', 'alarm', 'tới hẹn xem lại'],
+  ['alarm', 'alarm', 'cần mở ra xem'],
+  ['deaf', 'watch', 'máy không nghe được, ra xem'],
+  ['watch', 'watch', 'cần ghi âm thêm'],
+  ['wait', 'none', 'chờ ngày hẹn'],
+  ['ok', 'ok', 'chưa cần mở'],
+  ['rest', 'none', 'vừa bị xáo động, đèn nghỉ một ngày'],
+  ['native', 'none', 'ong nội, mở theo lịch'],
+  ['none', 'none', 'chưa sáng đèn: thiếu bản ghi hoặc thiếu tiếng lúc khỏe'],
+];
+
 // ---------------------------------------------------------------- the panel in the yard's card
 export function start(app) {
   const { B, R, $, $$, esc, stamp, wall, pad2 } = app,
@@ -705,15 +719,13 @@ export function start(app) {
     const kept = await app.save();
     app.settle(touched.map((t) => t.h));
     if (stage !== 'run') return; // closed on the way: what was heard stays in the notebook
-    const lamp = { alarm: 0, watch: 0, ok: 0, none: 0 };
-    for (const { h } of touched) lamp[app.stateOf(h).state]++;
-    const heard = done - faults.length,
+    const groups = touched.map(({ h }) => app.groupOf(h)),
+      heard = done - faults.length,
       words = [
-        lamp.alarm && `<li data-st="alarm"><i class="fd-lamp"></i><b>${lamp.alarm} tổ</b> cần mở ra xem</li>`,
-        lamp.watch && `<li data-st="watch"><i class="fd-lamp"></i><b>${lamp.watch} tổ</b> cần ghi âm thêm</li>`,
-        lamp.ok && `<li data-st="ok"><i class="fd-lamp"></i><b>${lamp.ok} tổ</b> chưa cần mở</li>`,
-        lamp.none &&
-          `<li data-st="none"><i class="fd-lamp"></i><b>${lamp.none} tổ</b> chưa sáng đèn: thiếu bản ghi hoặc thiếu tiếng lúc khỏe</li>`,
+        ...SUM.map(([group, lamp, told]) => {
+          const n = groups.filter((g) => g === group).length;
+          return n && `<li data-st="${lamp}"><i class="fd-lamp"></i><b>${n} tổ</b> ${told}</li>`;
+        }),
       ].filter(Boolean);
     // what would make these lamps surer: longer recordings, and files that are not pressed so hard
     const got = touched.flatMap((t) => t.heard),

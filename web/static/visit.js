@@ -802,7 +802,10 @@ export function start(app) {
     /** The list has changed (another yard, a new recording): keep to the same hive when it is still there. */
     refresh() {
       const rows = rowsNow(),
-        next = rows.find((r) => r.id === row?.id) || rows.find((r) => r.state === 'alarm') || rows[0];
+        next =
+          rows.find((r) => r.id === row?.id) ||
+          rows.find((r) => r.due || (r.state === 'alarm' && !r.wait)) || // the first that is to be opened
+          rows[0];
       if (!next) return;
       if (row && next.id === row.id && next.ver === row.ver) {
         const news = ['due', 'wait', 'checked'].some((k) => JSON.stringify(row[k]) !== JSON.stringify(next[k]));
