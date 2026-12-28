@@ -182,7 +182,7 @@ Lời nhắc này chưa thử được trên một thùng trống thật nào ([
 
 *Dòng đầu trang trên điện thoại. Trại trong ảnh do máy tính dựng.*
 
-Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 6 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm.
+Ra trại không có sóng vẫn mở được trang, nếu đã mở một lần khi có mạng (lần đó tải khoảng 6 MB). Đứng ngoài nắng khó đọc thì bấm nút mặt trời ở góc trên: nền sáng, chữ đậm. Mắt kém thì cứ phóng to trang, hay để chữ của điện thoại cỡ lớn: chữ và nút tự xuống dòng, không mất gì.
 
 ## 6. Mở tổ: tám động tác
 

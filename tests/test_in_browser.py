@@ -44,7 +44,7 @@ from beehive.keeper import WORKS  # noqa: E402
 
 STATIC, AXE = ROOT / "web" / "static", ROOT / "web" / "node_modules" / "axe-core" / "axe.min.js"
 RULES = json.loads((ROOT / "models" / "nghe_to" / "card.json").read_text(encoding="utf-8"))["rules"]
-NOW = datetime(2026, 12, 26, 16, 20)
+NOW = datetime.fromisoformat(os.environ.get("HOM_NAY", "2026-12-26T16:20"))   # the page's own today; HOM_NAY=2027-01-01T00:20 tries the first night of a year
 SIZES = {"điện thoại nhỏ": (320, 568), "điện thoại": (390, 844), "điện thoại nằm ngang": (844, 390), "máy tính bảng": (820, 1180),
          "máy tính bảng nằm ngang": (1024, 768), "máy tính xách tay": (1366, 641), "màn hình lớn": (1920, 945)}
 # a browser without a graphics card gets a still picture of the hive; this lets the slow software one pass for a card, to see the scene itself
@@ -243,6 +243,65 @@ def test_the_test_above_sees_a_covered_button(visitor):
     }""")
     seen = page.evaluate(COVERED)
     assert any("Xem trại hôm nay" in x for x in seen["out"]) and any("of 390" in x for x in seen["wide"])
+
+
+CUT = """(W) => {
+  const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && e.checkVisibility({ visibilityProperty: true }) && !e.closest('svg, [aria-hidden=true]'); };
+  const edge = (e) => { // where the first box around it that hides what sticks out ends; nothing is lost in a box that slides sideways
+    for (let b = e.parentElement; b; b = b.parentElement) {
+      const o = getComputedStyle(b).overflowX;
+      if (/auto|scroll/.test(o)) return Infinity;
+      if (/hidden|clip/.test(o)) return b.getBoundingClientRect().right;
+    }
+    return W;
+  };
+  const over = (e) => seen(e) && e.getBoundingClientRect().right > edge(e) + 1.5;
+  return [...document.querySelectorAll('body *')].filter((e) => over(e) && ![...e.children].some(over))
+    .map((e) => `${e.className || e.tagName} “${(e.innerText || '').trim().replace(/\\s+/g, ' ').slice(0, 40)}”`);
+}"""
+
+
+def larger(times: float):
+    """Every size of letters in the style sheets so many times larger, the boxes as they were."""
+    def give(route):
+        css = (STATIC / route.request.url.split("?")[0].split("/", 3)[3]).read_text(encoding="utf-8")
+        for size in (r"(font-size:\s*(?:clamp\()?)([\d.]+)(px)", r"(font:[^;}]*?)([\d.]+)(px/)"):
+            css = re.sub(size, lambda m: f"{m[1]}{float(m[2]) * times:g}{m[3]}", css)
+        route.fulfill(content_type="text/css", body=css)
+    return give
+
+
+@pytest.mark.parametrize("width, times", [(240, 1), (280, 1), (360, 1.3), (360, 2)])
+def test_large_letters_cut_nothing_off(visitor, width, times):
+    """Whoever sees badly makes the pages of his phone larger: at 130 or 150 % a phone 360 wide has 280 or 240 left. A chat app's own window makes the letters
+    alone larger, as the phone's are. Every word and every button must still be there."""
+    page = visitor((width, 640))
+    if times > 1:
+        page.route("**/*.css*", larger(times))
+        page.reload()
+        page.wait_for_function("document.querySelector('[data-today-rows]')?.children.length > 0")
+    page.wait_for_function("document.documentElement.hasAttribute('data-big')")
+    cut = set()
+
+    def look(where, press=None):
+        if press:
+            page.evaluate("(which) => document.querySelector(which).click()", press)
+            page.wait_for_timeout(150)
+        cut.update(f"{where}: {x}" for x in page.evaluate(CUT, width))
+
+    look("first screen")
+    look("round", "[data-today-walk]")
+    look("why", "[data-today-rows] button[data-visit-go]")
+    for step in "234":
+        look(f"step {step}", f"h3 [data-step-go='{step}']")
+    look("what to do", ".fd-finds button")
+    look("own yard", "[data-farm='own']")
+    look("trial yard", "[data-trial-on]")
+    page.evaluate("document.querySelectorAll('details').forEach((d) => { d.open = true; })")
+    look("everything unfolded")
+    if times < 2:
+        look("technical part", ".bar__parts [data-to='tech']")
+    assert not cut
 
 
 # ---------------------------------------------------------------- does anything touch what it should not

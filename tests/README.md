@@ -11,6 +11,7 @@ python -m pytest --noconftest tests/test_docs.py         # riêng tài liệu, v
 pip install -e ".[web,dev,browser]" && python -m playwright install --with-deps chromium
 python -m pytest tests/test_in_browser.py
 BAM_BUA=1000 python -m pytest tests/test_in_browser.py -k whatever   # bấm bừa một nghìn lần ở mỗi cỡ màn hình, tìm chỗ gãy; mỗi lần đi một đường khác
+HOM_NAY=2027-01-01T00:20 python -m pytest tests/test_in_browser.py   # cả bộ, như thể hôm nay là ngày ấy
 ```
 
 | Phần | Tệp | Giữ điều gì |

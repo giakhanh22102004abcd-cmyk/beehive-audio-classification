@@ -2139,3 +2139,34 @@ html[data-sun="on"] :is(.fd-why, .fd-play__foot, .hv-why) {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* large letters, as at the end of base.css */
+:where(html[data-big]) .hv-btn,
+:where(html[data-big]) .ui .hv-btn {
+  height: auto;
+  min-height: 44px;
+  padding-block: 7px;
+  line-height: 1.25;
+  white-space: normal;
+}
+:where(html[data-big]) .ui .hv-btn--sm {
+  min-height: 36px;
+  padding-block: 5px;
+}
+:where(html[data-big]) .hv-seg {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+:where(html[data-big]) .fd-tally__pick {
+  flex-wrap: wrap;
+}
+:where(html[data-big]) .fd-tally__pick .hv-in {
+  min-width: 0;
+}
+:where(html[data-big]) .hv-ticks {
+  font-size: 12px;
+}
+:where(html[data-big]) .hv-ticks span:last-child {
+  right: 0;
+  left: auto !important;
+  transform: none;
+}

@@ -778,3 +778,40 @@ html:not([data-show]) :is(.bar__links, .bar__sun, .bar__menu) {
     break-inside: avoid;
   }
 }
+
+/* ---- large letters: nav.js marks the page where the letters alone were enlarged (a chat app's own window follows the
+   phone's letter size) or the whole page was, which leaves a phone 240 to 300 px across. Words wrap, nothing sticks out. */
+.probe {
+  position: absolute;
+  visibility: hidden;
+  font: 400 20px/1 var(--font-text);
+}
+:where(html[data-big] .wrap :not(b, i, span, output, img, svg)) {
+  min-width: 0;
+}
+:where(html[data-big]) .btn {
+  padding: 8px 14px;
+  white-space: normal;
+}
+:where(html[data-big]) code {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 639px) {
+  :where(html[data-big]) .bar__in {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  :where(html[data-big]) .bar__parts a {
+    padding: 0 10px;
+  }
+}
+@media (max-width: 479px) {
+  :where(html[data-big]) .bar__brand {
+    display: none; /* the first headline says it again */
+  }
+}
+@media (max-width: 319px) {
+  :root {
+    --gut: 12px;
+  }
+}

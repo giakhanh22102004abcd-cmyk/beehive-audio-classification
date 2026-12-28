@@ -2635,7 +2635,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 }
 .fd-phone {
   justify-self: center;
-  width: 288px;
+  width: min(288px, 100%);
   padding: 11px;
   border-radius: 46px;
   background: linear-gradient(150deg, #4a4540, #1d1b19 40%, #3a3530);
@@ -3656,4 +3656,20 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   html.fd-print .fd-paper--labels {
     display: grid;
   }
+}
+
+/* large letters, as at the end of base.css */
+:where(html[data-big]) :is(.fd-voice, .fd-bars) p {
+  flex-wrap: wrap;
+}
+:where(html[data-big]) .fd-rest summary b {
+  flex: none;
+}
+:where(html[data-big]) .fd-row {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+:where(html[data-big]) .fd-row > .hv-btn {
+  grid-column: 2;
+  justify-self: start;
+  padding-inline: 16px;
 }
