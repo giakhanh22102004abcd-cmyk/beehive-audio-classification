@@ -145,7 +145,7 @@ Từng phép thử: [câu 7 trong phần phản biện](docs/phan_bien.md#7-máy
 > **Mục tiêu:** tự nghe, tự xem, tự đưa bản ghi vào.\
 > **Điểm nhấn:** trên Windows, bấm đúp một tệp là mở, không phải cài gì. Máy khác chỉ cần Python 3.8 trở lên.
 
-**Windows:** [tải kho về](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/archive/refs/heads/main.zip) (58 MB), giải nén, bấm đúp `mo-trang.cmd`; Windows hỏi có chạy không thì bấm *Run*. Trang tự mở trong trình duyệt.
+**Windows:** [tải kho về](https://github.com/giakhanh22102004abcd-cmyk/beehive-audio-classification/archive/refs/heads/main.zip) (59 MB), giải nén, bấm đúp `mo-trang.cmd`; Windows hỏi có chạy không thì bấm *Run*. Trang tự mở trong trình duyệt.
 
 **Máy khác,** hoặc quen dùng lệnh:
 

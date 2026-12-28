@@ -170,6 +170,19 @@ def test_github_installs_the_way_the_reader_is_told():
     assert all(re.search(rf"^{re.escape(package)}$", listed, re.M) for package in re.findall(r"torch\w*==[\d.]+", line))
 
 
+def test_the_size_of_the_download_is_told_as_it_is():
+    """The archive GitHub offers grows with every picture; in megabytes as Windows counts them."""
+    if not (ROOT / ".git").exists():
+        pytest.skip("a copy without its history cannot be packed the way GitHub packs it")
+    pack = subprocess.run(
+        ["git", "archive", "--format=zip", "HEAD"], cwd=ROOT, capture_output=True, check=True
+    ).stdout
+    size = len(pack) / 2**20
+    for page in ("README.md", "README.en.md"):
+        said = int(re.search(r"main\.zip\) \((\d+) MB\)", text(page))[1])
+        assert abs(said - size) < 1, f"{page} says {said} MB, the archive has {size:.1f}"
+
+
 def test_shift_test_of_the_critical_questions():
     page, saved = text("docs/phan_bien.md"), rows("round14_claims_placebo.csv")
     for split, name in (("hive", "Giữ riêng từng tổ"), ("device", "Giữ riêng máy ghi"), ("cohort", "Giữ riêng cả đợt")):
