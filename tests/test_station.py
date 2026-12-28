@@ -249,18 +249,19 @@ def test_a_hive_that_the_machine_cannot_hear_is_no_hive_that_waits_for_recording
 
     fill(tmp_path / "Khu A", "Tổ 1", [0.2] * 12)
     fill(tmp_path / "Khu A", "Tổ 2", [0.2] * 10, last=NOW - timedelta(days=2))
+    fill(tmp_path / "Khu A", "Tổ 5", [0.2] * 10, last=NOW - timedelta(days=2))
     fill(tmp_path / "Khu B", "Tổ 3", [0.2] * 10 + [5.0] * 40)
     fill(tmp_path / "Khu B", "Tổ 4", [0.2] * 3)
     sent: list = []
     s = Station(tmp_path, Deaf(), {"test": sent.append}, now=lambda: NOW, morning=6)
     s.scan()
-    assert sorted(m["title"] for m in sent[:-1]) == ["Tổ 2, khu A: không có bản ghi", "Tổ 3, khu B: không nghe rõ ong"]
+    assert sorted(m["title"] for m in sent[:-1]) == ["Tổ 2, khu A: không có bản ghi", "Tổ 3, khu B: không nghe rõ ong", "Tổ 5, khu A: không có bản ghi"]
     for day in range(2):
         letter = sent[-1]
-        assert letter["title"].endswith("chưa tổ nào phải mở, 2 tổ máy không nghe được") and letter["lamp"] == "watch", letter
+        assert letter["title"].endswith("chưa tổ nào phải mở, 3 tổ máy không nghe được") and letter["lamp"] == "watch", letter
         assert letter["text"].split("\n")[:3] == [
             "MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:",
-            "- Tổ 2, khu A: Không có bản ghi mới từ 09:20 ngày 08/07.",
+            "- Tổ 2, khu A; Tổ 5, khu A: Không có bản ghi mới từ 09:20 ngày 08/07.",
             "- Tổ 3, khu B: Máy vẫn ghi, mà từ 17:20 ngày 08/07 không bản nào nghe rõ tiếng ong."]
         assert ("Chưa đủ bản ghi: Tổ 4." in letter["text"]) == (day == 0)
         if day == 0:
@@ -269,7 +270,7 @@ def test_a_hive_that_the_machine_cannot_hear_is_no_hive_that_waits_for_recording
                     record(tmp_path / hive / f"{NOW + timedelta(hours=23 - k):%Y%m%d_%H%M%S}.wav", 5.0 if hive.endswith("3") else 0.2, NOW + timedelta(hours=23 - k))
             again = Station(tmp_path, Deaf(), {"test": sent.append}, now=lambda: NOW + timedelta(hours=23), morning=6)
             again.scan()
-    assert len(sent) == 4
+    assert len(sent) == 5
 
 
 def test_a_broken_file_is_noted_and_the_rest_goes_on(yard):

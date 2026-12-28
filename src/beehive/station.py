@@ -820,7 +820,11 @@ class Station:
             group("MỞ TỔ hôm nay hoặc ngày mai, nghi ong chúa có vấn đề:", sorted(by["alarm"], key=lambda x: -x[1]["score"]), lambda _, n: n["why"])
             lines.append("Tìm ong chúa, trứng mới, mũ chúa.")
         if by["deaf"]:
-            group("MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:", by["deaf"], lambda _, n: n["why"])
+            lines.append("MÁY KHÔNG NGHE ĐƯỢC TỔ, ra xem cửa tổ rồi xem máy ghi:")
+            same: dict[str, list[str]] = {}   # one recorder that has stopped is one line, whatever number of hives it listens to
+            for key, n in by["deaf"]:
+                same.setdefault(n["why"], []).append(keeper.named(*place(key)))
+            lines.extend(f"- {listed(them, '; ')}: {why}" for why, them in same.items())
         if by["watch"]:
             lines.append(f"GHI ÂM THÊM 1–2 ngày: {listed((keeper.named(*place(key)) for key, _ in by['watch']), '; ')}.")
         if by["wait"]:   # a yard that was moved has the same line for every hive: one for all of them

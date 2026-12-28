@@ -51,7 +51,7 @@ export function start(app, K) {
               : '';
         return `${zone}<li class="fd-row fd-walk" data-st="${r.state}" data-id="${esc(r.id)}"${opened(r) ? ' data-done' : ''}><b class="fd-walk__n">${opened(r) ? '✓' : i + 1}</b><div>
           <p class="fd-row__name"><b>${esc(r.name)}</b> · khoảng ${at_.getHours()}:${pad2(at_.getMinutes())}</p><p class="fd-row__how">${esc(r.due ? r.due.ask : r.reason ? r.reason : r.lot ? 'Đèn xanh, bốc thăm để soát xem máy có bỏ sót không.' : r.turn ? `${r.idle} ngày chưa mở. Lượt định kỳ: nhìn cả bệnh và ve.` : 'Đã mở hôm nay.')}${sickLast(r) ? ' Lần trước nghi bệnh: rửa dao rồi hãy về.' : ''}</p></div>
-          <button type="button" class="hv-btn${i ? '' : ' hv-btn--go'}" data-visit-go="${esc(r.id)}" data-visit-step-to="${r.due ? 4 : 2}" aria-label="Mở ${esc(r.name)}">${i ? 'Mở' : 'Bắt đầu'}</button></li>`;
+          <button type="button" class="hv-btn${i ? '' : ' hv-btn--go'}" data-visit-go="${esc(r.id)}" data-visit-step-to="${r.due ? 4 : 2}" aria-label="${i ? 'Mở' : 'Bắt đầu: mở'} ${esc(r.name)}">${i ? 'Mở' : 'Bắt đầu'}</button></li>`;
       })
       .join('')}${
       lots

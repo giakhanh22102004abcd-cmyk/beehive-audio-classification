@@ -367,8 +367,22 @@ def test_the_rules_of_accessibility_hold(visitor, size, part, sun):
         assert not page.evaluate("document.getAnimations().filter((a) => a.transitionProperty).length")   # the new colours stand at once: nothing is on its way
     page.wait_for_load_state("networkidle")
     page.evaluate(AXE.read_text(encoding="utf-8"))
-    found = page.evaluate("() => axe.run(document, { resultTypes: ['violations'] })")["violations"]
-    assert not [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in found]
+
+    def broken() -> list:
+        found = page.evaluate("() => axe.run(document, { resultTypes: ['violations'] })")["violations"]
+        return [(v["id"], [n["target"] for n in v["nodes"][:3]]) for v in found]
+
+    assert not broken()
+    if not part:   # and in a yard of one's own: the list, the round of the day, the card of what was done
+        page.click("[data-farm='own']")
+        page.click("[data-trial-on]")
+        expect(page.locator("[data-trial]")).to_be_visible()
+        assert not broken()
+        page.click("[data-today-walk]")
+        assert not broken()
+        page.locator("[data-card-go='work']:visible").first.click()
+        page.click("[data-work='moved']")
+        assert not broken()
 
 
 # ---------------------------------------------------------------- the round of a keeper
@@ -1400,7 +1414,9 @@ def test_whoever_has_no_recordings_borrows_a_yard(visitor, tmp_path, size):
     page.click("[data-book-save]")
     expect(page.locator("[data-today-msg]")).to_contain_text("không cần sao lưu")
     if size[0] < 900:
-        page.click("[data-trial-off]")
+        page.locator("[data-card-go='work']:visible").first.click()
+        page.locator("[data-trial-off]").evaluate("(b) => b.click()")
+        expect(page.locator("[data-card]")).to_be_hidden()                                                 # a card that speaks of hives goes with them
         expect(total).to_have_text("Trại của bạn chưa có tổ nào.")
         expect(say).to_be_hidden()
         assert trials() == []
