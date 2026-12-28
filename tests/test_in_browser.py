@@ -1450,7 +1450,7 @@ def test_the_sheet_for_the_shed_is_one_page_and_labels_know_a_private_address(vi
     page.locator("[data-print='sheet']:visible").click()
     page.wait_for_function("window.printed === 1")
     sheet = page.locator(".fd-paper").text_content()
-    for word in ("Đỏ", "Vàng", "Xanh", "Xám", "24 giờ khô ráo", "8. Trả lại như cũ", "Ong chết nhiều trước cửa", "gọi cán bộ thú y", "Thùng trống", "tổ gần như im tiếng"):
+    for word in ("Đỏ", "Vàng", "Xanh", "Xám", "24 giờ khô ráo", "8. Trả lại như cũ", "Ong chết nhiều trước cửa", "gọi cán bộ thú y", "Thùng trống", "tổ gần như im tiếng", "gọi 115 ngay"):
         assert word in sheet, word
     assert keeps_up(page, "to-treo-o-trai.pdf"), "run python3 web/scene/stills.py sheet"
     assert pages(page, tmp_path / "to-treo.pdf") == 1
@@ -1468,16 +1468,16 @@ def test_the_sheet_for_the_day_of_mounting_is_one_page_with_the_keepers_own_hive
     page.locator("[data-print='mount']").click()
     page.wait_for_function("window.printed === 1")
     sheet = page.locator(".fd-paper").text_content()
-    for word in ("Trời khô ráo", "Đã tắt máy nổ", "thấy ong chúa và trứng mới", "Ong đã phủ kín cầu có micro", "giờ trên máy đúng", "đủ 12 bản, mỗi giờ một bản", "Lẫn dù một giờ mưa to", "máy nổ dời xa gấp ba"):
+    for word in ("Trời khô ráo", "Đã tắt máy nổ", "thấy ong chúa và trứng mới", "Ong đã phủ kín cầu có micro", "giờ trên máy đúng", "đủ 12 bản, mỗi giờ một bản", "Lẫn dù một giờ mưa to", "máy nổ dời xa gấp ba", "gọi 115 ngay"):
         assert word in sheet, word
-    assert page.locator(".fd-mount__ask li").count() == 5 and page.locator(".fd-paper tbody tr").count() == 12
+    assert page.locator(".fd-mount__ask li").count() == 5 and page.locator(".fd-paper tbody tr").count() == 11
     assert keeps_up(page, "to-ngay-dat-may.pdf"), "run python3 web/scene/stills.py sheet"
     assert pages(page, tmp_path / "dat-may.pdf") == 1
     open_notebook(page, tmp_path)
     page.locator("[data-print='mount']").click()
     page.wait_for_function("window.printed === 2")
     lines = page.locator(".fd-paper tbody tr").evaluate_all("(rows) => rows.map((r) => [...r.cells].slice(0, 2).map((c) => c.textContent))")
-    assert lines[:3] == [["Khu A", "Tổ 1"], ["Khu A", "Tổ 2"], ["Khu B", "Tổ 3"]] and len(lines) == 12
+    assert lines[:3] == [["Khu A", "Tổ 1"], ["Khu A", "Tổ 2"], ["Khu B", "Tổ 3"]] and len(lines) == 11
 
 
 def memory_card(tmp_path: Path) -> Path:

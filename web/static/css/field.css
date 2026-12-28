@@ -3744,6 +3744,9 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-sheet__rain b {
   display: block;
 }
+.fd-mount__where + .fd-sheet__stung {
+  margin-top: 2.4mm;
+}
 .fd-sheet__stung {
   margin-bottom: 1.6mm;
   padding: 1mm 3mm;

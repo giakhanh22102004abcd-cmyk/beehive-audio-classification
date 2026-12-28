@@ -82,6 +82,8 @@ export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, pic
     }`;
   }
 
+  /** On every sheet that goes along to a hive that is opened. */
+  const stung = `<p class="fd-sheet__stung"><b>${acts.STUNG.sheet[0]}</b> ${acts.STUNG.sheet[1]}</p>`;
   /** One page for the wall of the shed: what a lamp asks for, how a hive is opened, what to do with what is found. */
   const sheet = () => {
     const lamps = [
@@ -99,7 +101,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, pic
         )
         .join(
           '',
-        )}</ul><div class="fd-sheet__first"><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p></div><h2>Mở tổ: tám động tác</h2><p class="fd-sheet__stung"><b>${acts.STUNG.sheet[0]}</b> ${acts.STUNG.sheet[1]}</p><ol class="fd-sheet__moves">${acts.MOVES.map(
+        )}</ul><div class="fd-sheet__first"><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p></div><h2>Mở tổ: tám động tác</h2>${stung}<ol class="fd-sheet__moves">${acts.MOVES.map(
         (m, i) => `<li><img src="${picture(m.id)}" alt=""><p><b>${i + 1}. ${esc(m.name)}</b>${esc(m.act)}</p></li>`,
       ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><ol class="fd-sheet__finds">${Object.entries(acts.FINDINGS)
         .map(
@@ -113,7 +115,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, pic
   };
   /** One page to carry along on the day the recorders are put in: everything else rests on the healthy sound, so it is asked for box by box. */
   const mount = (hives) => {
-    const rows = [...hives, ...Array(Math.max(0, 12 - hives.length)).fill({ name: '', zone: '' })];
+    const rows = [...hives, ...Array(Math.max(0, 11 - hives.length)).fill({ name: '', zone: '' })];
     return put(
       'sheet fd-paper--mount',
       `<h1>Ngày đặt máy</h1><ol class="fd-mount__where">${[
@@ -130,7 +132,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, pic
         ['step-2', 'Chỉnh máy ghi', 'Mỗi giờ năm phút, lưu tệp WAV. Xem lại ngày giờ, pin, chỗ trống trong thẻ.'],
       ]
         .map(([id, what, how], i) => `<li><img src="${scene(id)}" alt=""><p><b>${i + 1}. ${what}</b>${how}</p></li>`)
-        .join('')}</ol><h2>Trước khi ghi tiếng lúc khỏe: đủ năm điều</h2><ul class="fd-mount__ask">${[
+        .join('')}</ol>${stung}<h2>Trước khi ghi tiếng lúc khỏe: đủ năm điều</h2><ul class="fd-mount__ask">${[
         'Trời khô ráo, lặng gió, và còn khô ít nhất nửa ngày nữa.',
         'Đã tắt máy nổ, máy bơm, loa ở gần.',
         'Đã mở tổ, thấy ong chúa và trứng mới.',
