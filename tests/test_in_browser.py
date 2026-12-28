@@ -1241,6 +1241,8 @@ def test_whoever_has_no_recordings_borrows_a_yard(visitor, tmp_path, size):
     expect(total).to_have_text(first)
     expect(page.locator(".fd-mine b")).to_have_text(f"Trại thử: {first}")
     shown, real = lamps()
+    rings = page.locator(".fd-plan [data-visit-go][data-st='alarm']").evaluate_all("(all) => all.map((b) => b.dataset.visitGo)")
+    assert sorted(rings) == ["thu:1", "thu:5", "thu:8", "thu:9"]                                         # what is to be opened, the hive whose day has come with it
     colour = {"alarm": "đèn đỏ", "watch": "đèn vàng", "ok": "đèn xanh", "none": "đèn chưa sáng"}
     assert len(shown) == 12 and all(shown[id] == colour[real[of]] for id, of, _ in trials())            # each the lamp that Python gave that very hour
     told = page.locator("[data-today-zones] span").evaluate_all("(all) => all.map((s) => s.textContent)")

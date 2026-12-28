@@ -211,7 +211,7 @@ export function start(app, K) {
             called = due.filter((r) => r.zone === z).length,
             open = rows.filter((r) => r.zone === z && goes(r)).length,
             some = (is) => rows.some((r) => r.zone === z && r[is]);
-          return `<li><button type="button" data-zone="${k}" data-st="${red ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${open} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
+          return `<li><button type="button" data-zone="${k}" data-st="${open ? 'alarm' : amber ? 'watch' : green && !later ? 'ok' : 'none'}"><b>${esc(z)}</b><span>${red ? `${open} tổ<i> cần mở</i>` : called ? `${called} tổ<i> tới hẹn</i>` : amber ? `${amber} tổ<i> ghi thêm</i>` : later ? `${later} tổ<i> chờ hẹn</i>` : green ? 'yên' : some('native') ? '<i>mở </i>theo lịch' : some('rest') ? 'đèn nghỉ' : 'chưa đủ<i> bản ghi</i>'}</span></button></li>`;
         })
         .join(''),
     );
@@ -278,20 +278,22 @@ export function start(app, K) {
     walking = true;
     app.save(r.hive);
   }
+  /** The ring round a hive says what to do, not what its sound is like: one whose day has come is to be opened, whatever its lamp. */
+  const ring = (r) => (r.wait ? 'none' : r.due ? 'alarm' : r.state);
   /** One's own yard from above, drawn flat: it stands where the 3D yard is not here yet, or cannot be. */
   function ground() {
     plan.hidden = farm !== 'own';
     if (plan.hidden) return;
     plan.toggleAttribute('data-few', rows.length <= 24); // room for larger squares
     const hive_ = (r) =>
-      `<button type="button" data-visit-go="${esc(r.id)}" data-st="${r.wait ? 'none' : r.state}" aria-label="${esc(r.name)}, đèn ${LAMP[r.state].toLowerCase()}${r.wait ? ', chờ ngày hẹn' : ''}">${esc(r.name.replace(/^Tổ (?=\S)/, '').slice(0, 5))}</button>`;
+      `<button type="button" data-visit-go="${esc(r.id)}" data-st="${ring(r)}" aria-label="${esc(r.name)}, đèn ${LAMP[r.state].toLowerCase()}${r.wait ? ', chờ ngày hẹn' : r.due ? ', tới hẹn xem lại' : ''}">${esc(r.name.replace(/^Tổ (?=\S)/, '').slice(0, 5))}</button>`;
     html(
       plan,
       rows.length
         ? (zones.length ? zones : [''])
             .map((z) => {
               const here = rows.filter((r) => !zones.length || r.zone === z);
-              return `<div data-st="${['alarm', 'watch'].find((k) => here.some((r) => r.state === k && !r.wait)) || 'none'}">${z ? `<b>${esc(z)}</b>` : ''}<p>${here.map(hive_).join('')}</p></div>`;
+              return `<div data-st="${['alarm', 'watch'].find((k) => here.some((r) => ring(r) === k)) || 'none'}">${z ? `<b>${esc(z)}</b>` : ''}<p>${here.map(hive_).join('')}</p></div>`;
             })
             .join('')
         : '<p class="fd-plan__none">Trại của bạn sẽ hiện ở đây.</p>',
@@ -299,7 +301,7 @@ export function start(app, K) {
   }
   const plain = () =>
     drawn.map((r) => ({
-      state: r.wait ? 'none' : r.state,
+      state: ring(r),
       zone: Math.max(0, zones.indexOf(r.zone)),
       still: !!r.hush, // no bees at its door
     }));
