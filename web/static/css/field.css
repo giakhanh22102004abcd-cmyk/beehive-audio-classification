@@ -2230,6 +2230,42 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-act__more:not(:has(.hv-btn:not([hidden]))) {
   display: none;
 }
+/* stung: the signs for which nobody waits can be read without opening it */
+.fd-stung {
+  padding: 0 16px;
+  border: 1px solid rgb(220 46 18 / 0.6);
+  border-radius: 12px;
+  font-size: 16px;
+  line-height: 1.45;
+}
+.fd-stung summary {
+  padding: 12px 0;
+  cursor: pointer;
+}
+.fd-stung b {
+  font-weight: 600;
+}
+.fd-stung dl {
+  display: grid;
+  gap: 12px;
+  margin: 16px 0;
+}
+.fd-stung dt {
+  font-weight: 600;
+}
+.fd-stung dd {
+  margin: 0;
+  color: var(--u-text-2);
+}
+.ui .fd-stung > .hv-btn {
+  margin-top: 10px;
+  border-color: transparent;
+  background: #dc2e12;
+  color: #fff;
+}
+.fd-stung > .hv-hint {
+  padding-bottom: 14px;
+}
 
 /* what was found, one button each, and what it means; a long name takes two lines */
 .ui :is(.fd-act__go, .fd-finds, .fd-choice, .fd-due) .hv-btn,
@@ -3708,6 +3744,13 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-sheet__rain b {
   display: block;
 }
+.fd-sheet__stung {
+  margin-bottom: 1.6mm;
+  padding: 1mm 3mm;
+  border: 0.5mm solid #dc2e12;
+  border-radius: 2mm;
+  font-size: 10.5pt;
+}
 .fd-sheet__moves {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3772,13 +3815,13 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   width: 23%;
 }
 .fd-sheet__foot {
-  margin-top: 2mm;
+  margin-top: 1.6mm;
 }
 .fd-sheet__who {
   display: flex;
   gap: 3mm;
   align-items: end;
-  margin-top: 3mm;
+  margin-top: 1.8mm;
 }
 .fd-sheet__who u {
   flex: 1;

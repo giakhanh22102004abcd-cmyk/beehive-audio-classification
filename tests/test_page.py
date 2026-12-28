@@ -320,7 +320,7 @@ def acts(tmp_path_factory) -> dict:
     shutil.copy(STATIC / "acts.js", here / "acts.mjs")
     (here / "go.mjs").write_text(
         "const a = await import('./acts.mjs');\n"
-        "console.log(JSON.stringify({ moves: a.MOVES, findings: a.FINDINGS, known: [...a.QUEEN_TROUBLE, ...a.OTHER_TROUBLE], mites: [0, 8, 9, ''].map((n) => a.mitesPer100(n)), line: a.MITE_LINE }));\n",
+        "console.log(JSON.stringify({ moves: a.MOVES, findings: a.FINDINGS, stung: a.STUNG, known: [...a.QUEEN_TROUBLE, ...a.OTHER_TROUBLE], mites: [0, 8, 9, ''].map((n) => a.mitesPer100(n)), line: a.MITE_LINE }));\n",
         encoding="utf-8")
     return json.loads(subprocess.run([NODE, "go.mjs"], cwd=here, capture_output=True, text=True, encoding="utf-8", check=True).stdout)
 
@@ -336,6 +336,14 @@ def test_every_movement_is_shown_told_and_sourced(acts):
         assert all(m[k] and m[k] in guide for k in ("name", "act", "good", "bad")) and all(x in guide for x in m["how"]), m["id"]
         assert m["from"] and all(url.startswith("https://") and url in guide for _, url in m["from"]), m["id"]
         assert m["pins"] and all(re.search(rf"\n\s+{k}: \[", places) for k in m["pins"]), m["id"]
+
+
+def test_what_to_do_when_stung_is_the_same_everywhere(acts):
+    """Whoever is taught to open a hive is told first when to call an ambulance: beside every movement, on the wall, in the guide; with its sources."""
+    guide, stung = (ROOT / "docs" / "huong_dan_nguoi_nuoi.md").read_text(encoding="utf-8"), acts["stung"]
+    assert stung["call"] in guide and all(f"| {when} | {what} |" in guide for when, what in stung["steps"])
+    assert all("115" in said for said in (stung["call"], stung["signs"], stung["sheet"][0]))
+    assert all(url.startswith("https://doi.org/") and url in guide for _, url in stung["from"])
 
 
 def test_the_way_the_microphone_goes_in_is_the_same_on_the_page_and_on_paper():

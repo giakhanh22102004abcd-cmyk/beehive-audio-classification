@@ -146,7 +146,7 @@ export const MOVES = [
   {
     id: 'back',
     name: 'Trả lại như cũ',
-    act: 'Cạo sạch keo trên lưới micro, rồi hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra đầu tiên thì trả vào sau cùng.',
+    act: 'Cạo sạch keo trên lưới micro, hạ từng cầu thật chậm về đúng chỗ, đúng chiều. Cầu lấy ra trước thì trả vào sau.',
     how: [
       'Keo bịt lưới làm đèn sai mà máy không tự biết, nên lần nào mở tổ cũng cạo.',
       'Đẩy các cầu sát lại, thổi một hơi khói nhẹ cho ong rút xuống, rồi đậy nắp.',
@@ -158,6 +158,41 @@ export const MOVES = [
     from: [GUELPH, UF, SRUC],
   },
 ];
+
+/**
+ * Bees sting. To be known before the first hive is opened: on the page beside every movement, read aloud before the first, on the sheet for the wall, in the guide.
+ *   call    the signs for which nobody waits             signs, sheet   the same, shorter: beside a movement, on the wall
+ *   steps   what everybody can do; from good sources, but it does not stand in for a doctor
+ */
+export const STUNG = {
+  call: 'Ong đốt mà khó thở, nghẹn cổ, sưng môi lưỡi, choáng hay xỉu: gọi 115 ngay, dù chỉ một mũi.',
+  signs: 'Khó thở, sưng môi lưỡi, choáng: gọi 115 ngay.',
+  sheet: ['Ong đốt mà khó thở, sưng môi lưỡi, choáng: gọi 115 ngay.', 'Đốt thường: gỡ ngòi thật nhanh.'],
+  steps: [
+    [
+      'Trước khi mở',
+      'Ai từng khó thở, xỉu hay nổi mề đay khắp người vì ong đốt thì đừng mở, đi khám dị ứng trước. Đội mũ lưới, đeo găng, túm ống tay ống quần. Có người đi cùng thì hơn.',
+    ],
+    [
+      'Bị một, hai mũi',
+      'Lùi ra xa vài bước rồi gỡ ngòi ngay. Gạt hay nhổ đều được, nhanh mới là chính: ngòi còn trong da là nọc còn vào. Chườm mát chừng hai mươi phút.',
+    ],
+    [
+      'Trong lúc chờ 115',
+      'Cho nằm xuống; đang khó thở thì cho ngồi. Có bút tiêm adrenaline thì tiêm ngay vào mặt ngoài đùi. Thuốc dị ứng thường dùng không thay được.',
+    ],
+    [
+      'Bị nhiều mũi một lúc',
+      'Đi viện cả khi thấy vẫn khỏe: nọc nhiều có thể làm hỏng thận, một hai ngày sau mới lộ ra.',
+    ],
+  ],
+  from: [
+    ['Tổ chức Dị ứng Thế giới', 'https://doi.org/10.1016/j.waojou.2020.100472'],
+    ['Hội Dị ứng Đức', 'https://doi.org/10.5414/ALX02430E'],
+    ['Visscher 1996', 'https://doi.org/10.1016/s0140-6736%2896%2901367-0'],
+    ['Silva 2017', 'https://doi.org/10.1590/S1678-9946201759025'],
+  ],
+};
 
 /**
  * What the keeper may find.
@@ -459,7 +494,7 @@ export const FINDINGS = {
   },
   empty: {
     say: 'Thùng trống, hay chỉ còn vài con ong',
-    now: 'Tìm chùm ong đậu gần trại để bắt về. Không thấy thì tìm lý do, bịt cửa thùng, nấu sáp cầu có sâu.',
+    now: 'Tìm chùm ong đậu gần trại để bắt về. Không thấy thì bịt cửa thùng rồi tìm lý do.',
     look: 'empty',
     at: 'caps',
     means: 'Đàn đã bỏ đi (bốc bay), hoặc đã chết.',

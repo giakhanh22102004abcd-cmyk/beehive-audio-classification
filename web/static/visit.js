@@ -93,7 +93,7 @@ export function strip(y, rate, bars = BARS) {
 
 export function start(app) {
   const { D, $, $$, esc, stamp, at, lazy3d, Ear, decode, rowsNow, farWord, sinceWord, reader } = app,
-    { MOVES, FINDINGS, OTHER_TROUBLE, mitesPer100, MITE_LINE } = app.acts;
+    { MOVES, STUNG, FINDINGS, OTHER_TROUBLE, mitesPer100, MITE_LINE } = app.acts;
   const box = $('[data-visit]');
   if (!box) return { open() {}, refresh() {} };
   const host = $('[data-visit3d]', box),
@@ -438,7 +438,8 @@ export function start(app) {
           );
     });
   }
-  /** One movement: what to do, what helps, how to know it went well, what goes wrong. */
+  let stung = false; // is the part on stings open
+  /** One movement: what to do, what helps, how to know it went well, what goes wrong; and beside each one what to do when stung. */
   function hands() {
     const m = MOVES[move],
       last = move === MOVES.length - 1;
@@ -455,7 +456,13 @@ export function start(app) {
           : `<button type="button" class="hv-btn hv-btn--go" data-move="${move + 1}">Tiếp: ${MOVES[move + 1].name}</button>`
       }</div>
       <div class="fd-act__more"><button type="button" class="hv-btn hv-btn--sm" data-move-again${move ? '' : ' hidden'}>Xem lại động tác</button></div>
-      <p class="hv-hint">Theo ${links(m.from)}.</p>`;
+      <p class="hv-hint">Theo ${links(m.from)}.</p>
+      <details class="fd-stung"${stung ? ' open' : ''}><summary><b>Bị ong đốt?</b> ${STUNG.signs}</summary><p>${STUNG.call}</p><a class="hv-btn" href="tel:115">Gọi 115</a>
+      <dl>${STUNG.steps.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+      <p class="hv-hint">Lời dặn chung, không thay thầy thuốc. Theo ${links(STUNG.from)}.</p></details>`;
+    $('.fd-stung', handBox).addEventListener('toggle', (ev) => {
+      stung = ev.target.open; // stays as it was left, from one movement to the next
+    });
   }
   const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
   const links = (list) => list.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(', ');
@@ -694,7 +701,7 @@ export function start(app) {
       ].join(' ');
     if (step === 2) {
       const m = MOVES[move];
-      return `Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
+      return `${move ? '' : `${STUNG.call} `}Động tác ${move + 1}. ${m.name}. ${m.act} ${m.how.join(' ')} Đúng khi: ${m.good} Hay sai: ${m.bad}`;
     }
     if (step === 3) {
       const p = PLACES[place],

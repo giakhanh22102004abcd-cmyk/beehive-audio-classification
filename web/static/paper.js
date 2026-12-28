@@ -99,7 +99,7 @@ export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, pic
         )
         .join(
           '',
-        )}</ul><div class="fd-sheet__first"><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p></div><h2>Mở tổ: tám động tác</h2><ol class="fd-sheet__moves">${acts.MOVES.map(
+        )}</ul><div class="fd-sheet__first"><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p></div><h2>Mở tổ: tám động tác</h2><p class="fd-sheet__stung"><b>${acts.STUNG.sheet[0]}</b> ${acts.STUNG.sheet[1]}</p><ol class="fd-sheet__moves">${acts.MOVES.map(
         (m, i) => `<li><img src="${picture(m.id)}" alt=""><p><b>${i + 1}. ${esc(m.name)}</b>${esc(m.act)}</p></li>`,
       ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><ol class="fd-sheet__finds">${Object.entries(acts.FINDINGS)
         .map(
