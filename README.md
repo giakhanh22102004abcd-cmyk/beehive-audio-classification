@@ -56,7 +56,7 @@
 
 ![Mục Mở tổ, động tác 6 trong 8: cầu ong nghiêng trên miệng thùng cho nắng rọi vào đáy lỗ, bên cạnh ghi việc phải làm, đúng khi nào và lỗi hay gặp](assets/screenshots/mo-to.jpg)
 
-![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa đang được đọc to với nút bấm cỡ lớn, và phiếu việc trên nền sáng](assets/screenshots/dien-thoai.jpg)
+![Năm màn hình điện thoại: lượt đi trong ngày, tin nhắc, hai tiếng để nghe so, động tác nhấc cầu giữa đang được đọc to với nút bấm cỡ lớn, và trên nền sáng, tám hình để bấm vào đúng điều vừa thấy trong tổ](assets/screenshots/dien-thoai.jpg)
 
 - **Đỡ được bao nhiêu công?** Trại 40 tổ, mỗi tổ mở 12 phút, 4 lượt mỗi tháng là 32 giờ. Mở theo lời nhắc đỡ khoảng **9,5 đến 17 giờ mỗi tháng**, đã trừ một phút lấy thẻ nhớ ở mỗi tổ mỗi lượt. Đây là ước tính từ tỉ lệ nhắc nhầm đã đo, chưa đo ở trại thật, và vẫn giữ một lượt mở cả trại mỗi tháng.
 - **Có đáng tiền mua máy không?** Tính 30.000 đồng một giờ công, sau hai năm số giờ ấy đáng 170.000 đến 300.000 đồng một tổ: bằng 56 đến 98% tiền bốn mạch để [tự ráp một máy ghi](docs/may_ghi_tu_rap.md) (307.000 đồng), nhưng mới bằng 7 đến 13% một máy mua sẵn (2,3 triệu đồng). Cả hai chưa có thẻ nhớ, nguồn và hộp. Một hộp máy đi vòng bốn tổ thì tiền công trả hết, đổi lại mất chúa trung bình 3,5 ngày mới biết thay vì khoảng 1 ngày. Đàn cứu được nhờ biết sớm chưa tính, vì chưa đo ([câu 30](docs/phan_bien.md#30-gắn-máy-cho-mọi-tổ-thì-có-đáng-tiền-không)).
