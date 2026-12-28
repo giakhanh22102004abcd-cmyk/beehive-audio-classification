@@ -3673,3 +3673,30 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   justify-self: start;
   padding-inline: 16px;
 }
+
+/* ---- the high-contrast colours of Windows take every ground and shadow away: edges come back, and what a colour tells keeps it */
+@media (forced-colors: active) {
+  :where(button:not(.fd-link, .fd-row__more button), .btn, .fd-voice) {
+    outline: 1px solid ButtonBorder;
+    outline-offset: -1px;
+  }
+  [aria-pressed="true"],
+  .bar__parts [aria-current] {
+    forced-color-adjust: none;
+    background: Highlight !important;
+    color: HighlightText !important;
+  }
+  .fd-lamp,
+  .fd-track i,
+  .fd-voice__bars i[data-hot],
+  .hv-zones,
+  .hv-strip i,
+  .fd-key i,
+  .fd-bar :is(i, u) {
+    forced-color-adjust: none;
+  }
+  .fd-voice__bars i:not([data-hot]),
+  .fd-track b {
+    background: CanvasText;
+  }
+}

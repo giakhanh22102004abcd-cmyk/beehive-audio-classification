@@ -304,6 +304,20 @@ def test_large_letters_cut_nothing_off(visitor, width, times):
     assert not cut
 
 
+@pytest.mark.skipif(ENGINE != "chromium", reason="only this engine can be told to use the high-contrast colours of Windows")
+def test_high_contrast_keeps_lamps_and_buttons(visitor):
+    """Windows can paint every page in four colours of the reader's own; it drops grounds and shadows, and with them the lamps and the edges of the buttons."""
+    page = visitor((1366, 768), "#hom-nay")
+    page.emulate_media(forced_colors="active")
+    of = """([which, what]) => getComputedStyle(document.querySelector(which))[what]"""
+    ground = page.evaluate(of, ["body", "backgroundColor"])
+    for coloured in ("[data-today-rows] .fd-lamp", ".fd-track i[data-st='alarm']", ".fd-voice__bars i[data-hot]", ".fd-key i"):
+        page.locator(coloured).first.wait_for(state="attached")   # the bars of a sound come with the sound
+        assert page.evaluate(of, [coloured, "forcedColorAdjust"]) == "none", coloured
+    for button in ("[data-today-rows] button[data-visit-go]", "[data-farm='own']", ".fd-hero .btn--go", "[data-voice] button"):
+        assert page.evaluate(of, [button, "outlineStyle"]) == "solid" and page.evaluate(of, [button, "outlineColor"]) != ground, button
+
+
 # ---------------------------------------------------------------- does anything touch what it should not
 TOO_CLOSE = """() => {
   const style = (e) => getComputedStyle(e), out = new Set();
