@@ -257,7 +257,7 @@ export function start(app) {
         checked,
         words: [
           'Đèn nghỉ một ngày',
-          `${first(FOUND[rest.found])} lúc ${momentOf(rest.t)}, đàn còn xáo động. Từ ${momentOf(rest.until)} đèn mới đáng tin.`,
+          `${first(FOUND[rest.found])} lúc ${momentOf(rest.t)}, đàn còn xáo động: để yên. Từ ${momentOf(rest.until)} đèn mới đáng tin.`,
         ],
       };
     if (old <= 1.5 && last - clear > 1.5 * DAY)

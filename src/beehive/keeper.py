@@ -108,7 +108,7 @@ def written(found: str) -> str:
 
 def resting(found: str, since: datetime, until: datetime) -> tuple[str, str]:
     """What a hive says whose lamp rests: why, and from when it can be believed again."""
-    return "đèn nghỉ một ngày", f"Vừa {WORKS[found].told} lúc {since:%H:%M ngày %d/%m}, đàn còn xáo động. Từ {until:%H:%M ngày %d/%m} đèn mới đáng tin."
+    return "đèn nghỉ một ngày", f"Vừa {WORKS[found].told} lúc {since:%H:%M ngày %d/%m}, đàn còn xáo động: để yên. Từ {until:%H:%M ngày %d/%m} đèn mới đáng tin."
 
 
 def taking(start: datetime, so_far: int, whole: int) -> tuple[str, str]:
