@@ -29,7 +29,6 @@ export async function start(app) {
     const [m, { drawn }, acts] = await Promise.all(['paper', 'qr', 'acts'].map((k) => import(at(D.files[k]))));
     return m.start({
       ...{ esc, keyOf: app.B.keyOf, LAMP, RANK, DO, drawn, acts },
-      least: R.monitor_min_recordings,
       day: R.monitor_hours,
       whole: R.mark_hours,
       picture: (id) => `${base}move-${id}.webp${tag}`,

@@ -1,5 +1,13 @@
 // The bees on the combs. They live in the frame's own plane: u along it, v up it; heading 0 is up. The queen has her court about her; without her nobody rests.
-import { InstancedMesh, Matrix4, MeshStandardMaterial, SphereGeometry, Vector3 } from 'three';
+import {
+  CatmullRomCurve3,
+  InstancedMesh,
+  Matrix4,
+  MeshStandardMaterial,
+  SphereGeometry,
+  TubeGeometry,
+  Vector3,
+} from 'three';
 import { Swarm, TAU, clamp, ease, lerp, smooth } from '../kit.js';
 import { CAPS, NEST, ROYAL } from './comb.js';
 
@@ -244,6 +252,30 @@ export function crowdOn({ kit, bee, frame, touch, face, r }) {
   return crowd.meshes;
 }
 
+/** The tongue of a poisoned bee hangs out: three millimetres, from under its jaws, in the bee's own millimetres. */
+function tongue() {
+  const way = [
+      [0, 0.5, -3.1],
+      [0, -0.2, -3.75],
+      [0.05, -1.05, -4.2],
+      [0.12, -1.9, -4.3],
+    ].map((p) => new Vector3(...p)),
+    [along, round] = [7, 6],
+    g = new TubeGeometry(new CatmullRomCurve3(way), along, 0.2, round),
+    at = g.attributes.position;
+  for (let i = 0; i <= along; i++) {
+    const middle = new Vector3();
+    for (let k = 0; k < round; k++) middle.add(A.fromBufferAttribute(at, i * (round + 1) + k));
+    middle.divideScalar(round);
+    for (let k = 0; k <= round; k++) {
+      const n = i * (round + 1) + k;
+      A.fromBufferAttribute(at, n).lerp(middle, 0.62 * (i / along)); // thinner towards its end
+      at.setXYZ(n, A.x, A.y, A.z);
+    }
+  }
+  return g;
+}
+
 /** Poisoned bees fall on the board and on the ground before it, on their backs or on their sides. ``board``: how high the landing board lies. */
 export function fallenBefore({ kit, bee, hive, board, r }) {
   const z = kit.size,
@@ -264,5 +296,10 @@ export function fallenBefore({ kit, bee, hive, board, r }) {
     fallen.put(M, r() * TAU, 0);
   }
   fallen.end();
-  return fallen.meshes;
+  const out = new InstancedMesh(tongue(), new MeshStandardMaterial({ color: '#a2602a', roughness: 0.32 }), fallen.n);
+  out.instanceMatrix = fallen.at;
+  out.castShadow = true;
+  out.frustumCulled = false;
+  hive.add(out);
+  return [...fallen.meshes, out];
 }

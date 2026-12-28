@@ -25,7 +25,7 @@ async function put(kind, inside) {
   print();
 }
 
-export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, acts, picture, scene, door }) {
+export function start({ esc, keyOf, LAMP, RANK, DO, day, whole, drawn, acts, picture, scene, door }) {
   /** The list of the day: first the hives to open, numbered in the order of the round, with boxes to tick beside each. */
   const list = (rows, round) => {
     const turn = (r) => (round.includes(r) ? round.indexOf(r) : 1e3 + RANK[r.state] * 100),
@@ -87,13 +87,8 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
     const lamps = [
       ['alarm', '!', 'Đỏ', DO.alarm],
       ['watch', '…', 'Vàng', DO.watch],
-      ['ok', '✓', 'Xanh', ['chưa cần mở', 'Vẫn mở cả trại theo lịch định kỳ, vì máy có thể bỏ sót.']],
-      [
-        'none',
-        '–',
-        'Xám',
-        ['chưa đủ tiếng ong để so', `Cần ${least} bản trong ${day} giờ. Xem pin, thẻ nhớ, dây micro.`],
-      ],
+      ['ok', '✓', 'Xanh', ['chưa cần mở', 'Vẫn mở theo lịch định kỳ, vì máy có thể bỏ sót.']],
+      ['none', '–', 'Xám', ['chưa đủ tiếng để so', 'Xem pin, thẻ nhớ, dây micro.']],
     ];
     return put(
       'sheet',
@@ -104,16 +99,16 @@ export function start({ esc, keyOf, LAMP, RANK, DO, least, day, whole, drawn, ac
         )
         .join(
           '',
-        )}</ul><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p><h2>Mở tổ: tám động tác</h2><ol class="fd-sheet__moves">${acts.MOVES.map(
+        )}</ul><div class="fd-sheet__first"><p class="fd-sheet__rain"><b>Máy báo tổ gần như im tiếng?</b> Ra xem ngay: đàn có thể đã bỏ đi, hoặc micro bị rơi, bị bít.</p><p class="fd-sheet__rain"><b>Mưa to, gió lớn, máy nổ gần?</b> Chờ ${day} giờ khô ráo rồi hãy tin đèn. Mưa mãi thì mở theo lịch.</p></div><h2>Mở tổ: tám động tác</h2><ol class="fd-sheet__moves">${acts.MOVES.map(
         (m, i) => `<li><img src="${picture(m.id)}" alt=""><p><b>${i + 1}. ${esc(m.name)}</b>${esc(m.act)}</p></li>`,
-      ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><table><tbody>${Object.values(acts.FINDINGS)
+      ).join('')}</ol><h2>Thấy gì, làm ngay việc gì</h2><ol class="fd-sheet__finds">${Object.entries(acts.FINDINGS)
         .map(
-          (f) =>
-            `<tr><th>${esc(f.say)}</th><td>${esc(f.means.split('. ')[0].replace(/\.$/, ''))}</td><td>${esc(f.now)}</td></tr>`,
+          ([k, f]) =>
+            `<li><img src="${scene(`find-${k}`)}" alt=""><p><b>${esc(f.say)}</b><i>${esc(f.means.split('. ')[0].replace(/\.$/, ''))}.</i> ${esc(f.now)}</p></li>`,
         )
         .join(
           '',
-        )}</tbody></table><p class="fd-sheet__foot">Máy chỉ nghe ra chuyện ong chúa và có thể nhầm: bệnh và ve phải nhìn bằng mắt.</p><p class="fd-sheet__who">Người trông trại, điện thoại:<u></u> Cán bộ thú y, điện thoại:<u></u></p>`,
+        )}</ol><p class="fd-sheet__foot">Máy chỉ nghe ra chuyện ong chúa và có thể nhầm: bệnh và ve phải nhìn bằng mắt.</p><p class="fd-sheet__who">Người trông trại, điện thoại:<u></u> Cán bộ thú y, điện thoại:<u></u></p>`,
     );
   };
   /** One page to carry along on the day the recorders are put in: everything else rests on the healthy sound, so it is asked for box by box. */

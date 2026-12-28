@@ -306,7 +306,7 @@ export const FINDINGS = {
   laying: {
     say: 'Một lỗ có mấy trứng',
     now: 'Nhập vào đàn có chúa, làm lúc chiều tối.',
-    look: 'lost',
+    look: 'laying',
     at: 'eggs',
     means: 'Nghi ong thợ đẻ: đàn mất chúa đã lâu.',
     sure: 'Ong thợ đẻ: mỗi lỗ 2 đến 8 trứng, nằm nghiêng, nhiều nắp nhô cao như đầu đạn. Chúa mới tập đẻ cũng có khi đẻ mấy trứng một lỗ: chưa chắc thì ba ngày sau xem lại rồi hãy nhập.',

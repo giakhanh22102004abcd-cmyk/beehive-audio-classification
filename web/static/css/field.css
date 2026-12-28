@@ -2271,6 +2271,32 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-finds .hv-btn:last-child:nth-child(odd) {
   grid-column: 1 / -1;
 }
+/* the picture of a sign on its own button: the eye is quicker than the words */
+.ui .fd-finds .hv-btn {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 0;
+  align-items: center;
+  overflow: hidden;
+  padding: 0;
+}
+.fd-finds img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.fd-finds span {
+  padding: 9px 12px 11px;
+}
+.fd-picked img {
+  flex: none;
+  width: 92px;
+  height: auto;
+  border-radius: 7px;
+}
+.fd-picked p {
+  flex: 1;
+}
 .fd-picked {
   display: flex;
   gap: 10px 14px;
@@ -3601,33 +3627,68 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
 .fd-sheet__lamps [data-st="ok"] i {
   background: #37d08d;
 }
+.fd-sheet__first {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5mm;
+  margin-top: 3mm;
+}
 .fd-sheet__rain {
-  margin-top: 2mm;
   padding: 1.6mm 3mm;
   border: 0.4mm solid #000;
   border-radius: 2mm;
   font-size: 10.5pt;
 }
+.fd-sheet__rain b {
+  display: block;
+}
 .fd-sheet__moves {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 2mm 6mm;
+  gap: 1.6mm 5mm;
 }
 .fd-sheet__moves li {
   display: grid;
-  grid-template-columns: 19mm minmax(0, 1fr);
+  grid-template-columns: 18mm minmax(0, 1fr);
   gap: 3mm;
   align-items: center;
 }
 .fd-sheet__moves img {
-  width: 19mm;
-  height: 19mm;
+  width: 18mm;
+  height: 18mm;
   border-radius: 1.5mm;
   object-fit: cover;
 }
 .fd-sheet__moves b {
   display: block;
   font-size: 11pt;
+}
+.fd-sheet__finds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6mm 5mm;
+}
+.fd-sheet__finds li {
+  display: grid;
+  grid-template-columns: 24mm minmax(0, 1fr);
+  gap: 2.5mm;
+  align-items: center;
+  font-size: 9.25pt;
+  line-height: 1.2;
+}
+.fd-sheet__finds img {
+  width: 24mm;
+  height: 15mm;
+  border-radius: 1.5mm;
+}
+.fd-sheet__finds b {
+  display: block;
+  font-size: 9.75pt;
+  text-wrap: wrap;
+}
+.fd-sheet__finds i {
+  font-style: normal;
+  font-weight: 600;
 }
 .fd-paper--sheet table {
   margin-top: 0;
@@ -3645,7 +3706,7 @@ html[data-sun="on"] .fd-voice__bars i[data-hot] {
   width: 23%;
 }
 .fd-sheet__foot {
-  margin-top: 2.5mm;
+  margin-top: 2mm;
 }
 .fd-sheet__who {
   display: flex;

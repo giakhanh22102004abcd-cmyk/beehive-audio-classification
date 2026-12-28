@@ -589,10 +589,35 @@ def test_the_phone_reads_on_while_the_hands_are_in_the_hive(visitor):
     page.locator("[data-visit] h3 [data-step-go='4']").click()
     page.locator("[data-find='none']:visible").click()
     assert re.search(r"Nghi đã mất chúa\. .*Bước 1: .*Bước 3: .*mở xem lại: ", said())
+    for name in ("dead", "laying"):      # two combs that only a finding shows: at the four places an ordinary one takes over
+        page.locator("[data-visit] h3 [data-step-go='4']").click()
+        page.locator(".fd-picked button").click()
+        page.locator(f".fd-finds [data-find='{name}']").click()
+        said()
+        page.locator("[data-visit] h3 [data-step-go='3']").click()
+        assert said().startswith("Nhìn bốn chỗ.") and page.locator("[data-comb][aria-pressed='true']").count() == 1, name
     say.click()
     page.locator("[data-visit] h3 [data-step-go='2']").click()
     assert not said()
     page.wait_for_function(f"{height} < 72")
+
+
+def test_a_sign_is_known_by_its_picture(visitor):
+    """What he may find, a picture on each button; the one he chose stays beside its sheet, and the comb above shows the same thing."""
+    page = visitor()
+    page.locator("[data-visit] [data-step-go='4']:visible").first.click()
+    names = page.locator(".fd-finds [data-find]").evaluate_all("(all) => all.map((b) => b.dataset.find)")
+    assert len(names) == 8
+    for name in names:
+        page.locator(f".fd-finds [data-find='{name}'] img").scroll_into_view_if_needed()
+    page.wait_for_function("[...document.querySelectorAll('.fd-finds img')].every((i) => i.complete && i.naturalWidth === 400)")
+    shows = {}
+    for name in names:
+        page.locator(f".fd-finds [data-find='{name}']").click()
+        assert f"/find-{name}.webp" in page.locator(".fd-picked img").get_attribute("src")
+        shows[name] = re.search(r"comb-(\w+)", page.locator(".fd-visit__still").get_attribute("src"))[1]
+        page.locator(".fd-picked button").click()
+    assert shows == {"queen": "ok", "none": "lost", "cells": "lost", "laying": "laying", "brood": "sick", "mite": "mite", "dead": "dead", "empty": "empty"}
 
 
 def test_the_day_is_read_aloud_as_it_stands_on_the_page(visitor):
@@ -1429,7 +1454,7 @@ def test_the_sheet_for_the_day_of_mounting_is_one_page_with_the_keepers_own_hive
     page.locator("[data-print='mount']").click()
     page.wait_for_function("window.printed === 1")
     sheet = page.locator(".fd-paper").text_content()
-    for word in ("Trời khô ráo", "Đã tắt máy nổ", "thấy ong chúa và trứng mới", "ong đã yên lại", "giờ trên máy đúng", "đủ 12 bản, mỗi giờ một bản", "Lẫn dù một giờ mưa to", "máy nổ dời xa gấp ba"):
+    for word in ("Trời khô ráo", "Đã tắt máy nổ", "thấy ong chúa và trứng mới", "Ong đã phủ kín cầu có micro", "giờ trên máy đúng", "đủ 12 bản, mỗi giờ một bản", "Lẫn dù một giờ mưa to", "máy nổ dời xa gấp ba"):
         assert word in sheet, word
     assert page.locator(".fd-mount__ask li").count() == 5 and page.locator(".fd-paper tbody tr").count() == 12
     assert keeps_up(page, "to-ngay-dat-may.pdf"), "run python3 web/scene/stills.py sheet"
@@ -1811,7 +1836,7 @@ def test_every_name_in_the_yard_can_be_read(visitor, size):
 
 def test_the_hands_do_every_movement(visitor):
     """No cover, frame or smoker moves by itself: at each of the movements the hands that do it are there, and none where nothing is to be held."""
-    page = visitor((1024, 700))
+    page = visitor((1024, 700), card=ENGINE == "webkit")   # Safari's engine is otherwise kept from drawing in 3D, NO_CARD above
     seen = page.evaluate("""async () => {
       const D = JSON.parse(document.querySelector('#hv-data').textContent), here = document.createElement('div');
       here.style.cssText = 'position:fixed;left:0;top:0;width:60px;height:60px';

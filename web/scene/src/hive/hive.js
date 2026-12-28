@@ -13,7 +13,7 @@ import {
   Vector3,
 } from 'three';
 import { colony, crowdOn, fallenBefore } from './colony.js';
-import { CAPS, COMBS, NEST, ROYAL } from './comb.js';
+import { CAPS, COMBS, NEST, QUEENLESS, ROYAL } from './comb.js';
 import { hiveViews } from './views.js';
 import {
   GLOW,
@@ -57,6 +57,7 @@ export async function mountHive(
     safe,
     marks = {},
     pointer,
+    closer, // for the still pictures: changes a view before the scene is put up (finds.js)
   } = {},
 ) {
   const kit = await loadKit(base, tag),
@@ -145,6 +146,7 @@ export async function mountHive(
   hive.add(far, shine);
 
   const { views, LOOK } = hiveViews({ z, middle, slotX, closeUp, face, REST });
+  closer?.(views);
   let opening = null, // the movements, once the scene is up
     handsHere = null, // and the hands that do them
     fallen = [], // dead bees before the door
@@ -314,9 +316,9 @@ export async function mountHive(
       for (const m of fallen) m.visible = k === 'dead';
       for (const m of beesOnFirst) m.visible = k !== 'empty';
       bees.clearOut();
-      bees.queen.want = k !== 'lost' && k !== 'empty';
+      bees.queen.want = !QUEENLESS.includes(k);
       if (k === 'empty') bees.queen.here = 0;
-      bees.mood(k === 'lost' ? 1 : 0.15, still);
+      bees.mood(k === 'lost' ? 1 : k === 'laying' ? 0.6 : 0.15, still);
       if (still) {
         bees.queen.here = bees.queen.want ? 1 : 0;
         live(60);

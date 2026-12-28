@@ -35,7 +35,7 @@ def zones() -> str:
 
 def comb(kind: str) -> tuple:
     view = "porch" if kind == "dead" else "comb"  # poisoned bees lie before the door, not on the comb
-    gone = kind in ("lost", "empty")
+    gone = kind in ("lost", "laying", "empty")
     return ((1200, 1100), ROOM, f"mountHive(h,{{near:true,view:'{view}',comb:'{kind}',queen:{'false' if gone else 'true'},state:'{'alarm' if gone else 'ok'}'}}).then(x=>{{x.comb('{kind}');return x}})")
 
 
@@ -51,9 +51,15 @@ def fit(step: int) -> tuple:
     return ((800, 640), ROOM, f"mountHive(h,{{near:true,view:'{('put', 'notch', 'box')[step - 3]}',state:'off',comb:'drawn',queen:false}})")
 
 
+def find(kind: str, size: tuple[int, int] = (400, 250)) -> tuple:
+    """What a keeper may find in the hive, close: the pictures on the buttons of web/static/acts.js (src/finds.js)."""
+    return (size, ROOM, f"mountFind(h,{{find:'{kind}',high:{size[1] / size[0]:.3f}}})")
+
+
 ROOM = "#3b3128"  # the colour behind the hive in the page, .fd-visit__scene in field.css
 MOVES = ("ready", "smoke", "lid", "first", "lift", "sun", "flip", "back")
-STILL = {f"move-{k}" for k in MOVES} | {f"fit-{n}" for n in range(1, 6)}  # taken as a reader sees them who asked for no motion
+FINDS = ("queen", "none", "cells", "laying", "brood", "mite", "dead", "empty")
+STILL = {f"move-{k}" for k in MOVES} | {f"fit-{n}" for n in range(1, 6)} | {f"find-{k}" for k in FINDS}  # taken as a reader sees them who asked for no motion
 GRASS = ("yard", "yard-zones", "step-3", "lock", "place")  # every blade costs bytes: these are kept smaller, or a phone on a weak line waits for them
 
 
@@ -65,9 +71,10 @@ SHOTS = {  # name: (size, see-through or what lies behind, the scene)
     "step-2": ((1200, 900), False, "mountHive(h,{view:'closed',state:'ok'})"),
     "step-3": ((1200, 750), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'watch'},{state:'alarm'}],across:3,spread:[1.16,1.5],el:.32,az:.5,fov:13,safe:()=>[24,70,1176,690]})"),
     "yard-zones": ((1200, 1300), SKY, f"mountYard(h,{{{zones()},el:.56,az:.18}})"),
-    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "sick", "mite", "dead", "empty")},  # what an opened hive can look like
+    **{f"comb-{k}": comb(k) for k in ("ok", "lost", "laying", "sick", "mite", "dead", "empty")},  # what an opened hive can look like
     **{f"move-{k}": move(k) for k in MOVES},
     **{f"fit-{n}": fit(n) for n in range(1, 6)},
+    **{f"find-{k}": find(k) for k in FINDS},
     "yard": ((1200, 900), SKY, f"mountYard(h,{{hives:{FARM},el:.62,az:.5,bees:0}})"),
     "lock": ((560, 1180), SKY, "mountYard(h,{hives:[{state:'ok'},{state:'alarm'}],el:.34,az:.36,safe:()=>[20,560,540,1130]})"),
     "place": ((1200, 500), SKY, "mountPlace(h,{el:.2,az:.26,fov:14,bees:8,safe:()=>[14,120,1186,486]})"),  # an engine too near, and three times as far
@@ -191,7 +198,12 @@ def main(names: list[str]) -> None:
             sheet(browser, server.server_port, "mount", "to-ngay-dat-may.pdf")
         for name in [] if names == ["lights"] else [n for n in names if n != "sheet"] or (() if names else SHOTS):
             size, clear, scene = SHOTS[name]
-            picture = shoot(browser, server.server_port, size, clear, scene, name in STILL)
+            if name == "find-queen":   # her eggs or herself: either will do, so the picture shows both
+                picture = Image.new("RGB", size, ROOM)
+                for left, half in ((0, "eggs"), (size[0] // 2 + 2, "queen")):
+                    picture.paste(shoot(browser, server.server_port, *find(half, (size[0] // 2 - 2, size[1])), still=True), (left, 0))
+            else:
+                picture = shoot(browser, server.server_port, size, clear, scene, name in STILL)
             if name == "poster":
                 picture = melt(picture)
             target = WORK / "icon.webp" if name == "icon" else SITE / f"{name}.webp"

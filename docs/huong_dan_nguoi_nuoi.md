@@ -247,16 +247,18 @@ Nguồn: [Đại học Delaware](https://canr.udel.edu/maarec/?p=355), [Bee Cult
 
 Ở cuối mục **Mở tổ**, bấm điều bạn thấy. Phiếu việc hiện ra, làm xong bước nào thì bấm vào bước đó. Với tổ của bạn, bấm **Lưu vào sổ**: tổ đó chuyển sang mục *Chờ ngày hẹn*, trang thôi giục; tới ngày thì nằm trên cùng ở *Trại hôm nay*. Đèn xấu đi sau lần mở thì trang vẫn giục như thường. Muốn điện thoại nhắc thì bấm **Thêm vào lịch điện thoại**.
 
+Hình vẽ để nhận ra, không phải ảnh chụp.
+
 | Bạn thấy | Nghĩa là | Làm ngay | Mở xem lại |
 | --- | --- | --- | --- |
-| Ong chúa, hoặc trứng mới | Chúa còn, máy báo nhầm | Đậy tổ lại như cũ, để yên. | 3 ngày sau, nếu chỉ thấy trứng |
-| Không trứng, không thấy chúa | Nghi đã mất chúa | Cho một cầu có trứng, hoặc thả chúa mới trong lồng. | 3 ngày sau khi cho cầu có trứng; hôm sau khi thả chúa trong lồng |
-| Mũ chúa chúc xuống | Đang thay chúa, hoặc sắp chia đàn | Để nguyên các mũ, không giũ cầu. Nhiều mũ ở mép dưới mà chúa còn: thêm chỗ cho đàn. | Đang thay chúa: 4 tuần sau, giữa chừng đừng mở. Sắp chia đàn: 1 tuần sau |
-| Một lỗ có mấy trứng nằm nghiêng | Nghi ong thợ đẻ, đàn mất chúa đã lâu | Nhập vào đàn có chúa, làm lúc chiều tối. | 1 tuần sau khi nhập đàn |
-| Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | Chụp ảnh, gọi cán bộ thú y. Không chuyển cầu, không dùng chung dao và chổi. | 3 ngày sau, theo lời thú y |
-| Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | Đếm ve bằng đường bột. Từ 3 con trên 100 con ong: hỏi cán bộ thú y. | 1 tháng sau, đếm lại |
-| Ong chết nhiều trước cửa, lưỡi thè ra | Nghi trúng thuốc trừ sâu | Giữ đàn ở chỗ mát và tối, cho ăn nước đường loãng, hỏi xem ai vừa phun thuốc. | 3 ngày sau |
-| Thùng trống, hay chỉ còn vài con ong | Đàn đã bỏ đi (bốc bay), hoặc đã chết | Tìm chùm ong đậu gần trại để bắt về. Không thấy thì tìm lý do, bịt cửa thùng, nấu sáp cầu có sâu. | 3 ngày sau nếu bắt lại được đàn; 1 tuần sau nếu không |
+| <img src="../web/static/hive/find-queen.webp" width="150" alt="Bên trái: mỗi lỗ một que trắng nhỏ là trứng. Bên phải: ong chúa, bụng dài, ong thợ quây quanh"><br>Ong chúa, hoặc trứng mới | Chúa còn, máy báo nhầm | Đậy tổ lại như cũ, để yên. | 3 ngày sau, nếu chỉ thấy trứng |
+| <img src="../web/static/hive/find-none.webp" width="150" alt="Đáy lỗ trống trơn, không que trắng nào"><br>Không trứng, không thấy chúa | Nghi đã mất chúa | Cho một cầu có trứng, hoặc thả chúa mới trong lồng. | 3 ngày sau khi cho cầu có trứng; hôm sau khi thả chúa trong lồng |
+| <img src="../web/static/hive/find-cells.webp" width="150" alt="Hai khối sáp như củ lạc chúc đầu xuống trên mặt cầu"><br>Mũ chúa chúc xuống | Đang thay chúa, hoặc sắp chia đàn | Để nguyên các mũ, không giũ cầu. Nhiều mũ ở mép dưới mà chúa còn: thêm chỗ cho đàn. | Đang thay chúa: 4 tuần sau, giữa chừng đừng mở. Sắp chia đàn: 1 tuần sau |
+| <img src="../web/static/hive/find-laying.webp" width="150" alt="Mỗi lỗ mấy que trắng nằm lộn xộn, có nắp nhô tròn như đầu đạn"><br>Một lỗ có mấy trứng nằm nghiêng | Nghi ong thợ đẻ, đàn mất chúa đã lâu | Nhập vào đàn có chúa, làm lúc chiều tối. | 1 tuần sau khi nhập đàn |
+| <img src="../web/static/hive/find-brood.webp" width="150" alt="Nắp lõm, sẫm màu, có nắp thủng; con non ngả vàng trong lỗ"><br>Nắp lõm, thủng; con non vàng hay nâu | Nghi thối ấu trùng hoặc ấu trùng túi | Chụp ảnh, gọi cán bộ thú y. Không chuyển cầu, không dùng chung dao và chổi. | 3 ngày sau, theo lời thú y |
+| <img src="../web/static/hive/find-mite.webp" width="150" alt="Một đốm nâu đỏ, dẹt và bóng, trên lưng ong thợ"><br>Ve (chí) nâu đỏ bám mình ong, ong cụt cánh | Nghi có ve | Đếm ve bằng đường bột. Từ 3 con trên 100 con ong: hỏi cán bộ thú y. | 1 tháng sau, đếm lại |
+| <img src="../web/static/hive/find-dead.webp" width="150" alt="Ong chết nằm ngửa trên đất, lưỡi thè ra"><br>Ong chết nhiều trước cửa, lưỡi thè ra | Nghi trúng thuốc trừ sâu | Giữ đàn ở chỗ mát và tối, cho ăn nước đường loãng, hỏi xem ai vừa phun thuốc. | 3 ngày sau |
+| <img src="../web/static/hive/find-empty.webp" width="150" alt="Thùng mở nắp không còn con ong nào, bánh tổ có tơ trắng của sâu ăn sáp"><br>Thùng trống, hay chỉ còn vài con ong | Đàn đã bỏ đi (bốc bay), hoặc đã chết | Tìm chùm ong đậu gần trại để bắt về. Không thấy thì tìm lý do, bịt cửa thùng, nấu sáp cầu có sâu. | 3 ngày sau nếu bắt lại được đàn; 1 tuần sau nếu không |
 
 Bấm vào từng dòng để xem phải làm gì:
 

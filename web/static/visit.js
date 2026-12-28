@@ -8,6 +8,7 @@
 
 const BARS = 48; // the strip of a voice message: one bar for every 1.25 s of a minute
 const LOOP = 13; // seconds played round and round, with the marked place inside
+const QUEENLESS = ['lost', 'laying', 'empty']; // the combs with no queen to point at
 
 /** What to look at, in the order a keeper does it. Each text belongs to one look of the comb. */
 export const PLACES = {
@@ -151,7 +152,7 @@ export function start(app) {
       near: true,
       view: 'recorder',
       comb,
-      queen: comb !== 'lost',
+      queen: !QUEENLESS.includes(comb),
       state: row?.state || 'none',
       name: row?.name || '',
       marks: pins,
@@ -178,7 +179,6 @@ export function start(app) {
       act = step === 2 ? MOVES[move] : null,
       view = step === 1 ? 'recorder' : act ? act.id : near ? place : 'comb';
     for (const b of $$('[data-comb]', box)) b.setAttribute('aria-pressed', String(b.dataset.comb === comb));
-    const none = comb === 'lost' || comb === 'empty'; // no queen to point at
     $('[data-visit-combs]', box).hidden = step < 3;
     back.hidden = !live || step < 3 || !near; // without 3D the picture is always the whole comb
     for (const [k, el] of Object.entries(pins)) {
@@ -191,7 +191,7 @@ export function start(app) {
       el.hidden =
         k === 'recorder'
           ? step !== 1
-          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && none);
+          : step < 3 || near || (k === 'cells' && comb !== 'lost') || (k === 'queen' && QUEENLESS.includes(comb));
       if (k !== 'recorder') el.lastElementChild.textContent = pinWord(k);
       el.dataset.bad = String(bad(k));
     }
@@ -212,22 +212,31 @@ export function start(app) {
   }
   const bad = (k) =>
     (comb === 'lost' && k !== 'caps') ||
+    (comb === 'laying' && k !== 'cells') ||
     (comb === 'sick' && k === 'caps') ||
     (comb === 'mite' && k === 'queen') ||
     (comb === 'empty' && k !== 'cells');
   const pinWord = (k) =>
     ({
-      eggs: { ok: 'Có trứng mới', lost: 'Hết trứng mới', sick: 'Trứng', mite: 'Trứng', empty: 'Lỗ trống trơn' },
+      eggs: {
+        ok: 'Có trứng mới',
+        lost: 'Hết trứng mới',
+        laying: 'Một lỗ mấy trứng',
+        sick: 'Trứng',
+        mite: 'Trứng',
+        empty: 'Lỗ trống trơn',
+      },
       queen: { ok: 'Ong chúa', lost: '', sick: 'Ong chúa', mite: 'Ve bám mình ong' },
       cells: { lost: 'Mũ chúa' },
       caps: {
         ok: 'Nắp đều, đẹp',
         lost: 'Nắp nhộng',
+        laying: 'Nắp nhô như đầu đạn',
         sick: 'Nắp lõm, thủng',
         mite: 'Nắp nhộng',
         empty: 'Tơ của sâu ăn sáp',
       },
-    })[k]?.[comb] || '';
+    })[k]?.[comb === 'dead' ? 'ok' : comb] || ''; // poisoned bees leave a healthy comb behind
 
   // ================================================================ two sounds, side by side
   let playing = null; // 'well' or 'now'
@@ -536,6 +545,9 @@ export function start(app) {
           : '<p class="hv-hint">Ở tổ của bạn, chỗ này có nút lưu vào sổ và hẹn ngày xem lại trên lịch điện thoại.</p>'
       }</div>`;
   }
+  /** A sign as it looks in the hand: the eye knows it before the words are read. */
+  const seenAs = (k) =>
+    `<img src="${at(`hive/find-${k}.webp${app.kit.tag}`)}" width="400" height="250" alt="" loading="lazy" decoding="async">`;
   function found() {
     const f = chosen && FINDINGS[chosen],
       p = promised();
@@ -545,10 +557,13 @@ export function start(app) {
         : ''
     }${
       f
-        ? `<div class="fd-picked"><p><span>Bạn thấy</span><b>${f.say}</b></p><button type="button" class="hv-btn hv-btn--sm" data-find="${chosen}">Đổi</button></div>`
+        ? `<div class="fd-picked">${seenAs(chosen)}<p><span>Bạn thấy</span><b>${f.say}</b></p><button type="button" class="hv-btn hv-btn--sm" data-find="${chosen}">Đổi</button></div>`
         : `<div class="fd-finds" role="group" aria-label="Bạn thấy gì">${Object.entries(FINDINGS)
-            .map(([k, x]) => `<button type="button" class="hv-btn" data-find="${k}">${x.say}</button>`)
-            .join('')}</div>`
+            .map(
+              ([k, x]) =>
+                `<button type="button" class="hv-btn" data-find="${k}">${seenAs(k)}<span>${x.say}</span></button>`,
+            )
+            .join('')}</div><p class="hv-hint">Hình vẽ để nhận ra, không phải ảnh chụp.</p>`
     }${kept ? `<div class="fd-kept" role="status">${kept}</div>` : f ? sheet() : ''}${
       row.own
         ? ''
@@ -577,12 +592,17 @@ export function start(app) {
       })
       .join('');
   }
+  /** Two combs are only shown with what was found; they have no button of their own under the picture. */
+  const ordinary = () => {
+    comb = { dead: 'ok', laying: 'lost' }[comb] || comb;
+  };
   function go(n, quiet = false) {
     step = n;
     if (n !== 1 && playing) ear.stop();
     reader.stop();
     place = 'comb';
     if (n === 4 && chosen) ({ look: comb, at: place } = FINDINGS[chosen]);
+    else ordinary();
     if (n === 2) hands();
     keepLight();
     box.dataset.step = n;
@@ -696,7 +716,10 @@ export function start(app) {
     if (chosen) {
       comb = FINDINGS[chosen].look;
       place = FINDINGS[chosen].at;
-    } else place = 'comb';
+    } else {
+      place = 'comb';
+      ordinary();
+    }
     found();
     show();
     toTop();

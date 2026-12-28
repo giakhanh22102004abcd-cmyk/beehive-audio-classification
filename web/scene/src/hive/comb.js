@@ -21,12 +21,15 @@ import { TAU, clamp, lerp, seeded, tile } from '../kit.js';
 /* What an opened comb can look like. The page chooses.
      ok     a laying queen: eggs, round them larvae, round those flat brown caps
      lost   the queen gone for some days: no eggs, no small larvae, a few queen cells hanging down
+     laying no queen for weeks, so workers lay: several eggs to a cell, many of them on its walls, and what comes of them is drones,
+            whose caps stand up like bullets out of cells built for workers
      sick   a brood disease: caps sunken or holed, larvae yellow and brown, gaps everywhere
      mite   the healthy comb with mites on some of the bees
      dead   the healthy comb, and dead bees before the door
      empty  the colony gone: no bee, no honey, hardly any brood, and the silk and droppings of wax moth larvae
    And one that no hive shows, only the pictures of how the microphone is put in: drawn, a clean comb that nobody has used yet. */
-export const COMBS = ['ok', 'lost', 'sick', 'mite', 'dead', 'empty'];
+export const COMBS = ['ok', 'lost', 'laying', 'sick', 'mite', 'dead', 'empty'];
+export const QUEENLESS = ['lost', 'laying', 'empty', 'drawn'];
 export const NEST = { u: -0.056, v: -0.034, r: 0.021 }; // where the queen laid last, from the middle of the comb
 export const CAPS = { u: 0.088, v: -0.058 }; // a patch of caps, clear of the queen and of where she laid last
 export const ROYAL = [
@@ -62,9 +65,16 @@ function contents(kit, look) {
       } else if (k === 'open') k = q < 0.5 ? 'egg' : 'larva';
     }
     if (nest && look === 'lost') {
-      if (far < NEST.r + 0.013) k = q < 0.12 ? 'nectar' : 'open';
+      if (far < NEST.r + 0.013)
+        k = q < 0.12 && far > 0.013 ? 'nectar' : 'open'; // where she laid last there is nothing at all
       else if (k === 'larva') k = 'open';
       else if (k === 'brood' && q < 0.13) k = 'open';
+    }
+    if (nest && look === 'laying') {
+      // workers lay where they please; the last brood of the queen has long hatched
+      if (far < NEST.r + 0.013) k = q < 0.8 ? 'eggs' : q < 0.88 ? 'bullet' : 'open';
+      else if (k === 'larva') k = q < 0.4 ? 'larva' : q < 0.75 ? 'eggs' : 'open';
+      else if (k === 'brood') k = q < 0.3 ? 'bullet' : q < 0.5 ? 'eggs' : q < 0.62 ? 'larva' : 'open';
     }
     if (nest && look === 'sick') {
       if (far < NEST.r) k = q < 0.5 ? 'egg' : 'open';
@@ -81,6 +91,22 @@ function contents(kit, look) {
     out.push([k, c]);
   }
   return out;
+}
+
+/** The eggs of laying workers in one cell, two to eight: where each stands on the floor or the wall, which way it leans and how far. */
+function clutch(r) {
+  return Array.from({ length: 2 + Math.floor(r() * 6.99) }, () => {
+    const a = r() * TAU,
+      wall = r() < 0.34, // their bodies are too short to reach the floor every time
+      far = wall ? 0.0022 : 0.0017 * Math.sqrt(r());
+    return [
+      wall ? -0.0072 + 0.0034 * r() : FLOOR + 0.0002 + 0.42 * far,
+      far * Math.cos(a),
+      far * Math.sin(a),
+      wall ? a + Math.PI + 0.9 * (r() - 0.5) : r() * TAU,
+      wall ? 0.5 + 0.7 * r() : 0.25 + 1.05 * r(),
+    ];
+  });
 }
 
 /** What wax moth larvae leave on an empty comb: tunnels of white silk that wander over the cells, and black droppings along them. */
@@ -532,6 +558,15 @@ function cellLooks(kit, light) {
         ],
         [0.00028, [0.88, 0.73, 0.47]],
       ],
+      bullet: [
+        [
+          [R * 0.88, 0.0005, [0.27, 0.13, 0.045], 0.8],
+          [R * 0.8, 0.0018, [0.37, 0.19, 0.07], 0.35],
+          [R * 0.63, 0.003, [0.44, 0.24, 0.092], 0.08],
+          [R * 0.36, 0.0038, [0.47, 0.258, 0.1], 0],
+        ],
+        [0.0041, [0.48, 0.265, 0.104]],
+      ],
       sunk: [
         [
           [R * 0.8, -0.00042, [0.2, 0.095, 0.034], 0.6],
@@ -578,6 +613,11 @@ function cellLooks(kit, light) {
       deep: 0,
       near: [top('brood')[0], waxy({ roughness: 0.72, deep: 1, tint: 0.5, scale: 74 })],
       far: [top('brood')[1], waxy({ roughness: 0.72, plain: true })],
+    },
+    bullet: {
+      deep: 0,
+      near: [top('bullet')[0], waxy({ roughness: 0.72, deep: 1, tint: 0.5, scale: 74 })],
+      far: [top('bullet')[1], waxy({ roughness: 0.72, plain: true })],
     },
     honey: {
       deep: 0,
@@ -626,8 +666,14 @@ export function combCells(kit, look = 'ok', light = false) {
     dust = ['#c98a2a', '#b0591a', '#8a4a1c', '#d3a03c'],
     ill = ['#d8c06a', '#c79a45', '#9a6a2c', '#5d3818'],
     tone = new Color(),
+    dice = seeded(23),
     lists = {};
   for (const [k, c] of contents(kit, look)) {
+    if (k === 'eggs') {
+      (lists.open ??= []).push(c);
+      for (const at of clutch(dice)) (lists.egg ??= []).push([...c, at]);
+      continue;
+    }
     (lists[k] ??= []).push(c);
     if (L[k].round) (lists[L[k].round] ??= []).push(c);
     if (k === 'larva' && c[4] < 0.72) (lists.jelly ??= []).push(c);
@@ -647,10 +693,12 @@ export function combCells(kit, look = 'ok', light = false) {
             g.add(m);
             return m;
           });
-        list.forEach(([x, y, u, r, age], i) => {
+        list.forEach(([x, y, u, r, age, own], i) => {
           const r2 = (r * 7.3) % 1,
             r3 = (r * 11.7) % 1;
-          M.makeRotationY(side).multiply(N.makeTranslation(x + deep, y, u));
+          M.makeRotationY(side).multiply(
+            own ? N.makeTranslation(x + own[0], y + own[1], u + own[2]) : N.makeTranslation(x + deep, y, u),
+          );
           if (name === 'larva')
             M.multiply(N.makeTranslation(0.0013 * (age - 0.3), 0, 0))
               .multiply(E.makeRotationX(r * TAU))
@@ -661,7 +709,9 @@ export function combCells(kit, look = 'ok', light = false) {
               .multiply(N.makeScale(0.42 + 0.3 * r3, 1.12, 0.8 + 0.25 * r2)); // slumped against the wall
           if (name === 'jelly') M.multiply(N.makeScale(0.8, 0.5 + 0.55 * age, 0.5 + 0.55 * age));
           if (name === 'brood') M.multiply(N.makeScale(0.55 + 0.9 * r2, 1, 1)); // no two bees close a cell to the same height
-          if (name === 'egg')
+          if (name === 'bullet') M.multiply(N.makeScale(0.8 + 0.4 * r2, 1, 1));
+          if (own) M.multiply(N.makeRotationX(own[3])).multiply(E.makeRotationZ(-Math.PI / 2 + own[4]));
+          else if (name === 'egg')
             M.multiply(N.makeRotationX(r * TAU)).multiply(E.makeRotationZ(-Math.PI / 2 + 0.5 + 0.95 * r2)); // one egg a cell, glued to the floor by its end, leaning more each day
           if (name === 'hole')
             M.multiply(N.makeTranslation(0, 0.0005 * (r - 0.5), 0.0007 * (r2 - 0.5)))
@@ -672,7 +722,7 @@ export function combCells(kit, look = 'ok', light = false) {
             ? tone.set(dust[Math.floor(r * 3.99)])
             : name === 'rotten'
               ? tone.set(ill[Math.floor(r3 * 3.99)])
-              : name === 'brood'
+              : name === 'brood' || name === 'bullet'
                 ? tone
                     .setRGB(1, 0.965 + 0.05 * r3, 0.9 + 0.14 * r2)
                     .multiplyScalar(0.7 + 0.42 * r + 0.16 * Math.sin(u * 41 + 1) * Math.sin(y * 57))
